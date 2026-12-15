@@ -142,6 +142,9 @@ Swagger UI 는 `http://127.0.0.1:8000/docs`.
 curl -s http://127.0.0.1:8000/api | python -m json.tool   # 버전·엔드포인트·적용된 CORS 범위
 ```
 
+* `SCREENER_CACHE_DIR`·`SCREENER_JOURNAL_PATH` 에 **상대경로**를 주면 프로세스 작업 디렉터리 기준으로
+  해석된다. `scripts/start_server.sh` 는 저장소 루트로 `cd` 한 뒤 기동하므로 루트 기준이고, `uvicorn 을`
+  직접 부를 때는 실행한 위치 기준이다. 배포에서는 **절대경로**를 권장한다.
 * 유료 API 키·결제는 쓰지 않는다(SEC EDGAR·Yahoo Finance·미 재무부 모두 공개·무료).
 * 캐시·Journal·`data/` 는 재배포하지 않는다(`.dockerignore` 에서 제외).
 
