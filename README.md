@@ -226,7 +226,7 @@ A→B 전이는 `비후보→후보` / `유지` / `탈락` / `보류`로 남기�
 기존 필드(`verdict`, `evidence_metrics`, `strongest_counterargument`, `price_context`, `next_quarter_checks`,
 `outcome`)는 그대로 남아 있어 자비스 쪽 소비 코드가 깨지지 않는다.
 
-### 7.4 v2 보조 지표 필드 (기업·시점 문서의 `v2`)
+### 7.3 v2 보조 지표 필드 (기업·시점 문서의 `v2`)
 
 ```jsonc
 "v2": {
@@ -255,7 +255,7 @@ A→B 전이는 `비후보→후보` / `유지` / `탈락` / `보류`로 남기�
 - **반증 3종**은 `관측됨 / 관측 안 됨 / 판정 보류 / 적용 불가`로 채점하고, 근거가 XBRL인지 MD&A인지 구분한다.
   비어 있으면 `v2_review.status`가 **미확정**이 된다.
 
-### 7.3 사후 평가 (`out/outcomes.json`)
+### 7.4 사후 평가 (`out/outcomes.json`)
 
 ```jsonc
 {
