@@ -1,0 +1,1759 @@
+{
+ "filing": {
+  "ticker": "LOW",
+  "cik": 60667,
+  "accession": "0000060667-23-000034",
+  "form": "10-K",
+  "filed_date": "2023-03-27",
+  "accepted_at": "2023-03-27T16:46:36-04:00",
+  "period_of_report": "2023-02-03",
+  "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066723000034/0000060667-23-000034-index.html",
+  "primary_document": "low-20230203.htm",
+  "primary_document_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066723000034/low-20230203.htm",
+  "source": "SEC EDGAR (edgartools metadata)"
+ },
+ "facts": {
+  "RevenueFromContractWithCustomerExcludingAssessedTax": [
+   {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "start": "2022-01-29",
+    "end": "2023-02-03",
+    "instant": "nan",
+    "value": 97059000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i7c0d84abcb7e4bf9955633c39af099ec_D20220129-20230203",
+    "fact_id": "f-38",
+    "statement": "ConsolidatedStatementsofEarnings",
+    "label": "Net sales"
+   },
+   {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "start": "2021-01-30",
+    "end": "2022-01-28",
+    "instant": "nan",
+    "value": 96250000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i82ae6f636ebb43f3b5c5db98cde0335a_D20210130-20220128",
+    "fact_id": "f-40",
+    "statement": "ConsolidatedStatementsofEarnings",
+    "label": "Net sales"
+   },
+   {
+    "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "start": "2020-02-01",
+    "end": "2021-01-29",
+    "instant": "nan",
+    "value": 89597000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "idf23ffba502149a3b19432781b4d8510_D20200201-20210129",
+    "fact_id": "f-42",
+    "statement": "ConsolidatedStatementsofEarnings",
+    "label": "Net sales"
+   }
+  ],
+  "OperatingIncomeLoss": [
+   {
+    "tag": "OperatingIncomeLoss",
+    "start": "2022-01-29",
+    "end": "2023-02-03",
+    "instant": "nan",
+    "value": 10159000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i7c0d84abcb7e4bf9955633c39af099ec_D20220129-20230203",
+    "fact_id": "f-68",
+    "statement": "ConsolidatedStatementsofEarnings",
+    "label": "Operating income"
+   },
+   {
+    "tag": "OperatingIncomeLoss",
+    "start": "2021-01-30",
+    "end": "2022-01-28",
+    "instant": "nan",
+    "value": 12093000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i82ae6f636ebb43f3b5c5db98cde0335a_D20210130-20220128",
+    "fact_id": "f-70",
+    "statement": "ConsolidatedStatementsofEarnings",
+    "label": "Operating income"
+   },
+   {
+    "tag": "OperatingIncomeLoss",
+    "start": "2020-02-01",
+    "end": "2021-01-29",
+    "instant": "nan",
+    "value": 9647000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "idf23ffba502149a3b19432781b4d8510_D20200201-20210129",
+    "fact_id": "f-72",
+    "statement": "ConsolidatedStatementsofEarnings",
+    "label": "Operating income"
+   }
+  ],
+  "NetCashProvidedByUsedInOperatingActivities": [
+   {
+    "tag": "NetCashProvidedByUsedInOperatingActivities",
+    "start": "2022-01-29",
+    "end": "2023-02-03",
+    "instant": "nan",
+    "value": 8589000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i7c0d84abcb7e4bf9955633c39af099ec_D20220129-20230203",
+    "fact_id": "f-341",
+    "statement": "ConsolidatedStatementsofCashFlows",
+    "label": "Net cash provided by operating activities"
+   },
+   {
+    "tag": "NetCashProvidedByUsedInOperatingActivities",
+    "start": "2021-01-30",
+    "end": "2022-01-28",
+    "instant": "nan",
+    "value": 10113000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i82ae6f636ebb43f3b5c5db98cde0335a_D20210130-20220128",
+    "fact_id": "f-342",
+    "statement": "ConsolidatedStatementsofCashFlows",
+    "label": "Net cash provided by operating activities"
+   },
+   {
+    "tag": "NetCashProvidedByUsedInOperatingActivities",
+    "start": "2020-02-01",
+    "end": "2021-01-29",
+    "instant": "nan",
+    "value": 11049000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "idf23ffba502149a3b19432781b4d8510_D20200201-20210129",
+    "fact_id": "f-343",
+    "statement": "ConsolidatedStatementsofCashFlows",
+    "label": "Net cash provided by operating activities"
+   }
+  ],
+  "PaymentsToAcquirePropertyPlantAndEquipment": [
+   {
+    "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "start": "2022-01-29",
+    "end": "2023-02-03",
+    "instant": "nan",
+    "value": 1829000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i7c0d84abcb7e4bf9955633c39af099ec_D20220129-20230203",
+    "fact_id": "f-350",
+    "statement": "ConsolidatedStatementsofCashFlows",
+    "label": "Capital expenditures"
+   },
+   {
+    "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "start": "2021-01-30",
+    "end": "2022-01-28",
+    "instant": "nan",
+    "value": 1853000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i82ae6f636ebb43f3b5c5db98cde0335a_D20210130-20220128",
+    "fact_id": "f-351",
+    "statement": "ConsolidatedStatementsofCashFlows",
+    "label": "Capital expenditures"
+   },
+   {
+    "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "start": "2020-02-01",
+    "end": "2021-01-29",
+    "instant": "nan",
+    "value": 1791000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "idf23ffba502149a3b19432781b4d8510_D20200201-20210129",
+    "fact_id": "f-352",
+    "statement": "ConsolidatedStatementsofCashFlows",
+    "label": "Capital expenditures"
+   }
+  ],
+  "WeightedAverageNumberOfDilutedSharesOutstanding": [
+   {
+    "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+    "start": "2022-01-29",
+    "end": "2023-02-03",
+    "instant": "nan",
+    "value": 631000000.0,
+    "unit": "shares",
+    "unit_ref_raw": "shares",
+    "decimals": "-6",
+    "context_ref": "i7c0d84abcb7e4bf9955633c39af099ec_D20220129-20230203",
+    "fact_id": "f-1356",
+    "statement": "EarningsPerShareEPSScheduleDetails",
+    "label": "Weighted-average common shares, as adjusted (in shares)"
+   },
+   {
+    "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+    "start": "2021-01-30",
+    "end": "2022-01-28",
+    "instant": "nan",
+    "value": 699000000.0,
+    "unit": "shares",
+    "unit_ref_raw": "shares",
+    "decimals": "-6",
+    "context_ref": "i82ae6f636ebb43f3b5c5db98cde0335a_D20210130-20220128",
+    "fact_id": "f-1357",
+    "statement": "EarningsPerShareEPSScheduleDetails",
+    "label": "Weighted-average common shares, as adjusted (in shares)"
+   },
+   {
+    "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+    "start": "2020-02-01",
+    "end": "2021-01-29",
+    "instant": "nan",
+    "value": 750000000.0,
+    "unit": "shares",
+    "unit_ref_raw": "shares",
+    "decimals": "-6",
+    "context_ref": "idf23ffba502149a3b19432781b4d8510_D20200201-20210129",
+    "fact_id": "f-1358",
+    "statement": "EarningsPerShareEPSScheduleDetails",
+    "label": "Weighted-average common shares, as adjusted (in shares)"
+   }
+  ],
+  "NetIncomeLoss": [
+   {
+    "tag": "NetIncomeLoss",
+    "start": "2022-01-29",
+    "end": "2023-02-03",
+    "instant": "nan",
+    "value": 6416000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i7c0d84abcb7e4bf9955633c39af099ec_D20220129-20230203",
+    "fact_id": "f-1332",
+    "statement": "EarningsPerShareEPSScheduleDetails",
+    "label": "Net earnings allocable to common shares, basic"
+   },
+   {
+    "tag": "NetIncomeLoss",
+    "start": "2021-01-30",
+    "end": "2022-01-28",
+    "instant": "nan",
+    "value": 8409000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i82ae6f636ebb43f3b5c5db98cde0335a_D20210130-20220128",
+    "fact_id": "f-1333",
+    "statement": "EarningsPerShareEPSScheduleDetails",
+    "label": "Net earnings allocable to common shares, basic"
+   },
+   {
+    "tag": "NetIncomeLoss",
+    "start": "2020-02-01",
+    "end": "2021-01-29",
+    "instant": "nan",
+    "value": 5811000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "idf23ffba502149a3b19432781b4d8510_D20200201-20210129",
+    "fact_id": "f-1334",
+    "statement": "EarningsPerShareEPSScheduleDetails",
+    "label": "Net earnings allocable to common shares, basic"
+   },
+   {
+    "tag": "NetIncomeLoss",
+    "start": "2022-01-29",
+    "end": "2023-02-03",
+    "instant": "nan",
+    "value": 6437000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i7c0d84abcb7e4bf9955633c39af099ec_D20220129-20230203",
+    "fact_id": "f-1326",
+    "statement": "EarningsPerShareEPSScheduleDetails",
+    "label": "Net earnings attributable to Lowe's Companies, Inc."
+   },
+   {
+    "tag": "NetIncomeLoss",
+    "start": "2021-01-30",
+    "end": "2022-01-28",
+    "instant": "nan",
+    "value": 8442000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i82ae6f636ebb43f3b5c5db98cde0335a_D20210130-20220128",
+    "fact_id": "f-1327",
+    "statement": "EarningsPerShareEPSScheduleDetails",
+    "label": "Net earnings attributable to Lowe's Companies, Inc."
+   },
+   {
+    "tag": "NetIncomeLoss",
+    "start": "2020-02-01",
+    "end": "2021-01-29",
+    "instant": "nan",
+    "value": 5835000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "idf23ffba502149a3b19432781b4d8510_D20200201-20210129",
+    "fact_id": "f-1328",
+    "statement": "EarningsPerShareEPSScheduleDetails",
+    "label": "Net earnings attributable to Lowe's Companies, Inc."
+   },
+   {
+    "tag": "NetIncomeLoss",
+    "start": "2022-01-29",
+    "end": "2023-02-03",
+    "instant": "nan",
+    "value": 6416000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i7c0d84abcb7e4bf9955633c39af099ec_D20220129-20230203",
+    "fact_id": "f-1347",
+    "statement": "EarningsPerShareEPSScheduleDetails",
+    "label": "Net earnings allocable to common shares, diluted"
+   },
+   {
+    "tag": "NetIncomeLoss",
+    "start": "2021-01-30",
+    "end": "2022-01-28",
+    "instant": "nan",
+    "value": 8409000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i82ae6f636ebb43f3b5c5db98cde0335a_D20210130-20220128",
+    "fact_id": "f-1348",
+    "statement": "EarningsPerShareEPSScheduleDetails",
+    "label": "Net earnings allocable to common shares, diluted"
+   },
+   {
+    "tag": "NetIncomeLoss",
+    "start": "2020-02-01",
+    "end": "2021-01-29",
+    "instant": "nan",
+    "value": 5811000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "idf23ffba502149a3b19432781b4d8510_D20200201-20210129",
+    "fact_id": "f-1349",
+    "statement": "EarningsPerShareEPSScheduleDetails",
+    "label": "Net earnings allocable to common shares, diluted"
+   }
+  ],
+  "NetIncomeLossAvailableToCommonStockholdersDiluted": [
+   {
+    "tag": "NetIncomeLossAvailableToCommonStockholdersDiluted",
+    "start": "2022-01-29",
+    "end": "2023-02-03",
+    "instant": "nan",
+    "value": 6416000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i7c0d84abcb7e4bf9955633c39af099ec_D20220129-20230203",
+    "fact_id": "f-1347",
+    "statement": "EarningsPerShareEPSScheduleDetails",
+    "label": "Net earnings allocable to common shares, diluted"
+   },
+   {
+    "tag": "NetIncomeLossAvailableToCommonStockholdersDiluted",
+    "start": "2021-01-30",
+    "end": "2022-01-28",
+    "instant": "nan",
+    "value": 8409000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i82ae6f636ebb43f3b5c5db98cde0335a_D20210130-20220128",
+    "fact_id": "f-1348",
+    "statement": "EarningsPerShareEPSScheduleDetails",
+    "label": "Net earnings allocable to common shares, diluted"
+   },
+   {
+    "tag": "NetIncomeLossAvailableToCommonStockholdersDiluted",
+    "start": "2020-02-01",
+    "end": "2021-01-29",
+    "instant": "nan",
+    "value": 5811000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "idf23ffba502149a3b19432781b4d8510_D20200201-20210129",
+    "fact_id": "f-1349",
+    "statement": "EarningsPerShareEPSScheduleDetails",
+    "label": "Net earnings allocable to common shares, diluted"
+   }
+  ],
+  "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest": [
+   {
+    "tag": "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+    "start": "2022-01-29",
+    "end": "2023-02-03",
+    "instant": "nan",
+    "value": 9036000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i7c0d84abcb7e4bf9955633c39af099ec_D20220129-20230203",
+    "fact_id": "f-86",
+    "statement": "ConsolidatedStatementsofEarnings",
+    "label": "Pre-tax earnings"
+   },
+   {
+    "tag": "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+    "start": "2021-01-30",
+    "end": "2022-01-28",
+    "instant": "nan",
+    "value": 11208000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i82ae6f636ebb43f3b5c5db98cde0335a_D20210130-20220128",
+    "fact_id": "f-88",
+    "statement": "ConsolidatedStatementsofEarnings",
+    "label": "Pre-tax earnings"
+   },
+   {
+    "tag": "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+    "start": "2020-02-01",
+    "end": "2021-01-29",
+    "instant": "nan",
+    "value": 7739000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "idf23ffba502149a3b19432781b4d8510_D20200201-20210129",
+    "fact_id": "f-90",
+    "statement": "ConsolidatedStatementsofEarnings",
+    "label": "Pre-tax earnings"
+   }
+  ],
+  "IncomeTaxExpenseBenefit": [
+   {
+    "tag": "IncomeTaxExpenseBenefit",
+    "start": "2022-01-29",
+    "end": "2023-02-03",
+    "instant": "nan",
+    "value": 2599000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i7c0d84abcb7e4bf9955633c39af099ec_D20220129-20230203",
+    "fact_id": "f-92",
+    "statement": "ConsolidatedStatementsofEarnings",
+    "label": "Income tax provision"
+   },
+   {
+    "tag": "IncomeTaxExpenseBenefit",
+    "start": "2021-01-30",
+    "end": "2022-01-28",
+    "instant": "nan",
+    "value": 2766000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i82ae6f636ebb43f3b5c5db98cde0335a_D20210130-20220128",
+    "fact_id": "f-94",
+    "statement": "ConsolidatedStatementsofEarnings",
+    "label": "Income tax provision"
+   },
+   {
+    "tag": "IncomeTaxExpenseBenefit",
+    "start": "2020-02-01",
+    "end": "2021-01-29",
+    "instant": "nan",
+    "value": 1904000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "idf23ffba502149a3b19432781b4d8510_D20200201-20210129",
+    "fact_id": "f-96",
+    "statement": "ConsolidatedStatementsofEarnings",
+    "label": "Income tax provision"
+   }
+  ],
+  "StockholdersEquity": [
+   {
+    "tag": "StockholdersEquity",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": -14254000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-222",
+    "statement": "ConsolidatedBalanceSheets",
+    "label": "Total shareholders’ deficit"
+   },
+   {
+    "tag": "StockholdersEquity",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2022-01-28",
+    "value": -4816000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i35a01a59e85a4f7b92953f925ac042c4_I20220128",
+    "fact_id": "f-223",
+    "statement": "ConsolidatedBalanceSheets",
+    "label": "Total shareholders’ deficit"
+   },
+   {
+    "tag": "StockholdersEquity",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2020-01-31",
+    "value": 1972000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ic6415bdef68943b8bca35f4b9bc18712_I20200131",
+    "fact_id": "f-231",
+    "statement": "ConsolidatedStatementsofShareholdersDeficitEquity",
+    "label": "Ending balance"
+   },
+   {
+    "tag": "StockholdersEquity",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2021-01-29",
+    "value": 1437000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "if9cd887769a44dcd93376939e31b2cdb_I20210129",
+    "fact_id": "f-253",
+    "statement": "ConsolidatedStatementsofShareholdersDeficitEquity",
+    "label": "Ending balance"
+   },
+   {
+    "tag": "StockholdersEquity",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2022-01-28",
+    "value": -4816000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i35a01a59e85a4f7b92953f925ac042c4_I20220128",
+    "fact_id": "f-277",
+    "statement": "ConsolidatedStatementsofShareholdersDeficitEquity",
+    "label": "Ending balance"
+   },
+   {
+    "tag": "StockholdersEquity",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": -14254000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-301",
+    "statement": "ConsolidatedStatementsofShareholdersDeficitEquity",
+    "label": "Ending balance"
+   },
+   {
+    "tag": "StockholdersEquity",
+    "start": "2022-01-29",
+    "end": "2023-02-03",
+    "instant": "nan",
+    "value": NaN,
+    "unit": "UNKNOWN",
+    "unit_ref_raw": NaN,
+    "decimals": NaN,
+    "context_ref": "i7c0d84abcb7e4bf9955633c39af099ec_D20220129-20230203",
+    "fact_id": "f-506",
+    "statement": "SummaryofSignificantAccountingPoliciesPolicies",
+    "label": "Shareholders' Deficit"
+   },
+   {
+    "tag": "StockholdersEquity",
+    "start": "2022-01-29",
+    "end": "2023-02-03",
+    "instant": "nan",
+    "value": NaN,
+    "unit": "UNKNOWN",
+    "unit_ref_raw": NaN,
+    "decimals": NaN,
+    "context_ref": "i7c0d84abcb7e4bf9955633c39af099ec_D20220129-20230203",
+    "fact_id": "f-966",
+    "statement": "ShareholdersDeficit",
+    "label": "Shareholders’ Deficit"
+   }
+  ],
+  "CashAndCashEquivalentsAtCarryingValue": [
+   {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 1348000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-146",
+    "statement": "ConsolidatedBalanceSheets",
+    "label": "Cash and cash equivalents"
+   },
+   {
+    "tag": "CashAndCashEquivalentsAtCarryingValue",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2022-01-28",
+    "value": 1133000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i35a01a59e85a4f7b92953f925ac042c4_I20220128",
+    "fact_id": "f-147",
+    "statement": "ConsolidatedBalanceSheets",
+    "label": "Cash and cash equivalents"
+   }
+  ],
+  "LongTermDebtAndCapitalLeaseObligations": [
+   {
+    "tag": "LongTermDebtAndCapitalLeaseObligations",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 33461000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-884",
+    "statement": "DebtDebtSummaryDetails",
+    "label": "Total long-term debt"
+   },
+   {
+    "tag": "LongTermDebtAndCapitalLeaseObligations",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2022-01-28",
+    "value": 24727000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i35a01a59e85a4f7b92953f925ac042c4_I20220128",
+    "fact_id": "f-885",
+    "statement": "DebtDebtSummaryDetails",
+    "label": "Total long-term debt"
+   },
+   {
+    "tag": "LongTermDebtAndCapitalLeaseObligations",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 585000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-170",
+    "statement": "ConsolidatedBalanceSheets",
+    "label": "Current maturities of long-term debt"
+   },
+   {
+    "tag": "LongTermDebtAndCapitalLeaseObligations",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2022-01-28",
+    "value": 868000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i35a01a59e85a4f7b92953f925ac042c4_I20220128",
+    "fact_id": "f-171",
+    "statement": "ConsolidatedBalanceSheets",
+    "label": "Current maturities of long-term debt"
+   },
+   {
+    "tag": "LongTermDebtAndCapitalLeaseObligations",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 32876000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-186",
+    "statement": "ConsolidatedBalanceSheets",
+    "label": "Long-term debt, excluding current maturities"
+   },
+   {
+    "tag": "LongTermDebtAndCapitalLeaseObligations",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2022-01-28",
+    "value": 23859000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i35a01a59e85a4f7b92953f925ac042c4_I20220128",
+    "fact_id": "f-187",
+    "statement": "ConsolidatedBalanceSheets",
+    "label": "Long-term debt, excluding current maturities"
+   }
+  ],
+  "LongTermDebt": [
+   {
+    "tag": "LongTermDebt",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 33461000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-884",
+    "statement": "DebtDebtSummaryDetails",
+    "label": "Total long-term debt"
+   },
+   {
+    "tag": "LongTermDebt",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2022-01-28",
+    "value": 24727000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i35a01a59e85a4f7b92953f925ac042c4_I20220128",
+    "fact_id": "f-885",
+    "statement": "DebtDebtSummaryDetails",
+    "label": "Total long-term debt"
+   },
+   {
+    "tag": "LongTermDebt",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 585000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-170",
+    "statement": "ConsolidatedBalanceSheets",
+    "label": "Current maturities of long-term debt"
+   },
+   {
+    "tag": "LongTermDebt",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2022-01-28",
+    "value": 868000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i35a01a59e85a4f7b92953f925ac042c4_I20220128",
+    "fact_id": "f-171",
+    "statement": "ConsolidatedBalanceSheets",
+    "label": "Current maturities of long-term debt"
+   },
+   {
+    "tag": "LongTermDebt",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 32876000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-186",
+    "statement": "ConsolidatedBalanceSheets",
+    "label": "Long-term debt, excluding current maturities"
+   },
+   {
+    "tag": "LongTermDebt",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2022-01-28",
+    "value": 23859000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i35a01a59e85a4f7b92953f925ac042c4_I20220128",
+    "fact_id": "f-187",
+    "statement": "ConsolidatedBalanceSheets",
+    "label": "Long-term debt, excluding current maturities"
+   },
+   {
+    "tag": "LongTermDebt",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 500000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-892",
+    "statement": "DebtDebtMaturityScheduleDetails",
+    "label": "Fiscal 2023"
+   },
+   {
+    "tag": "LongTermDebt",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 450000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-893",
+    "statement": "DebtDebtMaturityScheduleDetails",
+    "label": "Fiscal 2024"
+   },
+   {
+    "tag": "LongTermDebt",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 2500000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-894",
+    "statement": "DebtDebtMaturityScheduleDetails",
+    "label": "Fiscal 2025"
+   },
+   {
+    "tag": "LongTermDebt",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 1350000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-895",
+    "statement": "DebtDebtMaturityScheduleDetails",
+    "label": "Fiscal 2026"
+   },
+   {
+    "tag": "LongTermDebt",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 2368000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-896",
+    "statement": "DebtDebtMaturityScheduleDetails",
+    "label": "Fiscal 2027"
+   },
+   {
+    "tag": "LongTermDebt",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 26102000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-897",
+    "statement": "DebtDebtMaturityScheduleDetails",
+    "label": "Thereafter"
+   },
+   {
+    "tag": "LongTermDebt",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 33270000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-898",
+    "statement": "DebtDebtMaturityScheduleDetails",
+    "label": "Total"
+   },
+   {
+    "tag": "LongTermDebt",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2021-01-29",
+    "value": 0.048,
+    "unit": "number",
+    "unit_ref_raw": "number",
+    "decimals": "4",
+    "context_ref": "if9cd887769a44dcd93376939e31b2cdb_I20210129",
+    "fact_id": "f-939",
+    "statement": "DebtLongtermDebtDetails",
+    "label": "Weighted average interest rate (in percent)"
+   }
+  ],
+  "LongTermDebtAndCapitalLeaseObligationsCurrent": [
+   {
+    "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 585000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-170",
+    "statement": "ConsolidatedBalanceSheets",
+    "label": "Current maturities of long-term debt"
+   },
+   {
+    "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2022-01-28",
+    "value": 868000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i35a01a59e85a4f7b92953f925ac042c4_I20220128",
+    "fact_id": "f-171",
+    "statement": "ConsolidatedBalanceSheets",
+    "label": "Current maturities of long-term debt"
+   }
+  ],
+  "OperatingLeaseLiability": [
+   {
+    "tag": "OperatingLeaseLiability",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 522000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-172",
+    "statement": "ConsolidatedBalanceSheets",
+    "label": "Current operating lease liabilities"
+   },
+   {
+    "tag": "OperatingLeaseLiability",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2022-01-28",
+    "value": 636000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i35a01a59e85a4f7b92953f925ac042c4_I20220128",
+    "fact_id": "f-173",
+    "statement": "ConsolidatedBalanceSheets",
+    "label": "Current operating lease liabilities"
+   },
+   {
+    "tag": "OperatingLeaseLiability",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 3512000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-188",
+    "statement": "ConsolidatedBalanceSheets",
+    "label": "Noncurrent operating lease liabilities"
+   },
+   {
+    "tag": "OperatingLeaseLiability",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2022-01-28",
+    "value": 4021000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i35a01a59e85a4f7b92953f925ac042c4_I20220128",
+    "fact_id": "f-189",
+    "statement": "ConsolidatedBalanceSheets",
+    "label": "Noncurrent operating lease liabilities"
+   },
+   {
+    "tag": "OperatingLeaseLiability",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 4034000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-799",
+    "statement": "LeasesMaturitiesofLeaseLiabilitiesDetails",
+    "label": "Present value of lease liabilities"
+   }
+  ],
+  "OperatingLeaseLiabilityCurrent": [
+   {
+    "tag": "OperatingLeaseLiabilityCurrent",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 522000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-172",
+    "statement": "ConsolidatedBalanceSheets",
+    "label": "Current operating lease liabilities"
+   },
+   {
+    "tag": "OperatingLeaseLiabilityCurrent",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2022-01-28",
+    "value": 636000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i35a01a59e85a4f7b92953f925ac042c4_I20220128",
+    "fact_id": "f-173",
+    "statement": "ConsolidatedBalanceSheets",
+    "label": "Current operating lease liabilities"
+   }
+  ],
+  "OperatingLeaseLiabilityNoncurrent": [
+   {
+    "tag": "OperatingLeaseLiabilityNoncurrent",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 3512000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-188",
+    "statement": "ConsolidatedBalanceSheets",
+    "label": "Noncurrent operating lease liabilities"
+   },
+   {
+    "tag": "OperatingLeaseLiabilityNoncurrent",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2022-01-28",
+    "value": 4021000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i35a01a59e85a4f7b92953f925ac042c4_I20220128",
+    "fact_id": "f-189",
+    "statement": "ConsolidatedBalanceSheets",
+    "label": "Noncurrent operating lease liabilities"
+   }
+  ],
+  "FinanceLeaseLiability": [
+   {
+    "tag": "FinanceLeaseLiability",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2022-01-28",
+    "value": NaN,
+    "unit": "UNKNOWN",
+    "unit_ref_raw": NaN,
+    "decimals": NaN,
+    "context_ref": "i35a01a59e85a4f7b92953f925ac042c4_I20220128",
+    "fact_id": "f-743",
+    "statement": "LeasesBalanceSheetInformationDetails",
+    "label": "Finance Lease, Liability, Current, Statement of Financial Position [Extensible Enumeration]"
+   },
+   {
+    "tag": "FinanceLeaseLiability",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": NaN,
+    "unit": "UNKNOWN",
+    "unit_ref_raw": NaN,
+    "decimals": NaN,
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-744",
+    "statement": "LeasesBalanceSheetInformationDetails",
+    "label": "Finance Lease, Liability, Current, Statement of Financial Position [Extensible Enumeration]"
+   },
+   {
+    "tag": "FinanceLeaseLiability",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": NaN,
+    "unit": "UNKNOWN",
+    "unit_ref_raw": NaN,
+    "decimals": NaN,
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-749",
+    "statement": "LeasesBalanceSheetInformationDetails",
+    "label": "Finance Lease, Liability, Noncurrent, Statement of Financial Position [Extensible Enumeration]"
+   },
+   {
+    "tag": "FinanceLeaseLiability",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2022-01-28",
+    "value": NaN,
+    "unit": "UNKNOWN",
+    "unit_ref_raw": NaN,
+    "decimals": NaN,
+    "context_ref": "i35a01a59e85a4f7b92953f925ac042c4_I20220128",
+    "fact_id": "f-750",
+    "statement": "LeasesBalanceSheetInformationDetails",
+    "label": "Finance Lease, Liability, Noncurrent, Statement of Financial Position [Extensible Enumeration]"
+   },
+   {
+    "tag": "FinanceLeaseLiability",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 86000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-745",
+    "statement": "LeasesBalanceSheetInformationDetails",
+    "label": "Current maturities of long-term debt, finance lease liabilities"
+   },
+   {
+    "tag": "FinanceLeaseLiability",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2022-01-28",
+    "value": 103000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i35a01a59e85a4f7b92953f925ac042c4_I20220128",
+    "fact_id": "f-746",
+    "statement": "LeasesBalanceSheetInformationDetails",
+    "label": "Current maturities of long-term debt, finance lease liabilities"
+   },
+   {
+    "tag": "FinanceLeaseLiability",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 477000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-751",
+    "statement": "LeasesBalanceSheetInformationDetails",
+    "label": "Long-term debt, excluding current maturities, finance lease liabilities"
+   },
+   {
+    "tag": "FinanceLeaseLiability",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2022-01-28",
+    "value": 563000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i35a01a59e85a4f7b92953f925ac042c4_I20220128",
+    "fact_id": "f-752",
+    "statement": "LeasesBalanceSheetInformationDetails",
+    "label": "Long-term debt, excluding current maturities, finance lease liabilities"
+   },
+   {
+    "tag": "FinanceLeaseLiability",
+    "start": "2022-01-29",
+    "end": "2023-02-03",
+    "instant": "nan",
+    "value": NaN,
+    "unit": "UNKNOWN",
+    "unit_ref_raw": NaN,
+    "decimals": NaN,
+    "context_ref": "i7c0d84abcb7e4bf9955633c39af099ec_D20220129-20230203",
+    "fact_id": "f-774",
+    "statement": "LeasesTables",
+    "label": "Finance Lease Liability, Maturity"
+   },
+   {
+    "tag": "FinanceLeaseLiability",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 113000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-776",
+    "statement": "LeasesMaturitiesofLeaseLiabilitiesDetails",
+    "label": "2023"
+   },
+   {
+    "tag": "FinanceLeaseLiability",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 99000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-779",
+    "statement": "LeasesMaturitiesofLeaseLiabilitiesDetails",
+    "label": "2024"
+   },
+   {
+    "tag": "FinanceLeaseLiability",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 95000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-782",
+    "statement": "LeasesMaturitiesofLeaseLiabilitiesDetails",
+    "label": "2025"
+   },
+   {
+    "tag": "FinanceLeaseLiability",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 80000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-785",
+    "statement": "LeasesMaturitiesofLeaseLiabilitiesDetails",
+    "label": "2026"
+   },
+   {
+    "tag": "FinanceLeaseLiability",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 49000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-788",
+    "statement": "LeasesMaturitiesofLeaseLiabilitiesDetails",
+    "label": "2027"
+   },
+   {
+    "tag": "FinanceLeaseLiability",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 257000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-791",
+    "statement": "LeasesMaturitiesofLeaseLiabilitiesDetails",
+    "label": "After 2027"
+   },
+   {
+    "tag": "FinanceLeaseLiability",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 693000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-794",
+    "statement": "LeasesMaturitiesofLeaseLiabilitiesDetails",
+    "label": "Total lease payments"
+   },
+   {
+    "tag": "FinanceLeaseLiability",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 130000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-797",
+    "statement": "LeasesMaturitiesofLeaseLiabilitiesDetails",
+    "label": "Less: interest"
+   },
+   {
+    "tag": "FinanceLeaseLiability",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 563000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-800",
+    "statement": "LeasesMaturitiesofLeaseLiabilitiesDetails",
+    "label": "Present value of lease liabilities"
+   }
+  ],
+  "FinanceLeaseLiabilityCurrent": [
+   {
+    "tag": "FinanceLeaseLiabilityCurrent",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2022-01-28",
+    "value": NaN,
+    "unit": "UNKNOWN",
+    "unit_ref_raw": NaN,
+    "decimals": NaN,
+    "context_ref": "i35a01a59e85a4f7b92953f925ac042c4_I20220128",
+    "fact_id": "f-743",
+    "statement": "LeasesBalanceSheetInformationDetails",
+    "label": "Finance Lease, Liability, Current, Statement of Financial Position [Extensible Enumeration]"
+   },
+   {
+    "tag": "FinanceLeaseLiabilityCurrent",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": NaN,
+    "unit": "UNKNOWN",
+    "unit_ref_raw": NaN,
+    "decimals": NaN,
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-744",
+    "statement": "LeasesBalanceSheetInformationDetails",
+    "label": "Finance Lease, Liability, Current, Statement of Financial Position [Extensible Enumeration]"
+   },
+   {
+    "tag": "FinanceLeaseLiabilityCurrent",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 86000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-745",
+    "statement": "LeasesBalanceSheetInformationDetails",
+    "label": "Current maturities of long-term debt, finance lease liabilities"
+   },
+   {
+    "tag": "FinanceLeaseLiabilityCurrent",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2022-01-28",
+    "value": 103000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i35a01a59e85a4f7b92953f925ac042c4_I20220128",
+    "fact_id": "f-746",
+    "statement": "LeasesBalanceSheetInformationDetails",
+    "label": "Current maturities of long-term debt, finance lease liabilities"
+   }
+  ],
+  "FinanceLeaseLiabilityNoncurrent": [
+   {
+    "tag": "FinanceLeaseLiabilityNoncurrent",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": NaN,
+    "unit": "UNKNOWN",
+    "unit_ref_raw": NaN,
+    "decimals": NaN,
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-749",
+    "statement": "LeasesBalanceSheetInformationDetails",
+    "label": "Finance Lease, Liability, Noncurrent, Statement of Financial Position [Extensible Enumeration]"
+   },
+   {
+    "tag": "FinanceLeaseLiabilityNoncurrent",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2022-01-28",
+    "value": NaN,
+    "unit": "UNKNOWN",
+    "unit_ref_raw": NaN,
+    "decimals": NaN,
+    "context_ref": "i35a01a59e85a4f7b92953f925ac042c4_I20220128",
+    "fact_id": "f-750",
+    "statement": "LeasesBalanceSheetInformationDetails",
+    "label": "Finance Lease, Liability, Noncurrent, Statement of Financial Position [Extensible Enumeration]"
+   },
+   {
+    "tag": "FinanceLeaseLiabilityNoncurrent",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-02-03",
+    "value": 477000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ie84b09f958244bc5ac398fd4c1a8c919_I20230203",
+    "fact_id": "f-751",
+    "statement": "LeasesBalanceSheetInformationDetails",
+    "label": "Long-term debt, excluding current maturities, finance lease liabilities"
+   },
+   {
+    "tag": "FinanceLeaseLiabilityNoncurrent",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2022-01-28",
+    "value": 563000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i35a01a59e85a4f7b92953f925ac042c4_I20220128",
+    "fact_id": "f-752",
+    "statement": "LeasesBalanceSheetInformationDetails",
+    "label": "Long-term debt, excluding current maturities, finance lease liabilities"
+   }
+  ]
+ },
+ "statements": {
+  "balance_sheet": {
+   "period_columns": [
+    "2023-02-03",
+    "2022-01-28"
+   ],
+   "rows": [
+    {
+     "concept": "CashAndCashEquivalentsAtCarryingValue",
+     "label": "Cash and cash equivalents",
+     "level": 4,
+     "values": {
+      "2023-02-03": 1348000000.0,
+      "2022-01-28": 1133000000.0
+     }
+    },
+    {
+     "concept": "ShortTermInvestments",
+     "label": "Short-term investments",
+     "level": 4,
+     "values": {
+      "2023-02-03": 384000000.0,
+      "2022-01-28": 271000000.0
+     }
+    },
+    {
+     "concept": "InventoryNet",
+     "label": "Merchandise inventory – net",
+     "level": 4,
+     "values": {
+      "2023-02-03": 18532000000.0,
+      "2022-01-28": 17605000000.0
+     }
+    },
+    {
+     "concept": "OtherAssetsCurrent",
+     "label": "Other current assets",
+     "level": 4,
+     "values": {
+      "2023-02-03": 1178000000.0,
+      "2022-01-28": 1051000000.0
+     }
+    },
+    {
+     "concept": "AssetsCurrent",
+     "label": "Total current assets",
+     "level": 3,
+     "values": {
+      "2023-02-03": 21442000000.0,
+      "2022-01-28": 20060000000.0
+     }
+    },
+    {
+     "concept": "PropertyPlantAndEquipmentNet",
+     "label": "Property, less accumulated depreciation",
+     "level": 3,
+     "values": {
+      "2023-02-03": 17567000000.0,
+      "2022-01-28": 19071000000.0
+     }
+    },
+    {
+     "concept": "OperatingLeaseRightOfUseAsset",
+     "label": "Operating lease right-of-use assets",
+     "level": 3,
+     "values": {
+      "2023-02-03": 3518000000.0,
+      "2022-01-28": 4108000000.0
+     }
+    },
+    {
+     "concept": "MarketableSecuritiesNoncurrent",
+     "label": "Long-term investments",
+     "level": 3,
+     "values": {
+      "2023-02-03": 121000000.0,
+      "2022-01-28": 199000000.0
+     }
+    },
+    {
+     "concept": "DeferredIncomeTaxAssetsNet",
+     "label": "Deferred income taxes – net",
+     "level": 3,
+     "values": {
+      "2023-02-03": 250000000.0,
+      "2022-01-28": 164000000.0
+     }
+    },
+    {
+     "concept": "OtherAssetsNoncurrent",
+     "label": "Other assets",
+     "level": 3,
+     "values": {
+      "2023-02-03": 810000000.0,
+      "2022-01-28": 1038000000.0
+     }
+    },
+    {
+     "concept": "Assets",
+     "label": "Total assets",
+     "level": 2,
+     "values": {
+      "2023-02-03": 43708000000.0,
+      "2022-01-28": 44640000000.0
+     }
+    },
+    {
+     "concept": "ShortTermBorrowings",
+     "label": "Short-term borrowings",
+     "level": 4,
+     "values": {
+      "2023-02-03": 499000000.0,
+      "2022-01-28": 0.0
+     }
+    },
+    {
+     "concept": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+     "label": "Current maturities of long-term debt",
+     "level": 4,
+     "values": {
+      "2023-02-03": 585000000.0,
+      "2022-01-28": 868000000.0
+     }
+    },
+    {
+     "concept": "OperatingLeaseLiabilityCurrent",
+     "label": "Current operating lease liabilities",
+     "level": 4,
+     "values": {
+      "2023-02-03": 522000000.0,
+      "2022-01-28": 636000000.0
+     }
+    },
+    {
+     "concept": "AccountsPayableCurrent",
+     "label": "Accounts payable",
+     "level": 4,
+     "values": {
+      "2023-02-03": 10524000000.0,
+      "2022-01-28": 11354000000.0
+     }
+    },
+    {
+     "concept": "EmployeeRelatedLiabilitiesCurrent",
+     "label": "Accrued compensation and employee benefits",
+     "level": 4,
+     "values": {
+      "2023-02-03": 1109000000.0,
+      "2022-01-28": 1561000000.0
+     }
+    },
+    {
+     "concept": "ContractWithCustomerLiabilityCurrent",
+     "label": "Deferred revenue",
+     "level": 4,
+     "values": {
+      "2023-02-03": 1603000000.0,
+      "2022-01-28": 1914000000.0
+     }
+    },
+    {
+     "concept": "AccruedIncomeTaxesCurrent",
+     "label": "Income taxes payable",
+     "level": 4,
+     "values": {
+      "2023-02-03": 1181000000.0,
+      "2022-01-28": 128000000.0
+     }
+    },
+    {
+     "concept": "OtherLiabilitiesCurrent",
+     "label": "Other current liabilities",
+     "level": 4,
+     "values": {
+      "2023-02-03": 3488000000.0,
+      "2022-01-28": 3207000000.0
+     }
+    },
+    {
+     "concept": "LiabilitiesCurrent",
+     "label": "Total current liabilities",
+     "level": 3,
+     "values": {
+      "2023-02-03": 19511000000.0,
+      "2022-01-28": 19668000000.0
+     }
+    },
+    {
+     "concept": "LongTermDebtAndCapitalLeaseObligations",
+     "label": "Long-term debt, excluding current maturities",
+     "level": 3,
+     "values": {
+      "2023-02-03": 32876000000.0,
+      "2022-01-28": 23859000000.0
+     }
+    },
+    {
+     "concept": "OperatingLeaseLiabilityNoncurrent",
+     "label": "Noncurrent operating lease liabilities",
+     "level": 3,
+     "values": {
+      "2023-02-03": 3512000000.0,
+      "2022-01-28": 4021000000.0
+     }
+    },
+    {
+     "concept": "ContractWithCustomerLiabilityNoncurrent",
+     "label": "Deferred revenue – Lowe’s protection plans",
+     "level": 3,
+     "values": {
+      "2023-02-03": 1201000000.0,
+      "2022-01-28": 1127000000.0
+     }
+    },
+    {
+     "concept": "OtherLiabilitiesNoncurrent",
+     "label": "Other liabilities",
+     "level": 3,
+     "values": {
+      "2023-02-03": 862000000.0,
+      "2022-01-28": 781000000.0
+     }
+    },
+    {
+     "concept": "Liabilities",
+     "label": "Total liabilities",
+     "level": 3,
+     "values": {
+      "2023-02-03": 57962000000.0,
+      "2022-01-28": 49456000000.0
+     }
+    },
+    {
+     "concept": "PreferredStockValueOutstanding",
+     "label": "Preferred stock – $5 par value: Authorized – 5.0 million shares; Issued and outstanding – none",
+     "level": 4,
+     "values": {
+      "2023-02-03": 0.0,
+      "2022-01-28": 0.0
+     }
+    },
+    {
+     "concept": "CommonStockValueOutstanding",
+     "label": "Common stock – $0.50 par value: Authorized – 5.6 billion shares; Issued and outstanding – 601 million and 670 million, respectively",
+     "level": 4,
+     "values": {
+      "2023-02-03": 301000000.0,
+      "2022-01-28": 335000000.0
+     }
+    },
+    {
+     "concept": "RetainedEarningsAccumulatedDeficit",
+     "label": "Accumulated deficit",
+     "level": 4,
+     "values": {
+      "2023-02-03": -14862000000.0,
+      "2022-01-28": -5115000000.0
+     }
+    },
+    {
+     "concept": "AccumulatedOtherComprehensiveIncomeLossNetOfTax",
+     "label": "Accumulated other comprehensive income/(loss)",
+     "level": 4,
+     "values": {
+      "2023-02-03": 307000000.0,
+      "2022-01-28": -36000000.0
+     }
+    },
+    {
+     "concept": "StockholdersEquity",
+     "label": "Total shareholders’ deficit",
+     "level": 3,
+     "values": {
+      "2023-02-03": -14254000000.0,
+      "2022-01-28": -4816000000.0
+     }
+    },
+    {
+     "concept": "LiabilitiesAndStockholdersEquity",
+     "label": "Total liabilities and shareholders’ deficit",
+     "level": 2,
+     "values": {
+      "2023-02-03": 43708000000.0,
+      "2022-01-28": 44640000000.0
+     }
+    }
+   ]
+  },
+  "income_statement": {
+   "period_columns": [],
+   "rows": []
+  },
+  "cash_flow_statement": {
+   "period_columns": [],
+   "rows": []
+  }
+ },
+ "extraction": {
+  "library": "edgartools",
+  "api": "Filing.xbrl().facts.get_facts_by_concept",
+  "dimensioned_facts_excluded": true
+ }
+}

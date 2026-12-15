@@ -1,0 +1,1101 @@
+{
+  "checked_unique_inputs": 107,
+  "matched": 107,
+  "mismatched": 0,
+  "not_found": 0,
+  "annual_duration_inputs_checked": 80,
+  "annual_duration_inputs_matched": 80,
+  "matched_by_tag": {
+    "CashAndCashEquivalentsAtCarryingValue": 4,
+    "CommercialPaper": 1,
+    "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest": 4,
+    "IncomeTaxExpenseBenefit": 4,
+    "LongTermDebtAndCapitalLeaseObligations": 4,
+    "LongTermDebtAndCapitalLeaseObligationsCurrent": 4,
+    "NetCashProvidedByUsedInOperatingActivities": 12,
+    "NetIncomeLoss": 12,
+    "OperatingIncomeLoss": 12,
+    "OperatingLeaseLiabilityCurrent": 4,
+    "OperatingLeaseLiabilityNoncurrent": 4,
+    "PaymentsToAcquireProductiveAssets": 6,
+    "PaymentsToAcquirePropertyPlantAndEquipment": 6,
+    "RevenueFromContractWithCustomerExcludingAssessedTax": 12,
+    "ShortTermBorrowings": 2,
+    "StockholdersEquity": 4,
+    "WeightedAverageNumberOfDilutedSharesOutstanding": 12
+  },
+  "mismatch_detail": [],
+  "not_found_detail": [],
+  "rows": [
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "OperatingIncomeLoss",
+      "period_start": "2020-02-03",
+      "period_end": "2021-01-31",
+      "value_used": 18278000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+      "period_start": "2020-02-03",
+      "period_end": "2021-01-31",
+      "value_used": 132110000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "OperatingIncomeLoss",
+      "period_start": "2021-02-01",
+      "period_end": "2022-01-30",
+      "value_used": 23040000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+      "period_start": "2021-02-01",
+      "period_end": "2022-01-30",
+      "value_used": 151157000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "OperatingIncomeLoss",
+      "period_start": "2022-01-31",
+      "period_end": "2023-01-29",
+      "value_used": 24039000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+      "period_start": "2022-01-31",
+      "period_end": "2023-01-29",
+      "value_used": 157403000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "NetCashProvidedByUsedInOperatingActivities",
+      "period_start": "2020-02-03",
+      "period_end": "2021-01-31",
+      "value_used": 18839000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "PaymentsToAcquireProductiveAssets",
+      "period_start": "2020-02-03",
+      "period_end": "2021-01-31",
+      "value_used": 2463000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "NetCashProvidedByUsedInOperatingActivities",
+      "period_start": "2021-02-01",
+      "period_end": "2022-01-30",
+      "value_used": 16571000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "PaymentsToAcquireProductiveAssets",
+      "period_start": "2021-02-01",
+      "period_end": "2022-01-30",
+      "value_used": 2566000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "NetCashProvidedByUsedInOperatingActivities",
+      "period_start": "2022-01-31",
+      "period_end": "2023-01-29",
+      "value_used": 14615000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "PaymentsToAcquireProductiveAssets",
+      "period_start": "2022-01-31",
+      "period_end": "2023-01-29",
+      "value_used": 3119000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+      "period_start": "2020-02-03",
+      "period_end": "2021-01-31",
+      "value_used": 1078000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+      "period_start": "2021-02-01",
+      "period_end": "2022-01-30",
+      "value_used": 1058000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+      "period_start": "2022-01-31",
+      "period_end": "2023-01-29",
+      "value_used": 1025000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "NetIncomeLoss",
+      "period_start": "2020-02-03",
+      "period_end": "2021-01-31",
+      "value_used": 12866000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "NetIncomeLoss",
+      "period_start": "2021-02-01",
+      "period_end": "2022-01-30",
+      "value_used": 16433000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "NetIncomeLoss",
+      "period_start": "2022-01-31",
+      "period_end": "2023-01-29",
+      "value_used": 17105000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+      "period_start": "2022-01-31",
+      "period_end": "2023-01-29",
+      "value_used": 22477000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "IncomeTaxExpenseBenefit",
+      "period_start": "2022-01-31",
+      "period_end": "2023-01-29",
+      "value_used": 5372000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "StockholdersEquity",
+      "period_start": null,
+      "period_end": "2023-01-29",
+      "value_used": 1562000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "CashAndCashEquivalentsAtCarryingValue",
+      "period_start": null,
+      "period_end": "2023-01-29",
+      "value_used": 2757000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "period_start": null,
+      "period_end": "2023-01-29",
+      "value_used": 41962000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "period_start": null,
+      "period_end": "2023-01-29",
+      "value_used": 1231000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "CommercialPaper",
+      "period_start": null,
+      "period_end": "2023-01-29",
+      "value_used": 0.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "OperatingLeaseLiabilityCurrent",
+      "period_start": null,
+      "period_end": "2023-01-29",
+      "value_used": 945000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "OperatingLeaseLiabilityNoncurrent",
+      "period_start": null,
+      "period_end": "2023-01-29",
+      "value_used": 6226000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "OperatingIncomeLoss",
+      "period_start": "2020-02-01",
+      "period_end": "2021-01-29",
+      "value_used": 9647000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+      "period_start": "2020-02-01",
+      "period_end": "2021-01-29",
+      "value_used": 89597000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "OperatingIncomeLoss",
+      "period_start": "2021-01-30",
+      "period_end": "2022-01-28",
+      "value_used": 12093000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+      "period_start": "2021-01-30",
+      "period_end": "2022-01-28",
+      "value_used": 96250000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "OperatingIncomeLoss",
+      "period_start": "2022-01-29",
+      "period_end": "2023-02-03",
+      "value_used": 10159000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+      "period_start": "2022-01-29",
+      "period_end": "2023-02-03",
+      "value_used": 97059000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "NetCashProvidedByUsedInOperatingActivities",
+      "period_start": "2020-02-01",
+      "period_end": "2021-01-29",
+      "value_used": 11049000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+      "period_start": "2020-02-01",
+      "period_end": "2021-01-29",
+      "value_used": 1791000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "NetCashProvidedByUsedInOperatingActivities",
+      "period_start": "2021-01-30",
+      "period_end": "2022-01-28",
+      "value_used": 10113000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+      "period_start": "2021-01-30",
+      "period_end": "2022-01-28",
+      "value_used": 1853000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "NetCashProvidedByUsedInOperatingActivities",
+      "period_start": "2022-01-29",
+      "period_end": "2023-02-03",
+      "value_used": 8589000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+      "period_start": "2022-01-29",
+      "period_end": "2023-02-03",
+      "value_used": 1829000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+      "period_start": "2020-02-01",
+      "period_end": "2021-01-29",
+      "value_used": 750000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+      "period_start": "2021-01-30",
+      "period_end": "2022-01-28",
+      "value_used": 699000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+      "period_start": "2022-01-29",
+      "period_end": "2023-02-03",
+      "value_used": 631000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "NetIncomeLoss",
+      "period_start": "2020-02-01",
+      "period_end": "2021-01-29",
+      "value_used": 5835000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "NetIncomeLoss",
+      "period_start": "2021-01-30",
+      "period_end": "2022-01-28",
+      "value_used": 8442000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "NetIncomeLoss",
+      "period_start": "2022-01-29",
+      "period_end": "2023-02-03",
+      "value_used": 6437000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+      "period_start": "2022-01-29",
+      "period_end": "2023-02-03",
+      "value_used": 9036000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "IncomeTaxExpenseBenefit",
+      "period_start": "2022-01-29",
+      "period_end": "2023-02-03",
+      "value_used": 2599000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "StockholdersEquity",
+      "period_start": null,
+      "period_end": "2023-02-03",
+      "value_used": -14254000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "CashAndCashEquivalentsAtCarryingValue",
+      "period_start": null,
+      "period_end": "2023-02-03",
+      "value_used": 1348000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "period_start": null,
+      "period_end": "2023-02-03",
+      "value_used": 32876000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "period_start": null,
+      "period_end": "2023-02-03",
+      "value_used": 585000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "ShortTermBorrowings",
+      "period_start": null,
+      "period_end": "2023-02-03",
+      "value_used": 499000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "OperatingLeaseLiabilityCurrent",
+      "period_start": null,
+      "period_end": "2023-02-03",
+      "value_used": 522000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "OperatingLeaseLiabilityNoncurrent",
+      "period_start": null,
+      "period_end": "2023-02-03",
+      "value_used": 3512000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "OperatingIncomeLoss",
+      "period_start": "2021-02-01",
+      "period_end": "2022-01-30",
+      "value_used": 23040000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+      "period_start": "2021-02-01",
+      "period_end": "2022-01-30",
+      "value_used": 151157000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "OperatingIncomeLoss",
+      "period_start": "2022-01-31",
+      "period_end": "2023-01-29",
+      "value_used": 24039000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+      "period_start": "2022-01-31",
+      "period_end": "2023-01-29",
+      "value_used": 157403000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "OperatingIncomeLoss",
+      "period_start": "2023-01-30",
+      "period_end": "2024-01-28",
+      "value_used": 21689000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+      "period_start": "2023-01-30",
+      "period_end": "2024-01-28",
+      "value_used": 152669000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "NetCashProvidedByUsedInOperatingActivities",
+      "period_start": "2021-02-01",
+      "period_end": "2022-01-30",
+      "value_used": 16571000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "PaymentsToAcquireProductiveAssets",
+      "period_start": "2021-02-01",
+      "period_end": "2022-01-30",
+      "value_used": 2566000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "NetCashProvidedByUsedInOperatingActivities",
+      "period_start": "2022-01-31",
+      "period_end": "2023-01-29",
+      "value_used": 14615000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "PaymentsToAcquireProductiveAssets",
+      "period_start": "2022-01-31",
+      "period_end": "2023-01-29",
+      "value_used": 3119000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "NetCashProvidedByUsedInOperatingActivities",
+      "period_start": "2023-01-30",
+      "period_end": "2024-01-28",
+      "value_used": 21172000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "PaymentsToAcquireProductiveAssets",
+      "period_start": "2023-01-30",
+      "period_end": "2024-01-28",
+      "value_used": 3226000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+      "period_start": "2021-02-01",
+      "period_end": "2022-01-30",
+      "value_used": 1058000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+      "period_start": "2022-01-31",
+      "period_end": "2023-01-29",
+      "value_used": 1025000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+      "period_start": "2023-01-30",
+      "period_end": "2024-01-28",
+      "value_used": 1002000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "NetIncomeLoss",
+      "period_start": "2021-02-01",
+      "period_end": "2022-01-30",
+      "value_used": 16433000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "NetIncomeLoss",
+      "period_start": "2022-01-31",
+      "period_end": "2023-01-29",
+      "value_used": 17105000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "NetIncomeLoss",
+      "period_start": "2023-01-30",
+      "period_end": "2024-01-28",
+      "value_used": 15143000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+      "period_start": "2023-01-30",
+      "period_end": "2024-01-28",
+      "value_used": 19924000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "IncomeTaxExpenseBenefit",
+      "period_start": "2023-01-30",
+      "period_end": "2024-01-28",
+      "value_used": 4781000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "StockholdersEquity",
+      "period_start": null,
+      "period_end": "2024-01-28",
+      "value_used": 1044000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "CashAndCashEquivalentsAtCarryingValue",
+      "period_start": null,
+      "period_end": "2024-01-28",
+      "value_used": 3760000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "period_start": null,
+      "period_end": "2024-01-28",
+      "value_used": 42743000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "period_start": null,
+      "period_end": "2024-01-28",
+      "value_used": 1368000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "OperatingLeaseLiabilityCurrent",
+      "period_start": null,
+      "period_end": "2024-01-28",
+      "value_used": 1050000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "OperatingLeaseLiabilityNoncurrent",
+      "period_start": null,
+      "period_end": "2024-01-28",
+      "value_used": 7082000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "OperatingIncomeLoss",
+      "period_start": "2021-01-30",
+      "period_end": "2022-01-28",
+      "value_used": 12093000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+      "period_start": "2021-01-30",
+      "period_end": "2022-01-28",
+      "value_used": 96250000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "OperatingIncomeLoss",
+      "period_start": "2022-01-29",
+      "period_end": "2023-02-03",
+      "value_used": 10159000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+      "period_start": "2022-01-29",
+      "period_end": "2023-02-03",
+      "value_used": 97059000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "OperatingIncomeLoss",
+      "period_start": "2023-02-04",
+      "period_end": "2024-02-02",
+      "value_used": 11557000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+      "period_start": "2023-02-04",
+      "period_end": "2024-02-02",
+      "value_used": 86377000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "NetCashProvidedByUsedInOperatingActivities",
+      "period_start": "2021-01-30",
+      "period_end": "2022-01-28",
+      "value_used": 10113000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+      "period_start": "2021-01-30",
+      "period_end": "2022-01-28",
+      "value_used": 1853000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "NetCashProvidedByUsedInOperatingActivities",
+      "period_start": "2022-01-29",
+      "period_end": "2023-02-03",
+      "value_used": 8589000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+      "period_start": "2022-01-29",
+      "period_end": "2023-02-03",
+      "value_used": 1829000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "NetCashProvidedByUsedInOperatingActivities",
+      "period_start": "2023-02-04",
+      "period_end": "2024-02-02",
+      "value_used": 8140000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+      "period_start": "2023-02-04",
+      "period_end": "2024-02-02",
+      "value_used": 1964000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+      "period_start": "2021-01-30",
+      "period_end": "2022-01-28",
+      "value_used": 699000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+      "period_start": "2022-01-29",
+      "period_end": "2023-02-03",
+      "value_used": 631000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+      "period_start": "2023-02-04",
+      "period_end": "2024-02-02",
+      "value_used": 584000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "NetIncomeLoss",
+      "period_start": "2021-01-30",
+      "period_end": "2022-01-28",
+      "value_used": 8442000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "NetIncomeLoss",
+      "period_start": "2022-01-29",
+      "period_end": "2023-02-03",
+      "value_used": 6437000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "NetIncomeLoss",
+      "period_start": "2023-02-04",
+      "period_end": "2024-02-02",
+      "value_used": 7726000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+      "period_start": "2023-02-04",
+      "period_end": "2024-02-02",
+      "value_used": 10175000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "IncomeTaxExpenseBenefit",
+      "period_start": "2023-02-04",
+      "period_end": "2024-02-02",
+      "value_used": 2449000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "StockholdersEquity",
+      "period_start": null,
+      "period_end": "2024-02-02",
+      "value_used": -15050000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "CashAndCashEquivalentsAtCarryingValue",
+      "period_start": null,
+      "period_end": "2024-02-02",
+      "value_used": 921000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "period_start": null,
+      "period_end": "2024-02-02",
+      "value_used": 35384000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "period_start": null,
+      "period_end": "2024-02-02",
+      "value_used": 537000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "ShortTermBorrowings",
+      "period_start": null,
+      "period_end": "2024-02-02",
+      "value_used": 0.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "OperatingLeaseLiabilityCurrent",
+      "period_start": null,
+      "period_end": "2024-02-02",
+      "value_used": 487000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "OperatingLeaseLiabilityNoncurrent",
+      "period_start": null,
+      "period_end": "2024-02-02",
+      "value_used": 3737000000.0,
+      "status": "matched"
+    }
+  ]
+}

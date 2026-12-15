@@ -1,0 +1,102 @@
+{
+  "HD@A": {
+    "accession": "0000354950-23-000059",
+    "accepted_at": "2023-03-15T16:22:15-04:00",
+    "fiscal_period": "FY2022",
+    "screen_status": "혼재",
+    "metrics": {
+      "operating_margin@FY2020": 0.1383544016,
+      "operating_margin@FY2021": 0.1524243006,
+      "operating_margin@FY2022": 0.1527226292,
+      "free_cash_flow@FY2020": 16376000000.0,
+      "free_cash_flow@FY2021": 14005000000.0,
+      "free_cash_flow@FY2022": 11496000000.0,
+      "diluted_fcf_per_share@FY2020": 15.1910946197,
+      "diluted_fcf_per_share@FY2021": 13.2372400756,
+      "diluted_fcf_per_share@FY2022": 11.2156097561,
+      "cash_conversion_3y@FY2020~FY2022": 0.9024437548,
+      "roic@FY2022": null
+    },
+    "checks": {
+      "C1_operating_margin_improved": true,
+      "C2_diluted_fcf_per_share_improved": false,
+      "C3_three_year_cumulative_fcf_positive": true
+    }
+  },
+  "LOW@A": {
+    "accession": "0000060667-23-000034",
+    "accepted_at": "2023-03-27T16:46:36-04:00",
+    "fiscal_period": "FY2022",
+    "screen_status": "관찰",
+    "metrics": {
+      "operating_margin@FY2020": 0.1076710158,
+      "operating_margin@FY2021": 0.1256415584,
+      "operating_margin@FY2022": 0.1046682945,
+      "free_cash_flow@FY2020": 9258000000.0,
+      "free_cash_flow@FY2021": 8260000000.0,
+      "free_cash_flow@FY2022": 6760000000.0,
+      "diluted_fcf_per_share@FY2020": 12.344,
+      "diluted_fcf_per_share@FY2021": 11.8168812589,
+      "diluted_fcf_per_share@FY2022": 10.7131537242,
+      "cash_conversion_3y@FY2020~FY2022": 1.1720575456,
+      "roic@FY2022": null
+    },
+    "checks": {
+      "C1_operating_margin_improved": false,
+      "C2_diluted_fcf_per_share_improved": false,
+      "C3_three_year_cumulative_fcf_positive": true
+    }
+  },
+  "HD@B": {
+    "accession": "0000354950-24-000062",
+    "accepted_at": "2024-03-13T16:31:59-04:00",
+    "fiscal_period": "FY2023",
+    "screen_status": "혼재",
+    "metrics": {
+      "operating_margin@FY2021": 0.1524243006,
+      "operating_margin@FY2022": 0.1527226292,
+      "operating_margin@FY2023": 0.1420655143,
+      "free_cash_flow@FY2021": 14005000000.0,
+      "free_cash_flow@FY2022": 11496000000.0,
+      "free_cash_flow@FY2023": 17946000000.0,
+      "diluted_fcf_per_share@FY2021": 13.2372400756,
+      "diluted_fcf_per_share@FY2022": 11.2156097561,
+      "diluted_fcf_per_share@FY2023": 17.9101796407,
+      "cash_conversion_3y@FY2021~FY2023": 0.8924837205,
+      "roic@FY2023": 0.3340452972
+    },
+    "checks": {
+      "C1_operating_margin_improved": false,
+      "C2_diluted_fcf_per_share_improved": true,
+      "C3_three_year_cumulative_fcf_positive": true
+    }
+  },
+  "LOW@B": {
+    "accession": "0000060667-24-000033",
+    "accepted_at": "2024-03-25T16:18:34-04:00",
+    "fiscal_period": "FY2023",
+    "screen_status": "혼재",
+    "metrics": {
+      "operating_margin@FY2021": 0.1256415584,
+      "operating_margin@FY2022": 0.1046682945,
+      "operating_margin@FY2023": 0.1337971914,
+      "free_cash_flow@FY2021": 8260000000.0,
+      "free_cash_flow@FY2022": 6760000000.0,
+      "free_cash_flow@FY2023": 6176000000.0,
+      "diluted_fcf_per_share@FY2021": 11.8168812589,
+      "diluted_fcf_per_share@FY2022": 10.7131537242,
+      "diluted_fcf_per_share@FY2023": 10.5753424658,
+      "cash_conversion_3y@FY2021~FY2023": 0.9376686574,
+      "roic@FY2023": null
+    },
+    "checks": {
+      "C1_operating_margin_improved": true,
+      "C2_diluted_fcf_per_share_improved": false,
+      "C3_three_year_cumulative_fcf_positive": true
+    }
+  },
+  "_transitions": {
+    "HD": "유지",
+    "LOW": "유지"
+  }
+}
