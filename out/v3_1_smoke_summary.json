@@ -1,5 +1,5 @@
 {
- "started_at": "2026-12-15T10:06:08+00:00",
+ "started_at": "2026-12-15T10:06:47+00:00",
  "steps": {
   "analyze_HD_as_of_2024-04-30": {
    "status_code": 200,
@@ -63,7 +63,7 @@
   },
   "journal_post": {
    "status_code": 201,
-   "entry_id": "jrn_20261215T100610_HD_52878f",
+   "entry_id": "jrn_20261215T100649_HD_072ecd",
    "drift_status": "intact",
    "conditions": 11,
    "triggered_at_booking": [
@@ -72,20 +72,9 @@
     "OE_YIELD_BELOW_RISK_FREE"
    ]
   },
-  "journal_get": {
-   "status_code": 200,
-   "count": 1,
-   "drift_summary": {
-    "intact": 1,
-    "warning": 0,
-    "disproved": 0,
-    "unknown": 0
-   },
-   "journal_path": "data/v3/journal.json"
-  },
   "journal_entry": {
    "status_code": 200,
-   "entry_id": "jrn_20261215T100610_HD_52878f",
+   "entry_id": "jrn_20261215T100649_HD_072ecd",
    "drift_status": "intact",
    "drift_new_filings": [],
    "drift_deltas": {
@@ -100,7 +89,7 @@
   },
   "journal_post_as_of": {
    "status_code": 201,
-   "entry_id": "jrn_20261215T100610_HD_a1efc5",
+   "entry_id": "jrn_20261215T100649_HD_4cdbd0",
    "booked_as_of": "2024-04-30",
    "drift_status": "disproved",
    "drift_new_filings": [
@@ -128,7 +117,18 @@
     "판정 이후 새 공시(또는 새 기간)가 반영됐다 — 조건 재확인 필요",
     "핵심 지표가 나빠졌다: total_score_down_5pt, safety_margin_down_10pp, owner_earnings_down_10pct, opm_down_10pct"
    ]
+  },
+  "journal_get": {
+   "status_code": 200,
+   "count": 2,
+   "drift_summary": {
+    "intact": 1,
+    "warning": 0,
+    "disproved": 1,
+    "unknown": 0
+   },
+   "journal_path": "data/v3/journal.json"
   }
  },
- "finished_at": "2026-12-15T10:06:10+00:00"
+ "finished_at": "2026-12-15T10:06:49+00:00"
 }

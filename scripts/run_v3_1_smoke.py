@@ -91,15 +91,6 @@ def main() -> int:
                                  if c.get("state") == "triggered"],
     }
 
-    listing = client.get("/api/journal")
-    dump("v3_1_journal_list.json", listing.json())
-    summary["steps"]["journal_get"] = {
-        "status_code": listing.status_code,
-        "count": listing.json().get("count"),
-        "drift_summary": listing.json().get("drift_summary"),
-        "journal_path": listing.json().get("journal_path"),
-    }
-
     if created.get("entry_id"):
         one = client.get(f"/api/journal/{created['entry_id']}")
         dump("v3_1_journal_entry.json", one.json())
@@ -127,6 +118,15 @@ def main() -> int:
         "drift_new_filings": drift.get("new_filings"),
         "drift_deltas": drift.get("deltas"),
         "drift_notes": drift.get("notes"),
+    }
+
+    listing = client.get("/api/journal")
+    dump("v3_1_journal_list.json", listing.json())
+    summary["steps"]["journal_get"] = {
+        "status_code": listing.status_code,
+        "count": listing.json().get("count"),
+        "drift_summary": listing.json().get("drift_summary"),
+        "journal_path": listing.json().get("journal_path"),
     }
 
     summary["finished_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")

@@ -12,7 +12,7 @@
  "ticker": "HD",
  "company_name": "HOME DEPOT, INC.",
  "cik": 354950,
- "generated_at": "2026-12-15T10:06:10+00:00",
+ "generated_at": "2026-12-15T10:06:49+00:00",
  "meta": {
   "as_of": "2026-02-01",
   "as_of_basis": "손익·현금흐름·다년 비율의 기준 = 최근 회계연도 말(10-K 시계열 마지막 연도)",
@@ -20,7 +20,7 @@
   "balance_sheet_form": "10-Q",
   "balance_sheet_basis": "최신 공시 잔액 (10-Q, total_assets)",
   "source": "SEC EDGAR XBRL companyfacts (data.sec.gov) + Yahoo Finance + US Treasury",
-  "observed_at": "2026-12-15T10:06:09+00:00",
+  "observed_at": "2026-12-15T10:06:48+00:00",
   "is_delayed": true,
   "api_status": "ok",
   "sources": {
@@ -30,7 +30,7 @@
     "as_of": "2026-02-01",
     "balance_sheet_as_of": "2026-11-01",
     "balance_sheet_form": "10-Q",
-    "observed_at": "2026-12-15T10:06:09+00:00",
+    "observed_at": "2026-12-15T10:06:48+00:00",
     "is_delayed": false,
     "api_status": "ok",
     "error": null
@@ -39,7 +39,7 @@
     "source": "Yahoo Finance chart API v8 (query1.finance.yahoo.com)",
     "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/HD?range=5d&interval=1d&events=div%2Csplits",
     "as_of": "2026-12-14T21:00:03+00:00",
-    "observed_at": "2026-12-15T10:06:09+00:00",
+    "observed_at": "2026-12-15T10:06:49+00:00",
     "is_delayed": true,
     "api_status": "ok",
     "note": "마지막 체결 13.1시간 전 — 실시간 호가 아님",
@@ -50,7 +50,7 @@
     "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/^TNX?range=5d&interval=1d&events=div%2Csplits",
     "as_of": "2026-12-14T19:59:52+00:00",
     "quote_date": "2026-12-14",
-    "observed_at": "2026-12-15T10:06:09+00:00",
+    "observed_at": "2026-12-15T10:06:49+00:00",
     "is_delayed": true,
     "api_status": "ok",
     "cross_check": {
