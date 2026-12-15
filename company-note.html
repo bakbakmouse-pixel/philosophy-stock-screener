@@ -3,128 +3,234 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>기업 발굴 노트 — 홈디포 HD · 로우스 LOW</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
+  :root{
+    --ink:#111827;          /* 본문 */
+    --ink-2:#374151;        /* 보조 본문 */
+    --muted:#5b6472;        /* 설명·각주 (대비 확보) */
+    --line:#e2e6ec;
+    --line-strong:#cfd6df;
+    --surface:#f6f8fa;
+    --surface-2:#eef2f7;
+    --accent:#175cd3;
+    --up:#c81e1e;           /* 상승 = 빨강 */
+    --down:#175cd3;         /* 하락 = 파랑 */
+    --warn:#9a4b00;
+    --pass:#067647;
+  }
   *{box-sizing:border-box}
-  body{margin:0;background:#fff;color:#191f28;font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6;letter-spacing:-.01em}
-  .wrap{max-width:960px;margin:0 auto;padding:40px 20px 64px}
-  h1{font-size:34px;margin:0 0 6px;letter-spacing:-.03em}
-  .sub{color:#6b7684;margin:0 0 28px}
-  h2{font-size:22px;margin:40px 0 14px;letter-spacing:-.02em}
-  h3{font-size:17px;margin:24px 0 8px}
-  .conclusion{background:#f2f4f6;border-radius:16px;padding:24px}
-  .conclusion .big{font-size:26px;font-weight:800;letter-spacing:-.02em}
-  .cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
-  @media(max-width:640px){.cards{grid-template-columns:1fr}}
-  .card{border:1px solid #e5e8eb;border-radius:16px;padding:20px}
-  .badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700}
-  .watch{background:#fff4e5;color:#b25e09}
-  .hold{background:#f2f4f6;color:#4e5968}
-  .moat{background:#e8f3ff;color:#1b64da}
-  table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0 4px}
-  th,td{padding:10px 12px;border-bottom:1px solid #e5e8eb;text-align:right;white-space:nowrap}
-  th:first-child,td:first-child{text-align:left;white-space:normal}
-  th{color:#6b7684;font-weight:600;background:#f9fafb}
-  .up{color:#d92d20;font-weight:700}
-  .down{color:#175cd3;font-weight:700}
-  .warn{color:#b25e09;font-weight:700}
-  .note{color:#6b7684;font-size:13.5px}
-  ul{padding-left:20px;margin:8px 0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:#fff;color:var(--ink);
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",sans-serif;
+    font-size:17px;line-height:1.75;letter-spacing:-.01em;
+    word-break:keep-all;overflow-wrap:break-word;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:56px 24px 80px}
+
+  /* 머리말 */
+  header{border-bottom:2px solid var(--ink);padding-bottom:28px;margin-bottom:8px}
+  .eyebrow{font-size:14px;font-weight:700;letter-spacing:.08em;color:var(--accent);margin:0 0 10px}
+  h1{font-size:42px;line-height:1.2;font-weight:800;letter-spacing:-.03em;margin:0 0 14px}
+  .sub{font-size:18px;line-height:1.7;color:var(--ink-2);margin:0;max-width:42em}
+
+  /* 섹션 */
+  section{margin-top:52px}
+  h2{display:flex;align-items:center;gap:12px;font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.35;margin:0 0 20px}
+  h2 .num{
+    flex:none;display:inline-flex;align-items:center;justify-content:center;
+    width:34px;height:34px;border-radius:10px;background:var(--ink);color:#fff;
+    font-size:17px;font-weight:800;letter-spacing:0;
+  }
+  h3{font-size:19px;font-weight:700;letter-spacing:-.015em;line-height:1.45;margin:36px 0 12px}
+  h3:first-of-type{margin-top:0}
+  p{margin:0 0 14px}
+  p:last-child{margin-bottom:0}
+  strong,b{font-weight:700}
+
+  /* 결론 */
+  .conclusion{background:var(--surface-2);border:1px solid var(--line-strong);border-radius:20px;padding:32px}
+  .conclusion .big{font-size:30px;line-height:1.35;font-weight:800;letter-spacing:-.025em;margin-bottom:14px}
+  .conclusion>p{color:var(--ink-2)}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:24px 0}
+  @media(max-width:680px){
+    .cards{grid-template-columns:1fr}
+    .wrap{padding:40px 18px 64px}
+    h1{font-size:34px}
+    .conclusion{padding:24px 20px}
+    .conclusion .big{font-size:25px}
+    body{font-size:16.5px}
+  }
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px}
+  .card h3{margin:0 0 12px;font-size:20px}
+  .card p{color:var(--ink-2);font-size:16.5px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:700;line-height:1.5}
+  .badge.watch{background:#fff1de;color:#8a4500}
+  .badge.hold{background:#eceff3;color:#3d4654}
+  .badge.moat{background:#e3edfd;color:#124a9e}
+  .condition{
+    background:#fff;border:1px dashed var(--line-strong);border-radius:12px;
+    padding:16px 20px;color:var(--ink-2);font-size:16px;
+  }
+  .condition b{color:var(--ink)}
+
+  /* 표 */
+  .scroll{overflow-x:auto;border:1px solid var(--line);border-radius:16px;margin:0 0 16px}
+  table{width:100%;border-collapse:collapse;font-size:16.5px;font-variant-numeric:tabular-nums}
+  caption{caption-side:top;text-align:left;padding:16px 20px 4px;font-weight:700;font-size:16.5px}
+  th,td{padding:14px 18px;text-align:right;white-space:nowrap;vertical-align:middle}
+  th:first-child,td:first-child{text-align:left;white-space:normal;min-width:11em}
+  thead th{background:var(--surface);color:var(--ink-2);font-size:15px;font-weight:700;border-bottom:2px solid var(--line-strong)}
+  tbody td{border-bottom:1px solid var(--line)}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:nth-child(even) td{background:#fbfcfd}
+  tbody td:first-child{font-weight:600;color:var(--ink)}
+  td[colspan]{text-align:center;color:var(--ink-2)}
+  .up{color:var(--up);font-weight:800}
+  .down{color:var(--down);font-weight:800}
+  .warn{color:var(--warn);font-weight:800}
+  .note{color:var(--muted);font-size:15px;line-height:1.7;margin:0 0 8px}
+
+  /* 신호등 표 */
   .lights td{text-align:center}
   .lights td:first-child{text-align:left}
-  .pass{color:#067647;font-weight:800}
-  .fail{color:#d92d20;font-weight:800}
-  .caution{color:#b25e09;font-weight:800}
-  footer{margin-top:48px;border-top:1px solid #e5e8eb;padding-top:16px;color:#8b95a1;font-size:13px}
-  .scroll{overflow-x:auto}
+  .lights td span{display:inline-block;padding:5px 14px;border-radius:999px;font-size:15px;font-weight:800;line-height:1.5}
+  .lights .pass{background:#e6f4ec;color:var(--pass)}
+  .lights .fail{background:#fdecec;color:var(--up)}
+  .lights .caution{background:#fff1de;color:var(--warn)}
+
+  /* 목록 */
+  ul{margin:0;padding:0;list-style:none}
+  li{position:relative;padding:14px 0 14px 26px;border-bottom:1px solid var(--line);color:var(--ink-2)}
+  li:last-child{border-bottom:none}
+  li::before{content:"";position:absolute;left:4px;top:26px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  li b{color:var(--ink)}
+
+  footer{margin-top:64px;border-top:1px solid var(--line);padding-top:24px;color:var(--muted);font-size:14.5px;line-height:1.75}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>기업 발굴 노트</h1>
-  <p class="sub">홈디포(HD) · 로우스(LOW) — 워런 버핏 투자 철학 기반, 장기 포트폴리오 관점. 단타 신호가 아니라 오래 모아갈 기업인지 공시 근거로 확인하는 노트입니다.</p>
 
-  <h2>1 · 결론 먼저</h2>
-  <div class="conclusion">
-    <div class="big">후보 0개 — 홈디포 관찰, 로우스 보류</div>
-    <p>2024년 관측(2023-04-28 → 2024-04-30 동결 판정)과 2026년 최신 판단(FY2026 3분기 실적·가이던스, 2026-12-14 종가) 모두 같은 결론입니다. 비교매출은 플러스로 돌아섰지만 거래건수 회복과 마진 개선이 아직 확인되지 않았고, 가격은 회복 기대를 상당 부분 반영하고 있습니다.</p>
-    <div class="cards">
-      <div class="card">
-        <h3>홈디포 HD <span class="badge watch">관찰</span> <span class="badge moat">해자 유지~축소</span></h3>
-        <p>비교매출 +2.2%로 플러스 전환, 거래건수 감소도 −0.5%까지 축소. 다만 티켓 +3.0%가 메우는 구조는 여전하고, 가이던스 영업이익률 약 12.4%는 2024년 관측 14.21%보다 낮습니다. 종가 $339.63, 조정 EPS 가이던스 약 $14.98 기준 약 22.7배로 안전마진이 얇습니다.</p>
+  <header>
+    <p class="eyebrow">투자 철학 기반 기업 발굴</p>
+    <h1>기업 발굴 노트</h1>
+    <p class="sub">홈디포(HD) · 로우스(LOW) — 워런 버핏 투자 철학 기반, 장기 포트폴리오 관점. 단타 신호가 아니라 오래 모아갈 기업인지 공시 근거로 확인하는 노트입니다.</p>
+  </header>
+
+  <section>
+    <h2><span class="num">1</span>결론 먼저</h2>
+    <div class="conclusion">
+      <div class="big">후보 0개 — 홈디포 관찰, 로우스 보류</div>
+      <p>2024년 관측(2023-04-28 → 2024-04-30 동결 판정)과 2026년 최신 판단(FY2026 3분기 실적·가이던스, 2026-12-14 종가) 모두 같은 결론입니다. 비교매출은 플러스로 돌아섰지만 거래건수 회복과 마진 개선이 아직 확인되지 않았고, 가격은 회복 기대를 상당 부분 반영하고 있습니다.</p>
+      <div class="cards">
+        <div class="card">
+          <h3>홈디포 HD</h3>
+          <div class="badges"><span class="badge watch">관찰</span><span class="badge moat">해자 유지~축소</span></div>
+          <p>비교매출 +2.2%로 플러스 전환, 거래건수 감소도 −0.5%까지 축소. 다만 티켓 +3.0%가 메우는 구조는 여전하고, 가이던스 영업이익률 약 12.4%는 2024년 관측 14.21%보다 낮습니다. 종가 $339.63, 조정 EPS 가이던스 약 $14.98 기준 약 22.7배로 안전마진이 얇습니다.</p>
+        </div>
+        <div class="card">
+          <h3>로우스 LOW</h3>
+          <div class="badges"><span class="badge hold">보류</span><span class="badge moat">해자 축소</span></div>
+          <p>비교매출 +1.8%로 6분기 연속 플러스지만 거래건수 −1.7%, 마진 가이던스는 11.2% → 11.1%로 하향 조정됐고, 3분기 이익에는 관세 환급 일회성(약 $0.34/주, 보도 기준)이 섞여 있습니다. 종가 $225.07, 조정 EPS 가이던스 약 $12.25 기준 약 18.4배입니다.</p>
+        </div>
       </div>
-      <div class="card">
-        <h3>로우스 LOW <span class="badge hold">보류</span> <span class="badge moat">해자 축소</span></h3>
-        <p>비교매출 +1.8%로 6분기 연속 플러스지만 거래건수 −1.7%, 마진 가이던스는 11.2% → 11.1%로 하향 조정됐고, 3분기 이익에는 관세 환급 일회성(약 $0.34/주, 보도 기준)이 섞여 있습니다. 종가 $225.07, 조정 EPS 가이던스 약 $12.25 기준 약 18.4배입니다.</p>
-      </div>
+      <p class="condition"><b>후보 재검토 조건</b> — 거래건수 플러스 전환 + 마진 하락 중단이 공시로 확인될 때.</p>
     </div>
-    <p class="note">후보 재검토 조건: 거래건수 플러스 전환 + 마진 하락 중단이 공시로 확인될 때.</p>
-  </div>
+  </section>
 
-  <h2>2 · 핵심 지표 한눈에 보기</h2>
-  <h3>2024년 관측 A(2023-04-28) → B(2024-04-30), 확정 수치</h3>
-  <div class="scroll"><table>
-    <tr><th>지표</th><th>HD A</th><th>HD B</th><th>HD 변화</th><th>LOW A</th><th>LOW B</th><th>LOW 변화</th></tr>
-    <tr><td>영업이익률</td><td>15.27%</td><td>14.21%</td><td class="down">−1.06%p</td><td>10.47%</td><td>13.38%</td><td class="warn">+2.91%p (왜곡)</td></tr>
-    <tr><td>총 FCF</td><td>$11,496M</td><td>$17,946M</td><td class="up">+56.1%</td><td>$6,760M</td><td>$6,176M</td><td class="down">−8.6%</td></tr>
-    <tr><td>주당 FCF</td><td>$11.22</td><td>$17.91</td><td class="up">+59.6%</td><td>$10.71</td><td>$10.58</td><td class="down">−1.2%</td></tr>
-    <tr><td>비교매출 (B 시점)</td><td colspan="3">−3.2% (거래건수 −2.9%, 티켓 −0.3%)</td><td colspan="3">−4.7% (거래건수 −4.6%)</td></tr>
-    <tr><td>종가 (B) · 배수</td><td colspan="3">$334.22 · EPS 22.1배 / 주당 FCF 18.7배</td><td colspan="3">$227.99 · EPS 17.3배 / 주당 FCF 21.6배</td></tr>
-    <tr><td>ROIC (B)</td><td colspan="3">33.40%</td><td colspan="3">N/A (자기자본 음수)</td></tr>
-    <tr><td>GP/A (B)</td><td colspan="3">66.59%</td><td colspan="3">69.01%</td></tr>
-    <tr><td>오너 어닝스 구간 (B)</td><td colspan="3">$17.925B ~ $17.946B</td><td colspan="3">$6.176B ~ $6.217B</td></tr>
-  </table></div>
-  <p class="note">LOW 영업이익률 상승은 캐나다 사업 매각과 FY2022 53주 영향으로 왜곡된 수치입니다. HD FCF 급증의 상당 부분은 재고 축소($24,886M → $20,976M)에 따른 회복입니다. 양사 comparable sales 정의는 동일하지 않아(편입 시점·이전·폐점 처리 차이) 방향 비교까지만 유효합니다. 매출·영업이익 절대액의 A→B 확정 수치는 스냅샷에 없어 표시하지 않았습니다.</p>
+  <section>
+    <h2><span class="num">2</span>핵심 지표 한눈에 보기</h2>
 
-  <h3>2026년 최신 (FY2026 3분기, 2026-11-17~18 발표)</h3>
-  <div class="scroll"><table>
-    <tr><th>지표</th><th>홈디포 HD</th><th>로우스 LOW</th></tr>
-    <tr><td>매출 (전년 대비)</td><td>$43.4B (+4.9%)</td><td>$22.8B (+9.3%)</td></tr>
-    <tr><td>비교매출</td><td>+2.2%</td><td>+1.8%</td></tr>
-    <tr><td>비교 거래건수 / 티켓</td><td>−0.5% / +3.0%</td><td>−1.7% / +3.5%</td></tr>
-    <tr><td>조정 EPS (3분기)</td><td>$3.86</td><td>$3.10</td></tr>
-    <tr><td>연간 가이던스 영업이익률</td><td>약 12.4% (조정 12.8%)</td><td>약 11.1% (조정 11.5%)</td></tr>
-    <tr><td>연간 가이던스 조정 EPS</td><td>약 $14.98</td><td>약 $12.25</td></tr>
-    <tr><td>종가 2026-12-14 · EPS 배수</td><td>$339.63 · 약 22.7배</td><td>$225.07 · 약 18.4배</td></tr>
-  </table></div>
-  <p class="note">가이던스는 경영진 주장이며 확정 실적이 아닙니다. 매출 성장에는 인수 기여(HD GMS, LOW FBM·ADG)가 포함돼 유기적 성장과 분리해서 봐야 합니다. 최신 분기 FCF·주당 FCF·ROIC·GP/A는 원공시 재계산 전이라 미검증입니다.</p>
+    <h3>2024년 관측 A(2023-04-28) → B(2024-04-30) · 확정 수치</h3>
+    <div class="scroll"><table>
+      <thead>
+        <tr><th>지표</th><th>HD A</th><th>HD B</th><th>HD 변화</th><th>LOW A</th><th>LOW B</th><th>LOW 변화</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>영업이익률</td><td>15.27%</td><td>14.21%</td><td class="down">▼ −1.06%p</td><td>10.47%</td><td>13.38%</td><td class="warn">▲ +2.91%p (왜곡)</td></tr>
+        <tr><td>총 FCF</td><td>$11,496M</td><td>$17,946M</td><td class="up">▲ +56.1%</td><td>$6,760M</td><td>$6,176M</td><td class="down">▼ −8.6%</td></tr>
+        <tr><td>주당 FCF</td><td>$11.22</td><td>$17.91</td><td class="up">▲ +59.6%</td><td>$10.71</td><td>$10.58</td><td class="down">▼ −1.2%</td></tr>
+        <tr><td>비교매출 (B 시점)</td><td colspan="3">−3.2% (거래건수 −2.9%, 티켓 −0.3%)</td><td colspan="3">−4.7% (거래건수 −4.6%)</td></tr>
+        <tr><td>종가 (B) · 배수</td><td colspan="3">$334.22 · EPS 22.1배 / 주당 FCF 18.7배</td><td colspan="3">$227.99 · EPS 17.3배 / 주당 FCF 21.6배</td></tr>
+        <tr><td>ROIC (B)</td><td colspan="3">33.40%</td><td colspan="3">N/A (자기자본 음수)</td></tr>
+        <tr><td>GP/A (B)</td><td colspan="3">66.59%</td><td colspan="3">69.01%</td></tr>
+        <tr><td>오너 어닝스 구간 (B)</td><td colspan="3">$17.925B ~ $17.946B</td><td colspan="3">$6.176B ~ $6.217B</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">LOW 영업이익률 상승은 캐나다 사업 매각과 FY2022 53주 영향으로 왜곡된 수치입니다. HD FCF 급증의 상당 부분은 재고 축소($24,886M → $20,976M)에 따른 회복입니다. 양사 comparable sales 정의는 동일하지 않아(편입 시점·이전·폐점 처리 차이) 방향 비교까지만 유효합니다. 매출·영업이익 절대액의 A→B 확정 수치는 스냅샷에 없어 표시하지 않았습니다.</p>
 
-  <h2>3 · 후보 기준 신호등</h2>
-  <div class="scroll"><table class="lights">
-    <tr><th>기준 (팀의 1차 분석 규칙)</th><th>홈디포 HD</th><th>로우스 LOW</th></tr>
-    <tr><td>C1 영업이익률 개선</td><td class="fail">미통과 (15.27% → 14.21%)</td><td class="caution">주의 (왜곡된 상승)</td></tr>
-    <tr><td>C2 주당 FCF 개선</td><td class="pass">통과 ($11.22 → $17.91)</td><td class="fail">미통과 ($10.71 → $10.58)</td></tr>
-    <tr><td>C3 3년 누적 FCF 양수</td><td class="pass">통과</td><td class="pass">통과</td></tr>
-  </table></div>
-  <p class="note">세 기준 동시 통과가 후보 조건이라, 두 회사 모두 후보가 아닙니다. 2026년 최신 판단에서도 거래건수·마진 방향 때문에 결론은 같습니다.</p>
+    <h3>2026년 최신 (FY2026 3분기, 2026-11-17~18 발표)</h3>
+    <div class="scroll"><table>
+      <thead>
+        <tr><th>지표</th><th>홈디포 HD</th><th>로우스 LOW</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>매출 (전년 대비)</td><td>$43.4B (+4.9%)</td><td>$22.8B (+9.3%)</td></tr>
+        <tr><td>비교매출</td><td>+2.2%</td><td>+1.8%</td></tr>
+        <tr><td>비교 거래건수 / 티켓</td><td>−0.5% / +3.0%</td><td>−1.7% / +3.5%</td></tr>
+        <tr><td>조정 EPS (3분기)</td><td>$3.86</td><td>$3.10</td></tr>
+        <tr><td>연간 가이던스 영업이익률</td><td>약 12.4% (조정 12.8%)</td><td>약 11.1% (조정 11.5%)</td></tr>
+        <tr><td>연간 가이던스 조정 EPS</td><td>약 $14.98</td><td>약 $12.25</td></tr>
+        <tr><td>종가 2026-12-14 · EPS 배수</td><td>$339.63 · 약 22.7배</td><td>$225.07 · 약 18.4배</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">가이던스는 경영진 주장이며 확정 실적이 아닙니다. 매출 성장에는 인수 기여(HD GMS, LOW FBM·ADG)가 포함돼 유기적 성장과 분리해서 봐야 합니다. 최신 분기 FCF·주당 FCF·ROIC·GP/A는 원공시 재계산 전이라 미검증입니다.</p>
+  </section>
 
-  <h2>4 · 버핏 철학으로 본 두 회사</h2>
-  <ul>
-    <li><b>해자</b>: 높은 자본수익률을 경쟁으로부터 지키는 구조가 있는가. HD는 ROIC 33.40% 수준은 높지만 방향은 유지~축소, LOW는 자기자본 음수로 ROIC 산출 불가(N/A) 자체가 보류 사유입니다. GP/A는 HD 66.59%, LOW 69.01%로 보조 지표로만 씁니다.</li>
-    <li><b>가격 결정력</b>: 가격을 올려도 고객이 남는가. 두 회사 모두 티켓 상승이 거래건수 감소를 메우는 구조라, 가격 결정력의 증거로는 아직 약합니다.</li>
-    <li><b>자본 효율</b>: 이익이 자본을 비례해서 늘리지 않고도 자라는가. 마진이 내려가는 구간에서는 후보로 올리지 않습니다.</li>
-    <li><b>오너 어닝스</b>: 보고이익에 비현금 비용을 더하고 유지 CapEx를 뺀 현금. 유지/성장 CapEx는 공시되지 않아 총 CapEx 차감(하한) ~ 감가상각 근사(상한) 구간으로 표시합니다.</li>
-    <li><b>가격과 안전마진</b>: 좋은 회사와 좋은 가격은 다릅니다. 회복 기대가 이미 반영된 가격에서는 장기 보유 후보로도 서두르지 않습니다.</li>
-    <li><b>장기 포트폴리오 관점</b>: 후보는 단기 매매 신호가 아니라 장기 보유·분할 매수 검토 대상입니다. 매도·탈락은 단기 하락이 아니라 해자 축소가 확인될 때 판단합니다.</li>
-  </ul>
+  <section>
+    <h2><span class="num">3</span>후보 기준 신호등</h2>
+    <div class="scroll"><table class="lights">
+      <thead>
+        <tr><th>기준 (팀의 1차 분석 규칙)</th><th>홈디포 HD</th><th>로우스 LOW</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>C1 영업이익률 개선</td><td><span class="fail">미통과 · 15.27% → 14.21%</span></td><td><span class="caution">주의 · 왜곡된 상승</span></td></tr>
+        <tr><td>C2 주당 FCF 개선</td><td><span class="pass">통과 · $11.22 → $17.91</span></td><td><span class="fail">미통과 · $10.71 → $10.58</span></td></tr>
+        <tr><td>C3 3년 누적 FCF 양수</td><td><span class="pass">통과</span></td><td><span class="pass">통과</span></td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">세 기준 동시 통과가 후보 조건이라, 두 회사 모두 후보가 아닙니다. 2026년 최신 판단에서도 거래건수·마진 방향 때문에 결론은 같습니다.</p>
+  </section>
 
-  <h2>5 · 반대 근거와 다음 확인</h2>
-  <ul>
-    <li>HD 반대 근거: FCF 급증은 재고 축소 회복이 커서 지속성을 단정할 수 없습니다. 사후(FY2024) 비교매출 −1.8%, 영업이익률 13.49%, FCF $16,325M로 일부 되돌림이 확인됐습니다.</li>
-    <li>LOW 반대 근거: 마진 개선은 매각·53주 왜곡이 섞였고, EPS 상승은 주식 수 감소 영향이 큽니다. 사후(FY2024) 비교매출 −2.7%, 총 FCF $7,698M로 반등, 영업이익률 12.51%였습니다.</li>
-    <li>다음 분기 확인: 거래건수 방향, 마진 가이던스 유지 여부, 주당 FCF 재계산, 인수 기여를 뺀 유기적 성장.</li>
-  </ul>
+  <section>
+    <h2><span class="num">4</span>버핏 철학으로 본 두 회사</h2>
+    <ul>
+      <li><b>해자</b> — 높은 자본수익률을 경쟁으로부터 지키는 구조가 있는가. HD는 ROIC 33.40% 수준은 높지만 방향은 유지~축소, LOW는 자기자본 음수로 ROIC 산출 불가(N/A) 자체가 보류 사유입니다. GP/A는 HD 66.59%, LOW 69.01%로 보조 지표로만 씁니다.</li>
+      <li><b>가격 결정력</b> — 가격을 올려도 고객이 남는가. 두 회사 모두 티켓 상승이 거래건수 감소를 메우는 구조라, 가격 결정력의 증거로는 아직 약합니다.</li>
+      <li><b>자본 효율</b> — 이익이 자본을 비례해서 늘리지 않고도 자라는가. 마진이 내려가는 구간에서는 후보로 올리지 않습니다.</li>
+      <li><b>오너 어닝스</b> — 보고이익에 비현금 비용을 더하고 유지 CapEx를 뺀 현금. 유지/성장 CapEx는 공시되지 않아 총 CapEx 차감(하한) ~ 감가상각 근사(상한) 구간으로 표시합니다.</li>
+      <li><b>가격과 안전마진</b> — 좋은 회사와 좋은 가격은 다릅니다. 회복 기대가 이미 반영된 가격에서는 장기 보유 후보로도 서두르지 않습니다.</li>
+      <li><b>장기 포트폴리오 관점</b> — 후보는 단기 매매 신호가 아니라 장기 보유·분할 매수 검토 대상입니다. 매도·탈락은 단기 하락이 아니라 해자 축소가 확인될 때 판단합니다.</li>
+    </ul>
+  </section>
 
-  <h2>6 · 검증 상태</h2>
-  <ul>
-    <li>검증 완료: 핵심 수치 양측 재계산 일치(12개 항목 차이 0), GP/A 원공시 대조, 배당·자사주 원공시 대조(현금 기준), comparable sales 정의 대조, 테스트 64개 양측 실행 재현.</li>
-    <li>미검증: 버핏 책 7항목 직접 확인 예정, 자비스 실제 연동, Pro/DIY 매출 분리(공시 한계), 유지/성장 CapEx 분리(공시 한계), 컨센서스, 최신 분기 FCF 재계산.</li>
-  </ul>
+  <section>
+    <h2><span class="num">5</span>반대 근거와 다음 확인</h2>
+    <ul>
+      <li><b>HD 반대 근거</b> — FCF 급증은 재고 축소 회복이 커서 지속성을 단정할 수 없습니다. 사후(FY2024) 비교매출 −1.8%, 영업이익률 13.49%, FCF $16,325M로 일부 되돌림이 확인됐습니다.</li>
+      <li><b>LOW 반대 근거</b> — 마진 개선은 매각·53주 왜곡이 섞였고, EPS 상승은 주식 수 감소 영향이 큽니다. 사후(FY2024) 비교매출 −2.7%, 총 FCF $7,698M로 반등, 영업이익률 12.51%였습니다.</li>
+      <li><b>다음 분기 확인</b> — 거래건수 방향, 마진 가이던스 유지 여부, 주당 FCF 재계산, 인수 기여를 뺀 유기적 성장.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="num">6</span>검증 상태</h2>
+    <ul>
+      <li><b>검증 완료</b> — 핵심 수치 양측 재계산 일치(12개 항목 차이 0), GP/A 원공시 대조, 배당·자사주 원공시 대조(현금 기준), comparable sales 정의 대조, 테스트 64개 양측 실행 재현.</li>
+      <li><b>미검증</b> — 버핏 책 7항목 직접 확인 예정, 자비스 실제 연동, Pro/DIY 매출 분리(공시 한계), 유지/성장 CapEx 분리(공시 한계), 컨센서스, 최신 분기 FCF 재계산.</li>
+    </ul>
+  </section>
 
   <footer>
     출처: SEC EDGAR 10-K 원공시(HD 0000354950-24-000062, LOW 0000060667-24-000033), 회사 실적 발표, GitHub bakbakmouse-pixel/philosophy-stock-screener (main 836c6f87). 2024년 판정은 동결 기록이며 소급 변경하지 않습니다. 이 노트는 투자 권유가 아닙니다.
   </footer>
+
 </div>
 </body>
 </html>
