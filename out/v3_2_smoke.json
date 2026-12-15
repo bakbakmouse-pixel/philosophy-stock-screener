@@ -1,0 +1,784 @@
+{
+ "started_at": "2026-12-15T10:25:16+00:00",
+ "steps": {
+  "sources_HD": {
+   "status_code": 200,
+   "api_status": "ok",
+   "as_of": null,
+   "latest_10k": {
+    "accession": "0001628280-26-019436",
+    "form": "10-K",
+    "filing_date": "2026-03-18",
+    "report_date": "2026-02-01",
+    "primary_document": "hd-20260201.htm",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm",
+    "filing_index_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/0001628280-26-019436-index.htm",
+    "api_status": "ok",
+    "error": null
+   },
+   "latest_10q": {
+    "accession": "0001628280-26-075287",
+    "form": "10-Q",
+    "filing_date": "2026-11-20",
+    "report_date": "2026-11-01",
+    "primary_document": "hd-20261101.htm",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026075287/hd-20261101.htm",
+    "filing_index_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026075287/0001628280-26-075287-index.htm",
+    "api_status": "ok",
+    "error": null
+   },
+   "summary": {
+    "total": 6,
+    "verified": 6,
+    "not_evaluable": 0,
+    "verified_by_form": {
+     "10-K": 3,
+     "10-Q": 3
+    },
+    "sections": [
+     "ITEM_7_MDA",
+     "ITEM_1A_RISK_FACTORS",
+     "ITEM_8_FINANCIAL_STATEMENTS",
+     "ITEM_2_MDA",
+     "ITEM_1A_RISK_FACTORS",
+     "ITEM_1_FINANCIAL_STATEMENTS"
+    ],
+    "forms": [
+     "10-K",
+     "10-Q"
+    ]
+   },
+   "errors": [],
+   "citations": [
+    {
+     "citation_id": "SRC_HD_10-K_0001628280-26-019436_ITEM_7_MDA",
+     "form": "10-K",
+     "accession": "0001628280-26-019436",
+     "filing_date": "2026-03-18",
+     "report_date": "2026-02-01",
+     "section": "ITEM_7_MDA",
+     "section_heading": "Item 7. Management’s Discussion and Analysis of Financial Condition and Results of Operations.",
+     "status": "verified",
+     "excerpt_chars": 349,
+     "char_offset": 183075,
+     "boundary": "sentence",
+     "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm",
+     "offset_matches": true,
+     "excerpt": "The following discussion provides an analysis of the Company’s financial condition and results of operations from management's perspective and should be read in conjunction with the consolidated financial statements and related notes included in this report. The discussion in this Form 10-K generally focuses on fiscal 2025 compared to fiscal 2024.",
+     "reason": null
+    },
+    {
+     "citation_id": "SRC_HD_10-K_0001628280-26-019436_ITEM_1A_RISK_FACTORS",
+     "form": "10-K",
+     "accession": "0001628280-26-019436",
+     "filing_date": "2026-03-18",
+     "report_date": "2026-02-01",
+     "section": "ITEM_1A_RISK_FACTORS",
+     "section_heading": "Item 1A. Risk Factors.",
+     "status": "verified",
+     "excerpt_chars": 358,
+     "char_offset": 90321,
+     "boundary": "sentence",
+     "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm",
+     "offset_matches": true,
+     "excerpt": "Our business, results of operations, cash flows, financial condition and prospects are subject to numerous risks and uncertainties. In connection with any investment decision with respect to our securities, you should carefully consider the following risk factors, as well as the other information contained in this report and our other filings with the SEC.",
+     "reason": null
+    },
+    {
+     "citation_id": "SRC_HD_10-K_0001628280-26-019436_ITEM_8_FINANCIAL_STATEMENTS",
+     "form": "10-K",
+     "accession": "0001628280-26-019436",
+     "filing_date": "2026-03-18",
+     "report_date": "2026-02-01",
+     "section": "ITEM_8_FINANCIAL_STATEMENTS",
+     "section_heading": "Item 8. Financial Statements and Supplementary Data.",
+     "status": "verified",
+     "excerpt_chars": 317,
+     "char_offset": 216534,
+     "boundary": "max_chars",
+     "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm",
+     "offset_matches": true,
+     "excerpt": "Report of Independent Registered Public Accounting Firm\n37\nConsolidated Balance Sheets\n39\nConsolidated Statements of Earnings\n40\nConsolidated Statements of Comprehensive Income\n41\nConsolidated Statements of Stockholders' Equity\n42\nConsolidated Statements of Cash Flows\n43\nNotes to Consolidated Financial Statements\n44",
+     "reason": null
+    },
+    {
+     "citation_id": "SRC_HD_10-Q_0001628280-26-075287_ITEM_2_MDA",
+     "form": "10-Q",
+     "accession": "0001628280-26-075287",
+     "filing_date": "2026-11-20",
+     "report_date": "2026-11-01",
+     "section": "ITEM_2_MDA",
+     "section_heading": "Item 2. Management’s Discussion and Analysis of Financial Condition and Results of Operations.",
+     "status": "verified",
+     "excerpt_chars": 333,
+     "char_offset": 60427,
+     "boundary": "sentence",
+     "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026075287/hd-20261101.htm",
+     "offset_matches": true,
+     "excerpt": "The following discussion provides an analysis of the Company’s financial condition and results of operations from management’s perspective and should be read in conjunction with the consolidated financial statements and related notes included in this report and in the 2025 Form 10-K and with our MD&A included in the 2025 Form 10-K.",
+     "reason": null
+    },
+    {
+     "citation_id": "SRC_HD_10-Q_0001628280-26-075287_ITEM_1A_RISK_FACTORS",
+     "form": "10-Q",
+     "accession": "0001628280-26-075287",
+     "filing_date": "2026-11-20",
+     "report_date": "2026-11-01",
+     "section": "ITEM_1A_RISK_FACTORS",
+     "section_heading": "Item 1A. Risk Factors.",
+     "status": "verified",
+     "excerpt_chars": 337,
+     "char_offset": 89205,
+     "boundary": "sentence",
+     "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026075287/hd-20261101.htm",
+     "offset_matches": true,
+     "excerpt": "In addition to the information set forth in this report, you should carefully consider the factors discussed under Part I, Item 1A. “Risk Factors” and elsewhere in the 2025 Form 10-K. These risks and uncertainties could materially and adversely affect our business, consolidated financial condition, results of operations, or cash flows.",
+     "reason": null
+    },
+    {
+     "citation_id": "SRC_HD_10-Q_0001628280-26-075287_ITEM_1_FINANCIAL_STATEMENTS",
+     "form": "10-Q",
+     "accession": "0001628280-26-075287",
+     "filing_date": "2026-11-20",
+     "report_date": "2026-11-01",
+     "section": "ITEM_1_FINANCIAL_STATEMENTS",
+     "section_heading": "Item 1. Financial Statements.",
+     "status": "verified",
+     "excerpt_chars": 570,
+     "char_offset": 23095,
+     "boundary": "word",
+     "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026075287/hd-20261101.htm",
+     "offset_matches": true,
+     "excerpt": "in millions, except per share data\nNovember 1, 2026\nFebruary 1, 2026\nAssets\nCurrent assets:\nCash and cash equivalents\n$\n1,968\n$\n1,389\nReceivables, net\n6,924\n5,597\nMerchandise inventories\n27,603\n25,817\nOther current assets\n1,760\n1,588\nTotal current assets\n38,255\n34,391\nNet property and equipment\n28,249\n28,021\nOperating lease right-of-use assets\n9,104\n9,204\nGoodwill\n23,129\n22,344\nIntangible assets, net\n10,522\n10,329\nOther assets\n843\n806\nTotal assets\n$\n110,102\n$\n105,095\nLiabilities and Stockholders' Equity\nCurrent liabilities:\nShort-term debt\n$\n5,609\n$\n4,464\nAccounts",
+     "reason": null
+    }
+   ]
+  },
+  "sources_LOW": {
+   "status_code": 200,
+   "api_status": "ok",
+   "as_of": null,
+   "latest_10k": {
+    "accession": "0000060667-26-000029",
+    "form": "10-K",
+    "filing_date": "2026-03-23",
+    "report_date": "2026-01-30",
+    "primary_document": "low-20260130.htm",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/low-20260130.htm",
+    "filing_index_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/0000060667-26-000029-index.htm",
+    "api_status": "ok",
+    "error": null
+   },
+   "latest_10q": {
+    "accession": "0000060667-26-000130",
+    "form": "10-Q",
+    "filing_date": "2026-11-25",
+    "report_date": "2026-10-30",
+    "primary_document": "low-20261030.htm",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000130/low-20261030.htm",
+    "filing_index_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000130/0000060667-26-000130-index.htm",
+    "api_status": "ok",
+    "error": null
+   },
+   "summary": {
+    "total": 6,
+    "verified": 6,
+    "not_evaluable": 0,
+    "verified_by_form": {
+     "10-K": 3,
+     "10-Q": 3
+    },
+    "sections": [
+     "ITEM_7_MDA",
+     "ITEM_1A_RISK_FACTORS",
+     "ITEM_8_FINANCIAL_STATEMENTS",
+     "ITEM_2_MDA",
+     "ITEM_1A_RISK_FACTORS",
+     "ITEM_1_FINANCIAL_STATEMENTS"
+    ],
+    "forms": [
+     "10-K",
+     "10-Q"
+    ]
+   },
+   "errors": [],
+   "citations": [
+    {
+     "citation_id": "SRC_LOW_10-K_0000060667-26-000029_ITEM_7_MDA",
+     "form": "10-K",
+     "accession": "0000060667-26-000029",
+     "filing_date": "2026-03-23",
+     "report_date": "2026-01-30",
+     "section": "ITEM_7_MDA",
+     "section_heading": "Item 7 - Management’s Discussion and Analysis of Financial Condition and Results of Operations",
+     "status": "verified",
+     "excerpt_chars": 441,
+     "char_offset": 135618,
+     "boundary": "sentence",
+     "sec_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/low-20260130.htm",
+     "offset_matches": true,
+     "excerpt": "The following discussion and analysis summarizes the significant factors affecting our consolidated operating results, financial condition, liquidity and capital resources during the two-year period ended January 30, 2026 (our fiscal years 2025 and 2024). Unless otherwise noted, all references herein for the years 2025, 2024, and 2023 represent the fiscal years ended January 30, 2026, January 31, 2025, and February 2, 2024, respectively.",
+     "reason": null
+    },
+    {
+     "citation_id": "SRC_LOW_10-K_0000060667-26-000029_ITEM_1A_RISK_FACTORS",
+     "form": "10-K",
+     "accession": "0000060667-26-000029",
+     "filing_date": "2026-03-23",
+     "report_date": "2026-01-30",
+     "section": "ITEM_1A_RISK_FACTORS",
+     "section_heading": "Item 1A - Risk Factors",
+     "status": "verified",
+     "excerpt_chars": 393,
+     "char_offset": 61607,
+     "boundary": "sentence",
+     "sec_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/low-20260130.htm",
+     "offset_matches": true,
+     "excerpt": "We describe below certain risks that could adversely affect our results of operations, financial condition, business reputation, or business prospects. These risk factors may change from time to time and may be amended, supplemented, or superseded by updates to the risk factors contained in our future periodic reports on Form 10-K, Form 10-Q, and reports on other forms we file with the SEC.",
+     "reason": null
+    },
+    {
+     "citation_id": "SRC_LOW_10-K_0000060667-26-000029_ITEM_8_FINANCIAL_STATEMENTS",
+     "form": "10-K",
+     "accession": "0000060667-26-000029",
+     "filing_date": "2026-03-23",
+     "report_date": "2026-01-30",
+     "section": "ITEM_8_FINANCIAL_STATEMENTS",
+     "section_heading": "Item 8 - Financial Statements and Supplementary Data",
+     "status": "verified",
+     "excerpt_chars": 391,
+     "char_offset": 169086,
+     "boundary": "word",
+     "sec_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/low-20260130.htm",
+     "offset_matches": true,
+     "excerpt": "Management’s Report on Internal Control over Financial Reporting\n34\nReport of Independent Registered Public Accounting Firm (PCAOB ID No. 34 )\n35\nConsolidated Statements of Earnings\n38\nConsolidated Statements of Comprehensive Income\n38\nConsolidated Balance Sheets\n39\nConsolidated Statements of Shareholders’ Deficit\n40\nConsolidated Statements of Cash Flows\n41\nNotes to Consolidated Financial",
+     "reason": null
+    },
+    {
+     "citation_id": "SRC_LOW_10-Q_0000060667-26-000130_ITEM_2_MDA",
+     "form": "10-Q",
+     "accession": "0000060667-26-000130",
+     "filing_date": "2026-11-25",
+     "report_date": "2026-10-30",
+     "section": "ITEM_2_MDA",
+     "section_heading": "Item 2.",
+     "status": "verified",
+     "excerpt_chars": 600,
+     "char_offset": 67166,
+     "boundary": "max_chars",
+     "sec_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000130/low-20261030.htm",
+     "offset_matches": true,
+     "excerpt": "This discussion and analysis summarizes the significant factors affecting our consolidated operating results, liquidity and capital resources during the three and nine months ended October 30, 2026, and October 31, 2025. This discussion and analysis should be read in conjunction with the consolidated financial statements and notes to the consolidated financial statements that are included in our Annual Report on Form 10-K for the fiscal year ended January 30, 2026 (the Annual Report), as well as the consolidated financial statements (unaudited) and notes to the consolidated financial statement",
+     "reason": null
+    },
+    {
+     "citation_id": "SRC_LOW_10-Q_0000060667-26-000130_ITEM_1A_RISK_FACTORS",
+     "form": "10-Q",
+     "accession": "0000060667-26-000130",
+     "filing_date": "2026-11-25",
+     "report_date": "2026-10-30",
+     "section": "ITEM_1A_RISK_FACTORS",
+     "section_heading": "Item 1A. - Risk Factors",
+     "status": "verified",
+     "excerpt_chars": 180,
+     "char_offset": 91538,
+     "boundary": "max_chars",
+     "sec_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000130/low-20261030.htm",
+     "offset_matches": true,
+     "excerpt": "There have been no material changes in the Company’s risk factors from those disclosed in Part I, “Item 1A. Risk Factors” in our Annual Report filed with the SEC on March 23, 2026.",
+     "reason": null
+    },
+    {
+     "citation_id": "SRC_LOW_10-Q_0000060667-26-000130_ITEM_1_FINANCIAL_STATEMENTS",
+     "form": "10-Q",
+     "accession": "0000060667-26-000130",
+     "filing_date": "2026-11-25",
+     "report_date": "2026-10-30",
+     "section": "ITEM_1_FINANCIAL_STATEMENTS",
+     "section_heading": "Item 1. Financial Statements",
+     "status": "verified",
+     "excerpt_chars": 599,
+     "char_offset": 23162,
+     "boundary": "word",
+     "sec_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000130/low-20261030.htm",
+     "offset_matches": true,
+     "excerpt": "Consolidated Statements of Earnings (Unaudited)\nIn Millions, Except Per Share and Percentage Data\nThree Months Ended\nNine Months Ended\nOctober 30, 2026\nOctober 31, 2025\nOctober 30, 2026\nOctober 31, 2025\nCurrent Earnings\nAmount\n% Sales\nAmount\n% Sales\nAmount\n% Sales\nAmount\n% Sales\nNet sales\n$\n22,756\n100.00 %\n$\n20,813\n100.00\n%\n$\n71,790\n100.00\n%\n$\n65,701\n100.00 %\nCost of sales\n15,259\n67.05\n13,697\n65.81\n48,173\n67.10\n43,497\n66.20\nGross margin\n7,497\n32.95\n7,116\n34.19\n23,617\n32.90\n22,204\n33.80\nExpenses:\nSelling, general and administrative\n4,334\n19.04\n4,160\n19.99\n13,213\n18.41\n12,381\n18.85\nDepreciation",
+     "reason": null
+    }
+   ]
+  },
+  "sources_HD_as_of_2024-04-30": {
+   "status_code": 200,
+   "api_status": "ok",
+   "as_of": "2024-04-30",
+   "latest_10k": {
+    "accession": "0000354950-24-000062",
+    "form": "10-K",
+    "filing_date": "2024-03-13",
+    "report_date": "2024-01-28",
+    "primary_document": "hd-20240128.htm",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000062/hd-20240128.htm",
+    "filing_index_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000062/0000354950-24-000062-index.htm",
+    "api_status": "ok",
+    "error": null
+   },
+   "latest_10q": {
+    "accession": "0000354950-23-000240",
+    "form": "10-Q",
+    "filing_date": "2023-11-21",
+    "report_date": "2023-10-29",
+    "primary_document": "hd-20231029.htm",
+    "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495023000240/hd-20231029.htm",
+    "filing_index_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495023000240/0000354950-23-000240-index.htm",
+    "api_status": "ok",
+    "error": null
+   },
+   "summary": {
+    "total": 6,
+    "verified": 6,
+    "not_evaluable": 0,
+    "verified_by_form": {
+     "10-K": 3,
+     "10-Q": 3
+    },
+    "sections": [
+     "ITEM_7_MDA",
+     "ITEM_1A_RISK_FACTORS",
+     "ITEM_8_FINANCIAL_STATEMENTS",
+     "ITEM_2_MDA",
+     "ITEM_1A_RISK_FACTORS",
+     "ITEM_1_FINANCIAL_STATEMENTS"
+    ],
+    "forms": [
+     "10-K",
+     "10-Q"
+    ]
+   },
+   "errors": [],
+   "citations": [
+    {
+     "citation_id": "SRC_HD_10-K_0000354950-24-000062_ITEM_7_MDA",
+     "form": "10-K",
+     "accession": "0000354950-24-000062",
+     "filing_date": "2024-03-13",
+     "report_date": "2024-01-28",
+     "section": "ITEM_7_MDA",
+     "section_heading": "Item 7. Management’s Discussion and Analysis of Financial Condition and Results of Operations.",
+     "status": "verified",
+     "excerpt_chars": 349,
+     "char_offset": 162188,
+     "boundary": "sentence",
+     "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000062/hd-20240128.htm",
+     "offset_matches": true,
+     "excerpt": "The following discussion provides an analysis of the Company’s financial condition and results of operations from management's perspective and should be read in conjunction with the consolidated financial statements and related notes included in this report. The discussion in this Form 10-K generally focuses on fiscal 2023 compared to fiscal 2022.",
+     "reason": null
+    },
+    {
+     "citation_id": "SRC_HD_10-K_0000354950-24-000062_ITEM_1A_RISK_FACTORS",
+     "form": "10-K",
+     "accession": "0000354950-24-000062",
+     "filing_date": "2024-03-13",
+     "report_date": "2024-01-28",
+     "section": "ITEM_1A_RISK_FACTORS",
+     "section_heading": "Item 1A. Risk Factors.",
+     "status": "verified",
+     "excerpt_chars": 336,
+     "char_offset": 76725,
+     "boundary": "sentence",
+     "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000062/hd-20240128.htm",
+     "offset_matches": true,
+     "excerpt": "Our business, results of operations, and financial condition are subject to numerous risks and uncertainties. In connection with any investment decision with respect to our securities, you should carefully consider the following risk factors, as well as the other information contained in this report and our other filings with the SEC.",
+     "reason": null
+    },
+    {
+     "citation_id": "SRC_HD_10-K_0000354950-24-000062_ITEM_8_FINANCIAL_STATEMENTS",
+     "form": "10-K",
+     "accession": "0000354950-24-000062",
+     "filing_date": "2024-03-13",
+     "report_date": "2024-01-28",
+     "section": "ITEM_8_FINANCIAL_STATEMENTS",
+     "section_heading": "Item 8. Financial Statements and Supplementary Data.",
+     "status": "verified",
+     "excerpt_chars": 317,
+     "char_offset": 188724,
+     "boundary": "max_chars",
+     "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000062/hd-20240128.htm",
+     "offset_matches": true,
+     "excerpt": "Report of Independent Registered Public Accounting Firm\n36\nConsolidated Balance Sheets\n38\nConsolidated Statements of Earnings\n39\nConsolidated Statements of Comprehensive Income\n40\nConsolidated Statements of Stockholders' Equity\n41\nConsolidated Statements of Cash Flows\n42\nNotes to Consolidated Financial Statements\n43",
+     "reason": null
+    },
+    {
+     "citation_id": "SRC_HD_10-Q_0000354950-23-000240_ITEM_2_MDA",
+     "form": "10-Q",
+     "accession": "0000354950-23-000240",
+     "filing_date": "2023-11-21",
+     "report_date": "2023-10-29",
+     "section": "ITEM_2_MDA",
+     "section_heading": "Item 2. Management's Discussion and Analysis of Financial Condition and Results of Operations.",
+     "status": "verified",
+     "excerpt_chars": 333,
+     "char_offset": 47137,
+     "boundary": "sentence",
+     "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495023000240/hd-20231029.htm",
+     "offset_matches": true,
+     "excerpt": "The following discussion provides an analysis of the Company’s financial condition and results of operations from management's perspective and should be read in conjunction with the consolidated financial statements and related notes included in this report and in the 2022 Form 10-K and with our MD&A included in the 2022 Form 10-K.",
+     "reason": null
+    },
+    {
+     "citation_id": "SRC_HD_10-Q_0000354950-23-000240_ITEM_1A_RISK_FACTORS",
+     "form": "10-Q",
+     "accession": "0000354950-23-000240",
+     "filing_date": "2023-11-21",
+     "report_date": "2023-10-29",
+     "section": "ITEM_1A_RISK_FACTORS",
+     "section_heading": "Item 1A. Risk Factors.",
+     "status": "verified",
+     "excerpt_chars": 343,
+     "char_offset": 76873,
+     "boundary": "sentence",
+     "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495023000240/hd-20231029.htm",
+     "offset_matches": true,
+     "excerpt": "In addition to the other information set forth in this report, you should carefully consider the factors discussed under Part I, Item 1A, “Risk Factors” and elsewhere in the 2022 Form 10-K. These risks and uncertainties could materially and adversely affect our business, consolidated financial condition, results of operations, or cash flows.",
+     "reason": null
+    },
+    {
+     "citation_id": "SRC_HD_10-Q_0000354950-23-000240_ITEM_1_FINANCIAL_STATEMENTS",
+     "form": "10-Q",
+     "accession": "0000354950-23-000240",
+     "filing_date": "2023-11-21",
+     "report_date": "2023-10-29",
+     "section": "ITEM_1_FINANCIAL_STATEMENTS",
+     "section_heading": "Item 1. Financial Statements.",
+     "status": "verified",
+     "excerpt_chars": 589,
+     "char_offset": 16487,
+     "boundary": "word",
+     "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495023000240/hd-20231029.htm",
+     "offset_matches": true,
+     "excerpt": "in millions, except per share data\nOctober 29, 2023\nJanuary 29, 2023\nAssets\nCurrent assets:\nCash and cash equivalents\n$\n2,058\n$\n2,757\nReceivables, net\n3,932\n3,317\nMerchandise inventories\n22,805\n24,886\nOther current assets\n1,887\n1,511\nTotal current assets\n30,682\n32,471\nNet property and equipment\n25,735\n25,631\nOperating lease right-of-use assets\n7,071\n6,941\nGoodwill\n7,937\n7,444\nOther assets\n4,152\n3,958\nTotal assets\n$\n75,577\n$\n76,445\nLiabilities and Stockholders' Equity\nCurrent liabilities:\nAccounts payable\n$\n11,478\n$\n11,443\nAccrued salaries and related expenses\n2,034\n1,991\nSales taxes",
+     "reason": null
+    }
+   ]
+  },
+  "analyze_HD": {
+   "status_code": 200,
+   "verdict": "WATCH",
+   "sources_summary": {
+    "sources_endpoint": "/api/sources/HD",
+    "as_of": null,
+    "latest_10k": {
+     "accession": "0001628280-26-019436",
+     "form": "10-K",
+     "filing_date": "2026-03-18",
+     "report_date": "2026-02-01",
+     "primary_document": "hd-20260201.htm",
+     "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm",
+     "filing_index_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/0001628280-26-019436-index.htm",
+     "api_status": "cached",
+     "error": null
+    },
+    "latest_10q": {
+     "accession": "0001628280-26-075287",
+     "form": "10-Q",
+     "filing_date": "2026-11-20",
+     "report_date": "2026-11-01",
+     "primary_document": "hd-20261101.htm",
+     "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026075287/hd-20261101.htm",
+     "filing_index_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026075287/0001628280-26-075287-index.htm",
+     "api_status": "cached",
+     "error": null
+    },
+    "citation_count": 6,
+    "verified_count": 6,
+    "not_evaluable_count": 0,
+    "citations_status": "ready",
+    "primary_source": "SEC EDGAR submissions API + 공시 원문 HTML",
+    "submissions_api_status": "cached",
+    "note": "인용 건수는 /api/sources 로 원문 발췌를 만들어 둔 경우에만 채운다(분석 요청마다 원문 HTML 을 받지 않는다). 발췌 원문은 sources_endpoint 에서 조회."
+   }
+  },
+  "analyze_LOW": {
+   "status_code": 200,
+   "verdict": "FAIL",
+   "sources_summary": {
+    "sources_endpoint": "/api/sources/LOW",
+    "as_of": null,
+    "latest_10k": {
+     "accession": "0000060667-26-000029",
+     "form": "10-K",
+     "filing_date": "2026-03-23",
+     "report_date": "2026-01-30",
+     "primary_document": "low-20260130.htm",
+     "sec_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/low-20260130.htm",
+     "filing_index_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/0000060667-26-000029-index.htm",
+     "api_status": "cached",
+     "error": null
+    },
+    "latest_10q": {
+     "accession": "0000060667-26-000130",
+     "form": "10-Q",
+     "filing_date": "2026-11-25",
+     "report_date": "2026-10-30",
+     "primary_document": "low-20261030.htm",
+     "sec_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000130/low-20261030.htm",
+     "filing_index_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000130/0000060667-26-000130-index.htm",
+     "api_status": "cached",
+     "error": null
+    },
+    "citation_count": 6,
+    "verified_count": 6,
+    "not_evaluable_count": 0,
+    "citations_status": "ready",
+    "primary_source": "SEC EDGAR submissions API + 공시 원문 HTML",
+    "submissions_api_status": "cached",
+    "note": "인용 건수는 /api/sources 로 원문 발췌를 만들어 둔 경우에만 채운다(분석 요청마다 원문 HTML 을 받지 않는다). 발췌 원문은 sources_endpoint 에서 조회."
+   }
+  },
+  "watch_journal": {
+   "status_code": 200,
+   "price_threshold": 0.05,
+   "drift_check_mode": "on_trigger",
+   "summary": {
+    "checked": 1,
+    "triggered": 1,
+    "not_triggered": 0,
+    "by_code": {
+     "NEW_FILING": 1,
+     "PRICE_MOVE": 0,
+     "DRIFT_STATUS_CHANGE": 1
+    },
+    "errors": 0
+   },
+   "triggered_tickers": [
+    "HD"
+   ],
+   "reanalyze": {
+    "HD": [
+     "NEW_FILING",
+     "DRIFT_STATUS_CHANGE"
+    ]
+   },
+   "items": [
+    {
+     "ticker": "HD",
+     "baseline_source": "journal",
+     "triggered": true,
+     "trigger_codes": [
+      "NEW_FILING",
+      "DRIFT_STATUS_CHANGE"
+     ],
+     "recommended_action": "REANALYZE",
+     "reasons": [
+      "NEW_FILING: 새 공시 10-Q 2026-11-20 접수 (저장 시점 최신 2024-03-13) — 재분석 필요",
+      "DRIFT_STATUS_CHANGE: drift_check=disproved — 판정 이후 반증 조건이 새로 성립"
+     ],
+     "baseline": {
+      "price": 334.22,
+      "price_as_of": "2024-04-30T13:30:00+00:00",
+      "latest_filed": "2024-03-13",
+      "accession": null,
+      "booked_at": "2026-12-15T10:06:49+00:00",
+      "verdict_label": "WATCH",
+      "total_score": 74.18,
+      "as_of": "2024-01-28"
+     },
+     "current": {
+      "price": 339.63,
+      "price_as_of": "2026-12-14T21:00:03+00:00",
+      "price_is_delayed": true,
+      "latest_filing": {
+       "form": "10-Q",
+       "accession": "0001628280-26-075287",
+       "filing_date": "2026-11-20",
+       "report_date": "2026-11-01"
+      },
+      "drift_status": "disproved",
+      "verdict_label": "WATCH"
+     }
+    }
+   ]
+  },
+  "watch_tickers_force_drift": {
+   "status_code": 200,
+   "price_threshold": 0.05,
+   "drift_check_mode": "forced",
+   "summary": {
+    "checked": 2,
+    "triggered": 1,
+    "not_triggered": 1,
+    "by_code": {
+     "NEW_FILING": 1,
+     "PRICE_MOVE": 0,
+     "DRIFT_STATUS_CHANGE": 1
+    },
+    "errors": 0
+   },
+   "triggered_tickers": [
+    "HD"
+   ],
+   "reanalyze": {
+    "HD": [
+     "NEW_FILING",
+     "DRIFT_STATUS_CHANGE"
+    ]
+   },
+   "items": [
+    {
+     "ticker": "HD",
+     "baseline_source": "journal",
+     "triggered": true,
+     "trigger_codes": [
+      "NEW_FILING",
+      "DRIFT_STATUS_CHANGE"
+     ],
+     "recommended_action": "REANALYZE",
+     "reasons": [
+      "NEW_FILING: 새 공시 10-Q 2026-11-20 접수 (저장 시점 최신 2024-03-13) — 재분석 필요",
+      "DRIFT_STATUS_CHANGE: drift_check=disproved — 판정 이후 반증 조건이 새로 성립"
+     ],
+     "baseline": {
+      "price": 334.22,
+      "price_as_of": "2024-04-30T13:30:00+00:00",
+      "latest_filed": "2024-03-13",
+      "accession": null,
+      "booked_at": "2026-12-15T10:06:49+00:00",
+      "verdict_label": "WATCH",
+      "total_score": 74.18,
+      "as_of": "2024-01-28"
+     },
+     "current": {
+      "price": 339.63,
+      "price_as_of": "2026-12-14T21:00:03+00:00",
+      "price_is_delayed": true,
+      "latest_filing": {
+       "form": "10-Q",
+       "accession": "0001628280-26-075287",
+       "filing_date": "2026-11-20",
+       "report_date": "2026-11-01"
+      },
+      "drift_status": "disproved",
+      "verdict_label": "WATCH"
+     }
+    },
+    {
+     "ticker": "LOW",
+     "baseline_source": "live_analysis",
+     "triggered": false,
+     "trigger_codes": [],
+     "recommended_action": "NONE",
+     "reasons": [
+      "발화 조건 없음 — NEW_FILING=ok; PRICE_MOVE=ok; DRIFT_STATUS_CHANGE=not_applicable"
+     ],
+     "baseline": {
+      "price": 225.07,
+      "price_as_of": "2026-12-14T21:01:51+00:00",
+      "latest_filed": "2026-11-25",
+      "accession": "0000060667-26-000130",
+      "booked_at": null,
+      "verdict_label": null,
+      "total_score": null,
+      "as_of": null
+     },
+     "current": {
+      "price": 225.07,
+      "price_as_of": "2026-12-14T21:01:51+00:00",
+      "price_is_delayed": true,
+      "latest_filing": {
+       "form": "10-Q",
+       "accession": "0000060667-26-000130",
+       "filing_date": "2026-11-25",
+       "report_date": "2026-10-30"
+      },
+      "drift_status": null,
+      "verdict_label": null
+     }
+    }
+   ]
+  },
+  "watch_cli": {
+   "command": "/workspace/investment-screen/scripts/check_watch_triggers.py --json out/v3_2_watch_cli.json --always-zero",
+   "returncode": 0,
+   "stdout_tail": [
+    "HD  REANALYZE  NEW_FILING,DRIFT_STATUS_CHANGE  NEW_FILING: 새 공시 10-Q 2026-11-20 접수 (저장 시점 최신 2024-03-13) — 재분석 필요",
+    "",
+    "확인 1종목 · 발화 1종목 (NEW_FILING=1, PRICE_MOVE=0, DRIFT_STATUS_CHANGE=1) · 임계치 ±5.00% · drift on_trigger",
+    "결과 JSON: /workspace/investment-screen/out/v3_2_watch_cli.json"
+   ],
+   "stderr_tail": [],
+   "json_written": true
+  },
+  "watch_as_of_baseline": {
+   "baselines": [
+    {
+     "entry_id": "jrn_20261215T100649_HD_4cdbd0",
+     "ticker": "HD",
+     "booked_filed_cutoff": "2024-04-30",
+     "stored_latest_filed": "2024-03-13"
+    }
+   ],
+   "summary": {
+    "checked": 1,
+    "triggered": 1,
+    "not_triggered": 0,
+    "by_code": {
+     "NEW_FILING": 1,
+     "PRICE_MOVE": 0,
+     "DRIFT_STATUS_CHANGE": 1
+    },
+    "errors": 0
+   },
+   "triggered_tickers": [
+    "HD"
+   ],
+   "items": [
+    {
+     "ticker": "HD",
+     "trigger_codes": [
+      "NEW_FILING",
+      "DRIFT_STATUS_CHANGE"
+     ],
+     "recommended_action": "REANALYZE",
+     "reasons": [
+      "NEW_FILING: 새 공시 10-Q 2026-11-20 접수 (저장 시점 최신 2024-03-13) — 재분석 필요",
+      "DRIFT_STATUS_CHANGE: drift_check=disproved — 판정 이후 반증 조건이 새로 성립"
+     ],
+     "new_filing": {
+      "code": "NEW_FILING",
+      "triggered": true,
+      "status": "ok",
+      "reason": "새 공시 10-Q 2026-11-20 접수 (저장 시점 최신 2024-03-13) — 재분석 필요",
+      "detail": {
+       "stored": {
+        "filing_date": "2024-03-13",
+        "accession": null
+       },
+       "latest": {
+        "form": "10-Q",
+        "filing_date": "2026-11-20",
+        "accession": "0001628280-26-075287",
+        "report_date": "2026-11-01"
+       }
+      }
+     },
+     "price": {
+      "code": "PRICE_MOVE",
+      "triggered": false,
+      "status": "ok",
+      "reason": "가격 334.22 → 339.63 (+1.62%, 상승) < 임계치 ±5.00%",
+      "detail": {
+       "stored_price": 334.22,
+       "stored_price_as_of": "2024-04-30T13:30:00+00:00",
+       "current_price": 339.63,
+       "current_price_as_of": "2026-12-14T21:00:03+00:00",
+       "change": 0.016187,
+       "threshold": 0.05,
+       "direction": "상승",
+       "price_is_delayed": true
+      }
+     }
+    }
+   ]
+  }
+ },
+ "finished_at": "2026-12-15T10:25:17+00:00"
+}

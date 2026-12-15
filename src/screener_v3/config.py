@@ -19,15 +19,17 @@ from pathlib import Path
 # ---------------------------------------------------------------------------
 # 버전
 # ---------------------------------------------------------------------------
-# 3.1.0 — evidence(수치별 tag·기간·제출일·산식·검증상태), /api/journal, ?as_of= 시간축 추가
-SCHEMA_VERSION = "3.1.0"
+# 3.2.0 — Source 원문 인용(/api/sources, 분석 응답의 sources_summary), /api/watch(조건 발화 워치) 추가
+SCHEMA_VERSION = "3.2.0"
 # 1.1.0 — ① 같은 최신 시점이면 개념 우선순위(영업이익 > 세전이익)가 이기도록 태그 선택 교정
 #          ② 재무상태표 항목(EV·부채상환연수·자기자본)을 최신 10-Q 스냅샷 기준으로 계산
 #  (evidence·as_of 는 계산식을 바꾸지 않으므로 1.1.0 유지 — as_of 는 데이터 입력을 자른다)
 FORMULA_VERSION = "v3-math-1.1.0"
 RULE_VERSION = "v3-rules-1.0.0"
-# 1.2.0 — as_of(공시 제출일 filed <= as_of) 필터와 그 시점 시세·금리 사용
-DATA_VERSION = "v3-data-1.2.0"
+# 1.3.0 — SEC submissions API + 공시 원문 HTML(10-K/10-Q) 인용 캐시, 조건 발화 워치
+DATA_VERSION = "v3-data-1.3.0"
+# 공시 원문 인용 추출기 버전. 추출 규칙(섹션 탐색·발췌 절단)을 바꾸면 올린다(인용 캐시 무효화 키).
+SOURCE_EXTRACT_VERSION = "sources-extract-1.3.0"
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -40,6 +42,10 @@ ANALYZE_CACHE_DIR = CACHE_ROOT / "analyze"
 FACTS_CACHE_DIR = CACHE_ROOT / "companyfacts"
 UNIVERSE_CACHE = CACHE_ROOT / "company_tickers.json"
 LAST_BATCH_FILE = CACHE_ROOT / "last_batch.json"
+
+# v3.2: SEC 공시 원문(submissions API + 10-K/10-Q HTML) 캐시. 재배포하지 않는다(.gitignore).
+SOURCES_CACHE_DIR = CACHE_ROOT / "sources"
+SOURCES_FILINGS_DIR = SOURCES_CACHE_DIR / "filings"
 
 # 투자 Journal(판정 고정 저장). 재배포 대상이 아니므로 .gitignore 에 넣고,
 # 테스트는 ``SCREENER_JOURNAL_PATH`` 환경변수로 임시 경로를 쓴다.
@@ -57,6 +63,8 @@ TTL_TREASURY = 6 * 3600                # 미 재무부 일별 금리 CSV
 TTL_SPLITS = 30 * 24 * 3600            # 주식분할 이벤트(거의 안 바뀜)
 TTL_ANALYZE = 6 * 3600                 # 종목 분석 결과
 TTL_SCREEN = 30 * 60                   # 유니버스 스캔 결과
+TTL_SUBMISSIONS = 6 * 3600             # SEC submissions API(공시 목록) — 워치가 매 주기 본다
+TTL_CITATIONS = 30 * 24 * 3600         # 원문 인용(공시 내용은 바뀌지 않으므로 길게)
 
 # ---------------------------------------------------------------------------
 # SEC EDGAR 접근 정책
@@ -72,6 +80,17 @@ SEC_RETRY_BACKOFF_SEC = 2.0
 
 SEC_TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
 SEC_FACTS_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
+# v3.2: 공시 목록(submissions) 과 접수번호별 원문 문서. 접수번호는 하이픈을 뺀 형태로 경로에 쓴다.
+SEC_SUBMISSIONS_URL = "https://data.sec.gov/submissions/CIK{cik:010d}.json"
+SEC_ARCHIVE_DOC_URL = "https://www.sec.gov/Archives/edgar/data/{cik}/{accession_nodash}/{document}"
+SEC_FILING_INDEX_URL = "https://www.sec.gov/Archives/edgar/data/{cik}/{accession_nodash}/{accession}-index.htm"
+# 원문 인용: 발췌 목표 길이(문장 경계에서 자른다)와 최소 허용 길이(이보다 짧으면 NOT_EVALUABLE)
+SOURCE_EXCERPT_MIN_CHARS = 300
+SOURCE_EXCERPT_MAX_CHARS = 600
+SOURCE_EXCERPT_ACCEPT_CHARS = 150
+SOURCE_MAX_SECTIONS_PER_FILING = 3
+# v3.2 조건 발화 워치 기본 임계치(가격 변동률 ±5%)
+WATCH_PRICE_THRESHOLD = 0.05
 
 # ---------------------------------------------------------------------------
 # 시세 / 금리 원천
@@ -298,6 +317,12 @@ def sec_identity() -> str:
 # 사유 코드 Enum (뮤즈 #107 요구: 자유 텍스트 금지, 고정 코드 + 설명 매핑)
 #   severity: fail = 탈락 사유, warning = 경고, info = 판정 설명
 # ---------------------------------------------------------------------------
+WATCH_TRIGGER_CODES: dict[str, str] = {
+    "NEW_FILING": "저장된 판정 이후 새 10-K/10-Q 가 SEC submissions 에 올라옴",
+    "PRICE_MOVE": "판정 시점 가격 대비 변동률이 임계치를 넘음",
+    "DRIFT_STATUS_CHANGE": "Journal drift_check 상태가 warning/disproved 로 악화",
+}
+
 REASON_CODES: dict[str, dict[str, str]] = {
     # --- 하드 필터 탈락 ---
     "FREQUENT_LOSSES": {"severity": "fail", "label": "최근 다년 적자 비중 20% 초과",

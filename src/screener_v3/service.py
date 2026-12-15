@@ -10,7 +10,7 @@ import datetime as dt
 import json
 from typing import Any, Iterable
 
-from . import cache, config, data, edgar, journal, market, math_engine
+from . import cache, config, data, edgar, journal, market, math_engine, sources, watch
 
 
 class ServiceError(Exception):
@@ -76,7 +76,11 @@ def _validate_as_of(as_of: str | None) -> str | None:
 # ---------------------------------------------------------------------------
 def analyze_ticker(ticker: str, *, refresh: bool = False,
                    as_of: str | None = None) -> dict[str, Any]:
-    """티커 하나의 분석. ``as_of`` 를 주면 그 시점에 공시돼 있던 데이터만 쓴다."""
+    """티커 하나의 분석. ``as_of`` 를 주면 그 시점에 공시돼 있던 데이터만 쓴다.
+
+    반환값은 순수한 분석 본문이다. 화면용 경량 ``sources_summary``(계약 §16-3)는 API 계층이
+    ``attach_sources_summary`` 로 덧붙인다(스캔처럼 종목이 많은 경로는 공시 목록을 건드리지 않는다).
+    """
     symbol = (ticker or "").strip().upper().replace(".", "-")
     if not symbol or len(symbol) > 12 or not all(ch.isalnum() or ch in "-" for ch in symbol):
         raise ServiceError("INVALID_PARAMETER", 400, f"유효하지 않은 티커 형식: {ticker!r}")
@@ -93,9 +97,39 @@ def analyze_ticker(ticker: str, *, refresh: bool = False,
     cache_key = f"analyze_{symbol}" if not as_of else f"analyze_{symbol}__as_of_{as_of}"
     if not refresh:
         cached = cache.analyze_cache.get(cache_key, config.TTL_ANALYZE)
-        if cached is not None and cached.get("formula_version") == config.FORMULA_VERSION:
+        if (cached is not None and cached.get("formula_version") == config.FORMULA_VERSION
+                and cached.get("schema_version") == config.SCHEMA_VERSION):
             return cached
 
+    analysis = _compute_analysis(symbol, refresh=refresh, as_of=as_of)
+    cache.analyze_cache.set(cache_key, analysis)
+    return analysis
+
+
+def attach_sources_summary(analysis: dict[str, Any], *, as_of: str | None = None) -> dict[str, Any]:
+    """분석 응답에 경량 ``sources_summary`` 를 붙인다(실패해도 분석 응답은 그대로).
+
+    최신 10-K/10-Q 접수번호·SEC URL 은 공시 목록(submissions, 6시간 캐시)으로 채우고,
+    인용 건수는 ``/api/sources`` 로 발췌를 이미 만들어 둔 경우에만 채운다(아니면 ``null``).
+    """
+    symbol, cik = analysis.get("ticker"), analysis.get("cik")
+    if not symbol or not cik:
+        return analysis
+    requested = as_of or ((analysis.get("meta") or {}).get("as_of_mode") or {}).get("requested")
+    try:
+        summary = sources.summary_for(symbol, int(cik), as_of=requested)
+    except Exception as exc:  # noqa: BLE001 - 공시 요약 실패가 분석을 막지 않는다
+        summary = {"sources_endpoint": f"/api/sources/{symbol}", "as_of": requested,
+                   "latest_10k": None, "latest_10q": None, "citation_count": None,
+                   "verified_count": None, "not_evaluable_count": None,
+                   "citations_status": "error", "submissions_api_status": "error",
+                   "note": f"공시 요약 생성 실패: {type(exc).__name__}: {exc}"}
+    return {**analysis, "sources_summary": summary}
+
+
+def _compute_analysis(symbol: str, *, refresh: bool,
+                      as_of: str | None) -> dict[str, Any]:
+    """원천 조회 → 판정까지 계산(캐시 저장 전 단계)."""
     company = data.build_company_data(symbol, refresh=refresh, as_of=as_of)
     sec_status = (company.get("status") or {}).get("sec_companyfacts") or {}
     if not (company.get("financials") or {}).get("years"):
@@ -122,8 +156,6 @@ def analyze_ticker(ticker: str, *, refresh: bool = False,
             {"ticker": symbol, "as_of": as_of,
              "annual_years": len((analysis.get("financials") or {}).get("years") or [])},
         )
-
-    cache.analyze_cache.set(cache_key, analysis)
     return analysis
 
 
@@ -318,6 +350,70 @@ def get_journal_entry(entry_id: str, *, refresh: bool = False) -> dict[str, Any]
 
 
 # ---------------------------------------------------------------------------
+# Source 원문 인용 (§16)
+# ---------------------------------------------------------------------------
+def _symbol(ticker: str) -> str:
+    symbol = (ticker or "").strip().upper().replace(".", "-")
+    if not symbol or len(symbol) > 12 or not all(ch.isalnum() or ch in "-" for ch in symbol):
+        raise ServiceError("INVALID_PARAMETER", 400, f"유효하지 않은 티커 형식: {ticker!r}")
+    return symbol
+
+
+def _resolve(symbol: str) -> dict[str, Any]:
+    info, universe_status = edgar.resolve_ticker(symbol)
+    if info is None:
+        raise ServiceError(
+            "TICKER_NOT_FOUND", 404, f"SEC 티커 목록에 없는 티커입니다: {symbol}",
+            {"ticker": symbol, "source": "SEC EDGAR company_tickers.json",
+             "api_status": universe_status.get("api_status")},
+        )
+    return info
+
+
+def sources_for(ticker: str, *, as_of: str | None = None, refresh: bool = False) -> dict[str, Any]:
+    """``GET /api/sources/{ticker}`` — SEC 공시 원문 발췌(§16).
+
+    공시 목록 자체를 받지 못하면 502 ``UPSTREAM_FAILED``, 받았지만 일부 섹션·문서를 못 찾으면
+    200 + ``api_status: "partial"`` + ``status: "NOT_EVALUABLE"`` 인용(가짜 발췌 없음).
+    """
+    symbol = _symbol(ticker)
+    as_of = _validate_as_of(as_of)
+    info = _resolve(symbol)
+    envelope = sources.build_sources(symbol, info["cik"], info.get("title"),
+                                     as_of=as_of, refresh=refresh)
+    submissions_status = envelope["submissions"] or {}
+    if envelope["api_status"] == "error" and not envelope["citations"]:
+        raise ServiceError(
+            "UPSTREAM_FAILED", 502,
+            f"SEC 공시 목록/원문을 확보하지 못했습니다: {symbol}",
+            {"ticker": symbol, "as_of": as_of,
+             "api_status": submissions_status.get("api_status"),
+             "error": submissions_status.get("error"),
+             "null_fields": envelope.get("null_fields")},
+        )
+    return envelope
+
+
+# ---------------------------------------------------------------------------
+# 조건 발화 워치 (§17)
+# ---------------------------------------------------------------------------
+def watch_check(*, tickers: Any = None, price_threshold: Any = None,
+                force_drift: bool = False) -> dict[str, Any]:
+    """``GET /api/watch/check`` — Journal 종목(또는 요청 티커)의 조건 발화 확인(§17)."""
+    requested: list[str] | None = None
+    if tickers is not None:
+        raw = tickers if isinstance(tickers, (list, tuple)) else str(tickers).split(",")
+        requested = [_symbol(str(t)) for t in raw if str(t).strip()]
+    try:
+        return watch.check_watch(tickers=requested, price_threshold=price_threshold,
+                                 force_drift=force_drift)
+    except ValueError as exc:  # 임계치 검증 실패
+        raise ServiceError("INVALID_PARAMETER", 400, str(exc),
+                           {"price_threshold": price_threshold,
+                            "expected": "0 < price_threshold <= 1 (0.05 = ±5%)"}) from None
+
+
+# ---------------------------------------------------------------------------
 # 상태
 # ---------------------------------------------------------------------------
 def health() -> dict[str, Any]:
@@ -351,6 +447,17 @@ def health() -> dict[str, Any]:
         "journal": {"path": journal.display_path(),
                     "entries": len(journal.entries()),
                     "schema_version": journal.JOURNAL_SCHEMA},
+        "sources": {
+            "filings_cached": (len(list(config.SOURCES_FILINGS_DIR.glob("*.citations.json")))
+                               if config.SOURCES_FILINGS_DIR.exists() else 0),
+            "extract_version": config.SOURCE_EXTRACT_VERSION,
+        },
+        "watch": {
+            "endpoint": "/api/watch/check",
+            "price_threshold_default": config.WATCH_PRICE_THRESHOLD,
+            "trigger_codes": list(config.WATCH_TRIGGER_CODES),
+            "journal_targets": len({str(e.get("ticker")).upper() for e in journal.entries()}),
+        },
         "price_cache": list(market._cache.keys()),  # noqa: SLF001 - 상태 확인용
         "data_sources": {
             "financials": "SEC EDGAR XBRL companyfacts (무료 공개 API)",

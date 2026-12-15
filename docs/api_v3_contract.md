@@ -2,15 +2,26 @@
 
 | 항목 | 값 |
 |---|---|
-| 스키마 버전 | `3.1.0` (`schema_version`) |
+| 스키마 버전 | `3.2.0` (`schema_version`) |
 | 수식 버전 | `v3-math-1.1.0` (`formula_version`) |
 | 규칙 버전 | `v3-rules-1.0.0` (`rule_version`) |
-| 데이터 버전 | `v3-data-1.2.0` (`data_version`) — 1.2.0 은 `as_of` 공시 제출일 필터 |
+| 데이터 버전 | `v3-data-1.3.0` (`data_version`) — 1.3.0 은 SEC 공시 원문 인용·조건 발화 워치 |
 | Journal 스키마 | `journal-1.0.0` (`journal_schema`) |
+| 인용 추출기 버전 | `sources-extract-1.3.0` (`extract_version`) — 섹션 탐색·발췌 규칙. 바뀌면 인용 캐시 무효화 |
 | 기준 저장소 | `bakbakmouse-pixel/philosophy-stock-screener` 브랜치 `v3-realtime-engine` |
-| 합의 근거 | 셋톡 #107 (뮤즈 요구 8항목) · #119 검산 지적 3건 · #131 뮤즈 보완 6건 |
+| 합의 근거 | 셋톡 #107 (뮤즈 요구 8항목) · #119 검산 지적 3건 · #131 뮤즈 보완 6건 · Loupist 클린룸 ADR §2 (3·5번) |
 
 이 문서는 화면·분석 로직을 붙이는 쪽이 **숫자의 단위, 결측 표기, 사유 코드, 에러 규격, 어느 시점의 재무제표인지**를 다시 해석하지 않아도 되게 고정한 계약이다. 계약을 바꾸면 위 버전 중 하나를 올린다.
+
+### 0-3. v3.2.0 변경 요약 (`Source` 원문 보존 · 조건 발화 워치)
+
+| # | 추가 | 내용 |
+|---|---|---|
+| 1 | `Source` 원문 인용 | SEC EDGAR `submissions` API + **공시 원문 HTML**(10-K/10-Q)에서 잘라낸 발췌(verbatim, 300~600자)를 `GET /api/sources/{ticker}` 로 제공한다. 각 인용은 `accession`·`form`·`filing_date`·`report_date`·`section`·`excerpt`·`char_offset`·`sec_url`·`status`(`verified`/`NOT_EVALUABLE`)를 갖는다(§16) |
+| 2 | `sources_summary` | `GET /api/analyze/{ticker}` 응답에 최신 10-K/10-Q 접수번호·SEC URL·인용 건수·`sources_endpoint` 링크를 **경량**으로 붙인다(원문 HTML 은 분석 요청에서 받지 않는다, §16-5) |
+| 3 | 조건 발화 워치 | `GET /api/watch/check`·`scripts/check_watch_triggers.py` — Journal 저장 종목(또는 요청 티커)에서 `NEW_FILING`·`PRICE_MOVE`·`DRIFT_STATUS_CHANGE` 가 발화한 종목만 `recommended_action: "REANALYZE"` 로 모은다(§17) |
+
+> 계산식은 바뀌지 않았다(`formula_version` = `v3-math-1.1.0`). `Source` 는 **출력·인용**을 더한 것이고, 워치는 **재분석 트리거 판정**만 한다(점수·판정을 새로 만들지 않는다).
 
 ### 0-2. v3.1.0 변경 요약 (evidence · Journal · as_of)
 
@@ -92,6 +103,8 @@
 | POST | `/api/journal` | 판정 스냅샷·반증 조건 고정 저장 (§14) |
 | GET | `/api/journal` | 저장 목록 + 현재 분석 대조 결과 `drift_check` (§14) |
 | GET | `/api/journal/{entry_id}` | 항목 하나 + 대조 결과 (§14) |
+| GET | `/api/sources/{ticker}?as_of=&refresh=` | SEC 공시 원문(10-K/10-Q) 발췌 인용 (§16) |
+| GET | `/api/watch/check?tickers=&price_threshold=&force_drift=` | 조건 발화 워치 — 재분석 필요 종목만 (§17) |
 | GET | `/docs` | OpenAPI(Swagger) 문서 |
 
 실행: `export PYTHONPATH=src && uvicorn api_v3.app:app --host 0.0.0.0 --port 8000`
@@ -922,3 +935,268 @@ CORS 는 `GET`·`POST` 전체 허용(`allow_origins=["*"]`)이다 — 화면에�
 같은 티커를 `as_of` 없이 계산하면 두 회사 모두 `2026-02-01`·`2026-01-30` 까지의 공시가 들어온다 — 필터가 실제로 미래 공시를 막고 있다는 대조 증거다(`test_real_data_as_of_2024_04_30_excludes_later_filings`).
 
 > `as_of` 모드에서도 **가격은 그 시점 종가**다. 시세를 구하지 못하면 오늘 가격으로 대체하지 않고 `null` 로 두며 `market.price` 가 `null_fields` 에 들어간다(시간축 혼합 금지).
+
+---
+
+## 16. `Source` 원문 인용 보존 — `GET /api/sources/{ticker}` (v3.2.0)
+
+판정의 근거가 **웹 검색 요약이나 2차 기사**가 아니라 **SEC 공시 원문 그 자체**가 되도록, EDGAR `submissions` API 로 10-K/10-Q 목록을 받고 그 공시의 **원문 HTML**(primary document)에서 핵심 섹션을 잘라 인용한다. Loupist 클린룸 ADR §2 의 3번 개념(`Source` 원문 인용 보존)을 이 저장소 구조로 직접 구현한 것이다(코드·스키마 복사 없음).
+
+### 16-1. 원천·정책
+
+| 항목 | 내용 |
+|---|---|
+| 공시 목록 | `https://data.sec.gov/submissions/CIK##########.json` (SEC 공식 API, 6시간 캐시) |
+| 공시 원문 | `https://www.sec.gov/Archives/edgar/data/{cik}/{accession_nodash}/{primaryDocument}` (10-K/10-Q 원문 HTML) |
+| 인용 대상 | 10-K: `Item 7` MD&A · `Item 1A` Risk Factors · `Item 8` 재무제표 (최대 3섹션) / 10-Q: `Item 2` MD&A · `Item 1A` Risk Factors · `Item 1` 재무제표 (최대 3섹션) |
+| 쓰지 않는 것 | 웹 검색 요약·2차 기사·LLM 생성 요약. `excerpt` 는 **원문에서 그대로 잘라낸 부분 문자열**뿐이다 |
+| 접근 정책 | 요청마다 `User-Agent`(SEC 요구, `EDGAR_IDENTITY`) + **초당 8요청 이하** 스로틀(`edgar.http_get_bytes` 단일 창구) |
+| 캐시 | `data/v3/cache/sources/` (submissions 6시간 · 공시 HTML/정제 텍스트·인용 영구, 재배포 제외) |
+| `as_of` | `?as_of=YYYY-MM-DD` 면 `filingDate <= as_of` 인 공시만 후보. 그 이후 제출 공시는 **아예 열지 않는다** |
+
+### 16-2. 텍스트 정제와 섹션 탐색
+
+1. HTML 을 블록(`</p>`·`</div>`·`</td>`…) 단위로 나누고, 블록 안의 줄바꿈도 별도 줄로 쪼갠 뒤 태그·스크립트·엔티티를 제거한다. 유니코드 공백은 보통 공백으로, 연속 공백은 1개로 줄인다(단어·숫자·문장은 바꾸지 않는다).
+2. 정제된 줄들을 `\n` 으로 이은 문자열이 **문서 텍스트**이고, `char_offset` 은 이 문자열 안의 위치다.
+3. 항목 제목 후보 = `Item 7.`/`Item 7 -` 처럼 **줄이 항목 번호로 시작하고 제목 키워드가 맞는 줄**(`Item`/`Note` + 번호 + `.`·`:`·`-`). 목차 행(제목+페이지 번호만 있는 줄)과 본문 중 상호참조("… see Part II, Item 7.")를 걸러내기 위해, **뒤에 본문이 150자 이상 이어지는 후보 중 가장 긴 본문이 뒤따르는 것**을 그 섹션의 본문 제목으로 쓴다.
+4. 발췌는 제목 문장 뒤 본문 첫 부분에서 시작해 **문장 경계**에서 자른다(없으면 단어 경계). 상한은 600자이면서 **다음 항목 제목 전까지**로 제한한다 — 다른 섹션 문장을 끌어오지 않는다.
+
+| 길이 규칙 | 값 |
+|---|---|
+| 목표 발췌 길이 | 300 ~ 600자 (`SOURCE_EXCERPT_MIN_CHARS` / `SOURCE_EXCERPT_MAX_CHARS`) |
+| 섹션 본문이 그보다 짧을 때 | 확보 가능한 만큼만 인용하고 `short_section: true` + `excerpt_chars` 로 밝힌다(최소 150자) |
+| 150자도 안 되면 | 인용하지 않는다 → `status: "NOT_EVALUABLE"`, `reason: "section_body_too_short"` |
+
+### 16-3. 응답 구조 (실제 `out/v3_2_sources_HD.json`)
+
+```jsonc
+{
+  "schema_version": "3.2.0", "extract_version": "sources-extract-1.3.0",
+  "ticker": "HD", "company_name": "HOME DEPOT, INC.", "cik": 354950,
+  "as_of": null, "generated_at": "2026-12-15T10:24:12+00:00",
+  "sources_endpoint": "/api/sources/HD",
+  "policy": {
+    "primary_source": "SEC EDGAR submissions API (data.sec.gov) + 공시 원문 HTML(primary document)",
+    "not_used": "웹 검색 요약·2차 기사·생성 요약 — 인용은 원문에서 그대로 잘라낸 문자열만 쓴다",
+    "excerpt_chars": {"min": 300, "target_max": 600, "accept_min": 150},
+    "status_enum": ["verified", "NOT_EVALUABLE"],
+    "no_fabrication": "공시·섹션을 확보하지 못하면 excerpt=null, status=NOT_EVALUABLE (요약·추정 금지)",
+    "char_offset_basis": "정제된 문서 텍스트(줄바꿈으로 이은 문단 블록) 안의 위치",
+    "text_normalization": "HTML 태그·스크립트 제거, HTML 엔티티 해제, …",
+    "sec_policy": {"user_agent_required": true, "max_requests_per_second": 8}
+  },
+  "filings": {
+    "latest_10k": {"accession": "0001628280-26-019436", "form": "10-K",
+                   "filing_date": "2026-03-18", "report_date": "2026-02-01",
+                   "primary_document": "hd-20260201.htm",
+                   "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm",
+                   "filing_index_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/0001628280-26-019436-index.htm",
+                   "api_status": "ok", "error": null},
+    "latest_10q": {"accession": "0001628280-26-075287", "form": "10-Q", "filing_date": "2026-11-20", "...": "..."},
+    "as_of_filter": {"as_of": null, "basis": "필터 없음(가장 최근 제출 공시)", "major_filing_count": 35}
+  },
+  "citations": [
+    {
+      "citation_id": "SRC_HD_10-K_0001628280-26-019436_ITEM_7_MDA",
+      "ticker": "HD", "form": "10-K", "accession": "0001628280-26-019436",
+      "filing_date": "2026-03-18", "report_date": "2026-02-01",
+      "section": "ITEM_7_MDA", "section_label": "Item 7. 경영진 논의 및 분석(MD&A)",
+      "section_heading": "Item 7. Management’s Discussion and Analysis of Financial Condition and Results of Operations.",
+      "excerpt": "The following discussion provides an analysis of the Company’s financial condition and results of operations from management's perspective and should be read in conjunction with the consolidated financial statements and related notes included in this report. The discussion in this Form 10-K generally focuses on fiscal 2025 compared to fiscal 2024.",
+      "excerpt_chars": 349, "char_offset": 183075, "boundary": "sentence", "short_section": false,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm",
+      "filing_index_url": "...-index.htm",
+      "status": "verified", "reason": null,
+      "detail": {"block_index": 827, "body_run_chars": 31366, "section_chars": 31271,
+                 "truncated": false, "short_section": false},
+      "verification": {"method": "verbatim_slice_check", "checked": true, "offset_matches": true,
+                       "text_sha256": "b796cdad…", "document_sha256": "db5e5736…",
+                       "document_chars": 363345, "text_normalization": "…"},
+      "error": null
+    }
+  ],
+  "summary": {"total": 6, "verified": 6, "not_evaluable": 0,
+              "verified_by_form": {"10-K": 3, "10-Q": 3},
+              "sections": ["ITEM_7_MDA", "ITEM_1A_RISK_FACTORS", "ITEM_8_FINANCIAL_STATEMENTS",
+                           "ITEM_2_MDA", "ITEM_1A_RISK_FACTORS", "ITEM_1_FINANCIAL_STATEMENTS"],
+              "forms": ["10-K", "10-Q"]},
+  "documents": {"latest_10k": {"api_status": "ok"}, "latest_10q": {"api_status": "ok"}},
+  "submissions": {"api_status": "ok", "source_url": "https://data.sec.gov/submissions/CIK0000354950.json",
+                  "fetched_at": "…", "observed_at": "…", "error": null},
+  "api_status": "ok", "null_fields": [], "errors": []
+}
+```
+
+### 16-4. 인용 객체 필드
+
+| 필드 | 의미 |
+|---|---|
+| `citation_id` | `SRC_{ticker}_{form}_{accession}_{section}` — 인용 고유 식별자 |
+| `accession` / `form` / `filing_date` / `report_date` | 그 인용이 실린 공시의 접수번호·서식·제출일·보고 기준일 |
+| `section` / `section_label` | 섹션 코드(`ITEM_7_MDA` …)와 사람이 읽는 이름 |
+| `section_heading` | 원문에서 찾은 제목 줄 **그대로** |
+| `excerpt` | 원문에서 그대로 잘라낸 발췌(요약·번역·의역 없음). 없으면 `null` |
+| `char_offset` / `excerpt_chars` / `boundary` | 정제 텍스트 안의 시작 위치·길이·절단 기준(`sentence`/`word`/`max_chars`) |
+| `short_section` | 섹션 본문 자체가 300자 미만이라 짧게 인용했는지 |
+| `sec_url` / `filing_index_url` | 인용한 원문 문서 URL·공시 목록(index) URL |
+| `status` | `verified` (오프셋 검사 통과) / `NOT_EVALUABLE` (인용 불가) |
+| `reason` | `NOT_EVALUABLE` 사유 코드 (§16-4 아래) |
+| `verification` | `text[char_offset:char_offset+excerpt_chars] == excerpt` 를 실제로 검사한 결과(`offset_matches`), 발췌·문서 SHA-256, 문서 길이, 정제 규칙 문장 |
+| `detail` | 제목 블록 인덱스·뒤속 본문 길이·섹션 길이·`truncated` |
+
+`status`/`reason` enum:
+
+| status | reason | 의미 |
+|---|---|---|
+| `verified` | `null` | 섹션·발췌를 확보했고 오프셋 검사를 통과 |
+| `NOT_EVALUABLE` | `document_unavailable` | 원문 HTML 을 받지 못함(404·네트워크) — **가짜 인용을 만들지 않는다** |
+| `NOT_EVALUABLE` | `section_not_found` | 문서에 그 섹션 제목이 없음 |
+| `NOT_EVALUABLE` | `section_body_too_short` | 섹션은 찾았으나 본문이 150자 미만 |
+| `NOT_EVALUABLE` | `offset_check_failed` | 잘라낸 문자열이 오프셋과 어긋남(내부 오류) |
+
+`api_status`: `ok`(두 서식 모두 최소 1건 `verified`) / `partial`(한 서식이라도 `verified` 0건 또는 원문 실패) / `error`(공시 목록 자체 실패). `error` 이면서 인용이 하나도 없으면 HTTP **502 `UPSTREAM_FAILED`**(§8 규격)다.
+
+### 16-5. `GET /api/analyze/{ticker}` 의 경량 `sources_summary`
+
+분석 응답에는 **원문 HTML 을 받지 않고** 다음만 붙는다(스캔 50종목이 공시 원문을 50번 받지 않도록).
+
+```jsonc
+"sources_summary": {
+  "sources_endpoint": "/api/sources/HD", "as_of": null,
+  "latest_10k": {"accession": "0001628280-26-019436", "form": "10-K", "filing_date": "2026-03-18",
+                 "report_date": "2026-02-01", "primary_document": "hd-20260201.htm",
+                 "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm",
+                 "filing_index_url": "…-index.htm", "api_status": "ok", "error": null},
+  "latest_10q": {"accession": "0001628280-26-075287", "form": "10-Q", "filing_date": "2026-11-20", "...": "..."},
+  "citation_count": 6, "verified_count": 6, "not_evaluable_count": 0,
+  "citations_status": "ready",            // ready | not_generated | no_filing | error
+  "primary_source": "SEC EDGAR submissions API + 공시 원문 HTML",
+  "submissions_api_status": "ok",
+  "note": "인용 건수는 /api/sources 로 원문 발췌를 만들어 둔 경우에만 채운다…"
+}
+```
+
+* `citation_count` 는 `/api/sources/{ticker}` 로 발췌를 **이미 만들어 둔 경우에만** 정수다. 아직 만들지 않았으면 `null` + `citations_status: "not_generated"` — **0 으로 채우지 않는다**(0건과 미생성을 구분한다). 발췌 원문은 `sources_endpoint` 로 받는다.
+* `as_of` 모드에서는 `filingDate <= as_of` 인 공시만 `latest_10k`/`latest_10q` 에 들어간다(`as_of=2024-04-30` → HD 10-K `0000354950-24-000062`, 10-Q `0000354950-23-000240`).
+* `/api/screen` 행에는 `sources_summary` 를 붙이지 않는다(경량 유지).
+
+### 16-6. 캐시·버전
+
+| 대상 | 위치 | 무효화 |
+|---|---|---|
+| submissions JSON | `data/v3/cache/sources/submissions_CIK##########.json` | 6시간(`TTL_SUBMISSIONS`) 또는 `refresh=true` |
+| 공시 원문 HTML | `data/v3/cache/sources/filings/{accession}.htm` | 없음(공시는 불변) |
+| 정제 텍스트 | `…/{accession}.txt` + `.txt.meta.json` | `extract_version` 불일치 시 재추출 |
+| 인용 결과 | `…/{accession}.citations.json` | `extract_version` 불일치 또는 `refresh=true` |
+
+---
+
+## 17. 조건 발화 워치 — `GET /api/watch/check` · `scripts/check_watch_triggers.py` (v3.2.0)
+
+매 주기 전 종목을 다시 분석하지 않는다. **Journal 에 고정 저장한 판정**(또는 요청 티커 목록)에 대해서만 세 조건을 싸게 확인하고, **하나라도 발화한 종목만** `REANALYZE` 로 모은다.
+
+### 17-1. 발화 조건 3종
+
+| 코드 | 조건 | 데이터 | 판정 |
+|---|---|---|---|
+| `NEW_FILING` | 저장된 판정 시점 이후 **새 10-K/10-Q** 가 SEC submissions 에 올라옴 | submissions(6시간 캐시) | `latest.filing_date > stored.latest_filed`, 또는 같은 날 **다른 접수번호**. 저장된 제출일이 없으면 `status: "unknown"`(발화 아님) |
+| `PRICE_MOVE` | 판정 시점 가격 대비 **변동률 절대값**이 임계치 초과 | Yahoo chart(TTL 10분) | `abs((현재가 − 저장가) / 저장가) >= price_threshold` (기본 `0.05` = ±5%). 가격이 없으면 `status: "unknown"` |
+| `DRIFT_STATUS_CHANGE` | Journal `drift_check.status` 가 `warning` 또는 `disproved` 로 **악화** | 최신 분석(§14 대조) | `drift_check.status ∈ {warning, disproved}` → 발화. `intact` → 미발화 |
+
+경량 원칙: `drift_check` 대조는 **새 공시나 가격 변동이 감지된 종목에만** 수행한다(그 둘이 바뀌지 않으면 재무·가격 입력이 그대로라 대조 결과도 같다). 그러면 `DRIFT_STATUS_CHANGE` 는 `status: "skipped"` + 사유로 남는다. `force_drift=true` 면 전 종목에 수행한다. Journal 에 없는 요청 티커는 현재 분석을 기준선으로만 쓰고(`baseline_source: "live_analysis"`) `drift_check` 는 `not_applicable` 이다 — 고정 판정이 없기 때문이다.
+
+### 17-2. 엔드포인트
+
+| 쿼리 | 기본 | 의미 |
+|---|---|---|
+| `tickers` | 없음(Journal 전체) | 쉼표 구분 티커. Journal 에 없으면 현재 분석 기준선 |
+| `price_threshold` | `0.05` | 0 초과 1 이하의 **소수 비율**(`0.05` = ±5%). 범위 밖은 `400 INVALID_PARAMETER` |
+| `force_drift` | `false` | 새 공시·가격 변동이 없어도 전 종목 `drift_check` 대조 |
+
+### 17-3. 응답 구조 (실제 `out/v3_2_watch_journal.json`)
+
+```jsonc
+{
+  "schema_version": "3.2.0", "generated_at": "2026-12-15T10:24:20+00:00",
+  "price_threshold": 0.05, "drift_check_mode": "on_trigger",       // on_trigger | forced
+  "trigger_codes": ["NEW_FILING", "PRICE_MOVE", "DRIFT_STATUS_CHANGE"],
+  "trigger_code_labels": {"NEW_FILING": "저장된 판정 이후 새 10-K/10-Q …", "...": "..."},
+  "recommended_action_enum": ["REANALYZE", "NONE"],
+  "targets": {"requested_tickers": null, "count": 1, "journal_entries": 1,
+              "live_analysis_baselines": 0, "note": "…"},
+  "summary": {"checked": 1, "triggered": 1, "not_triggered": 0,
+              "by_code": {"NEW_FILING": 1, "PRICE_MOVE": 0, "DRIFT_STATUS_CHANGE": 1},
+              "errors": 0},
+  "triggered_tickers": ["HD"],
+  "reanalyze": {"HD": ["NEW_FILING", "DRIFT_STATUS_CHANGE"]},
+  "items": [
+    {
+      "ticker": "HD", "entry_id": "jrn_20261215T100649_HD_4cdbd0", "baseline_source": "journal",
+      "baseline": {"price": 334.22, "price_as_of": "2024-04-30T13:30:00+00:00",
+                   "latest_filed": "2024-03-13", "accession": null,
+                   "booked_at": "2026-12-15T10:06:49+00:00",
+                   "verdict_label": "WATCH", "total_score": 74.18, "as_of": "2024-01-28"},
+      "current": {"price": 339.63, "price_as_of": "2026-12-14T21:00:03+00:00", "price_is_delayed": true,
+                  "latest_filing": {"form": "10-Q", "accession": "0001628280-26-075287",
+                                    "filing_date": "2026-11-20", "report_date": "2026-11-01"},
+                  "drift_status": "disproved", "verdict_label": "WATCH"},
+      "triggered": true,
+      "trigger_codes": ["NEW_FILING", "DRIFT_STATUS_CHANGE"],
+      "reasons": ["NEW_FILING: 새 공시 10-Q 2026-11-20 접수 (저장 시점 최신 2024-03-13) — 재분석 필요",
+                  "DRIFT_STATUS_CHANGE: drift_check=disproved — 판정 이후 반증 조건이 새로 성립"],
+      "recommended_action": "REANALYZE",                            // REANALYZE | NONE
+      "checks": {
+        "NEW_FILING": {"code": "NEW_FILING", "triggered": true, "status": "ok",
+                       "reason": "새 공시 10-Q 2026-11-20 접수 (저장 시점 최신 2024-03-13) — 재분석 필요",
+                       "detail": {"stored": {"filing_date": "2024-03-13", "accession": null},
+                                  "latest": {"form": "10-Q", "filing_date": "2026-11-20",
+                                             "accession": "0001628280-26-075287",
+                                             "report_date": "2026-11-01"}}},
+        "PRICE_MOVE": {"triggered": false, "status": "ok",
+                       "reason": "가격 334.22 → 339.63 (+1.62%, 상승) < 임계치 ±5.00%",
+                       "detail": {"stored_price": 334.22, "current_price": 339.63,
+                                  "change": 0.016187, "threshold": 0.05, "direction": "상승"}},
+        "DRIFT_STATUS_CHANGE": {"triggered": true, "status": "ok",
+                                "reason": "drift_check=disproved — 판정 이후 반증 조건이 새로 성립",
+                                "detail": {"drift_status": "disproved", "newly_triggered": ["…"],
+                                           "deterioration": [], "new_filings": [], "deltas": {}}}
+      },
+      "errors": []
+    }
+  ]
+}
+```
+
+`checks[].status` enum: `ok` · `unknown`(데이터 없음 → **발화 아님**) · `skipped`(경량 원칙으로 생략) · `not_applicable`(고정 판정 없음). 모르는 것은 '조용함'이 아니라 `unknown` 으로 남는다. `errors[]` 는 조회 실패 메시지다(발화와 무관).
+
+### 17-4. CLI `scripts/check_watch_triggers.py`
+
+```bash
+export PYTHONPATH=src
+python scripts/check_watch_triggers.py                       # Journal 저장 종목
+python scripts/check_watch_triggers.py --tickers HD,LOW --price-threshold 0.03 --force-drift
+python scripts/check_watch_triggers.py --json out/v3_2_watch.json
+```
+
+| 옵션 | 의미 |
+|---|---|
+| `--tickers HD,LOW` | 요청 티커(없으면 Journal 전체). Journal 에 없는 티커는 현재 분석 기준선 |
+| `--price-threshold 0.05` | 가격 변동 임계치(소수 비율) |
+| `--force-drift` | 전 종목 `drift_check` 대조 |
+| `--json PATH` | 결과 JSON 저장 |
+| `--always-zero` | 결과와 무관하게 종료 코드 0 |
+
+종료 코드(스케줄러 연결용): **0 = 발화 있음(재분석 필요)** · **3 = 발화 없음** · **2 = 실행 오류**. 화면 표는 `TICKER · ACTION · TRIGGERS · REASON` 이고, 생략·미확인 검사는 아래 줄에 `status` 와 사유를 함께 찍는다.
+
+### 17-5. 실측 스모크 (`scripts/run_v3_2_smoke.py` → `out/v3_2_smoke.json`)
+
+2026-12-15 실행. Journal 의 `as_of=2024-04-30` 고정 HD 항목(저장 최신 공시 `2024-03-13`)을 기준선으로 돌리면:
+
+| 항목 | 결과 |
+|---|---|
+| `NEW_FILING` | **발화** — 10-Q `0001628280-26-075287` 가 `2026-11-20` 접수(저장 시점 최신 `2024-03-13`) |
+| `PRICE_MOVE` | 미발화 — `334.22 → 339.63` (+1.62%, 임계치 ±5.00% 미만) |
+| `DRIFT_STATUS_CHANGE` | **발화** — `drift_check = disproved`(판정 이후 반증 조건 신규 성립) |
+| `recommended_action` | `REANALYZE` |
+
+`GET /api/watch/check?tickers=HD,LOW&force_drift=true` 는 2종목 확인·1종목 발화(HD), `LOW` 는 `NONE` 이었다.

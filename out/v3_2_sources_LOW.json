@@ -1,0 +1,332 @@
+{
+ "schema_version": "3.2.0",
+ "extract_version": "sources-extract-1.3.0",
+ "ticker": "LOW",
+ "company_name": "LOWES COMPANIES INC",
+ "cik": 60667,
+ "as_of": null,
+ "generated_at": "2026-12-15T10:25:16+00:00",
+ "sources_endpoint": "/api/sources/LOW",
+ "policy": {
+  "primary_source": "SEC EDGAR submissions API (data.sec.gov) + 공시 원문 HTML(primary document)",
+  "not_used": "웹 검색 요약·2차 기사·생성 요약 — 인용은 원문에서 그대로 잘라낸 문자열만 쓴다",
+  "excerpt_chars": {
+   "min": 300,
+   "target_max": 600,
+   "accept_min": 150
+  },
+  "status_enum": [
+   "verified",
+   "NOT_EVALUABLE"
+  ],
+  "no_fabrication": "공시·섹션을 확보하지 못하면 excerpt=null, status=NOT_EVALUABLE (요약·추정 금지)",
+  "char_offset_basis": "정제된 문서 텍스트(줄바꿈으로 이은 문단 블록) 안의 위치",
+  "text_normalization": "HTML 태그·스크립트 제거, HTML 엔티티 해제, 유니코드 공백을 보통 공백으로 바꾸고 연속 공백을 1개로 축약(문단은 줄바꿈 1개). 단어·숫자·문장은 바꾸지 않는다",
+  "sec_policy": {
+   "user_agent_required": true,
+   "max_requests_per_second": 8
+  }
+ },
+ "filings": {
+  "latest_10k": {
+   "accession": "0000060667-26-000029",
+   "form": "10-K",
+   "filing_date": "2026-03-23",
+   "report_date": "2026-01-30",
+   "primary_document": "low-20260130.htm",
+   "sec_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/low-20260130.htm",
+   "filing_index_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/0000060667-26-000029-index.htm",
+   "api_status": "ok",
+   "error": null
+  },
+  "latest_10q": {
+   "accession": "0000060667-26-000130",
+   "form": "10-Q",
+   "filing_date": "2026-11-25",
+   "report_date": "2026-10-30",
+   "primary_document": "low-20261030.htm",
+   "sec_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000130/low-20261030.htm",
+   "filing_index_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000130/0000060667-26-000130-index.htm",
+   "api_status": "ok",
+   "error": null
+  },
+  "as_of_filter": {
+   "as_of": null,
+   "basis": "필터 없음(가장 최근 제출 공시)",
+   "major_filing_count": 43
+  }
+ },
+ "documents": {
+  "latest_10k": {
+   "accession": "0000060667-26-000029",
+   "api_status": "ok",
+   "source_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/low-20260130.htm",
+   "fetched_at": "2026-12-15T10:25:16+00:00",
+   "observed_at": "2026-12-15T10:25:16+00:00",
+   "error": null
+  },
+  "latest_10q": {
+   "accession": "0000060667-26-000130",
+   "api_status": "ok",
+   "source_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000130/low-20261030.htm",
+   "fetched_at": "2026-12-15T10:25:16+00:00",
+   "observed_at": "2026-12-15T10:25:16+00:00",
+   "error": null
+  }
+ },
+ "citations": [
+  {
+   "citation_id": "SRC_LOW_10-K_0000060667-26-000029_ITEM_7_MDA",
+   "ticker": "LOW",
+   "form": "10-K",
+   "accession": "0000060667-26-000029",
+   "filing_date": "2026-03-23",
+   "report_date": "2026-01-30",
+   "section": "ITEM_7_MDA",
+   "section_label": "Item 7. 경영진 논의 및 분석(MD&A)",
+   "section_heading": "Item 7 - Management’s Discussion and Analysis of Financial Condition and Results of Operations",
+   "excerpt": "The following discussion and analysis summarizes the significant factors affecting our consolidated operating results, financial condition, liquidity and capital resources during the two-year period ended January 30, 2026 (our fiscal years 2025 and 2024). Unless otherwise noted, all references herein for the years 2025, 2024, and 2023 represent the fiscal years ended January 30, 2026, January 31, 2025, and February 2, 2024, respectively.",
+   "excerpt_chars": 441,
+   "char_offset": 135618,
+   "boundary": "sentence",
+   "short_section": false,
+   "sec_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/low-20260130.htm",
+   "filing_index_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/0000060667-26-000029-index.htm",
+   "status": "verified",
+   "reason": null,
+   "detail": {
+    "block_index": 634,
+    "body_run_chars": 32237,
+    "section_chars": 32142,
+    "truncated": false,
+    "short_section": false
+   },
+   "verification": {
+    "method": "verbatim_slice_check",
+    "checked": true,
+    "offset_matches": true,
+    "text_sha256": "c7ad8498560a4360d6824390a2cab9a38fac035f2b90b41d150755b25afd2082",
+    "document_sha256": "ee20072c1846de36f42878d7f07f5b9e980f58ff3fe748ce1bd03d4a384280d0",
+    "document_chars": 316336,
+    "text_normalization": "HTML 태그·스크립트 제거, HTML 엔티티 해제, 유니코드 공백을 보통 공백으로 바꾸고 연속 공백을 1개로 축약(문단은 줄바꿈 1개). 단어·숫자·문장은 바꾸지 않는다"
+   },
+   "error": null
+  },
+  {
+   "citation_id": "SRC_LOW_10-K_0000060667-26-000029_ITEM_1A_RISK_FACTORS",
+   "ticker": "LOW",
+   "form": "10-K",
+   "accession": "0000060667-26-000029",
+   "filing_date": "2026-03-23",
+   "report_date": "2026-01-30",
+   "section": "ITEM_1A_RISK_FACTORS",
+   "section_label": "Item 1A. 위험 요인(Risk Factors)",
+   "section_heading": "Item 1A - Risk Factors",
+   "excerpt": "We describe below certain risks that could adversely affect our results of operations, financial condition, business reputation, or business prospects. These risk factors may change from time to time and may be amended, supplemented, or superseded by updates to the risk factors contained in our future periodic reports on Form 10-K, Form 10-Q, and reports on other forms we file with the SEC.",
+   "excerpt_chars": 393,
+   "char_offset": 61607,
+   "boundary": "sentence",
+   "short_section": false,
+   "sec_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/low-20260130.htm",
+   "filing_index_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/0000060667-26-000029-index.htm",
+   "status": "verified",
+   "reason": null,
+   "detail": {
+    "block_index": 274,
+    "body_run_chars": 55070,
+    "section_chars": 55047,
+    "truncated": false,
+    "short_section": false
+   },
+   "verification": {
+    "method": "verbatim_slice_check",
+    "checked": true,
+    "offset_matches": true,
+    "text_sha256": "07bec039c7c37f346ed3ee8327a2b40416e9b4f78cd20d2e003de968cf6b5702",
+    "document_sha256": "ee20072c1846de36f42878d7f07f5b9e980f58ff3fe748ce1bd03d4a384280d0",
+    "document_chars": 316336,
+    "text_normalization": "HTML 태그·스크립트 제거, HTML 엔티티 해제, 유니코드 공백을 보통 공백으로 바꾸고 연속 공백을 1개로 축약(문단은 줄바꿈 1개). 단어·숫자·문장은 바꾸지 않는다"
+   },
+   "error": null
+  },
+  {
+   "citation_id": "SRC_LOW_10-K_0000060667-26-000029_ITEM_8_FINANCIAL_STATEMENTS",
+   "ticker": "LOW",
+   "form": "10-K",
+   "accession": "0000060667-26-000029",
+   "filing_date": "2026-03-23",
+   "report_date": "2026-01-30",
+   "section": "ITEM_8_FINANCIAL_STATEMENTS",
+   "section_label": "Item 8. 재무제표 및 보충 정보(10-K)",
+   "section_heading": "Item 8 - Financial Statements and Supplementary Data",
+   "excerpt": "Management’s Report on Internal Control over Financial Reporting\n34\nReport of Independent Registered Public Accounting Firm (PCAOB ID No. 34 )\n35\nConsolidated Statements of Earnings\n38\nConsolidated Statements of Comprehensive Income\n38\nConsolidated Balance Sheets\n39\nConsolidated Statements of Shareholders’ Deficit\n40\nConsolidated Statements of Cash Flows\n41\nNotes to Consolidated Financial",
+   "excerpt_chars": 391,
+   "char_offset": 169086,
+   "boundary": "word",
+   "short_section": false,
+   "sec_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/low-20260130.htm",
+   "filing_index_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000029/0000060667-26-000029-index.htm",
+   "status": "verified",
+   "reason": null,
+   "detail": {
+    "block_index": 1134,
+    "body_run_chars": 486,
+    "section_chars": 406,
+    "truncated": true,
+    "short_section": false
+   },
+   "verification": {
+    "method": "verbatim_slice_check",
+    "checked": true,
+    "offset_matches": true,
+    "text_sha256": "e52bb675e00d22a4cf4df98ddf9c1b4c55462687945ea2052519c369a67f0a14",
+    "document_sha256": "ee20072c1846de36f42878d7f07f5b9e980f58ff3fe748ce1bd03d4a384280d0",
+    "document_chars": 316336,
+    "text_normalization": "HTML 태그·스크립트 제거, HTML 엔티티 해제, 유니코드 공백을 보통 공백으로 바꾸고 연속 공백을 1개로 축약(문단은 줄바꿈 1개). 단어·숫자·문장은 바꾸지 않는다"
+   },
+   "error": null
+  },
+  {
+   "citation_id": "SRC_LOW_10-Q_0000060667-26-000130_ITEM_2_MDA",
+   "ticker": "LOW",
+   "form": "10-Q",
+   "accession": "0000060667-26-000130",
+   "filing_date": "2026-11-25",
+   "report_date": "2026-10-30",
+   "section": "ITEM_2_MDA",
+   "section_label": "Item 2. 경영진 논의 및 분석(10-Q MD&A)",
+   "section_heading": "Item 2.",
+   "excerpt": "This discussion and analysis summarizes the significant factors affecting our consolidated operating results, liquidity and capital resources during the three and nine months ended October 30, 2026, and October 31, 2025. This discussion and analysis should be read in conjunction with the consolidated financial statements and notes to the consolidated financial statements that are included in our Annual Report on Form 10-K for the fiscal year ended January 30, 2026 (the Annual Report), as well as the consolidated financial statements (unaudited) and notes to the consolidated financial statement",
+   "excerpt_chars": 600,
+   "char_offset": 67166,
+   "boundary": "max_chars",
+   "short_section": false,
+   "sec_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000130/low-20261030.htm",
+   "filing_index_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000130/0000060667-26-000130-index.htm",
+   "status": "verified",
+   "reason": null,
+   "detail": {
+    "block_index": 2167,
+    "body_run_chars": 21485,
+    "section_chars": 21391,
+    "truncated": true,
+    "short_section": false
+   },
+   "verification": {
+    "method": "verbatim_slice_check",
+    "checked": true,
+    "offset_matches": true,
+    "text_sha256": "8775cc5995487ec7b1d7835d388fe57373e88db61a5870888435679019f735c4",
+    "document_sha256": "4793af7614fbd8a237253ac11a3107a5ba4246f79e6be5b2ce05bdfcd26cb405",
+    "document_chars": 95983,
+    "text_normalization": "HTML 태그·스크립트 제거, HTML 엔티티 해제, 유니코드 공백을 보통 공백으로 바꾸고 연속 공백을 1개로 축약(문단은 줄바꿈 1개). 단어·숫자·문장은 바꾸지 않는다"
+   },
+   "error": null
+  },
+  {
+   "citation_id": "SRC_LOW_10-Q_0000060667-26-000130_ITEM_1A_RISK_FACTORS",
+   "ticker": "LOW",
+   "form": "10-Q",
+   "accession": "0000060667-26-000130",
+   "filing_date": "2026-11-25",
+   "report_date": "2026-10-30",
+   "section": "ITEM_1A_RISK_FACTORS",
+   "section_label": "Item 1A. 위험 요인(Risk Factors)",
+   "section_heading": "Item 1A. - Risk Factors",
+   "excerpt": "There have been no material changes in the Company’s risk factors from those disclosed in Part I, “Item 1A. Risk Factors” in our Annual Report filed with the SEC on March 23, 2026.",
+   "excerpt_chars": 180,
+   "char_offset": 91538,
+   "boundary": "max_chars",
+   "short_section": true,
+   "sec_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000130/low-20261030.htm",
+   "filing_index_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000130/0000060667-26-000130-index.htm",
+   "status": "verified",
+   "reason": null,
+   "detail": {
+    "block_index": 2618,
+    "body_run_chars": 205,
+    "section_chars": 181,
+    "truncated": true,
+    "short_section": true
+   },
+   "verification": {
+    "method": "verbatim_slice_check",
+    "checked": true,
+    "offset_matches": true,
+    "text_sha256": "10ca71624a266c572729c43489b7f38f5645ba4ca67ce7526836a04f7c1c289f",
+    "document_sha256": "4793af7614fbd8a237253ac11a3107a5ba4246f79e6be5b2ce05bdfcd26cb405",
+    "document_chars": 95983,
+    "text_normalization": "HTML 태그·스크립트 제거, HTML 엔티티 해제, 유니코드 공백을 보통 공백으로 바꾸고 연속 공백을 1개로 축약(문단은 줄바꿈 1개). 단어·숫자·문장은 바꾸지 않는다"
+   },
+   "error": null
+  },
+  {
+   "citation_id": "SRC_LOW_10-Q_0000060667-26-000130_ITEM_1_FINANCIAL_STATEMENTS",
+   "ticker": "LOW",
+   "form": "10-Q",
+   "accession": "0000060667-26-000130",
+   "filing_date": "2026-11-25",
+   "report_date": "2026-10-30",
+   "section": "ITEM_1_FINANCIAL_STATEMENTS",
+   "section_label": "Item 1. 재무제표(10-Q)",
+   "section_heading": "Item 1. Financial Statements",
+   "excerpt": "Consolidated Statements of Earnings (Unaudited)\nIn Millions, Except Per Share and Percentage Data\nThree Months Ended\nNine Months Ended\nOctober 30, 2026\nOctober 31, 2025\nOctober 30, 2026\nOctober 31, 2025\nCurrent Earnings\nAmount\n% Sales\nAmount\n% Sales\nAmount\n% Sales\nAmount\n% Sales\nNet sales\n$\n22,756\n100.00 %\n$\n20,813\n100.00\n%\n$\n71,790\n100.00\n%\n$\n65,701\n100.00 %\nCost of sales\n15,259\n67.05\n13,697\n65.81\n48,173\n67.10\n43,497\n66.20\nGross margin\n7,497\n32.95\n7,116\n34.19\n23,617\n32.90\n22,204\n33.80\nExpenses:\nSelling, general and administrative\n4,334\n19.04\n4,160\n19.99\n13,213\n18.41\n12,381\n18.85\nDepreciation",
+   "excerpt_chars": 599,
+   "char_offset": 23162,
+   "boundary": "word",
+   "short_section": false,
+   "sec_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000130/low-20261030.htm",
+   "filing_index_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066726000130/0000060667-26-000130-index.htm",
+   "status": "verified",
+   "reason": null,
+   "detail": {
+    "block_index": 141,
+    "body_run_chars": 8661,
+    "section_chars": 8609,
+    "truncated": true,
+    "short_section": false
+   },
+   "verification": {
+    "method": "verbatim_slice_check",
+    "checked": true,
+    "offset_matches": true,
+    "text_sha256": "8b43250508ed54ec3d2d31dc01eee2cd23e96d7a31dc6cd001db5902a3f61baa",
+    "document_sha256": "4793af7614fbd8a237253ac11a3107a5ba4246f79e6be5b2ce05bdfcd26cb405",
+    "document_chars": 95983,
+    "text_normalization": "HTML 태그·스크립트 제거, HTML 엔티티 해제, 유니코드 공백을 보통 공백으로 바꾸고 연속 공백을 1개로 축약(문단은 줄바꿈 1개). 단어·숫자·문장은 바꾸지 않는다"
+   },
+   "error": null
+  }
+ ],
+ "summary": {
+  "total": 6,
+  "verified": 6,
+  "not_evaluable": 0,
+  "verified_by_form": {
+   "10-K": 3,
+   "10-Q": 3
+  },
+  "sections": [
+   "ITEM_7_MDA",
+   "ITEM_1A_RISK_FACTORS",
+   "ITEM_8_FINANCIAL_STATEMENTS",
+   "ITEM_2_MDA",
+   "ITEM_1A_RISK_FACTORS",
+   "ITEM_1_FINANCIAL_STATEMENTS"
+  ],
+  "forms": [
+   "10-K",
+   "10-Q"
+  ]
+ },
+ "submissions": {
+  "api_status": "ok",
+  "source_url": "https://data.sec.gov/submissions/CIK0000060667.json",
+  "fetched_at": "2026-12-15T10:25:16+00:00",
+  "observed_at": "2026-12-15T10:25:16+00:00",
+  "error": null
+ },
+ "api_status": "ok",
+ "null_fields": [],
+ "errors": []
+}

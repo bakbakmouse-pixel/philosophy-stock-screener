@@ -16,6 +16,8 @@
 * ``POST /api/journal``                     판정 스냅샷·반증 조건 고정 저장
 * ``GET /api/journal``                      저장 목록 + 현재 분석 대조(drift_check)
 * ``GET /api/journal/{entry_id}``           항목 하나 + 대조 결과
+* ``GET /api/sources/{ticker}``             SEC 공시 원문(10-K/10-Q) 발췌 인용 (``?as_of=`` 지원)
+* ``GET /api/watch/check``                  Journal 종목(또는 요청 티커) 조건 발화 확인(경량)
 
 계약은 ``docs/api_v3_contract.md`` 참고. 모든 비율은 소수(0.15 = 15%), 결측은 ``null``.
 """
@@ -97,7 +99,7 @@ def root() -> dict:
         "schema_version": config.SCHEMA_VERSION,
         "docs": "/docs",
         "endpoints": ["/api/health", "/api/analyze/{ticker}", "/api/screen", "/api/universe",
-                      "/api/journal"],
+                      "/api/journal", "/api/sources/{ticker}", "/api/watch/check"],
     }
 
 
@@ -123,8 +125,9 @@ def api_analyze(
     as_of: str | None = Query(
         None, description="YYYY-MM-DD — 그 시점에 공시돼 있던 데이터(filed <= as_of)와 그날 종가로 재현"),
 ) -> dict:
-    """임의 티커 실시간 조회·계산 결과 (as_of 시점 재현 포함)."""
-    return service.analyze_ticker(ticker, refresh=refresh, as_of=as_of)
+    """임의 티커 실시간 조회·계산 결과 (as_of 시점 재현 + 경량 `sources_summary` 포함)."""
+    analysis = service.analyze_ticker(ticker, refresh=refresh, as_of=as_of)
+    return service.attach_sources_summary(analysis, as_of=as_of)
 
 
 @app.get("/api/screen")
@@ -161,6 +164,31 @@ def api_journal_entry(
 ) -> dict:
     """Journal 항목 하나 + 현재 분석 대조 결과."""
     return service.get_journal_entry(entry_id, refresh=refresh)
+
+
+@app.get("/api/sources/{ticker}")
+def api_sources(
+    ticker: str,
+    as_of: str | None = Query(
+        None, description="YYYY-MM-DD — filingDate <= as_of 인 10-K/10-Q 원문만 인용"),
+    refresh: bool = Query(False, description="true면 공시 목록·원문 인용 캐시를 무시하고 다시 만든다"),
+) -> dict:
+    """SEC EDGAR 공시 원문(10-K/10-Q)에서 잘라낸 발췌 인용 — 웹 요약이 아니다(계약 §16)."""
+    return service.sources_for(ticker, as_of=as_of, refresh=refresh)
+
+
+@app.get("/api/watch/check")
+def api_watch_check(
+    tickers: str | None = Query(
+        None, description="쉼표로 구분한 티커 목록(없으면 Journal 저장 종목 전체)"),
+    price_threshold: float | None = Query(
+        None, gt=0, le=1, description="가격 변동 임계치 비율 (0.05 = ±5%, 기본 0.05)"),
+    force_drift: bool = Query(
+        False, description="true면 새 공시·가격 변동이 없어도 전 종목 drift_check 대조 수행"),
+) -> dict:
+    """조건 발화 워치 — 새 공시/가격 변동/판정 악화가 감지된 종목만 REANALYZE 로 모은다(계약 §17)."""
+    return service.watch_check(tickers=tickers, price_threshold=price_threshold,
+                               force_drift=force_drift)
 
 
 def main() -> None:  # pragma: no cover - 실행 편의

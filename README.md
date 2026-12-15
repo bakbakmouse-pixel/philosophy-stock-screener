@@ -507,6 +507,8 @@ python -m pytest tests -q
 | `POST /api/journal` | 판정 스냅샷·3대 가설·자동 반증 조건 고정 저장 |
 | `GET /api/journal` | 저장 목록 + 현재 분석 대조(`drift_check`: `intact`/`warning`/`disproved`) |
 | `GET /api/journal/{entry_id}` | 항목 하나 + 대조 결과 |
+| `GET /api/sources/{ticker}?as_of=&refresh=` | **SEC 공시 원문(10-K/10-Q) 발췌 인용** — 웹 요약 아님 (§16) |
+| `GET /api/watch/check?tickers=&price_threshold=&force_drift=` | **조건 발화 워치** — 새 공시·가격 변동·판정 악화가 잡힌 종목만 `REANALYZE` (§17) |
 
 ### v3.1.0 추가 (evidence · Journal · as_of)
 
@@ -521,6 +523,28 @@ python -m pytest tests -q
 python scripts/run_v3_1_smoke.py
 ```
 
+### v3.2.0 추가 (`Source` 원문 보존 · 조건 발화 워치)
+
+| 기능 | 내용 | 계약 |
+|---|---|---|
+| `Source` 원문 인용 | SEC `submissions` API + **공시 원문 HTML**(10-K/10-Q)에서 핵심 섹션(`Item 7` MD&A · `Item 1A` 위험요인 · `Item 2` 10-Q MD&A · `Item 8`/`Item 1` 재무제표 · 재무 주석)을 잘라 **verbatim 발췌(300~600자)** 로 남긴다. 각 인용에 `accession`·`form`·`filing_date`·`report_date`·`section`·`excerpt`·`char_offset`·`sec_url`·`status`(`verified`/`NOT_EVALUABLE`) | §16 |
+| `sources_summary` | `/api/analyze` 응답에 최신 10-K/10-Q 접수번호·SEC URL·인용 건수·`sources_endpoint` (원문 HTML 은 분석 요청에서 받지 않는다) | §16-5 |
+| 조건 발화 워치 | Journal 저장 종목(또는 요청 티커)에서 `NEW_FILING`·`PRICE_MOVE`(기본 ±5%)·`DRIFT_STATUS_CHANGE` 만 확인해 재분석 필요 종목만 모은다 | §17 |
+
+```bash
+# 실동작 검증(실제 SEC 원문 + 시세): 원문 발췌 2종목 · 분석 sources_summary · 워치 3종 → out/v3_2_*.json
+python scripts/run_v3_2_smoke.py
+
+# 워치만 (스케줄러용: 종료 코드 0=발화 있음, 3=없음, 2=오류)
+python scripts/check_watch_triggers.py --json out/v3_2_watch.json
+```
+
+**2026-12-15 실측**: `HD`·`LOW` 각 10-K/10-Q 원문에서 6건씩 **전부 `verified`**
+(예: HD 10-K `Item 7` MD&A — accession `0001628280-26-019436`, 349자, `char_offset` 183075,
+`text[183075:183424] == excerpt` 검사 통과). Journal 의 `as_of=2024-04-30` HD 항목을 기준선으로 한 워치는
+`NEW_FILING`(10-Q `0001628280-26-075287`, `2026-11-20` 접수)과 `DRIFT_STATUS_CHANGE`(`disproved`)가 발화해
+`recommended_action = "REANALYZE"`, 가격은 `334.22 → 339.63`(+1.62%)으로 ±5% 미만이었다.
+
 ## 구성
 
 | 파일 | 역할 |
@@ -532,15 +556,20 @@ python scripts/run_v3_1_smoke.py
 | `src/screener_v3/math_engine.py` | 하드 필터 · 해자 점수 · DCF 안전마진 · 종합 판정 (순수 함수) |
 | `src/screener_v3/service.py` | analyze/screen/health/journal + 404·422·502 에러 규격 |
 | `src/screener_v3/journal.py` | 투자 Journal — 판정 스냅샷·반증 조건 고정 저장, `drift_check` 자동 대조 |
-| `src/api_v3/app.py` | FastAPI 앱 (CORS, 오류 envelope, Journal 엔드포인트) |
+| `src/screener_v3/sources.py` | SEC 공시 원문 인용 — submissions 목록·원문 HTML 정제·섹션 탐색·verbatim 발췌·캐시 |
+| `src/screener_v3/watch.py` | 조건 발화 워치 — `NEW_FILING`·`PRICE_MOVE`·`DRIFT_STATUS_CHANGE` 경량 판정 |
+| `src/api_v3/app.py` | FastAPI 앱 (CORS, 오류 envelope, Journal·sources·watch 엔드포인트) |
 | `scripts/run_batch_screen.py` | 배치 스캔 CLI |
 | `scripts/run_v3_1_smoke.py` | v3.1 실동작 검증 (as_of 재현 → Journal 저장 → 목록/대조) |
+| `scripts/run_v3_2_smoke.py` | v3.2 실동작 검증 (원문 발췌 → sources_summary → 워치 3종 → CLI) |
+| `scripts/check_watch_triggers.py` | 워치 CLI (종료 코드 0 발화 / 3 없음 / 2 오류) |
 
 ## 데이터 원칙
 
 * 재무: SEC EDGAR XBRL `companyfacts`(무료). 요청마다 `User-Agent`(연락처)와 **초당 8요청 이하** 스로틀.
 * 시세: Yahoo Finance 공개 chart v8. 10년물: `^TNX` 와 미 재무부 일별 CSV를 **교차 확인**(5bp 넘게 벌어지면 `cross_check.agrees=false`).
 * **가짜 값 금지**: 조회 실패는 `null`, 상태는 `api_status`/`status` enum. 숫자 자리에 `"N/A"` 문자열을 쓰지 않는다.
+* 공시 원문: SEC `submissions` API + Archives 원문 HTML(무료 공개). 인용은 원문에서 그대로 잘라낸 부분 문자열만 쓰고, 못 얻으면 `excerpt=null`·`status="NOT_EVALUABLE"`(요약·추정 금지). 캐시 `data/v3/cache/sources/` 는 재배포하지 않는다.
 * XBRL 품질 보정은 숨기지 않는다 — 태그 교체(`tag_usage`), 주식분할(`shares_diagnostics`, 제출일 기준 보정), 백만 주 단위 보고(`unit_scale_applied`).
 
 ## v3 규칙 요약

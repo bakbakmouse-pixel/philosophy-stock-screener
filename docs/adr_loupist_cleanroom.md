@@ -19,9 +19,9 @@
 | --- | --- | --- |
 | 1 | **`evidence` 숫자 검증 필드** | 기존 v3는 `tag_usage`·`formula`를 분리해 두었으나, 모든 핵심 수치마다 원공시 XBRL 태그·기간·수식·대조 상태(`verified` / `mismatch` / `NOT_EVALUABLE`)를 한 객체로 묶는 `evidence` 블록을 표준화한다. **(v3.1.0 구현 완료 — `src/screener_v3/math_engine.py: build_evidence`)** |
 | 2 | **투자 `Journal` (판정·반증 고정 저장)** | 기존 v3는 실시간 단발 응답(`out/v3_*.json`)만 저장한다. 판정 시점의 입력값·가설·반증 조건을 고정 저장하고, 다음 분기 실적 공시와 자동 대조하는 자체 Journal 모듈을 추가한다. **(v3.1.0 구현 완료 — `src/screener_v3/journal.py`, `data/v3/journal.json`)** |
-| 3 | **`Source` 원문 인용 보존** | 웹 검색 요약이 아니라 SEC EDGAR 10-K/10-Q 원문 구간(MD&A·주석)과 Accession/앵커를 연결해 저장한다. |
+| 3 | **`Source` 원문 인용 보존** | 웹 검색 요약이 아니라 SEC EDGAR 10-K/10-Q 원문 구간(MD&A·위험요인·재무제표·주석)과 Accession/URL·문자 오프셋을 연결해 저장한다. **(v3.2.0 구현 완료 — `src/screener_v3/sources.py`, `GET /api/sources/{ticker}`, 계약 §16)** |
 | 4 | **`as_of` 시간축 재현** | 이미 v1/v2에서 A/B 관측일 동결(`decisions.json`)을 구현했으므로, 이를 v3 실시간 엔진에도 `as_of` 필터(공시 제출일 `filed <= as_of` 필터링)로 확장한다. **(v3.1.0 구현 완료 — 가격·금리·주식분할까지 그 시점으로 고정, 정정공시는 범위 안 최신 `filed` 우선)** |
-| 5 | **조건 발화 시 재분석 스케줄** | 매 주기 무조건 전체 LLM 분석을 돌리지 않고, 새 공시(10-K/10-Q)나 가격 임계치 변화가 감지된 종목만 재계산하는 경량 워치 스크립트로 연결한다. |
+| 5 | **조건 발화 시 재분석 스케줄** | 매 주기 무조건 전체 LLM 분석을 돌리지 않고, 새 공시(10-K/10-Q)·가격 임계치 변화·판정 악화가 감지된 종목만 재계산하는 경량 워치 스크립트로 연결한다. **(v3.2.0 구현 완료 — `src/screener_v3/watch.py`, `GET /api/watch/check`, `scripts/check_watch_triggers.py`, 계약 §17)** |
 
 > **참고**: 다중 에이전트 토론·리스크 매니저 역할 분리는 `loupist` 코드를 옮기지 않고, 피클(수집·정량 수학 엔진)과 뮤즈(UI·해석 로직)의 기존 분담 구조 위에서 자체 설계로 유지한다.
 
@@ -31,3 +31,12 @@
 - 클래스·함수 이름, 응답 키, 판정 규칙(`drift_check` 의 `intact`/`warning`/`disproved`, 자동 반증 조건 10종, `verified`/`mismatch`/`NOT_EVALUABLE`)은 모두 이 저장소의 기존 v3 구조(`math_engine`·`data`·`service`)와 계약 문서를 기준으로 새로 정한 것이다.
 - `evidence` 의 결측 상태는 문자열 `"null"` 이 아니라 **`NOT_EVALUABLE`** 로 통일했다 — 계약 §1-2 의 "숫자·객체는 `null`, 상태는 고정 enum" 원칙을 따른 것이다. `"null"` 은 상태 enum 자리에 들어갈 수 없다.
 - 구현 결과의 검증 근거: `tests/test_v3_evidence.py`(12), `tests/test_v3_journal.py`(19), `tests/test_v3_as_of.py`(14), 및 실데이터 `out/v3_1_*.json`.
+
+## 4. v3.2.0 클린룸 이행 기록 (2026-12-15) — `Source` 원문 인용 · 조건 발화 워치
+
+- 구현자는 이번에도 Loupist 저장소의 소스·프롬프트·공유 팩을 **열람하거나 복사하지 않았고**, §2 의 개념 표(3번 `Source` 원문 인용 보존 · 5번 조건 발화 시 재분석)와 `docs/api_v3_contract.md` 자체 명세, SEC EDGAR 공개 데이터 사양(`submissions` API·Archives 원문 문서)만으로 자체 설계·구현했다.
+- `Source` 의 클래스·함수(`load_submissions`·`extract_document`·`find_section`·`cut_excerpt`·`build_sources`)과 응답 키(`accession`·`section`·`excerpt`·`char_offset`·`sec_url`·`status`)는 이 저장소의 v3 구조(`edgar`·`data`·`service`)와 계약 문서의 표기 원칙(`verified`/`NOT_EVALUABLE`, `null` 규칙)을 기준으로 새로 정했다.
+- 원문 인용은 **2차 요약을 만들지 않는다**는 원칙을 코드로 강제했다: 발췌는 정제 텍스트의 부분 문자열이고, 생성 시점에 `text[offset:offset+len] == excerpt` 를 실제로 검사해 통과한 것만 `verified` 다(§16-4 `verification`). 공시·섹션을 못 얻으면 `excerpt: null` + `NOT_EVALUABLE` 이며 요약·추정으로 채우지 않는다.
+- 워치는 **판정을 새로 만들지 않는다** — `NEW_FILING`·`PRICE_MOVE`·`DRIFT_STATUS_CHANGE` 세 가지 트리거만 계산하고 `recommended_action`(`REANALYZE`/`NONE`)을 돌려준다. 확인하지 못한 검사는 `unknown`(발화 아님)으로 남겨 '모름'과 '조용함'을 구분한다.
+- 스케줄러 연결은 이 저장소의 scheduled action 규약에 맡기고, CLI 종료 코드(0 발화 / 3 없음 / 2 오류)만 고정했다.
+- 구현 결과의 검증 근거: `tests/test_v3_2_sources_watch.py`(28), 전체 `pytest` 220 passed, 실데이터 `out/v3_2_sources_HD.json`·`out/v3_2_sources_LOW.json`(각 6건 `verified`), `out/v3_2_watch_journal.json`·`out/v3_2_smoke.json`.

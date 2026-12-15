@@ -76,10 +76,15 @@ class FetchResult:
 # ---------------------------------------------------------------------------
 # HTTP + 디스크 캐시
 # ---------------------------------------------------------------------------
-def _http_get_json(url: str, timeout: int = 45) -> Any:
+def http_get_bytes(url: str, *, timeout: int = 45, accept: str = "application/json") -> bytes:
+    """SEC 요청 한 건(스로틀·재시도·gzip 해제 포함). 응답 원문 바이트를 그대로 돌려준다.
+
+    SEC 정책(User-Agent 식별·초당 8요청 이하)을 한 곳에서 지키기 위해 JSON 조회와
+    공시 원문 HTML 조회가 모두 이 함수를 쓴다.
+    """
     headers = {
         "User-Agent": config.sec_identity(),
-        "Accept": "application/json",
+        "Accept": accept,
         "Accept-Encoding": "gzip, deflate",
         "Host": url.split("/")[2],
     }
@@ -92,7 +97,7 @@ def _http_get_json(url: str, timeout: int = 45) -> Any:
                 raw = resp.read()
                 if resp.headers.get("Content-Encoding") == "gzip":
                     raw = gzip.decompress(raw)
-                return json.loads(raw.decode("utf-8", "replace"))
+                return raw
         except urllib.error.HTTPError as exc:
             last_err = exc
             if exc.code in (403, 404):
@@ -107,6 +112,10 @@ def _http_get_json(url: str, timeout: int = 45) -> Any:
                 time.sleep(config.SEC_RETRY_BACKOFF_SEC * attempt)
                 continue
     raise SecError(f"{type(last_err).__name__}: {last_err}")
+
+
+def _http_get_json(url: str, timeout: int = 45) -> Any:
+    return json.loads(http_get_bytes(url, timeout=timeout).decode("utf-8", "replace"))
 
 
 def _cache_paths(cache_file) -> tuple[Any, Any]:

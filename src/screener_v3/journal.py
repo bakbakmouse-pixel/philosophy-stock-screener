@@ -187,6 +187,25 @@ def latest_filed(analysis: dict[str, Any]) -> str | None:
     return max(found) if found else None
 
 
+def latest_accession(analysis: dict[str, Any]) -> str | None:
+    """``latest_filed`` 와 같은 공시의 접수번호(ACCESSION). 새 공시 워치의 비교 기준.
+
+    evidence 의 각 지표는 ``raw_inputs.accn``(companyfacts 가 준 접수번호)을 남긴다.
+    가장 늦은 ``filed`` 를 가진 지표의 접수번호를 쓴다(없으면 ``None`` — 추정하지 않는다).
+    """
+    evidence = (analysis.get("evidence") or {}).get("metrics") or {}
+    best: tuple[str, str] | None = None
+    for item in evidence.values():
+        filed = item.get("filed")
+        accession = ((item.get("raw_inputs") or {}).get("accn")
+                     or (item.get("checks") or [{}])[0].get("accn"))
+        if not filed or not accession:
+            continue
+        if best is None or str(filed) > best[0]:
+            best = (str(filed), str(accession))
+    return best[1] if best else None
+
+
 def opm_ttm(analysis: dict[str, Any]) -> float | None:
     revenue, operating = _ttm(analysis, "revenue"), _ttm(analysis, "operating_income")
     if revenue in (None, 0) or operating is None:
@@ -418,6 +437,7 @@ def build_snapshot(analysis: dict[str, Any]) -> dict[str, Any]:
             "ttm_period_end": ttm.get("period_end"),
             "ttm_quarters": ttm.get("ttm_quarters") or [],
             "latest_filed": latest_filed(analysis),
+            "latest_accession": latest_accession(analysis),
             "filed_cutoff": (meta.get("as_of_mode") or {}).get("filed_cutoff"),
             "schema_version": analysis.get("schema_version"),
             "formula_version": analysis.get("formula_version"),
