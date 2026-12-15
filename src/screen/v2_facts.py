@@ -1,24 +1,27 @@
-"""v2 보조 지표용 XBRL 사실 추출 (research/methodology.md §6.3·§6.6).
+"""v2 보조 지표용 XBRL 사실 추출 (research/methodology.md §6.3·§6.6·§6.10).
 
 왜 별도 단계인가
 ----------------
 stage-1/2 번들은 v1 지표에 필요한 태그만 추출했다. v2 보조 지표(GP/A, Owner
 Earnings 구간)는 총이익(GrossProfit 또는 매출−매출원가), 총자산(Assets),
-감가상각비(D&A)가 더 필요하다. 이 모듈은 **v1 번들을 다시 만들지 않고** 그 세
-계열만 원공시 XBRL 인스턴스에서 추가로 떼어 내어 번들에 덧붙인다.
+감가상각비(D&A)가 더 필요하다. v2.0.1 현금 기준 주주환원율은 현금흐름표의
+배당·자사주 태그(PaymentsOfDividendsCommonStock, PaymentsForRepurchaseOfCommonStock)가
+더 필요하다. 이 모듈은 **v1 번들을 다시 만들지 않고** 그 계열만 원공시 XBRL
+인스턴스에서 추가로 떼어 내어 번들에 덧붙인다.
 
 동결 원칙
 ---------
 * 기존 태그·값·순서는 건드리지 않는다(추가만 한다). 그래서 v1 판정과
   decisions.json 지문이 그대로 유지된다(test_v2_philosophy.py ⑤).
-* 번들에 남는 흔적: 각 filing entry의 ``v2_supplement``(추출 시각·API·태그)와
-  ``facts``에 추가된 태그뿐이다.
+* 번들에 남는 흔적: 각 filing entry의 ``v2_supplement``(추출 시각·API·태그·
+  ``additions`` 이력)와 ``facts``에 추가된 태그뿐이다.
 
 네트워크
 --------
 ``python -m screen.cli v2-facts``만 인터넷을 쓴다(SEC EDGAR). 추출 결과는
 ``data/bundle/raw_filings/<accession>.v2.json``에 캐시되므로, 그 뒤 재생은
-인터넷 없이 번들만으로 같은 값을 낸다.
+인터넷 없이 번들만으로 같은 값을 낸다. ``--logicals``를 주면 그 항목의 태그만
+추가 추출하며, 이미 있는 캐시 사실은 지우지 않는다.
 """
 from __future__ import annotations
 
