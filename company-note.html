@@ -22,11 +22,12 @@
     --warn:#9a4b00;
     --pass:#067647;
   }
-  *{box-sizing:border-box}
+  :root{--font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",sans-serif}
+  *{box-sizing:border-box;font-family:var(--font)}
   html{-webkit-text-size-adjust:100%}
+  body,h1,h2,h3,p,table,th,td,button,input,select,textarea{font-family:var(--font)}
   body{
     margin:0;background:#fff;color:var(--ink);
-    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",sans-serif;
     font-size:17px;line-height:1.75;letter-spacing:-.01em;
     word-break:keep-all;overflow-wrap:break-word;
   }
