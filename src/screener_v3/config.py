@@ -340,6 +340,7 @@ SCREEN_DISCLAIMER = (
 )
 DCF_DISCLAIMER = (
     "내재가치·안전마진은 할인율·성장률 가정에 민감한 미검증 가설입니다(백테스트 전). "
+    "입력값인 Owner Earnings(OCF−CapEx)는 감가상각 등 비현금 비용 가산 및 CapEx 차감 구조로 순이익과 차이가 날 수 있으며, "
     "가정은 valuation.dcf.assumptions 에 그대로 노출됩니다."
 )
 
