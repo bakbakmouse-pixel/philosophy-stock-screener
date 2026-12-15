@@ -1,14 +1,16 @@
-"""FastAPI 실시간 서버 — 뮤즈 서버/화면이 호출하는 v3 스크리너 API.
+"""FastAPI 실시간 서버 — 뮤즈 서버/화면이 호출하는 v3 스크리너 API + 실시간 웹 대시보드.
 
 실행
 ----
     export PYTHONPATH=src
     uvicorn api_v3.app:app --host 0.0.0.0 --port 8000
-    # 또는
-    python -m api_v3.app
+    # 또는 (환경변수·포트 기본값 자동 적용)
+    bash scripts/start_server.sh
 
 엔드포인트
 ----------
+* ``GET /``                                실시간 웹 대시보드(단일 파일 UI, ``src/api_v3/static/index.html``)
+* ``GET /api``                              서비스 정보(버전·엔드포인트 목록)
 * ``GET /api/health``                       서버 상태·유니버스 수·Journal 항목 수
 * ``GET /api/analyze/{ticker}``             임의 티커 실시간 조회·계산 (``?as_of=YYYY-MM-DD`` 재현)
 * ``GET /api/screen?limit=20&sort=score``   프리셋 유니버스 스캔 후 Top N 정렬
@@ -19,7 +21,9 @@
 * ``GET /api/sources/{ticker}``             SEC 공시 원문(10-K/10-Q) 발췌 인용 (``?as_of=`` 지원)
 * ``GET /api/watch/check``                  Journal 종목(또는 요청 티커) 조건 발화 확인(경량)
 
-계약은 ``docs/api_v3_contract.md`` 참고. 모든 비율은 소수(0.15 = 15%), 결측은 ``null``.
+CORS 는 ``SCREENER_CORS_ORIGINS``(쉼표 구분, 기본 ``*``)로 제어한다. 계약은
+``docs/api_v3_contract.md``, 배포·환경변수 명세는 ``docs/deploy_v3.md`` 참고.
+모든 비율은 소수(0.15 = 15%), 결측은 ``null``.
 """
 from __future__ import annotations
 
@@ -30,7 +34,7 @@ from typing import Any
 from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 if __package__ in (None, ""):  # python src/api_v3/app.py 로 직접 실행할 때
@@ -38,46 +42,8 @@ if __package__ in (None, ""):  # python src/api_v3/app.py 로 직접 실행할 �
 
 from screener_v3 import config, service  # noqa: E402
 
-app = FastAPI(
-    title="버핏 철학 v3 실시간 스크리너 API",
-    version=config.SCHEMA_VERSION,
-    description=(
-        "SEC EDGAR XBRL(10-K/10-Q) + Yahoo/미 재무부 공개 시세·금리로 다년 시계열을 계산하는 "
-        "버핏 철학 스크리너. 모든 수치는 실제 원천에서 조회하며, 없는 값은 null 입니다. "
-        "?as_of=YYYY-MM-DD 로 그 시점에 공시돼 있던 데이터만으로 판정을 재현할 수 있고, "
-        "/api/journal 로 판정과 반증 조건을 고정 저장한 뒤 최신 분석과 자동 대조합니다."
-    ),
-)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["GET", "POST"],
-    allow_headers=["*"],
-)
-
-
-@app.exception_handler(service.ServiceError)
-async def _service_error_handler(_: Request, exc: service.ServiceError) -> JSONResponse:
-    return JSONResponse(status_code=exc.http_status, content=exc.as_body())
-
-
-@app.exception_handler(RequestValidationError)
-async def _validation_handler(_: Request, exc: RequestValidationError) -> JSONResponse:
-    return JSONResponse(
-        status_code=400,
-        content={"error": {"code": "INVALID_PARAMETER",
-                           "message": "요청 파라미터가 올바르지 않습니다.",
-                           "detail": {"errors": exc.errors()}}},
-    )
-
-
-@app.exception_handler(Exception)
-async def _unhandled_handler(_: Request, exc: Exception) -> JSONResponse:
-    return JSONResponse(
-        status_code=500,
-        content={"error": {"code": "INTERNAL_ERROR", "message": str(exc), "detail": {}}},
-    )
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+INDEX_FILE = STATIC_DIR / "index.html"
 
 
 class JournalCreateRequest(BaseModel):
@@ -92,109 +58,153 @@ class JournalCreateRequest(BaseModel):
     refresh: bool = Field(False, description="true면 TTL 캐시를 무시하고 원천을 다시 조회")
 
 
-@app.get("/", include_in_schema=False)
-def root() -> dict:
-    return {
-        "service": "investment-screen v3 realtime screener",
-        "schema_version": config.SCHEMA_VERSION,
-        "docs": "/docs",
-        "endpoints": ["/api/health", "/api/analyze/{ticker}", "/api/screen", "/api/universe",
-                      "/api/journal", "/api/sources/{ticker}", "/api/watch/check"],
-    }
+def create_app() -> FastAPI:
+    """CORS 설정을 환경변수에서 읽어 FastAPI 앱을 만든다(테스트가 다시 만들 수 있게 분리)."""
+    application = FastAPI(
+        title="버핏 철학 v3 실시간 스크리너 API",
+        version=config.SCHEMA_VERSION,
+        description=(
+            "SEC EDGAR XBRL(10-K/10-Q) + Yahoo/미 재무부 공개 시세·금리로 다년 시계열을 계산하는 "
+            "버핏 철학 스크리너. 모든 수치는 실제 원천에서 조회하며, 없는 값은 null 입니다. "
+            "?as_of=YYYY-MM-DD 로 그 시점에 공시돼 있던 데이터만으로 판정을 재현할 수 있고, "
+            "/api/journal 로 판정과 반증 조건을 고정 저장한 뒤 최신 분석과 자동 대조합니다."
+            " GET / 는 같은 API 를 호출하는 실시간 웹 대시보드입니다."
+        ),
+    )
+
+    # CORS: SCREENER_CORS_ORIGINS (쉼표 구분, 기본 *) — * 일 때 allow_credentials=False
+    application.add_middleware(CORSMiddleware, **config.cors_settings())
+
+    @application.exception_handler(service.ServiceError)
+    async def _service_error_handler(_: Request, exc: service.ServiceError) -> JSONResponse:
+        return JSONResponse(status_code=exc.http_status, content=exc.as_body())
+
+    @application.exception_handler(RequestValidationError)
+    async def _validation_handler(_: Request, exc: RequestValidationError) -> JSONResponse:
+        return JSONResponse(
+            status_code=400,
+            content={"error": {"code": "INVALID_PARAMETER",
+                               "message": "요청 파라미터가 올바르지 않습니다.",
+                               "detail": {"errors": exc.errors()}}},
+        )
+
+    @application.exception_handler(Exception)
+    async def _unhandled_handler(_: Request, exc: Exception) -> JSONResponse:
+        return JSONResponse(
+            status_code=500,
+            content={"error": {"code": "INTERNAL_ERROR", "message": str(exc), "detail": {}}},
+        )
+
+    @application.get("/", include_in_schema=False)
+    def root() -> FileResponse:
+        """실시간 웹 대시보드 — 이 페이지가 아래 /api/* 를 그대로 호출한다(가짜 데이터 없음)."""
+        return FileResponse(INDEX_FILE, media_type="text/html; charset=utf-8")
+
+    @application.get("/api")
+    def api_info() -> dict:
+        """서비스 정보(이전 ``GET /`` 의 JSON)."""
+        return {
+            "service": "investment-screen v3 realtime screener",
+            "schema_version": config.SCHEMA_VERSION,
+            "ui": "/",
+            "docs": "/docs",
+            "endpoints": ["/api/health", "/api/analyze/{ticker}", "/api/screen", "/api/universe",
+                          "/api/journal", "/api/sources/{ticker}", "/api/watch/check"],
+            "cors": {"env": config.CORS_ORIGINS_ENV,
+                     "allow_origins": config.cors_settings()["allow_origins"],
+                     "allow_credentials": False,
+                     "allow_methods": list(config.CORS_ALLOW_METHODS)},
+        }
+
+    @application.get("/api/health")
+    def api_health() -> dict:
+        """서버 상태, 캐시된 유니버스 수, 마지막 배치 스캔 시각, Journal 항목 수."""
+        return service.health()
+
+    @application.get("/api/universe")
+    def api_universe() -> dict:
+        return {
+            "count": len(config.UNIVERSE_PRESET),
+            "tickers": list(config.UNIVERSE_PRESET),
+            "note": "기본 프리셋(미국 대형 우량주). /api/analyze/{ticker} 는 프리셋 밖 티커도 조회한다.",
+        }
+
+    @application.get("/api/analyze/{ticker}")
+    def api_analyze(
+        ticker: str,
+        refresh: bool = Query(False, description="true면 TTL 캐시를 무시하고 원천을 다시 조회"),
+        as_of: str | None = Query(
+            None, description="YYYY-MM-DD — 그 시점에 공시돼 있던 데이터(filed <= as_of)와 그날 종가로 재현"),
+    ) -> dict:
+        """임의 티커 실시간 조회·계산 결과 (as_of 시점 재현 + 경량 `sources_summary` 포함)."""
+        analysis = service.analyze_ticker(ticker, refresh=refresh, as_of=as_of)
+        return service.attach_sources_summary(analysis, as_of=as_of)
+
+    @application.get("/api/screen")
+    def api_screen(
+        limit: int = Query(20, ge=1, le=100, description="반환할 상위 종목 수"),
+        sort: str = Query("score", description="score|quality|safety_margin|roic|roe|owner_earnings_yield|ticker"),
+        refresh: bool = Query(False, description="true면 스캔 캐시를 무시하고 재스캔"),
+    ) -> dict:
+        """프리셋 유니버스를 스캔·점수화해 Top N 반환."""
+        return service.screen_universe(limit=limit, sort=sort, refresh=refresh)
+
+    @application.post("/api/journal", status_code=201)
+    def api_journal_create(payload: JournalCreateRequest) -> dict[str, Any]:
+        """현재(또는 as_of 시점) 판정 스냅샷과 반증 조건을 Journal 에 고정 저장한다."""
+        return service.create_journal_entry(
+            payload.ticker, note=payload.note, custom_disproof=payload.custom_disproof,
+            refresh=payload.refresh, as_of=payload.as_of)
+
+    @application.get("/api/journal")
+    def api_journal_list(
+        ticker: str | None = Query(None, description="이 티커의 항목만"),
+        refresh: bool = Query(False, description="true면 대조용 현재 분석을 캐시 없이 다시 계산"),
+    ) -> dict:
+        """저장된 판정 목록 + 각 항목의 현재 분석 대조 결과(drift_check)."""
+        return service.list_journal(refresh=refresh, ticker=ticker)
+
+    @application.get("/api/journal/{entry_id}")
+    def api_journal_entry(
+        entry_id: str,
+        refresh: bool = Query(False, description="true면 대조용 현재 분석을 캐시 없이 다시 계산"),
+    ) -> dict:
+        """Journal 항목 하나 + 현재 분석 대조 결과."""
+        return service.get_journal_entry(entry_id, refresh=refresh)
+
+    @application.get("/api/sources/{ticker}")
+    def api_sources(
+        ticker: str,
+        as_of: str | None = Query(
+            None, description="YYYY-MM-DD — filingDate <= as_of 인 10-K/10-Q 원문만 인용"),
+        refresh: bool = Query(False, description="true면 공시 목록·원문 인용 캐시를 무시하고 다시 만든다"),
+    ) -> dict:
+        """SEC EDGAR 공시 원문(10-K/10-Q)에서 잘라낸 발췌 인용 — 웹 요약이 아니다(계약 §16)."""
+        return service.sources_for(ticker, as_of=as_of, refresh=refresh)
+
+    @application.get("/api/watch/check")
+    def api_watch_check(
+        tickers: str | None = Query(
+            None, description="쉼표로 구분한 티커 목록(없으면 Journal 저장 종목 전체)"),
+        price_threshold: float | None = Query(
+            None, gt=0, le=1, description="가격 변동 임계치 비율 (0.05 = ±5%, 기본 0.05)"),
+        force_drift: bool = Query(
+            False, description="true면 새 공시·가격 변동이 없어도 전 종목 drift_check 대조 수행"),
+    ) -> dict:
+        """조건 발화 워치 — 새 공시/가격 변동/판정 악화가 감지된 종목만 REANALYZE 로 모은다(계약 §17)."""
+        return service.watch_check(tickers=tickers, price_threshold=price_threshold,
+                                   force_drift=force_drift)
+
+    return application
 
 
-@app.get("/api/health")
-def api_health() -> dict:
-    """서버 상태, 캐시된 유니버스 수, 마지막 배치 스캔 시각, Journal 항목 수."""
-    return service.health()
-
-
-@app.get("/api/universe")
-def api_universe() -> dict:
-    return {
-        "count": len(config.UNIVERSE_PRESET),
-        "tickers": list(config.UNIVERSE_PRESET),
-        "note": "기본 프리셋(미국 대형 우량주). /api/analyze/{ticker} 는 프리셋 밖 티커도 조회한다.",
-    }
-
-
-@app.get("/api/analyze/{ticker}")
-def api_analyze(
-    ticker: str,
-    refresh: bool = Query(False, description="true면 TTL 캐시를 무시하고 원천을 다시 조회"),
-    as_of: str | None = Query(
-        None, description="YYYY-MM-DD — 그 시점에 공시돼 있던 데이터(filed <= as_of)와 그날 종가로 재현"),
-) -> dict:
-    """임의 티커 실시간 조회·계산 결과 (as_of 시점 재현 + 경량 `sources_summary` 포함)."""
-    analysis = service.analyze_ticker(ticker, refresh=refresh, as_of=as_of)
-    return service.attach_sources_summary(analysis, as_of=as_of)
-
-
-@app.get("/api/screen")
-def api_screen(
-    limit: int = Query(20, ge=1, le=100, description="반환할 상위 종목 수"),
-    sort: str = Query("score", description="score|quality|safety_margin|roic|roe|owner_earnings_yield|ticker"),
-    refresh: bool = Query(False, description="true면 스캔 캐시를 무시하고 재스캔"),
-) -> dict:
-    """프리셋 유니버스를 스캔·점수화해 Top N 반환."""
-    return service.screen_universe(limit=limit, sort=sort, refresh=refresh)
-
-
-@app.post("/api/journal", status_code=201)
-def api_journal_create(payload: JournalCreateRequest) -> dict[str, Any]:
-    """현재(또는 as_of 시점) 판정 스냅샷과 반증 조건을 Journal 에 고정 저장한다."""
-    return service.create_journal_entry(
-        payload.ticker, note=payload.note, custom_disproof=payload.custom_disproof,
-        refresh=payload.refresh, as_of=payload.as_of)
-
-
-@app.get("/api/journal")
-def api_journal_list(
-    ticker: str | None = Query(None, description="이 티커의 항목만"),
-    refresh: bool = Query(False, description="true면 대조용 현재 분석을 캐시 없이 다시 계산"),
-) -> dict:
-    """저장된 판정 목록 + 각 항목의 현재 분석 대조 결과(drift_check)."""
-    return service.list_journal(refresh=refresh, ticker=ticker)
-
-
-@app.get("/api/journal/{entry_id}")
-def api_journal_entry(
-    entry_id: str,
-    refresh: bool = Query(False, description="true면 대조용 현재 분석을 캐시 없이 다시 계산"),
-) -> dict:
-    """Journal 항목 하나 + 현재 분석 대조 결과."""
-    return service.get_journal_entry(entry_id, refresh=refresh)
-
-
-@app.get("/api/sources/{ticker}")
-def api_sources(
-    ticker: str,
-    as_of: str | None = Query(
-        None, description="YYYY-MM-DD — filingDate <= as_of 인 10-K/10-Q 원문만 인용"),
-    refresh: bool = Query(False, description="true면 공시 목록·원문 인용 캐시를 무시하고 다시 만든다"),
-) -> dict:
-    """SEC EDGAR 공시 원문(10-K/10-Q)에서 잘라낸 발췌 인용 — 웹 요약이 아니다(계약 §16)."""
-    return service.sources_for(ticker, as_of=as_of, refresh=refresh)
-
-
-@app.get("/api/watch/check")
-def api_watch_check(
-    tickers: str | None = Query(
-        None, description="쉼표로 구분한 티커 목록(없으면 Journal 저장 종목 전체)"),
-    price_threshold: float | None = Query(
-        None, gt=0, le=1, description="가격 변동 임계치 비율 (0.05 = ±5%, 기본 0.05)"),
-    force_drift: bool = Query(
-        False, description="true면 새 공시·가격 변동이 없어도 전 종목 drift_check 대조 수행"),
-) -> dict:
-    """조건 발화 워치 — 새 공시/가격 변동/판정 악화가 감지된 종목만 REANALYZE 로 모은다(계약 §17)."""
-    return service.watch_check(tickers=tickers, price_threshold=price_threshold,
-                               force_drift=force_drift)
+app = create_app()
 
 
 def main() -> None:  # pragma: no cover - 실행 편의
     import uvicorn
 
-    uvicorn.run("api_v3.app:app", host="0.0.0.0", port=8000, reload=False)
+    uvicorn.run("api_v3.app:app", host="0.0.0.0", port=config.server_port(), reload=False)
 
 
 if __name__ == "__main__":  # pragma: no cover

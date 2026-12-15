@@ -1,0 +1,243 @@
+{
+ "get_root": {
+  "status": "200",
+  "content_type": "text/html; charset=utf-8",
+  "banner": 1,
+  "has_tabs": true,
+  "api_refs": [
+   "/api/analyze/",
+   "/api/journal",
+   "/api/screen",
+   "/api/sources/",
+   "/api/watch/check"
+  ],
+  "bytes": 62831,
+  "stderr": ""
+ },
+ "cors_default_preflight": {
+  "status_line": "HTTP/1.1 200 OK",
+  "headers": {
+   "access-control-allow-origin": "*",
+   "access-control-allow-methods": "GET, POST, OPTIONS",
+   "access-control-max-age": "600",
+   "access-control-allow-headers": "Accept, Accept-Language, Authorization, Content-Language, Content-Type, Origin, User-Agent, X-Requested-With"
+  }
+ },
+ "cors_listed_allowed": {
+  "status_line": "HTTP/1.1 200 OK",
+  "headers": {
+   "access-control-allow-origin": "https://app.example"
+  }
+ },
+ "cors_listed_denied": {
+  "status_line": "HTTP/1.1 200 OK",
+  "headers": {}
+ },
+ "cors_listed_preflight_denied": {
+  "status_line": "HTTP/1.1 400 Bad Request",
+  "headers": {
+   "access-control-allow-methods": "GET, POST, OPTIONS",
+   "access-control-max-age": "600",
+   "access-control-allow-headers": "Accept, Accept-Language, Authorization, Content-Language, Content-Type, Origin, User-Agent, X-Requested-With"
+  }
+ },
+ "api_info": {
+  "service": "investment-screen v3 realtime screener",
+  "schema_version": "3.3.0",
+  "ui": "/",
+  "cors": {
+   "env": "SCREENER_CORS_ORIGINS",
+   "allow_origins": [
+    "*"
+   ],
+   "allow_credentials": false,
+   "allow_methods": [
+    "GET",
+    "POST",
+    "OPTIONS"
+   ]
+  }
+ },
+ "health": {
+  "status": "ok",
+  "schema_version": "3.3.0",
+  "formula_version": "v3-math-1.1.0",
+  "universe_preset_size": 50,
+  "universe_index_size": 10348,
+  "universe_api_status": "cached",
+  "journal": {
+   "path": "/tmp/tmp.dgcI5OtimP/journal.json",
+   "entries": 0,
+   "schema_version": "journal-1.0.0"
+  }
+ },
+ "universe": {
+  "count": 50,
+  "first": [
+   "AAPL",
+   "MSFT",
+   "GOOGL",
+   "AMZN",
+   "META"
+  ]
+ },
+ "screen": {
+  "elapsed_s": 0.0,
+  "scanned": 50,
+  "failed": 0,
+  "items": 50,
+  "labels": {
+   "PASS": 3,
+   "WATCH": 28,
+   "FAIL": 19
+  },
+  "cached": true
+ },
+ "analyze_HD": {
+  "elapsed_s": 0.0,
+  "label": "WATCH",
+  "total_score": 64.08,
+  "safety_margin": -0.4449,
+  "components": [
+   "balance_sheet",
+   "gp_over_assets",
+   "margins",
+   "owner_earnings",
+   "roe",
+   "roic",
+   "shareholder_returns"
+  ],
+  "evidence": {
+   "revenue": "verified",
+   "operating_income": "verified",
+   "net_income": "verified",
+   "ocf": "verified",
+   "capex": "verified",
+   "owner_earnings": "verified",
+   "equity": "verified",
+   "long_term_debt": "verified",
+   "cash": "verified"
+  },
+  "dcf_status": "ok",
+  "intrinsic": {
+   "low": 163.75,
+   "base": 235.06,
+   "high": 291.9
+  },
+  "citation_count": 6,
+  "observed_at": "2026-12-15T10:40:28+00:00",
+  "as_of": "2026-02-01",
+  "null_fields": []
+ },
+ "sources_HD": {
+  "elapsed_s": 0.0,
+  "api_status": "ok",
+  "citation_count": 6,
+  "statuses": [
+   "verified",
+   "verified",
+   "verified",
+   "verified",
+   "verified",
+   "verified"
+  ],
+  "forms": [
+   "10-K",
+   "10-K",
+   "10-K",
+   "10-Q",
+   "10-Q",
+   "10-Q"
+  ],
+  "excerpt_lens": [
+   349,
+   358,
+   317,
+   333,
+   337,
+   570
+  ],
+  "offset_checks": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ]
+ },
+ "journal_empty": {
+  "count": 0,
+  "journal_path": "/tmp/tmp.dgcI5OtimP/journal.json"
+ },
+ "journal_post_HD": {
+  "entry_id": "jrn_20261215T104246_HD_f267d3",
+  "label": "WATCH",
+  "conditions": 11,
+  "drift": "intact",
+  "error": null
+ },
+ "journal_post_LOW": {
+  "entry_id": "jrn_20261215T104246_LOW_13d029",
+  "label": "FAIL",
+  "conditions": 11,
+  "drift": "intact",
+  "error": null
+ },
+ "journal_list": {
+  "count": 2,
+  "drift_summary": {
+   "intact": 2,
+   "warning": 0,
+   "disproved": 0,
+   "unknown": 0
+  },
+  "entries": [
+   [
+    "LOW",
+    "intact"
+   ],
+   [
+    "HD",
+    "intact"
+   ]
+  ]
+ },
+ "watch_check": {
+  "summary": {
+   "checked": 2,
+   "triggered": 0,
+   "not_triggered": 2,
+   "by_code": {
+    "NEW_FILING": 0,
+    "PRICE_MOVE": 0,
+    "DRIFT_STATUS_CHANGE": 0
+   },
+   "errors": 0
+  },
+  "trigger_codes": [
+   "NEW_FILING",
+   "PRICE_MOVE",
+   "DRIFT_STATUS_CHANGE"
+  ],
+  "items": [
+   {
+    "ticker": "HD",
+    "codes": [],
+    "action": "NONE"
+   },
+   {
+    "ticker": "LOW",
+    "codes": [],
+    "action": "NONE"
+   }
+  ]
+ },
+ "error_envelope_404": {
+  "code": "TICKER_NOT_FOUND",
+  "message": "SEC 티커 목록에 없는 티커입니다: ZZZZ"
+ },
+ "error_envelope_400": {
+  "code": "INVALID_PARAMETER"
+ }
+}

@@ -1,0 +1,2953 @@
+{
+ "generated_at": "2026-12-15T10:41:26+00:00",
+ "formula_version": "v3-math-1.1.0",
+ "universe": [
+  "AAPL",
+  "MSFT",
+  "GOOGL",
+  "AMZN",
+  "META",
+  "NVDA",
+  "COST",
+  "HD",
+  "LOW",
+  "WMT",
+  "TGT",
+  "KO",
+  "PEP",
+  "PG",
+  "CL",
+  "KMB",
+  "MDLZ",
+  "GIS",
+  "ADP",
+  "HSY",
+  "JNJ",
+  "ABT",
+  "TMO",
+  "MRK",
+  "UNH",
+  "MCD",
+  "SBUX",
+  "NKE",
+  "DIS",
+  "V",
+  "MA",
+  "AXP",
+  "TXN",
+  "QCOM",
+  "ADBE",
+  "ORCL",
+  "CSCO",
+  "CRM",
+  "INTU",
+  "AMAT",
+  "CAT",
+  "DE",
+  "ITW",
+  "MMM",
+  "LMT",
+  "GD",
+  "UPS",
+  "FDX",
+  "CSX",
+  "VZ"
+ ],
+ "scanned": 50,
+ "failed": [],
+ "rows": [
+  {
+   "ticker": "AAPL",
+   "company_name": "Apple Inc.",
+   "label": "WATCH",
+   "total_score": 66.44,
+   "quality_score": 94.91,
+   "valuation_score": 0.0,
+   "safety_margin": -0.7479,
+   "roic_mean": 0.560534,
+   "roe_mean": 1.18098,
+   "opm_mean": 0.288557,
+   "gpa_mean": 0.414329,
+   "owner_earnings_yield": 0.027784,
+   "ev_over_ebit": 31.26,
+   "price": 332.67,
+   "market_cap": 4897004197020.0,
+   "as_of": "2026-09-26",
+   "balance_sheet_as_of": "2026-09-26",
+   "balance_sheet_form": "10-K",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "MSFT",
+   "company_name": "MICROSOFT CORP",
+   "label": "WATCH",
+   "total_score": 64.85,
+   "quality_score": 92.64,
+   "valuation_score": 0.0,
+   "safety_margin": -1.8942,
+   "roic_mean": 0.267187,
+   "roe_mean": 0.368564,
+   "opm_mean": 0.39546,
+   "gpa_mean": 0.315601,
+   "owner_earnings_yield": 0.018805,
+   "ev_over_ebit": 19.63,
+   "price": 428.19,
+   "market_cap": 3188302740000.0,
+   "as_of": "2026-06-30",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "GOOGL",
+   "company_name": "Alphabet Inc.",
+   "label": "WATCH",
+   "total_score": 64.16,
+   "quality_score": 91.66,
+   "valuation_score": 0.0,
+   "safety_margin": -6.7407,
+   "roic_mean": 0.207505,
+   "roe_mean": 0.230091,
+   "opm_mean": 0.26206,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.00601,
+   "ev_over_ebit": 21.37,
+   "price": 266.59,
+   "market_cap": 3285455160000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "AMZN",
+   "company_name": "AMAZON COM INC",
+   "label": "FAIL",
+   "total_score": 43.06,
+   "quality_score": 61.51,
+   "valuation_score": 0.0,
+   "safety_margin": null,
+   "roic_mean": 0.193722,
+   "roe_mean": 0.218314,
+   "opm_mean": 0.109536,
+   "gpa_mean": null,
+   "owner_earnings_yield": -0.016981,
+   "ev_over_ebit": 27.65,
+   "price": 253.28,
+   "market_cap": 2761511840000.0,
+   "as_of": "2026-09-30",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "QUALITY_BELOW_THRESHOLD",
+    "NEGATIVE_OWNER_EARNINGS"
+   ],
+   "warnings": [
+    "LOW_FCF_CONVERSION"
+   ]
+  },
+  {
+   "ticker": "META",
+   "company_name": "Meta Platforms, Inc.",
+   "label": "WATCH",
+   "total_score": 61.52,
+   "quality_score": 87.89,
+   "valuation_score": 0.0,
+   "safety_margin": -1.6226,
+   "roic_mean": 0.291742,
+   "roe_mean": 0.259447,
+   "opm_mean": 0.393945,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.016925,
+   "ev_over_ebit": 22.24,
+   "price": 659.14,
+   "market_cap": 1692671520000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "NVDA",
+   "company_name": "NVIDIA CORP",
+   "label": "WATCH",
+   "total_score": 75.11,
+   "quality_score": 93.32,
+   "valuation_score": 32.63,
+   "safety_margin": 0.1039,
+   "roic_mean": 0.461056,
+   "roe_mean": 0.554841,
+   "opm_mean": 0.382408,
+   "gpa_mean": 0.528354,
+   "owner_earnings_yield": 0.049535,
+   "ev_over_ebit": 12.57,
+   "price": 123.62,
+   "market_cap": 3002358940000.0,
+   "as_of": "2026-01-25",
+   "balance_sheet_as_of": "2026-10-25",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "COST",
+   "company_name": "COSTCO WHOLESALE CORP /NEW",
+   "label": "WATCH",
+   "total_score": 59.74,
+   "quality_score": 85.34,
+   "valuation_score": 0.0,
+   "safety_margin": -1.6156,
+   "roic_mean": 0.321275,
+   "roe_mean": 0.276829,
+   "opm_mean": 0.034194,
+   "gpa_mean": 0.362665,
+   "owner_earnings_yield": 0.020366,
+   "ev_over_ebit": 38.22,
+   "price": 1036.56,
+   "market_cap": 460675251120.0,
+   "as_of": "2026-08-30",
+   "balance_sheet_as_of": "2026-08-30",
+   "balance_sheet_form": "10-K",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": []
+  },
+  {
+   "ticker": "HD",
+   "company_name": "HOME DEPOT, INC.",
+   "label": "WATCH",
+   "total_score": 64.08,
+   "quality_score": 88.27,
+   "valuation_score": 7.65,
+   "safety_margin": -0.4449,
+   "roic_mean": 0.408466,
+   "roe_mean": 26.122846,
+   "opm_mean": 0.142206,
+   "gpa_mean": 0.687705,
+   "owner_earnings_yield": 0.044656,
+   "ev_over_ebit": 18.38,
+   "price": 339.63,
+   "market_cap": 338271480000.0,
+   "as_of": "2026-02-01",
+   "balance_sheet_as_of": "2026-11-01",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN"
+   ]
+  },
+  {
+   "ticker": "LOW",
+   "company_name": "LOWES COMPANIES INC",
+   "label": "FAIL",
+   "total_score": 69.92,
+   "quality_score": 86.3,
+   "valuation_score": 31.7,
+   "safety_margin": 0.0361,
+   "roic_mean": 0.310801,
+   "roe_mean": 1.294947,
+   "opm_mean": 0.104428,
+   "gpa_mean": 0.646996,
+   "owner_earnings_yield": 0.063393,
+   "ev_over_ebit": 15.46,
+   "price": 225.07,
+   "market_cap": 126039200000.0,
+   "as_of": "2026-01-30",
+   "balance_sheet_as_of": "2026-10-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "NEGATIVE_EQUITY",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "EQUITY_SHRED_BY_BUYBACKS",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "WMT",
+   "company_name": "Walmart Inc.",
+   "label": "FAIL",
+   "total_score": 50.03,
+   "quality_score": 71.47,
+   "valuation_score": 0.0,
+   "safety_margin": -5.0934,
+   "roic_mean": 0.149282,
+   "roe_mean": 0.16052,
+   "opm_mean": 0.041888,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.013205,
+   "ev_over_ebit": 30.64,
+   "price": 122.6,
+   "market_cap": 977857600000.0,
+   "as_of": "2026-01-31",
+   "balance_sheet_as_of": "2026-10-31",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN"
+   ]
+  },
+  {
+   "ticker": "TGT",
+   "company_name": "TARGET CORP",
+   "label": "WATCH",
+   "total_score": 57.76,
+   "quality_score": 76.94,
+   "valuation_score": 13.0,
+   "safety_margin": -0.4401,
+   "roic_mean": 0.204511,
+   "roe_mean": 0.31836,
+   "opm_mean": 0.057291,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.055887,
+   "ev_over_ebit": 12.64,
+   "price": 162.87,
+   "market_cap": 74382729000.0,
+   "as_of": "2026-01-31",
+   "balance_sheet_as_of": "2026-10-31",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN"
+   ]
+  },
+  {
+   "ticker": "KO",
+   "company_name": "COCA COLA CO",
+   "label": "WATCH",
+   "total_score": 58.79,
+   "quality_score": 82.59,
+   "valuation_score": 3.26,
+   "safety_margin": -1.2705,
+   "roic_mean": 0.151718,
+   "roe_mean": 0.351747,
+   "opm_mean": 0.249788,
+   "gpa_mean": 0.265142,
+   "owner_earnings_yield": 0.035442,
+   "ev_over_ebit": 28.12,
+   "price": 93.43,
+   "market_cap": 402963590000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-10-02",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "PEP",
+   "company_name": "PEPSICO INC",
+   "label": "FAIL",
+   "total_score": 59.29,
+   "quality_score": 79.29,
+   "valuation_score": 12.62,
+   "safety_margin": -0.4559,
+   "roic_mean": 0.177302,
+   "roe_mean": 0.547645,
+   "opm_mean": 0.143815,
+   "gpa_mean": 0.467337,
+   "owner_earnings_yield": 0.055102,
+   "ev_over_ebit": 15.47,
+   "price": 138.81,
+   "market_cap": 190030890000.0,
+   "as_of": "2025-12-27",
+   "balance_sheet_as_of": "2026-09-05",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN"
+   ]
+  },
+  {
+   "ticker": "PG",
+   "company_name": "PROCTER & GAMBLE Co",
+   "label": "WATCH",
+   "total_score": 63.19,
+   "quality_score": 88.58,
+   "valuation_score": 3.95,
+   "safety_margin": -0.7104,
+   "roic_mean": 0.173789,
+   "roe_mean": 0.265742,
+   "opm_mean": 0.208376,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.036895,
+   "ev_over_ebit": 21.87,
+   "price": 172.72,
+   "market_cap": 415771584000.0,
+   "as_of": "2026-06-30",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "CL",
+   "company_name": "COLGATE PALMOLIVE CO",
+   "label": "WATCH",
+   "total_score": 64.08,
+   "quality_score": 87.32,
+   "valuation_score": 9.84,
+   "safety_margin": -0.3671,
+   "roic_mean": 0.414261,
+   "roe_mean": 50.88979,
+   "opm_mean": 0.213171,
+   "gpa_mean": 0.703345,
+   "owner_earnings_yield": 0.049257,
+   "ev_over_ebit": 26.48,
+   "price": 95.89,
+   "market_cap": 76922958000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "KMB",
+   "company_name": "KIMBERLY CLARK CORP",
+   "label": "WATCH",
+   "total_score": 65.57,
+   "quality_score": 88.12,
+   "valuation_score": 12.96,
+   "safety_margin": -0.442,
+   "roic_mean": 0.282035,
+   "roe_mean": 4.047554,
+   "opm_mean": 0.146578,
+   "gpa_mean": 0.379377,
+   "owner_earnings_yield": 0.055813,
+   "ev_over_ebit": 16.29,
+   "price": 104.47,
+   "market_cap": 34830298000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "MDLZ",
+   "company_name": "Mondelez International, Inc.",
+   "label": "FAIL",
+   "total_score": 41.62,
+   "quality_score": 56.06,
+   "valuation_score": 7.93,
+   "safety_margin": -0.2449,
+   "roic_mean": 0.070957,
+   "roe_mean": 0.127249,
+   "opm_mean": 0.134658,
+   "gpa_mean": 0.168386,
+   "owner_earnings_yield": 0.045235,
+   "ev_over_ebit": 18.47,
+   "price": 62.98,
+   "market_cap": 80866320000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "GIS",
+   "company_name": "GENERAL MILLS INC",
+   "label": "FAIL",
+   "total_score": 60.46,
+   "quality_score": 63.04,
+   "valuation_score": 54.44,
+   "safety_margin": 0.1204,
+   "roic_mean": 0.109968,
+   "roe_mean": 0.251595,
+   "opm_mean": 0.154791,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.091481,
+   "ev_over_ebit": null,
+   "price": 31.42,
+   "market_cap": 16900818000.0,
+   "as_of": "2026-05-31",
+   "balance_sheet_as_of": "2026-08-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "ADP",
+   "company_name": "AUTOMATIC DATA PROCESSING INC",
+   "label": "WATCH",
+   "total_score": 70.11,
+   "quality_score": 97.23,
+   "valuation_score": 6.82,
+   "safety_margin": -0.0995,
+   "roic_mean": 0.591763,
+   "roe_mean": 0.632209,
+   "opm_mean": 0.241738,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.042793,
+   "ev_over_ebit": 21.15,
+   "price": 308.4,
+   "market_cap": 122619840000.0,
+   "as_of": "2026-06-30",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": []
+  },
+  {
+   "ticker": "HSY",
+   "company_name": "HERSHEY CO",
+   "label": "WATCH",
+   "total_score": 68.39,
+   "quality_score": 84.87,
+   "valuation_score": 29.93,
+   "safety_margin": 0.0614,
+   "roic_mean": 0.239435,
+   "roe_mean": 0.646952,
+   "opm_mean": 0.206433,
+   "gpa_mean": 0.442488,
+   "owner_earnings_yield": 0.053784,
+   "ev_over_ebit": 17.25,
+   "price": 178.29,
+   "market_cap": 39459499380.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-27",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "JNJ",
+   "company_name": "JOHNSON & JOHNSON",
+   "label": "WATCH",
+   "total_score": 59.65,
+   "quality_score": 84.43,
+   "valuation_score": 1.83,
+   "safety_margin": -1.2049,
+   "roic_mean": 0.186341,
+   "roe_mean": 0.257913,
+   "opm_mean": 0.229592,
+   "gpa_mean": 0.330155,
+   "owner_earnings_yield": 0.032436,
+   "ev_over_ebit": 37.47,
+   "price": 259.54,
+   "market_cap": 634782932000.0,
+   "as_of": "2025-12-28",
+   "balance_sheet_as_of": "2026-09-27",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "ABT",
+   "company_name": "ABBOTT LABORATORIES",
+   "label": "FAIL",
+   "total_score": 40.57,
+   "quality_score": 56.16,
+   "valuation_score": 4.2,
+   "safety_margin": -0.1868,
+   "roic_mean": 0.103068,
+   "roe_mean": 0.140611,
+   "opm_mean": 0.151144,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.037402,
+   "ev_over_ebit": 31.26,
+   "price": 103.67,
+   "market_cap": 180657208060.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "LOW_ROIC",
+    "SLOW_DILUTION",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "TMO",
+   "company_name": "THERMO FISHER SCIENTIFIC INC.",
+   "label": "FAIL",
+   "total_score": 43.23,
+   "quality_score": 61.39,
+   "valuation_score": 0.85,
+   "safety_margin": -1.65,
+   "roic_mean": 0.103888,
+   "roe_mean": 0.119161,
+   "opm_mean": 0.189522,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.030368,
+   "ev_over_ebit": 33.51,
+   "price": 672.39,
+   "market_cap": 250129080000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-26",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "MRK",
+   "company_name": "Merck & Co., Inc.",
+   "label": "FAIL",
+   "total_score": 50.06,
+   "quality_score": 68.58,
+   "valuation_score": 6.83,
+   "safety_margin": -0.8744,
+   "roic_mean": 0.146233,
+   "roe_mean": 0.252795,
+   "opm_mean": 0.203832,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.042936,
+   "ev_over_ebit": 81.03,
+   "price": 138.99,
+   "market_cap": 343444290000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "UNH",
+   "company_name": "UNITEDHEALTH GROUP INC",
+   "label": "WATCH",
+   "total_score": 72.34,
+   "quality_score": 78.0,
+   "valuation_score": 59.12,
+   "safety_margin": 0.2369,
+   "roic_mean": 0.173625,
+   "roe_mean": 0.215817,
+   "opm_mean": 0.077181,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.07414,
+   "ev_over_ebit": 14.66,
+   "price": 339.82,
+   "market_cap": 307876920000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN"
+   ]
+  },
+  {
+   "ticker": "MCD",
+   "company_name": "MCDONALDS CORP",
+   "label": "FAIL",
+   "total_score": 63.14,
+   "quality_score": 88.55,
+   "valuation_score": 3.84,
+   "safety_margin": -0.6797,
+   "roic_mean": 0.281558,
+   "roe_mean": null,
+   "opm_mean": 0.417383,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.036644,
+   "ev_over_ebit": 18.75,
+   "price": 287.52,
+   "market_cap": 204426720000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "NEGATIVE_EQUITY",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "SBUX",
+   "company_name": "STARBUCKS CORP",
+   "label": "FAIL",
+   "total_score": 57.27,
+   "quality_score": 81.28,
+   "valuation_score": 1.24,
+   "safety_margin": -1.2092,
+   "roic_mean": 0.842671,
+   "roe_mean": 0.94721,
+   "opm_mean": 0.13619,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.031195,
+   "ev_over_ebit": 34.95,
+   "price": 104.43,
+   "market_cap": 119405262000.0,
+   "as_of": "2026-09-27",
+   "balance_sheet_as_of": "2026-09-27",
+   "balance_sheet_form": "10-K",
+   "api_status": "ok",
+   "reason_codes": [
+    "NEGATIVE_EQUITY",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "EQUITY_SHRED_BY_BUYBACKS",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "NKE",
+   "company_name": "NIKE, Inc.",
+   "label": "WATCH",
+   "total_score": 63.34,
+   "quality_score": 87.93,
+   "valuation_score": 5.95,
+   "safety_margin": -0.9591,
+   "roic_mean": 0.32862,
+   "roe_mean": 0.342289,
+   "opm_mean": 0.112657,
+   "gpa_mean": 0.593686,
+   "owner_earnings_yield": 0.041086,
+   "ev_over_ebit": 13.39,
+   "price": 34.52,
+   "market_cap": 51234584000.0,
+   "as_of": "2026-05-31",
+   "balance_sheet_as_of": "2026-08-31",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "DIS",
+   "company_name": "Walt Disney Co",
+   "label": "FAIL",
+   "total_score": 35.3,
+   "quality_score": 46.98,
+   "valuation_score": 8.03,
+   "safety_margin": -0.4878,
+   "roic_mean": 0.09413,
+   "roe_mean": 0.089933,
+   "opm_mean": 0.182505,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.04546,
+   "ev_over_ebit": 13.7,
+   "price": 132.21,
+   "market_cap": 232557390000.0,
+   "as_of": "2026-10-03",
+   "balance_sheet_as_of": "2026-10-03",
+   "balance_sheet_form": "10-K",
+   "api_status": "ok",
+   "reason_codes": [
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_ROIC",
+    "SLOW_DILUTION",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "V",
+   "company_name": "VISA INC.",
+   "label": "PASS",
+   "total_score": 92.44,
+   "quality_score": 89.2,
+   "valuation_score": 100.0,
+   "safety_margin": 0.5508,
+   "roic_mean": 0.336054,
+   "roe_mean": 0.404148,
+   "opm_mean": 0.63838,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.10964,
+   "ev_over_ebit": 7.48,
+   "price": 428.69,
+   "market_cap": 201176004157.0,
+   "as_of": "2026-09-30",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-K",
+   "api_status": "ok",
+   "reason_codes": [
+    "UNDERVALUED_QUALITY"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "MA",
+   "company_name": "Mastercard Inc",
+   "label": "WATCH",
+   "total_score": 67.65,
+   "quality_score": 96.64,
+   "valuation_score": 0.0,
+   "safety_margin": -0.6022,
+   "roic_mean": 0.783199,
+   "roe_mean": 1.034682,
+   "opm_mean": 0.554605,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.027705,
+   "ev_over_ebit": 27.94,
+   "price": 656.65,
+   "market_cap": 580478600000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": []
+  },
+  {
+   "ticker": "AXP",
+   "company_name": "AMERICAN EXPRESS CO",
+   "label": "FAIL",
+   "total_score": 69.29,
+   "quality_score": 87.42,
+   "valuation_score": 26.99,
+   "safety_margin": -0.0267,
+   "roic_mean": 0.197394,
+   "roe_mean": 0.286123,
+   "opm_mean": 0.301314,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.068161,
+   "ev_over_ebit": 14.27,
+   "price": 300.11,
+   "market_cap": 204074800000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "TXN",
+   "company_name": "TEXAS INSTRUMENTS INC",
+   "label": "WATCH",
+   "total_score": 63.61,
+   "quality_score": 90.5,
+   "valuation_score": 0.88,
+   "safety_margin": -1.6436,
+   "roic_mean": 0.341629,
+   "roe_mean": 0.476944,
+   "opm_mean": 0.410373,
+   "gpa_mean": 0.453075,
+   "owner_earnings_yield": 0.030444,
+   "ev_over_ebit": 29.5,
+   "price": 261.85,
+   "market_cap": 240378300000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "QCOM",
+   "company_name": "QUALCOMM INC/DE",
+   "label": "WATCH",
+   "total_score": 70.47,
+   "quality_score": 92.34,
+   "valuation_score": 19.43,
+   "safety_margin": -0.0355,
+   "roic_mean": 0.294674,
+   "roe_mean": 0.585007,
+   "opm_mean": 0.233125,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.054347,
+   "ev_over_ebit": 19.6,
+   "price": 148.35,
+   "market_cap": 159179550000.0,
+   "as_of": "2026-09-27",
+   "balance_sheet_as_of": "2026-09-27",
+   "balance_sheet_form": "10-K",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "ADBE",
+   "company_name": "ADOBE INC.",
+   "label": "PASS",
+   "total_score": 97.63,
+   "quality_score": 96.61,
+   "valuation_score": 100.0,
+   "safety_margin": 0.654,
+   "roic_mean": 0.329293,
+   "roe_mean": 0.334624,
+   "opm_mean": 0.322466,
+   "gpa_mean": 0.516807,
+   "owner_earnings_yield": 0.128285,
+   "ev_over_ebit": 9.04,
+   "price": 204.93,
+   "market_cap": 82566297000.0,
+   "as_of": "2025-11-28",
+   "balance_sheet_as_of": "2026-08-28",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "UNDERVALUED_QUALITY"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "ORCL",
+   "company_name": "ORACLE CORP",
+   "label": "WATCH",
+   "total_score": 55.43,
+   "quality_score": 79.19,
+   "valuation_score": 0.0,
+   "safety_margin": null,
+   "roic_mean": null,
+   "roe_mean": 8.768536,
+   "opm_mean": 0.317595,
+   "gpa_mean": 0.173345,
+   "owner_earnings_yield": -0.097093,
+   "ev_over_ebit": null,
+   "price": 98.6,
+   "market_cap": 295800000000.0,
+   "as_of": "2026-05-31",
+   "balance_sheet_as_of": "2026-08-31",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "QUALITY_ONLY_MARGIN_UNKNOWN",
+    "SCORE_BELOW_PASS",
+    "NEGATIVE_OWNER_EARNINGS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "CSCO",
+   "company_name": "CISCO SYSTEMS, INC.",
+   "label": "WATCH",
+   "total_score": 60.44,
+   "quality_score": 86.26,
+   "valuation_score": 0.2,
+   "safety_margin": -1.7741,
+   "roic_mean": 0.214984,
+   "roe_mean": 0.234615,
+   "opm_mean": 0.251806,
+   "gpa_mean": 0.30994,
+   "owner_earnings_yield": 0.029008,
+   "ev_over_ebit": 27.67,
+   "price": 119.01,
+   "market_cap": 473421780000.0,
+   "as_of": "2026-07-25",
+   "balance_sheet_as_of": "2026-10-24",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "CRM",
+   "company_name": "Salesforce, Inc.",
+   "label": "FAIL",
+   "total_score": 58.45,
+   "quality_score": 40.65,
+   "valuation_score": 100.0,
+   "safety_margin": 0.5763,
+   "roic_mean": 0.038812,
+   "roe_mean": 0.060572,
+   "opm_mean": 0.073603,
+   "gpa_mean": 0.276983,
+   "owner_earnings_yield": 0.104773,
+   "ev_over_ebit": 18.53,
+   "price": 164.5,
+   "market_cap": 137851000000.0,
+   "as_of": "2026-01-31",
+   "balance_sheet_as_of": "2026-10-31",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "SHARE_DILUTION",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "INTU",
+   "company_name": "INTUIT INC.",
+   "label": "PASS",
+   "total_score": 92.26,
+   "quality_score": 88.94,
+   "valuation_score": 100.0,
+   "safety_margin": 0.6372,
+   "roic_mean": 0.569108,
+   "roe_mean": 0.323388,
+   "opm_mean": 0.249437,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.122337,
+   "ev_over_ebit": 12.44,
+   "price": 276.06,
+   "market_cap": 73984080000.0,
+   "as_of": "2026-07-31",
+   "balance_sheet_as_of": "2026-10-31",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "UNDERVALUED_QUALITY"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "SLOW_DILUTION",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "AMAT",
+   "company_name": "APPLIED MATERIALS INC /DE",
+   "label": "WATCH",
+   "total_score": 66.93,
+   "quality_score": 95.61,
+   "valuation_score": 0.0,
+   "safety_margin": -1.2867,
+   "roic_mean": 0.372527,
+   "roe_mean": 0.420387,
+   "opm_mean": 0.282761,
+   "gpa_mean": 0.385543,
+   "owner_earnings_yield": 0.026086,
+   "ev_over_ebit": 21.47,
+   "price": 297.27,
+   "market_cap": 237518730000.0,
+   "as_of": "2026-10-25",
+   "balance_sheet_as_of": "2026-10-25",
+   "balance_sheet_form": "10-K",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "CAT",
+   "company_name": "CATERPILLAR INC",
+   "label": "WATCH",
+   "total_score": 57.92,
+   "quality_score": 79.25,
+   "valuation_score": 8.16,
+   "safety_margin": -0.2458,
+   "roic_mean": 0.152412,
+   "roe_mean": 0.351013,
+   "opm_mean": 0.137093,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.045734,
+   "ev_over_ebit": 19.28,
+   "price": 532.2,
+   "market_cap": 246515040000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "DE",
+   "company_name": "DEERE & CO",
+   "label": "FAIL",
+   "total_score": 53.19,
+   "quality_score": 74.57,
+   "valuation_score": 3.3,
+   "safety_margin": -0.25,
+   "roic_mean": 0.092537,
+   "roe_mean": 0.299746,
+   "opm_mean": 0.146659,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.035511,
+   "ev_over_ebit": null,
+   "price": 626.12,
+   "market_cap": 169553296000.0,
+   "as_of": "2025-11-02",
+   "balance_sheet_as_of": "2026-08-02",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "ITW",
+   "company_name": "ILLINOIS TOOL WORKS INC",
+   "label": "WATCH",
+   "total_score": 56.67,
+   "quality_score": 79.27,
+   "valuation_score": 3.93,
+   "safety_margin": -0.891,
+   "roic_mean": 0.276958,
+   "roe_mean": null,
+   "opm_mean": 0.244144,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.036851,
+   "ev_over_ebit": 19.31,
+   "price": 271.08,
+   "market_cap": 77827068000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "INSUFFICIENT_DATA"
+   ]
+  },
+  {
+   "ticker": "MMM",
+   "company_name": "3M CO",
+   "label": "FAIL",
+   "total_score": 50.42,
+   "quality_score": 72.03,
+   "valuation_score": 0.0,
+   "safety_margin": -1.8697,
+   "roic_mean": 0.158181,
+   "roe_mean": 0.415496,
+   "opm_mean": 0.143381,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.028044,
+   "ev_over_ebit": 22.14,
+   "price": 181.51,
+   "market_cap": 95456109000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "EQUITY_SHRED_BY_BUYBACKS",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "LMT",
+   "company_name": "LOCKHEED MARTIN CORP",
+   "label": "WATCH",
+   "total_score": 63.79,
+   "quality_score": 82.13,
+   "valuation_score": 20.98,
+   "safety_margin": -0.0432,
+   "roic_mean": 0.379971,
+   "roe_mean": 3.591498,
+   "opm_mean": 0.126117,
+   "gpa_mean": 0.150682,
+   "owner_earnings_yield": 0.059396,
+   "ev_over_ebit": 16.71,
+   "price": 610.31,
+   "market_cap": 141103672000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-27",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN"
+   ]
+  },
+  {
+   "ticker": "GD",
+   "company_name": "GENERAL DYNAMICS CORP",
+   "label": "WATCH",
+   "total_score": 62.4,
+   "quality_score": 83.19,
+   "valuation_score": 13.89,
+   "safety_margin": -0.2904,
+   "roic_mean": 0.169114,
+   "roe_mean": 0.217395,
+   "opm_mean": 0.112372,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.057749,
+   "ev_over_ebit": 17.75,
+   "price": 372.88,
+   "market_cap": 102097527040.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-10-04",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN"
+   ]
+  },
+  {
+   "ticker": "UPS",
+   "company_name": "UNITED PARCEL SERVICE INC",
+   "label": "WATCH",
+   "total_score": 64.19,
+   "quality_score": 78.04,
+   "valuation_score": 31.87,
+   "safety_margin": 0.0148,
+   "roic_mean": 0.257691,
+   "roe_mean": 2.339219,
+   "opm_mean": 0.107603,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.068726,
+   "ev_over_ebit": 16.99,
+   "price": 108.59,
+   "market_cap": 92410090000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN"
+   ]
+  },
+  {
+   "ticker": "FDX",
+   "company_name": "FEDEX CORP",
+   "label": "FAIL",
+   "total_score": 57.64,
+   "quality_score": 52.05,
+   "valuation_score": 70.69,
+   "safety_margin": 0.361,
+   "roic_mean": 0.104374,
+   "roe_mean": 0.079089,
+   "opm_mean": 0.06114,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.069466,
+   "ev_over_ebit": 13.92,
+   "price": 294.15,
+   "market_cap": 70596000000.0,
+   "as_of": "2026-05-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN"
+   ]
+  },
+  {
+   "ticker": "CSX",
+   "company_name": "CSX CORP",
+   "label": "FAIL",
+   "total_score": 54.01,
+   "quality_score": 75.62,
+   "valuation_score": 3.59,
+   "safety_margin": -0.3349,
+   "roic_mean": 0.131427,
+   "roe_mean": 0.270781,
+   "opm_mean": 0.376432,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.036124,
+   "ev_over_ebit": 19.59,
+   "price": 47.87,
+   "market_cap": 88942460000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "VZ",
+   "company_name": "VERIZON COMMUNICATIONS INC",
+   "label": "FAIL",
+   "total_score": 66.85,
+   "quality_score": 64.04,
+   "valuation_score": 73.4,
+   "safety_margin": 0.2606,
+   "roic_mean": 0.114085,
+   "roe_mean": 0.336156,
+   "opm_mean": 0.213566,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.108853,
+   "ev_over_ebit": 12.56,
+   "price": 48.54,
+   "market_cap": 202897200000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_FCF_CONVERSION",
+    "VOLATILE_MARGINS"
+   ]
+  }
+ ],
+ "as_of_note": "손익·현금흐름·다년 비율은 각 기업 최근 회계연도 말(10-K) 기준, 재무상태표(EV·부채·자기자본)는 최신 분기(10-Q) 잔액 기준, 가격은 조회 시점의 마지막 체결가 · 모든 비율은 소수(0.15 = 15%)",
+ "disclaimer": "이 목록은 발굴 후보가 아니라 버핏 철학 3개 가설을 통과한 종목 목록입니다. DCF 내재가치·안전마진은 백테스트 전 미검증 가설입니다. 투자 판단의 근거로 단독 사용하지 마세요.",
+ "cached": true,
+ "items": [
+  {
+   "ticker": "ADBE",
+   "company_name": "ADOBE INC.",
+   "label": "PASS",
+   "total_score": 97.63,
+   "quality_score": 96.61,
+   "valuation_score": 100.0,
+   "safety_margin": 0.654,
+   "roic_mean": 0.329293,
+   "roe_mean": 0.334624,
+   "opm_mean": 0.322466,
+   "gpa_mean": 0.516807,
+   "owner_earnings_yield": 0.128285,
+   "ev_over_ebit": 9.04,
+   "price": 204.93,
+   "market_cap": 82566297000.0,
+   "as_of": "2025-11-28",
+   "balance_sheet_as_of": "2026-08-28",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "UNDERVALUED_QUALITY"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "V",
+   "company_name": "VISA INC.",
+   "label": "PASS",
+   "total_score": 92.44,
+   "quality_score": 89.2,
+   "valuation_score": 100.0,
+   "safety_margin": 0.5508,
+   "roic_mean": 0.336054,
+   "roe_mean": 0.404148,
+   "opm_mean": 0.63838,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.10964,
+   "ev_over_ebit": 7.48,
+   "price": 428.69,
+   "market_cap": 201176004157.0,
+   "as_of": "2026-09-30",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-K",
+   "api_status": "ok",
+   "reason_codes": [
+    "UNDERVALUED_QUALITY"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "INTU",
+   "company_name": "INTUIT INC.",
+   "label": "PASS",
+   "total_score": 92.26,
+   "quality_score": 88.94,
+   "valuation_score": 100.0,
+   "safety_margin": 0.6372,
+   "roic_mean": 0.569108,
+   "roe_mean": 0.323388,
+   "opm_mean": 0.249437,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.122337,
+   "ev_over_ebit": 12.44,
+   "price": 276.06,
+   "market_cap": 73984080000.0,
+   "as_of": "2026-07-31",
+   "balance_sheet_as_of": "2026-10-31",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "UNDERVALUED_QUALITY"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "SLOW_DILUTION",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "NVDA",
+   "company_name": "NVIDIA CORP",
+   "label": "WATCH",
+   "total_score": 75.11,
+   "quality_score": 93.32,
+   "valuation_score": 32.63,
+   "safety_margin": 0.1039,
+   "roic_mean": 0.461056,
+   "roe_mean": 0.554841,
+   "opm_mean": 0.382408,
+   "gpa_mean": 0.528354,
+   "owner_earnings_yield": 0.049535,
+   "ev_over_ebit": 12.57,
+   "price": 123.62,
+   "market_cap": 3002358940000.0,
+   "as_of": "2026-01-25",
+   "balance_sheet_as_of": "2026-10-25",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "UNH",
+   "company_name": "UNITEDHEALTH GROUP INC",
+   "label": "WATCH",
+   "total_score": 72.34,
+   "quality_score": 78.0,
+   "valuation_score": 59.12,
+   "safety_margin": 0.2369,
+   "roic_mean": 0.173625,
+   "roe_mean": 0.215817,
+   "opm_mean": 0.077181,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.07414,
+   "ev_over_ebit": 14.66,
+   "price": 339.82,
+   "market_cap": 307876920000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN"
+   ]
+  },
+  {
+   "ticker": "QCOM",
+   "company_name": "QUALCOMM INC/DE",
+   "label": "WATCH",
+   "total_score": 70.47,
+   "quality_score": 92.34,
+   "valuation_score": 19.43,
+   "safety_margin": -0.0355,
+   "roic_mean": 0.294674,
+   "roe_mean": 0.585007,
+   "opm_mean": 0.233125,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.054347,
+   "ev_over_ebit": 19.6,
+   "price": 148.35,
+   "market_cap": 159179550000.0,
+   "as_of": "2026-09-27",
+   "balance_sheet_as_of": "2026-09-27",
+   "balance_sheet_form": "10-K",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "ADP",
+   "company_name": "AUTOMATIC DATA PROCESSING INC",
+   "label": "WATCH",
+   "total_score": 70.11,
+   "quality_score": 97.23,
+   "valuation_score": 6.82,
+   "safety_margin": -0.0995,
+   "roic_mean": 0.591763,
+   "roe_mean": 0.632209,
+   "opm_mean": 0.241738,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.042793,
+   "ev_over_ebit": 21.15,
+   "price": 308.4,
+   "market_cap": 122619840000.0,
+   "as_of": "2026-06-30",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": []
+  },
+  {
+   "ticker": "LOW",
+   "company_name": "LOWES COMPANIES INC",
+   "label": "FAIL",
+   "total_score": 69.92,
+   "quality_score": 86.3,
+   "valuation_score": 31.7,
+   "safety_margin": 0.0361,
+   "roic_mean": 0.310801,
+   "roe_mean": 1.294947,
+   "opm_mean": 0.104428,
+   "gpa_mean": 0.646996,
+   "owner_earnings_yield": 0.063393,
+   "ev_over_ebit": 15.46,
+   "price": 225.07,
+   "market_cap": 126039200000.0,
+   "as_of": "2026-01-30",
+   "balance_sheet_as_of": "2026-10-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "NEGATIVE_EQUITY",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "EQUITY_SHRED_BY_BUYBACKS",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "AXP",
+   "company_name": "AMERICAN EXPRESS CO",
+   "label": "FAIL",
+   "total_score": 69.29,
+   "quality_score": 87.42,
+   "valuation_score": 26.99,
+   "safety_margin": -0.0267,
+   "roic_mean": 0.197394,
+   "roe_mean": 0.286123,
+   "opm_mean": 0.301314,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.068161,
+   "ev_over_ebit": 14.27,
+   "price": 300.11,
+   "market_cap": 204074800000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "HSY",
+   "company_name": "HERSHEY CO",
+   "label": "WATCH",
+   "total_score": 68.39,
+   "quality_score": 84.87,
+   "valuation_score": 29.93,
+   "safety_margin": 0.0614,
+   "roic_mean": 0.239435,
+   "roe_mean": 0.646952,
+   "opm_mean": 0.206433,
+   "gpa_mean": 0.442488,
+   "owner_earnings_yield": 0.053784,
+   "ev_over_ebit": 17.25,
+   "price": 178.29,
+   "market_cap": 39459499380.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-27",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "MA",
+   "company_name": "Mastercard Inc",
+   "label": "WATCH",
+   "total_score": 67.65,
+   "quality_score": 96.64,
+   "valuation_score": 0.0,
+   "safety_margin": -0.6022,
+   "roic_mean": 0.783199,
+   "roe_mean": 1.034682,
+   "opm_mean": 0.554605,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.027705,
+   "ev_over_ebit": 27.94,
+   "price": 656.65,
+   "market_cap": 580478600000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": []
+  },
+  {
+   "ticker": "AMAT",
+   "company_name": "APPLIED MATERIALS INC /DE",
+   "label": "WATCH",
+   "total_score": 66.93,
+   "quality_score": 95.61,
+   "valuation_score": 0.0,
+   "safety_margin": -1.2867,
+   "roic_mean": 0.372527,
+   "roe_mean": 0.420387,
+   "opm_mean": 0.282761,
+   "gpa_mean": 0.385543,
+   "owner_earnings_yield": 0.026086,
+   "ev_over_ebit": 21.47,
+   "price": 297.27,
+   "market_cap": 237518730000.0,
+   "as_of": "2026-10-25",
+   "balance_sheet_as_of": "2026-10-25",
+   "balance_sheet_form": "10-K",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "VZ",
+   "company_name": "VERIZON COMMUNICATIONS INC",
+   "label": "FAIL",
+   "total_score": 66.85,
+   "quality_score": 64.04,
+   "valuation_score": 73.4,
+   "safety_margin": 0.2606,
+   "roic_mean": 0.114085,
+   "roe_mean": 0.336156,
+   "opm_mean": 0.213566,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.108853,
+   "ev_over_ebit": 12.56,
+   "price": 48.54,
+   "market_cap": 202897200000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_FCF_CONVERSION",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "AAPL",
+   "company_name": "Apple Inc.",
+   "label": "WATCH",
+   "total_score": 66.44,
+   "quality_score": 94.91,
+   "valuation_score": 0.0,
+   "safety_margin": -0.7479,
+   "roic_mean": 0.560534,
+   "roe_mean": 1.18098,
+   "opm_mean": 0.288557,
+   "gpa_mean": 0.414329,
+   "owner_earnings_yield": 0.027784,
+   "ev_over_ebit": 31.26,
+   "price": 332.67,
+   "market_cap": 4897004197020.0,
+   "as_of": "2026-09-26",
+   "balance_sheet_as_of": "2026-09-26",
+   "balance_sheet_form": "10-K",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "KMB",
+   "company_name": "KIMBERLY CLARK CORP",
+   "label": "WATCH",
+   "total_score": 65.57,
+   "quality_score": 88.12,
+   "valuation_score": 12.96,
+   "safety_margin": -0.442,
+   "roic_mean": 0.282035,
+   "roe_mean": 4.047554,
+   "opm_mean": 0.146578,
+   "gpa_mean": 0.379377,
+   "owner_earnings_yield": 0.055813,
+   "ev_over_ebit": 16.29,
+   "price": 104.47,
+   "market_cap": 34830298000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "MSFT",
+   "company_name": "MICROSOFT CORP",
+   "label": "WATCH",
+   "total_score": 64.85,
+   "quality_score": 92.64,
+   "valuation_score": 0.0,
+   "safety_margin": -1.8942,
+   "roic_mean": 0.267187,
+   "roe_mean": 0.368564,
+   "opm_mean": 0.39546,
+   "gpa_mean": 0.315601,
+   "owner_earnings_yield": 0.018805,
+   "ev_over_ebit": 19.63,
+   "price": 428.19,
+   "market_cap": 3188302740000.0,
+   "as_of": "2026-06-30",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "UPS",
+   "company_name": "UNITED PARCEL SERVICE INC",
+   "label": "WATCH",
+   "total_score": 64.19,
+   "quality_score": 78.04,
+   "valuation_score": 31.87,
+   "safety_margin": 0.0148,
+   "roic_mean": 0.257691,
+   "roe_mean": 2.339219,
+   "opm_mean": 0.107603,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.068726,
+   "ev_over_ebit": 16.99,
+   "price": 108.59,
+   "market_cap": 92410090000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN"
+   ]
+  },
+  {
+   "ticker": "GOOGL",
+   "company_name": "Alphabet Inc.",
+   "label": "WATCH",
+   "total_score": 64.16,
+   "quality_score": 91.66,
+   "valuation_score": 0.0,
+   "safety_margin": -6.7407,
+   "roic_mean": 0.207505,
+   "roe_mean": 0.230091,
+   "opm_mean": 0.26206,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.00601,
+   "ev_over_ebit": 21.37,
+   "price": 266.59,
+   "market_cap": 3285455160000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "HD",
+   "company_name": "HOME DEPOT, INC.",
+   "label": "WATCH",
+   "total_score": 64.08,
+   "quality_score": 88.27,
+   "valuation_score": 7.65,
+   "safety_margin": -0.4449,
+   "roic_mean": 0.408466,
+   "roe_mean": 26.122846,
+   "opm_mean": 0.142206,
+   "gpa_mean": 0.687705,
+   "owner_earnings_yield": 0.044656,
+   "ev_over_ebit": 18.38,
+   "price": 339.63,
+   "market_cap": 338271480000.0,
+   "as_of": "2026-02-01",
+   "balance_sheet_as_of": "2026-11-01",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN"
+   ]
+  },
+  {
+   "ticker": "CL",
+   "company_name": "COLGATE PALMOLIVE CO",
+   "label": "WATCH",
+   "total_score": 64.08,
+   "quality_score": 87.32,
+   "valuation_score": 9.84,
+   "safety_margin": -0.3671,
+   "roic_mean": 0.414261,
+   "roe_mean": 50.88979,
+   "opm_mean": 0.213171,
+   "gpa_mean": 0.703345,
+   "owner_earnings_yield": 0.049257,
+   "ev_over_ebit": 26.48,
+   "price": 95.89,
+   "market_cap": 76922958000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "LMT",
+   "company_name": "LOCKHEED MARTIN CORP",
+   "label": "WATCH",
+   "total_score": 63.79,
+   "quality_score": 82.13,
+   "valuation_score": 20.98,
+   "safety_margin": -0.0432,
+   "roic_mean": 0.379971,
+   "roe_mean": 3.591498,
+   "opm_mean": 0.126117,
+   "gpa_mean": 0.150682,
+   "owner_earnings_yield": 0.059396,
+   "ev_over_ebit": 16.71,
+   "price": 610.31,
+   "market_cap": 141103672000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-27",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN"
+   ]
+  },
+  {
+   "ticker": "TXN",
+   "company_name": "TEXAS INSTRUMENTS INC",
+   "label": "WATCH",
+   "total_score": 63.61,
+   "quality_score": 90.5,
+   "valuation_score": 0.88,
+   "safety_margin": -1.6436,
+   "roic_mean": 0.341629,
+   "roe_mean": 0.476944,
+   "opm_mean": 0.410373,
+   "gpa_mean": 0.453075,
+   "owner_earnings_yield": 0.030444,
+   "ev_over_ebit": 29.5,
+   "price": 261.85,
+   "market_cap": 240378300000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "NKE",
+   "company_name": "NIKE, Inc.",
+   "label": "WATCH",
+   "total_score": 63.34,
+   "quality_score": 87.93,
+   "valuation_score": 5.95,
+   "safety_margin": -0.9591,
+   "roic_mean": 0.32862,
+   "roe_mean": 0.342289,
+   "opm_mean": 0.112657,
+   "gpa_mean": 0.593686,
+   "owner_earnings_yield": 0.041086,
+   "ev_over_ebit": 13.39,
+   "price": 34.52,
+   "market_cap": 51234584000.0,
+   "as_of": "2026-05-31",
+   "balance_sheet_as_of": "2026-08-31",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "PG",
+   "company_name": "PROCTER & GAMBLE Co",
+   "label": "WATCH",
+   "total_score": 63.19,
+   "quality_score": 88.58,
+   "valuation_score": 3.95,
+   "safety_margin": -0.7104,
+   "roic_mean": 0.173789,
+   "roe_mean": 0.265742,
+   "opm_mean": 0.208376,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.036895,
+   "ev_over_ebit": 21.87,
+   "price": 172.72,
+   "market_cap": 415771584000.0,
+   "as_of": "2026-06-30",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "MCD",
+   "company_name": "MCDONALDS CORP",
+   "label": "FAIL",
+   "total_score": 63.14,
+   "quality_score": 88.55,
+   "valuation_score": 3.84,
+   "safety_margin": -0.6797,
+   "roic_mean": 0.281558,
+   "roe_mean": null,
+   "opm_mean": 0.417383,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.036644,
+   "ev_over_ebit": 18.75,
+   "price": 287.52,
+   "market_cap": 204426720000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "NEGATIVE_EQUITY",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "GD",
+   "company_name": "GENERAL DYNAMICS CORP",
+   "label": "WATCH",
+   "total_score": 62.4,
+   "quality_score": 83.19,
+   "valuation_score": 13.89,
+   "safety_margin": -0.2904,
+   "roic_mean": 0.169114,
+   "roe_mean": 0.217395,
+   "opm_mean": 0.112372,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.057749,
+   "ev_over_ebit": 17.75,
+   "price": 372.88,
+   "market_cap": 102097527040.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-10-04",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN"
+   ]
+  },
+  {
+   "ticker": "META",
+   "company_name": "Meta Platforms, Inc.",
+   "label": "WATCH",
+   "total_score": 61.52,
+   "quality_score": 87.89,
+   "valuation_score": 0.0,
+   "safety_margin": -1.6226,
+   "roic_mean": 0.291742,
+   "roe_mean": 0.259447,
+   "opm_mean": 0.393945,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.016925,
+   "ev_over_ebit": 22.24,
+   "price": 659.14,
+   "market_cap": 1692671520000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "GIS",
+   "company_name": "GENERAL MILLS INC",
+   "label": "FAIL",
+   "total_score": 60.46,
+   "quality_score": 63.04,
+   "valuation_score": 54.44,
+   "safety_margin": 0.1204,
+   "roic_mean": 0.109968,
+   "roe_mean": 0.251595,
+   "opm_mean": 0.154791,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.091481,
+   "ev_over_ebit": null,
+   "price": 31.42,
+   "market_cap": 16900818000.0,
+   "as_of": "2026-05-31",
+   "balance_sheet_as_of": "2026-08-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "CSCO",
+   "company_name": "CISCO SYSTEMS, INC.",
+   "label": "WATCH",
+   "total_score": 60.44,
+   "quality_score": 86.26,
+   "valuation_score": 0.2,
+   "safety_margin": -1.7741,
+   "roic_mean": 0.214984,
+   "roe_mean": 0.234615,
+   "opm_mean": 0.251806,
+   "gpa_mean": 0.30994,
+   "owner_earnings_yield": 0.029008,
+   "ev_over_ebit": 27.67,
+   "price": 119.01,
+   "market_cap": 473421780000.0,
+   "as_of": "2026-07-25",
+   "balance_sheet_as_of": "2026-10-24",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "COST",
+   "company_name": "COSTCO WHOLESALE CORP /NEW",
+   "label": "WATCH",
+   "total_score": 59.74,
+   "quality_score": 85.34,
+   "valuation_score": 0.0,
+   "safety_margin": -1.6156,
+   "roic_mean": 0.321275,
+   "roe_mean": 0.276829,
+   "opm_mean": 0.034194,
+   "gpa_mean": 0.362665,
+   "owner_earnings_yield": 0.020366,
+   "ev_over_ebit": 38.22,
+   "price": 1036.56,
+   "market_cap": 460675251120.0,
+   "as_of": "2026-08-30",
+   "balance_sheet_as_of": "2026-08-30",
+   "balance_sheet_form": "10-K",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": []
+  },
+  {
+   "ticker": "JNJ",
+   "company_name": "JOHNSON & JOHNSON",
+   "label": "WATCH",
+   "total_score": 59.65,
+   "quality_score": 84.43,
+   "valuation_score": 1.83,
+   "safety_margin": -1.2049,
+   "roic_mean": 0.186341,
+   "roe_mean": 0.257913,
+   "opm_mean": 0.229592,
+   "gpa_mean": 0.330155,
+   "owner_earnings_yield": 0.032436,
+   "ev_over_ebit": 37.47,
+   "price": 259.54,
+   "market_cap": 634782932000.0,
+   "as_of": "2025-12-28",
+   "balance_sheet_as_of": "2026-09-27",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "PEP",
+   "company_name": "PEPSICO INC",
+   "label": "FAIL",
+   "total_score": 59.29,
+   "quality_score": 79.29,
+   "valuation_score": 12.62,
+   "safety_margin": -0.4559,
+   "roic_mean": 0.177302,
+   "roe_mean": 0.547645,
+   "opm_mean": 0.143815,
+   "gpa_mean": 0.467337,
+   "owner_earnings_yield": 0.055102,
+   "ev_over_ebit": 15.47,
+   "price": 138.81,
+   "market_cap": 190030890000.0,
+   "as_of": "2025-12-27",
+   "balance_sheet_as_of": "2026-09-05",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN"
+   ]
+  },
+  {
+   "ticker": "KO",
+   "company_name": "COCA COLA CO",
+   "label": "WATCH",
+   "total_score": 58.79,
+   "quality_score": 82.59,
+   "valuation_score": 3.26,
+   "safety_margin": -1.2705,
+   "roic_mean": 0.151718,
+   "roe_mean": 0.351747,
+   "opm_mean": 0.249788,
+   "gpa_mean": 0.265142,
+   "owner_earnings_yield": 0.035442,
+   "ev_over_ebit": 28.12,
+   "price": 93.43,
+   "market_cap": 402963590000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-10-02",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "CRM",
+   "company_name": "Salesforce, Inc.",
+   "label": "FAIL",
+   "total_score": 58.45,
+   "quality_score": 40.65,
+   "valuation_score": 100.0,
+   "safety_margin": 0.5763,
+   "roic_mean": 0.038812,
+   "roe_mean": 0.060572,
+   "opm_mean": 0.073603,
+   "gpa_mean": 0.276983,
+   "owner_earnings_yield": 0.104773,
+   "ev_over_ebit": 18.53,
+   "price": 164.5,
+   "market_cap": 137851000000.0,
+   "as_of": "2026-01-31",
+   "balance_sheet_as_of": "2026-10-31",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "SHARE_DILUTION",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "CAT",
+   "company_name": "CATERPILLAR INC",
+   "label": "WATCH",
+   "total_score": 57.92,
+   "quality_score": 79.25,
+   "valuation_score": 8.16,
+   "safety_margin": -0.2458,
+   "roic_mean": 0.152412,
+   "roe_mean": 0.351013,
+   "opm_mean": 0.137093,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.045734,
+   "ev_over_ebit": 19.28,
+   "price": 532.2,
+   "market_cap": 246515040000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "TGT",
+   "company_name": "TARGET CORP",
+   "label": "WATCH",
+   "total_score": 57.76,
+   "quality_score": 76.94,
+   "valuation_score": 13.0,
+   "safety_margin": -0.4401,
+   "roic_mean": 0.204511,
+   "roe_mean": 0.31836,
+   "opm_mean": 0.057291,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.055887,
+   "ev_over_ebit": 12.64,
+   "price": 162.87,
+   "market_cap": 74382729000.0,
+   "as_of": "2026-01-31",
+   "balance_sheet_as_of": "2026-10-31",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN"
+   ]
+  },
+  {
+   "ticker": "FDX",
+   "company_name": "FEDEX CORP",
+   "label": "FAIL",
+   "total_score": 57.64,
+   "quality_score": 52.05,
+   "valuation_score": 70.69,
+   "safety_margin": 0.361,
+   "roic_mean": 0.104374,
+   "roe_mean": 0.079089,
+   "opm_mean": 0.06114,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.069466,
+   "ev_over_ebit": 13.92,
+   "price": 294.15,
+   "market_cap": 70596000000.0,
+   "as_of": "2026-05-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN"
+   ]
+  },
+  {
+   "ticker": "SBUX",
+   "company_name": "STARBUCKS CORP",
+   "label": "FAIL",
+   "total_score": 57.27,
+   "quality_score": 81.28,
+   "valuation_score": 1.24,
+   "safety_margin": -1.2092,
+   "roic_mean": 0.842671,
+   "roe_mean": 0.94721,
+   "opm_mean": 0.13619,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.031195,
+   "ev_over_ebit": 34.95,
+   "price": 104.43,
+   "market_cap": 119405262000.0,
+   "as_of": "2026-09-27",
+   "balance_sheet_as_of": "2026-09-27",
+   "balance_sheet_form": "10-K",
+   "api_status": "ok",
+   "reason_codes": [
+    "NEGATIVE_EQUITY",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "EQUITY_SHRED_BY_BUYBACKS",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "ITW",
+   "company_name": "ILLINOIS TOOL WORKS INC",
+   "label": "WATCH",
+   "total_score": 56.67,
+   "quality_score": 79.27,
+   "valuation_score": 3.93,
+   "safety_margin": -0.891,
+   "roic_mean": 0.276958,
+   "roe_mean": null,
+   "opm_mean": 0.244144,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.036851,
+   "ev_over_ebit": 19.31,
+   "price": 271.08,
+   "market_cap": 77827068000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "THIN_SAFETY_MARGIN",
+    "SCORE_BELOW_PASS"
+   ],
+   "warnings": [
+    "INSUFFICIENT_DATA"
+   ]
+  },
+  {
+   "ticker": "ORCL",
+   "company_name": "ORACLE CORP",
+   "label": "WATCH",
+   "total_score": 55.43,
+   "quality_score": 79.19,
+   "valuation_score": 0.0,
+   "safety_margin": null,
+   "roic_mean": null,
+   "roe_mean": 8.768536,
+   "opm_mean": 0.317595,
+   "gpa_mean": 0.173345,
+   "owner_earnings_yield": -0.097093,
+   "ev_over_ebit": null,
+   "price": 98.6,
+   "market_cap": 295800000000.0,
+   "as_of": "2026-05-31",
+   "balance_sheet_as_of": "2026-08-31",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "GATE_PASSED",
+    "QUALITY_ONLY_MARGIN_UNKNOWN",
+    "SCORE_BELOW_PASS",
+    "NEGATIVE_OWNER_EARNINGS"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "CSX",
+   "company_name": "CSX CORP",
+   "label": "FAIL",
+   "total_score": 54.01,
+   "quality_score": 75.62,
+   "valuation_score": 3.59,
+   "safety_margin": -0.3349,
+   "roic_mean": 0.131427,
+   "roe_mean": 0.270781,
+   "opm_mean": 0.376432,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.036124,
+   "ev_over_ebit": 19.59,
+   "price": 47.87,
+   "market_cap": 88942460000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "DE",
+   "company_name": "DEERE & CO",
+   "label": "FAIL",
+   "total_score": 53.19,
+   "quality_score": 74.57,
+   "valuation_score": 3.3,
+   "safety_margin": -0.25,
+   "roic_mean": 0.092537,
+   "roe_mean": 0.299746,
+   "opm_mean": 0.146659,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.035511,
+   "ev_over_ebit": null,
+   "price": 626.12,
+   "market_cap": 169553296000.0,
+   "as_of": "2025-11-02",
+   "balance_sheet_as_of": "2026-08-02",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "MMM",
+   "company_name": "3M CO",
+   "label": "FAIL",
+   "total_score": 50.42,
+   "quality_score": 72.03,
+   "valuation_score": 0.0,
+   "safety_margin": -1.8697,
+   "roic_mean": 0.158181,
+   "roe_mean": 0.415496,
+   "opm_mean": 0.143381,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.028044,
+   "ev_over_ebit": 22.14,
+   "price": 181.51,
+   "market_cap": 95456109000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "EQUITY_SHRED_BY_BUYBACKS",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "MRK",
+   "company_name": "Merck & Co., Inc.",
+   "label": "FAIL",
+   "total_score": 50.06,
+   "quality_score": 68.58,
+   "valuation_score": 6.83,
+   "safety_margin": -0.8744,
+   "roic_mean": 0.146233,
+   "roe_mean": 0.252795,
+   "opm_mean": 0.203832,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.042936,
+   "ev_over_ebit": 81.03,
+   "price": 138.99,
+   "market_cap": 343444290000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "WMT",
+   "company_name": "Walmart Inc.",
+   "label": "FAIL",
+   "total_score": 50.03,
+   "quality_score": 71.47,
+   "valuation_score": 0.0,
+   "safety_margin": -5.0934,
+   "roic_mean": 0.149282,
+   "roe_mean": 0.16052,
+   "opm_mean": 0.041888,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.013205,
+   "ev_over_ebit": 30.64,
+   "price": 122.6,
+   "market_cap": 977857600000.0,
+   "as_of": "2026-01-31",
+   "balance_sheet_as_of": "2026-10-31",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN"
+   ]
+  },
+  {
+   "ticker": "TMO",
+   "company_name": "THERMO FISHER SCIENTIFIC INC.",
+   "label": "FAIL",
+   "total_score": 43.23,
+   "quality_score": 61.39,
+   "valuation_score": 0.85,
+   "safety_margin": -1.65,
+   "roic_mean": 0.103888,
+   "roe_mean": 0.119161,
+   "opm_mean": 0.189522,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.030368,
+   "ev_over_ebit": 33.51,
+   "price": 672.39,
+   "market_cap": 250129080000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-26",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "AMZN",
+   "company_name": "AMAZON COM INC",
+   "label": "FAIL",
+   "total_score": 43.06,
+   "quality_score": 61.51,
+   "valuation_score": 0.0,
+   "safety_margin": null,
+   "roic_mean": 0.193722,
+   "roe_mean": 0.218314,
+   "opm_mean": 0.109536,
+   "gpa_mean": null,
+   "owner_earnings_yield": -0.016981,
+   "ev_over_ebit": 27.65,
+   "price": 253.28,
+   "market_cap": 2761511840000.0,
+   "as_of": "2026-09-30",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "QUALITY_BELOW_THRESHOLD",
+    "NEGATIVE_OWNER_EARNINGS"
+   ],
+   "warnings": [
+    "LOW_FCF_CONVERSION"
+   ]
+  },
+  {
+   "ticker": "MDLZ",
+   "company_name": "Mondelez International, Inc.",
+   "label": "FAIL",
+   "total_score": 41.62,
+   "quality_score": 56.06,
+   "valuation_score": 7.93,
+   "safety_margin": -0.2449,
+   "roic_mean": 0.070957,
+   "roe_mean": 0.127249,
+   "opm_mean": 0.134658,
+   "gpa_mean": 0.168386,
+   "owner_earnings_yield": 0.045235,
+   "ev_over_ebit": 18.47,
+   "price": 62.98,
+   "market_cap": 80866320000.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "ABT",
+   "company_name": "ABBOTT LABORATORIES",
+   "label": "FAIL",
+   "total_score": 40.57,
+   "quality_score": 56.16,
+   "valuation_score": 4.2,
+   "safety_margin": -0.1868,
+   "roic_mean": 0.103068,
+   "roe_mean": 0.140611,
+   "opm_mean": 0.151144,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.037402,
+   "ev_over_ebit": 31.26,
+   "price": 103.67,
+   "market_cap": 180657208060.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "LOW_ROIC",
+    "SLOW_DILUTION",
+    "VOLATILE_MARGINS"
+   ]
+  },
+  {
+   "ticker": "DIS",
+   "company_name": "Walt Disney Co",
+   "label": "FAIL",
+   "total_score": 35.3,
+   "quality_score": 46.98,
+   "valuation_score": 8.03,
+   "safety_margin": -0.4878,
+   "roic_mean": 0.09413,
+   "roe_mean": 0.089933,
+   "opm_mean": 0.182505,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.04546,
+   "ev_over_ebit": 13.7,
+   "price": 132.21,
+   "market_cap": 232557390000.0,
+   "as_of": "2026-10-03",
+   "balance_sheet_as_of": "2026-10-03",
+   "balance_sheet_form": "10-K",
+   "api_status": "ok",
+   "reason_codes": [
+    "QUALITY_BELOW_THRESHOLD"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_ROIC",
+    "SLOW_DILUTION",
+    "VOLATILE_MARGINS"
+   ]
+  }
+ ]
+}

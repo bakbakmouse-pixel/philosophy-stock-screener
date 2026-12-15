@@ -2,16 +2,27 @@
 
 | 항목 | 값 |
 |---|---|
-| 스키마 버전 | `3.2.0` (`schema_version`) |
+| 스키마 버전 | `3.3.0` (`schema_version`) |
 | 수식 버전 | `v3-math-1.1.0` (`formula_version`) |
 | 규칙 버전 | `v3-rules-1.0.0` (`rule_version`) |
 | 데이터 버전 | `v3-data-1.3.0` (`data_version`) — 1.3.0 은 SEC 공시 원문 인용·조건 발화 워치 |
 | Journal 스키마 | `journal-1.0.0` (`journal_schema`) |
 | 인용 추출기 버전 | `sources-extract-1.3.0` (`extract_version`) — 섹션 탐색·발췌 규칙. 바뀌면 인용 캐시 무효화 |
 | 기준 저장소 | `bakbakmouse-pixel/philosophy-stock-screener` 브랜치 `v3-realtime-engine` |
-| 합의 근거 | 셋톡 #107 (뮤즈 요구 8항목) · #119 검산 지적 3건 · #131 뮤즈 보완 6건 · Loupist 클린룸 ADR §2 (3·5번) |
+| 합의 근거 | 셋톡 #107 (뮤즈 요구 8항목) · #119 검산 지적 3건 · #131 뮤즈 보완 6건 · Loupist 클린룸 ADR §2 (3·5번) · #153 배포 문서 요구 · #155·#156 CORS·환경변수·UI 검증 요구 |
 
 이 문서는 화면·분석 로직을 붙이는 쪽이 **숫자의 단위, 결측 표기, 사유 코드, 에러 규격, 어느 시점의 재무제표인지**를 다시 해석하지 않아도 되게 고정한 계약이다. 계약을 바꾸면 위 버전 중 하나를 올린다.
+
+### 0-4. v3.3.0 변경 요약 (배포 패키징 · CORS 환경변수 · 통합 UI)
+
+| # | 변경 | 내용 |
+|---|---|---|
+| 1 | `GET /` 통합 웹 UI | 응답이 **JSON → HTML 대시보드**로 바뀌었다(단일 파일 `src/api_v3/static/index.html`). 3탭(스크리닝·분석·Journal/워치)이 같은 서버의 `/api/*` 만 호출한다. 이전의 서비스 정보 JSON 은 **`GET /api`** 로 옮겼다 |
+| 2 | CORS 환경변수 | `SCREENER_CORS_ORIGINS`(쉼표 구분, 기본 `*`)로 허용 origin 을 제어한다. `*` 일 때 `allow_credentials=False`, 목록 지정 시 그 origin 만 허용. 허용 메서드는 `GET`·`POST`·`OPTIONS`, 허용 헤더는 고정 목록(§18) |
+| 3 | 환경변수 명세 | `EDGAR_IDENTITY`·`SCREENER_JOURNAL_PATH`·`SCREENER_CACHE_DIR`·`SCREENER_CORS_ORIGINS`·`PORT`(·`PYTHONPATH`)의 기본값·미설정 시 동작을 `docs/deploy_v3.md` §3 에 고정 |
+| 4 | 배포 파일 | `Dockerfile`(python:3.12-slim, 비루트, `/api/health` 헬스체크)·`.dockerignore`·`scripts/start_server.sh` |
+
+> 계산식·판정 로직은 바뀌지 않았다(`formula_version` = `v3-math-1.1.0`, `data_version` = `v3-data-1.3.0`). `/api/analyze`·`/api/screen`·`/api/journal`·`/api/sources`·`/api/watch/check` 의 응답 스키마도 그대로다.
 
 ### 0-3. v3.2.0 변경 요약 (`Source` 원문 보존 · 조건 발화 워치)
 
@@ -96,6 +107,8 @@
 
 | 메서드 | 경로 | 설명 |
 |---|---|---|
+| GET | `/` | **실시간 웹 대시보드(HTML)** — 단일 파일 UI. 같은 서버의 `/api/*` 만 호출한다 |
+| GET | `/api` | 서비스 정보(버전·엔드포인트·적용된 CORS 범위). v3.2 까지 `GET /` 가 주던 JSON |
 | GET | `/api/health` | 서버 상태, 캐시된 유니버스 수, 마지막 배치 스캔 시각, Journal 항목 수 |
 | GET | `/api/analyze/{ticker}` | 임의 티커 실시간 조회·계산 (프리셋 밖 티커도 가능, `?as_of=YYYY-MM-DD` 재현) |
 | GET | `/api/screen?limit=20&sort=score` | 프리셋 유니버스(50종목) 스캔 후 Top N |
@@ -107,8 +120,8 @@
 | GET | `/api/watch/check?tickers=&price_threshold=&force_drift=` | 조건 발화 워치 — 재분석 필요 종목만 (§17) |
 | GET | `/docs` | OpenAPI(Swagger) 문서 |
 
-실행: `export PYTHONPATH=src && uvicorn api_v3.app:app --host 0.0.0.0 --port 8000`
-CORS 는 `GET`·`POST` 전체 허용(`allow_origins=["*"]`)이다 — 화면에서 Journal 저장 호출이 가능하다.
+실행: `export PYTHONPATH=src && uvicorn api_v3.app:app --host 0.0.0.0 --port 8000` (또는 `bash scripts/start_server.sh`, Docker — [docs/deploy_v3.md](deploy_v3.md) §2)
+CORS 는 `SCREENER_CORS_ORIGINS` 로 제어한다(기본 `*` → 모든 origin 허용, `allow_credentials=False`). 목록을 지정하면 그 origin 만 허용한다(§18).
 
 ### 2-1. `GET /api/health`
 
@@ -1200,3 +1213,28 @@ python scripts/check_watch_triggers.py --json out/v3_2_watch.json
 | `recommended_action` | `REANALYZE` |
 
 `GET /api/watch/check?tickers=HD,LOW&force_drift=true` 는 2종목 확인·1종목 발화(HD), `LOW` 는 `NONE` 이었다.
+
+---
+
+## 18. CORS·배포 환경 (v3.3.0)
+
+허용 범위는 `SCREENER_CORS_ORIGINS` 하나로 정한다(쉼표 구분, 앞뒤 공백 무시, 빈 항목 무시).
+
+| `SCREENER_CORS_ORIGINS` | `Access-Control-Allow-Origin` | `allow_credentials` | 비고 |
+|---|---|---|---|
+| 미설정 / 공백 | `*` | `false` | 와일드카드와 자격증명은 함께 쓸 수 없다(브라우저 표준) |
+| `https://muse.example` | `https://muse.example` (+ `Vary: Origin`) | `false` | 목록 밖 origin 은 응답에 헤더를 붙이지 않고, 프리플라이트는 **400** |
+| `https://a.example,https://b.example` | 요청 origin 이 목록에 있으면 그 값 | `false` | 복수 허용 |
+
+고정값: `allow_methods = GET, POST, OPTIONS`, `allow_headers = Accept, Accept-Language, Authorization, Content-Type, Origin, User-Agent, X-Requested-With`(Starlette 기본 `Content-Language` 추가), `expose_headers` 없음. 이 API 는 쿠키·세션 인증을 쓰지 않으므로 `allow_credentials` 는 항상 `false` 다.
+
+`POST /api/journal` 은 Journal 파일을 쓰는 엔드포인트이고 인증 계층이 없다. 인터넷에 노출할 때는 `*` 대신 실제 화면 origin 목록을 지정하는 것이 권장된다 — 이유와 절차는 [docs/deploy_v3.md](deploy_v3.md) §4-2.
+
+### 18-1. 실측 (2026-12-15, `scripts/run_v3_3_live_check.sh` → `out/v3_3_live_check.json`)
+
+| 확인 | 요청 | 결과 |
+|---|---|---|
+| 기본 `*` 프리플라이트 | `OPTIONS /api/analyze/HD` + `Origin: https://muse.example` | `200`, `access-control-allow-origin: *`, `allow-methods: GET, POST, OPTIONS`, `allow-credentials` 헤더 없음 |
+| 목록 허용 | `SCREENER_CORS_ORIGINS="https://muse.example,https://app.example"` 에서 `GET /api/universe` + `Origin: https://app.example` | `200`, `access-control-allow-origin: https://app.example` |
+| 목록 차단(단순 요청) | 같은 서버 `GET /api/universe` + `Origin: https://evil.example` | `200` 이지만 `access-control-*` 헤더 없음 → 브라우저가 본문을 읽지 못한다 |
+| 목록 차단(프리플라이트) | 같은 서버 `OPTIONS /api/analyze/HD` + `Origin: https://evil.example` | `400 Bad Request` |

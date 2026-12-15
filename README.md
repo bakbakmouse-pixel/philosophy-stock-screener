@@ -490,8 +490,10 @@ pip install -r requirements.txt          # fastapi·uvicorn·httpx 추가됨
 export PYTHONPATH=src
 export EDGAR_IDENTITY="<이름> <실제 이메일>"   # SEC 정책: 요청자 식별용 (없으면 저장소 기본값)
 
-# ① API 서버
+# ① API 서버 (+ 통합 웹 UI: http://localhost:8000/ )
 uvicorn api_v3.app:app --host 0.0.0.0 --port 8000
+#    또는 환경변수 기본값·디렉터리 준비까지:  bash scripts/start_server.sh   (PORT=8766 으로 포트 변경)
+#    또는 컨테이너:  docker build -t investment-screen:v3.3 . && docker run -p 8000:8000 investment-screen:v3.3
 # ② 유니버스 배치 스캔 (캐시 생성 + CLI 표 + JSON) — 배포 파일은 50종목 전수로 남긴다
 python scripts/run_batch_screen.py --limit 50 --out out/v3_screen.json
 # ③ 테스트
@@ -500,6 +502,8 @@ python -m pytest tests -q
 
 | 엔드포인트 | 내용 |
 |---|---|
+| `GET /` | **실시간 웹 대시보드(단일 파일 UI)** — 3탭(스크리닝·분석·Journal/워치), 실제 `/api/*` 만 호출 |
+| `GET /api` | 서비스 정보(버전·엔드포인트 목록·적용된 CORS 범위) |
 | `GET /api/health` | 서버 상태, 유니버스 50종목 프리셋, 마지막 배치 스캔 시각, 캐시·Journal 통계 |
 | `GET /api/analyze/{ticker}?refresh=&as_of=` | 임의 티커 실시간 분석 (TTL 6시간 캐시). `as_of=YYYY-MM-DD` 면 그 시점 공시·종가로 재현 |
 | `GET /api/screen?limit=20&sort=score&refresh=` | 프리셋 스캔 → Top N (`score`·`safety_margin`·`roic`·`ticker` 등 정렬) |
@@ -545,6 +549,34 @@ python scripts/check_watch_triggers.py --json out/v3_2_watch.json
 `NEW_FILING`(10-Q `0001628280-26-075287`, `2026-11-20` 접수)과 `DRIFT_STATUS_CHANGE`(`disproved`)가 발화해
 `recommended_action = "REANALYZE"`, 가격은 `334.22 → 339.63`(+1.62%)으로 ±5% 미만이었다.
 
+### v3.3.0 추가 (배포 패키징 · CORS 환경변수 · 통합 웹 UI)
+
+| 기능 | 내용 | 문서 |
+|---|---|---|
+| 통합 웹 UI `GET /` | `src/api_v3/static/index.html` **단일 파일** 대시보드. ① 실시간 스크리닝(50종목 `PASS`/`WATCH`/`FAIL` 필터) ② 종목 분석(3대 가설·점수 breakdown·evidence 9배지·DCF·SEC 원문 인용·Journal 저장) ③ Journal(drift 배지)·조건 발화 워치. 외부 CDN·빌드 없음, 모든 값은 `/api/*` 실응답 | [docs/deploy_v3.md](docs/deploy_v3.md) §5 |
+| CORS 환경변수 | `SCREENER_CORS_ORIGINS`(쉼표 구분, 기본 `*` → `allow_credentials=False`, 목록 지정 시 그 origin 만). 메서드 `GET`·`POST`·`OPTIONS` | §4 |
+| 배포 파일 | `Dockerfile`(python:3.12-slim, 비루트, `/api/health` 헬스체크)·`.dockerignore`·`scripts/start_server.sh` | §2 |
+| 환경변수 명세 | `EDGAR_IDENTITY`(선택·권장) · `SCREENER_JOURNAL_PATH`(선택) · `SCREENER_CACHE_DIR`(선택) · `SCREENER_CORS_ORIGINS`(선택) · `PORT`(선택) — 각각의 기본값과 **미설정 시 동작** | §3 |
+| `GET /api` | v3.2 까지 `GET /` 가 주던 서비스 정보 JSON 을 이 경로로 옮겼다(버전·엔드포인트·적용된 CORS 범위) | §5 |
+
+```bash
+# 실동작 검증 ①: HTTP — 기본/목록 CORS 두 서버를 띄워 GET / · CORS · 전 엔드포인트 · 오류 envelope
+bash scripts/run_v3_3_live_check.sh          # → out/v3_3_live_check.json, out/v3_3_*.json
+
+# 실동작 검증 ②: UI 렌더 로직 — index.html 스크립트를 실제 응답 JSON 으로 실행(DOM 스텁)
+node scripts/run_v3_3_ui_render_check.js     # → out/v3_3_ui_render_check.json
+```
+
+**2026-12-15 실측**: `GET /` → `200 text/html`(62,831 bytes, 배너·3탭·5 endpoint 문자열 확인),
+`OPTIONS` 프리플라이트 `200` + `allow-origin: *`(목록 지정 시 해당 origin 만, 목록 밖은 헤더 없음/프리플라이트 400),
+`/api/screen?limit=50` → 50종목 스캔·실패 0(PASS 3 / WATCH 28 / FAIL 19),
+`/api/analyze/HD` → WATCH·총점 64.08·evidence 9/9 `verified`·DCF `ok`,
+`/api/sources/HD` → 인용 6건 전부 `verified`(offset 검산 6/6),
+`POST/GET /api/journal`(임시 경로) → 201·`count: 2`·`intact 2`,
+`/api/watch/check` → 2종목 확인·발화 0.
+pytest **237건 전부 통과**(기존 220 + v3.3 17건).
+**검증하지 못한 것**: 이 환경에 Chromium·docker 가 없어 실제 브라우저 클릭·스크린샷과 이미지 빌드는 `N/A`(docs/deploy_v3.md §8).
+
 ## 구성
 
 | 파일 | 역할 |
@@ -558,7 +590,12 @@ python scripts/check_watch_triggers.py --json out/v3_2_watch.json
 | `src/screener_v3/journal.py` | 투자 Journal — 판정 스냅샷·반증 조건 고정 저장, `drift_check` 자동 대조 |
 | `src/screener_v3/sources.py` | SEC 공시 원문 인용 — submissions 목록·원문 HTML 정제·섹션 탐색·verbatim 발췌·캐시 |
 | `src/screener_v3/watch.py` | 조건 발화 워치 — `NEW_FILING`·`PRICE_MOVE`·`DRIFT_STATUS_CHANGE` 경량 판정 |
-| `src/api_v3/app.py` | FastAPI 앱 (CORS, 오류 envelope, Journal·sources·watch 엔드포인트) |
+| `src/api_v3/app.py` | FastAPI 앱 (CORS 환경변수, 오류 envelope, Journal·sources·watch 엔드포인트, `GET /` 대시보드) |
+| `src/api_v3/static/index.html` | v3.3 통합 웹 UI — 단일 파일, 실제 `/api/*` 만 호출 |
+| `Dockerfile` · `.dockerignore` | v3.3 배포 이미지(python:3.12-slim, 비루트, 헬스체크) |
+| `scripts/start_server.sh` | 환경변수 기본값·캐시/Journal 디렉터리 준비 후 기동 |
+| `scripts/run_v3_3_live_check.sh` | v3.3 HTTP 실호출 검증(2개 서버: 기본/목록 CORS) |
+| `scripts/run_v3_3_ui_render_check.js` | v3.3 UI 렌더 검증(실제 응답 JSON + DOM 스텁) |
 | `scripts/run_batch_screen.py` | 배치 스캔 CLI |
 | `scripts/run_v3_1_smoke.py` | v3.1 실동작 검증 (as_of 재현 → Journal 저장 → 목록/대조) |
 | `scripts/run_v3_2_smoke.py` | v3.2 실동작 검증 (원문 발췌 → sources_summary → 워치 3종 → CLI) |

@@ -1,0 +1,245 @@
+{
+ "schema_version": "3.3.0",
+ "generated_at": "2026-12-15T10:42:46+00:00",
+ "price_threshold": 0.05,
+ "drift_check_mode": "forced",
+ "trigger_codes": [
+  "NEW_FILING",
+  "PRICE_MOVE",
+  "DRIFT_STATUS_CHANGE"
+ ],
+ "trigger_code_labels": {
+  "NEW_FILING": "저장된 판정 이후 새 10-K/10-Q 가 SEC submissions 에 올라옴",
+  "PRICE_MOVE": "판정 시점 가격 대비 변동률이 임계치를 넘음",
+  "DRIFT_STATUS_CHANGE": "Journal drift_check 상태가 warning/disproved 로 악화"
+ },
+ "recommended_action_enum": [
+  "REANALYZE",
+  "NONE"
+ ],
+ "targets": {
+  "requested_tickers": null,
+  "count": 2,
+  "journal_entries": 2,
+  "live_analysis_baselines": 0,
+  "note": "Journal 저장 종목 기준. Journal 에 없는 요청 티커는 현재 분석을 기준선으로 쓰고 drift_check 는 적용하지 않는다(고정 판정 없음)."
+ },
+ "summary": {
+  "checked": 2,
+  "triggered": 0,
+  "not_triggered": 2,
+  "by_code": {
+   "NEW_FILING": 0,
+   "PRICE_MOVE": 0,
+   "DRIFT_STATUS_CHANGE": 0
+  },
+  "errors": 0
+ },
+ "triggered_tickers": [],
+ "reanalyze": {},
+ "items": [
+  {
+   "ticker": "HD",
+   "entry_id": "jrn_20261215T104246_HD_f267d3",
+   "baseline_source": "journal",
+   "baseline": {
+    "price": 339.63,
+    "price_as_of": "2026-12-14T21:00:03+00:00",
+    "latest_filed": "2026-11-20",
+    "accession": "0001628280-26-075287",
+    "booked_at": "2026-12-15T10:42:46+00:00",
+    "verdict_label": "WATCH",
+    "total_score": 64.08,
+    "as_of": "2026-02-01"
+   },
+   "current": {
+    "price": 339.63,
+    "price_as_of": "2026-12-14T21:00:03+00:00",
+    "price_is_delayed": true,
+    "latest_filing": {
+     "form": "10-Q",
+     "accession": "0001628280-26-075287",
+     "filing_date": "2026-11-20",
+     "report_date": "2026-11-01"
+    },
+    "drift_status": "intact",
+    "verdict_label": "WATCH"
+   },
+   "triggered": false,
+   "trigger_codes": [],
+   "reasons": [
+    "발화 조건 없음 — NEW_FILING=ok; PRICE_MOVE=ok; DRIFT_STATUS_CHANGE=ok"
+   ],
+   "recommended_action": "NONE",
+   "checks": {
+    "NEW_FILING": {
+     "code": "NEW_FILING",
+     "triggered": false,
+     "status": "ok",
+     "reason": "새 10-K/10-Q 없음 (최신 2026-11-20 10-Q)",
+     "detail": {
+      "stored": {
+       "filing_date": "2026-11-20",
+       "accession": "0001628280-26-075287"
+      },
+      "latest": {
+       "form": "10-Q",
+       "filing_date": "2026-11-20",
+       "accession": "0001628280-26-075287",
+       "report_date": "2026-11-01"
+      }
+     }
+    },
+    "PRICE_MOVE": {
+     "code": "PRICE_MOVE",
+     "triggered": false,
+     "status": "ok",
+     "reason": "가격 339.63 → 339.63 (+0.00%, 변동없음) < 임계치 ±5.00%",
+     "detail": {
+      "stored_price": 339.63,
+      "stored_price_as_of": "2026-12-14T21:00:03+00:00",
+      "current_price": 339.63,
+      "current_price_as_of": "2026-12-14T21:00:03+00:00",
+      "change": 0.0,
+      "threshold": 0.05,
+      "direction": "변동없음",
+      "price_is_delayed": true
+     }
+    },
+    "DRIFT_STATUS_CHANGE": {
+     "code": "DRIFT_STATUS_CHANGE",
+     "triggered": false,
+     "status": "ok",
+     "reason": "drift_check=intact — 판정 유지(intact)",
+     "detail": {
+      "drift_status": "intact",
+      "newly_triggered": [],
+      "already_triggered_at_booking": [
+       "OPM_DECLINE",
+       "SAFETY_MARGIN_BELOW_ZERO",
+       "OE_YIELD_BELOW_RISK_FREE"
+      ],
+      "deterioration": [],
+      "new_filings": [],
+      "current_label": "WATCH",
+      "deltas": {
+       "total_score": 0.0,
+       "quality_score": 0.0,
+       "safety_margin": 0.0,
+       "owner_earnings_ttm_relative": 0.0,
+       "roic_mean_relative": 0.0,
+       "opm_ttm_relative": 0.0,
+       "price_relative": 0.0
+      },
+      "notes": [
+       "판정 시점에 이미 성립해 있던 반증 조건: OPM_DECLINE, SAFETY_MARGIN_BELOW_ZERO, OE_YIELD_BELOW_RISK_FREE",
+       "사용자 직접 반증 조건 1건은 자동 대조 대상이 아니다(직접 확인)"
+      ]
+     }
+    }
+   },
+   "errors": []
+  },
+  {
+   "ticker": "LOW",
+   "entry_id": "jrn_20261215T104246_LOW_13d029",
+   "baseline_source": "journal",
+   "baseline": {
+    "price": 225.07,
+    "price_as_of": "2026-12-14T21:01:51+00:00",
+    "latest_filed": "2026-11-25",
+    "accession": "0000060667-26-000130",
+    "booked_at": "2026-12-15T10:42:46+00:00",
+    "verdict_label": "FAIL",
+    "total_score": 69.92,
+    "as_of": "2026-01-30"
+   },
+   "current": {
+    "price": 225.07,
+    "price_as_of": "2026-12-14T21:01:51+00:00",
+    "price_is_delayed": true,
+    "latest_filing": {
+     "form": "10-Q",
+     "accession": "0000060667-26-000130",
+     "filing_date": "2026-11-25",
+     "report_date": "2026-10-30"
+    },
+    "drift_status": "intact",
+    "verdict_label": "FAIL"
+   },
+   "triggered": false,
+   "trigger_codes": [],
+   "reasons": [
+    "발화 조건 없음 — NEW_FILING=ok; PRICE_MOVE=ok; DRIFT_STATUS_CHANGE=ok"
+   ],
+   "recommended_action": "NONE",
+   "checks": {
+    "NEW_FILING": {
+     "code": "NEW_FILING",
+     "triggered": false,
+     "status": "ok",
+     "reason": "새 10-K/10-Q 없음 (최신 2026-11-25 10-Q)",
+     "detail": {
+      "stored": {
+       "filing_date": "2026-11-25",
+       "accession": "0000060667-26-000130"
+      },
+      "latest": {
+       "form": "10-Q",
+       "filing_date": "2026-11-25",
+       "accession": "0000060667-26-000130",
+       "report_date": "2026-10-30"
+      }
+     }
+    },
+    "PRICE_MOVE": {
+     "code": "PRICE_MOVE",
+     "triggered": false,
+     "status": "ok",
+     "reason": "가격 225.07 → 225.07 (+0.00%, 변동없음) < 임계치 ±5.00%",
+     "detail": {
+      "stored_price": 225.07,
+      "stored_price_as_of": "2026-12-14T21:01:51+00:00",
+      "current_price": 225.07,
+      "current_price_as_of": "2026-12-14T21:01:51+00:00",
+      "change": 0.0,
+      "threshold": 0.05,
+      "direction": "변동없음",
+      "price_is_delayed": true
+     }
+    },
+    "DRIFT_STATUS_CHANGE": {
+     "code": "DRIFT_STATUS_CHANGE",
+     "triggered": false,
+     "status": "ok",
+     "reason": "drift_check=intact — 판정 유지(intact)",
+     "detail": {
+      "drift_status": "intact",
+      "newly_triggered": [],
+      "already_triggered_at_booking": [
+       "NEGATIVE_EQUITY",
+       "DEBT_PAYBACK_OVER_5"
+      ],
+      "deterioration": [],
+      "new_filings": [],
+      "current_label": "FAIL",
+      "deltas": {
+       "total_score": 0.0,
+       "quality_score": 0.0,
+       "safety_margin": 0.0,
+       "owner_earnings_ttm_relative": 0.0,
+       "roic_mean_relative": 0.0,
+       "opm_ttm_relative": 0.0,
+       "price_relative": 0.0
+      },
+      "notes": [
+       "판정 시점에 이미 성립해 있던 반증 조건: NEGATIVE_EQUITY, DEBT_PAYBACK_OVER_5",
+       "사용자 직접 반증 조건 1건은 자동 대조 대상이 아니다(직접 확인)"
+      ]
+     }
+    }
+   },
+   "errors": []
+  }
+ ]
+}

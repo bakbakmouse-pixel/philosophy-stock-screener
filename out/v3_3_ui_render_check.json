@@ -1,0 +1,65 @@
+{
+ "checks": {
+  "startup_fetch_calls": [
+   "GET /api/health",
+   "GET /api/universe",
+   "GET /api/screen?limit=50&sort=score"
+  ],
+  "health_line": "API <span class=\"ok\">ok</span> · 유니버스 50종목 · Journal 0건 · 서버시각 2026. 12. 15. 19시 42분 46초 KST · 관측 2026. 12. 15. 19시 42분 46초 KST",
+  "version_label": "schema 3.3.0 · v3-math-1.1.0",
+  "universe_datalist_options": 50,
+  "screen_rows": 50,
+  "screen_pass_badge": 3,
+  "screen_watch_badge": 28,
+  "screen_fail_badge": 19,
+  "screen_meta": "생성 2026. 12. 15. 19시 41분 26초 KST · 스캔 50종목 · 실패 0 · 캐시 응답",
+  "screen_na_cells": 3,
+  "screen_note_has_disclaimer": {
+   "has_disclaimer": true,
+   "has_as_of_note": true,
+   "has_margin_untested": true
+  },
+  "analyze_hypothesis_cards": 3,
+  "analyze_evidence_cards": 9,
+  "analyze_evidence_verified_badges": 10,
+  "analyze_breakdown_rows": 7,
+  "analyze_dcf_unverified_tag": true,
+  "analyze_dcf_intrinsic_shown": 235.06,
+  "analyze_reason_codes": [
+   "GATE_PASSED",
+   "THIN_SAFETY_MARGIN",
+   "SCORE_BELOW_PASS"
+  ],
+  "analyze_gate_rows": 4,
+  "analyze_meta_text": "",
+  "sources_citation_blocks": 6,
+  "sources_blockquotes": 6,
+  "sources_verified_badges": 6,
+  "sources_meta": "HD · api_status ok · 인용 6건 · 2026. 12. 15. 19시 42분 46초 KST",
+  "journal_rows": 2,
+  "journal_drift_badges": [
+   "badge intact=2",
+   "badge disproved=0",
+   "badge warning=0"
+  ],
+  "journal_summary": "저장 2건 intact 2 warning 0 disproved 0 unknown 0",
+  "watch_rows": 3,
+  "watch_trigger_codes": [
+   "NEW_FILING",
+   "PRICE_MOVE",
+   "DRIFT_STATUS_CHANGE"
+  ],
+  "watch_meta": "생성 2026. 12. 15. 19시 42분 46초 KST · 임계치 ±5.00% · drift forced",
+  "null_case_na_count": 2,
+  "null_case_summary_na": {
+   "total_score": true,
+   "safety_margin": true,
+   "roic_measure": true
+  },
+  "null_case_no_fake_zero_in_summary": [],
+  "null_case_escaped_company_name": true,
+  "null_case_dcf_reason_shown": true
+ },
+ "errors": [],
+ "ok": true
+}

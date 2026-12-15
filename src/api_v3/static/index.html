@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>v3 실시간 버핏 스크리너 — 가설 통과 목록</title>
+<style>
+  :root {
+    --bg: #0b0f14;
+    --panel: #111823;
+    --panel-2: #0e141d;
+    --line: #22303f;
+    --text: #e6edf3;
+    --muted: #8b98a5;
+    --accent: #4c8dff;
+    --pass: #2ea043;
+    --watch: #d29922;
+    --fail: #f85149;
+    --na: #6b7683;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo",
+                 "Malgun Gothic", "Noto Sans KR", sans-serif;
+    font-size: 14px; line-height: 1.45;
+  }
+  a { color: var(--accent); }
+  .banner {
+    position: sticky; top: 0; z-index: 30;
+    background: #3a2c06; color: #ffd479; border-bottom: 1px solid #6b5310;
+    padding: 9px 16px; font-weight: 700; text-align: center; letter-spacing: .2px;
+  }
+  .topbar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    padding: 12px 16px 8px; border-bottom: 1px solid var(--line); background: var(--panel);
+  }
+  .brand { font-weight: 700; font-size: 16px; }
+  .brand .ver { font-family: var(--mono); color: var(--muted); font-weight: 400; font-size: 12px; margin-left: 6px; }
+  .status { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .status .ok { color: var(--pass); }
+  .status .bad { color: var(--fail); }
+  nav.tabs { display: flex; gap: 6px; padding: 10px 16px 0; background: var(--panel); flex-wrap: wrap; }
+  .tab {
+    background: var(--panel-2); color: var(--muted); border: 1px solid var(--line);
+    border-bottom: none; border-radius: 8px 8px 0 0; padding: 9px 14px; cursor: pointer; font-size: 13px;
+  }
+  .tab.active { background: var(--bg); color: var(--text); border-color: var(--accent); box-shadow: inset 0 2px 0 var(--accent); }
+  main { padding: 16px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+  .card h2 { margin: 0 0 10px; font-size: 15px; }
+  .card h3 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 600; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .toolbar label { color: var(--muted); font-size: 12px; display: inline-flex; gap: 6px; align-items: center; }
+  input[type=text], input[type=date], input[type=number], select, textarea {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 6px; padding: 6px 8px; font-size: 13px; font-family: inherit;
+  }
+  textarea { width: 100%; min-height: 58px; resize: vertical; }
+  button {
+    background: #1b2735; color: var(--text); border: 1px solid var(--line);
+    border-radius: 6px; padding: 7px 12px; font-size: 13px; cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button.primary { background: #17365e; border-color: var(--accent); }
+  button:disabled { opacity: .55; cursor: default; }
+  .meta { color: var(--muted); font-size: 12px; font-family: var(--mono); }
+  .note { color: var(--muted); font-size: 12px; margin: 8px 0; }
+  .err { color: var(--fail); font-size: 13px; white-space: pre-wrap; }
+  .warn { color: var(--watch); font-size: 12px; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .filters button.active { border-color: var(--accent); background: #17365e; }
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; white-space: nowrap; background: var(--panel-2); position: sticky; top: 0; }
+  td.num, th.num { text-align: right; font-family: var(--mono); }
+  tbody tr.clickable { cursor: pointer; }
+  tbody tr.clickable:hover { background: #16202c; }
+  .badge {
+    display: inline-block; padding: 1px 7px; border-radius: 99px; font-size: 11px; font-weight: 700;
+    border: 1px solid transparent; white-space: nowrap;
+  }
+  .badge.PASS, .badge.verified, .badge.intact, .badge.met { background: rgba(46,160,67,.16); color: #3fb950; border-color: rgba(46,160,67,.5); }
+  .badge.WATCH, .badge.warning, .badge.partial, .badge.REANALYZE { background: rgba(210,153,34,.16); color: #e3b341; border-color: rgba(210,153,34,.5); }
+  .badge.FAIL, .badge.disproved, .badge.not_met, .badge.mismatch { background: rgba(248,81,73,.16); color: #ff7b72; border-color: rgba(248,81,73,.5); }
+  .badge.NOT_EVALUABLE, .badge.unknown, .badge.NONE, .badge.UNAVAILABLE, .badge.na {
+    background: rgba(139,152,165,.14); color: #9aa7b4; border-color: rgba(139,152,165,.4);
+  }
+  .badge.code { font-family: var(--mono); font-weight: 600; background: #1b2735; color: #cdd7e1; border-color: var(--line); }
+  .grid { display: grid; gap: 12px; }
+  .grid.h3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+  .grid.h2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 12px; }
+  .kv dt { color: var(--muted); white-space: nowrap; }
+  .kv dd { margin: 0; font-family: var(--mono); }
+  .hypo { border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: var(--panel-2); }
+  .hypo .title { font-weight: 600; margin-bottom: 6px; }
+  .hypo .score { font-family: var(--mono); font-size: 20px; }
+  .bar { height: 6px; background: #1b2735; border-radius: 99px; overflow: hidden; margin: 6px 0; }
+  .bar > span { display: block; height: 100%; background: var(--accent); }
+  .ev { border: 1px solid var(--line); border-radius: 8px; padding: 9px; background: var(--panel-2); }
+  .ev .lbl { font-weight: 600; font-size: 13px; }
+  .ev .val { font-family: var(--mono); font-size: 15px; margin: 3px 0; }
+  .ev .src { color: var(--muted); font-size: 11px; font-family: var(--mono); word-break: break-all; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+  blockquote {
+    margin: 6px 0; padding: 8px 10px; border-left: 3px solid var(--accent);
+    background: #0a0f16; color: #d7e2ec; font-size: 12.5px; white-space: pre-wrap;
+  }
+  .cite { border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-bottom: 10px; background: var(--panel-2); }
+  .cite .head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .empty { color: var(--muted); font-size: 13px; padding: 10px 0; }
+  .spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--line);
+             border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; vertical-align: -1px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  footer { color: var(--muted); font-size: 11.5px; padding: 4px 16px 28px; }
+  .section-title { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin: 0 0 8px; }
+  .section-title h2 { margin: 0; }
+  .tag { font-size: 11px; color: var(--watch); border: 1px solid rgba(210,153,34,.5);
+         background: rgba(210,153,34,.12); border-radius: 4px; padding: 1px 6px; }
+</style>
+</head>
+<body>
+
+<div class="banner" id="fixed-banner" role="note">
+  가설 통과 목록 · DCF 내재가치는 백테스트 전 미검증 가설
+</div>
+
+<header class="topbar">
+  <div class="brand">investment-screen <span class="ver" id="version-label">v3 realtime screener</span></div>
+  <div class="status" id="server-status">서버 상태 확인 중…</div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="screen" role="tab">① 실시간 스크리닝</button>
+  <button class="tab" data-tab="analyze" role="tab">② 종목 실시간 분석</button>
+  <button class="tab" data-tab="journal" role="tab">③ Journal &amp; 워치</button>
+</nav>
+
+<main>
+  <!-- ============================ TAB 1: 실시간 스크리닝 ============================ -->
+  <section class="panel active" id="panel-screen" role="tabpanel">
+    <div class="card">
+      <div class="section-title">
+        <h2>실시간 스크리닝</h2>
+        <span class="meta">GET /api/screen — SEC EDGAR XBRL + Yahoo 시세 실시간 조회</span>
+      </div>
+
+      <div class="toolbar">
+        <label>정렬
+          <select id="screen-sort">
+            <option value="score" selected>총점</option>
+            <option value="quality">질 점수</option>
+            <option value="safety_margin">안전마진</option>
+            <option value="roic">ROIC</option>
+            <option value="roe">ROE</option>
+            <option value="owner_earnings_yield">OE 수익률</option>
+            <option value="ticker">티커</option>
+          </select>
+        </label>
+        <label>표시 종목
+          <select id="screen-limit">
+            <option value="50" selected>50 (프리셋 전체)</option>
+            <option value="20">20</option>
+            <option value="100">100</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="screen-refresh"> 캐시 무시(refresh)</label>
+        <button class="primary" id="screen-load">스캔 / 새로고침</button>
+        <span class="meta" id="screen-meta"></span>
+      </div>
+
+      <div class="filters" id="screen-filters">
+        <button data-filter="ALL" class="active">전체 <span class="cnt"></span></button>
+        <button data-filter="PASS">PASS <span class="cnt"></span></button>
+        <button data-filter="WATCH">WATCH <span class="cnt"></span></button>
+        <button data-filter="FAIL">FAIL <span class="cnt"></span></button>
+      </div>
+
+      <div class="note" id="screen-note">아래 표는 <code>/api/screen</code> 응답을 그대로 표시합니다. 값이 <code>null</code> 이면 <b>N/A</b> 입니다(추정치를 채우지 않습니다).</div>
+      <div id="screen-status"></div>
+      <div class="table-wrap">
+        <table id="screen-table">
+          <thead>
+            <tr>
+              <th>티커</th><th>회사</th><th>판정</th>
+              <th class="num">총점</th><th class="num">질</th><th class="num">밸류</th><th class="num">안전마진</th>
+              <th class="num">ROIC</th><th class="num">OE 수익률</th><th class="num">가격</th>
+              <th>기준일</th><th>상태</th>
+            </tr>
+          </thead>
+          <tbody id="screen-body"></tbody>
+        </table>
+      </div>
+      <div id="screen-failed"></div>
+    </div>
+  </section>
+
+  <!-- ============================ TAB 2: 종목 실시간 분석 ============================ -->
+  <section class="panel" id="panel-analyze" role="tabpanel">
+    <div class="card">
+      <div class="section-title">
+        <h2>종목 실시간 분석</h2>
+        <span class="meta">GET /api/analyze/{ticker}?as_of= — 판정·가설·evidence·DCF·SEC 원문</span>
+      </div>
+      <div class="toolbar">
+        <label>티커 <input type="text" id="analyze-ticker" list="universe-list" placeholder="예: HD" size="10" autocomplete="off"></label>
+        <datalist id="universe-list"></datalist>
+        <label>as_of (선택) <input type="date" id="analyze-asof"></label>
+        <label><input type="checkbox" id="analyze-refresh"> 캐시 무시(refresh)</label>
+        <button class="primary" id="analyze-run">분석</button>
+        <span class="meta" id="analyze-meta"></span>
+      </div>
+      <div class="note">임의의 미국 상장 티커를 조회합니다. <code>as_of</code> 를 넣으면 그 날짜에 공시돼 있던 10-K/10-Q(<code>filed ≤ as_of</code>)와 그날 종가로 판정을 <b>재현</b>합니다.</div>
+      <div id="analyze-status"></div>
+    </div>
+    <div id="analyze-body"></div>
+  </section>
+
+  <!-- ============================ TAB 3: Journal & 워치 ============================ -->
+  <section class="panel" id="panel-journal" role="tabpanel">
+    <div class="card">
+      <div class="section-title">
+        <h2>투자 Journal</h2>
+        <span class="meta">GET /api/journal — 저장된 판정 + 현재 분석 대조(drift_check)</span>
+      </div>
+      <div class="toolbar">
+        <label>티커 필터 <input type="text" id="journal-ticker" placeholder="전체" size="8"></label>
+        <label><input type="checkbox" id="journal-refresh"> 대조 시 캐시 무시</label>
+        <button class="primary" id="journal-load">Journal 새로고침</button>
+        <span class="meta" id="journal-meta"></span>
+      </div>
+      <div id="journal-status"></div>
+      <div id="journal-summary"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>저장 시각</th><th>티커</th><th>판정</th><th class="num">총점</th><th class="num">안전마진</th><th>drift_check</th><th>메모</th></tr>
+          </thead>
+          <tbody id="journal-body"></tbody>
+        </table>
+      </div>
+      <div id="journal-detail"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <h2>조건 발화 워치</h2>
+        <span class="meta">GET /api/watch/check — NEW_FILING · PRICE_MOVE · DRIFT_STATUS_CHANGE</span>
+      </div>
+      <div class="toolbar">
+        <label>티커(선택) <input type="text" id="watch-tickers" placeholder="비우면 Journal 종목 전체" size="18"></label>
+        <label>가격 임계치 <input type="number" id="watch-threshold" value="0.05" step="0.01" min="0.001" max="1" size="5"> (0.05 = ±5%)</label>
+        <label><input type="checkbox" id="watch-force-drift"> 새 공시·가격 변동이 없어도 drift 대조</label>
+        <button class="primary" id="watch-run">워치 실행</button>
+        <span class="meta" id="watch-meta"></span>
+      </div>
+      <div id="watch-status"></div>
+      <div id="watch-body"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  모든 수치는 이 서버의 <code>/api/*</code> 가 실제 원천(SEC EDGAR XBRL companyfacts · Yahoo Finance · 미 재무부)에서 조회한 값입니다.
+  서버 응답의 비율은 소수(0.15 = 15%)이고, 결측은 <code>null</code> → 화면에서 <b>N/A</b> 로 표시합니다.
+  DCF 내재가치·안전마진은 백테스트 전 <b>미검증 가설</b>이며 투자 판단의 단독 근거가 아닙니다.
+</footer>
+
+<script>
+"use strict";
+
+/* ------------------------------------------------------------------------- */
+/* 공통: API 호출 · 표기 헬퍼                                                 */
+/* ------------------------------------------------------------------------- */
+const NA = "N/A";
+
+const state = {
+  screen: null,
+  screenFilter: "ALL",
+  analysis: null,
+  analysisAsOf: null,
+  sources: null,
+  sourcesFor: null,
+  journal: null,
+  watch: null,
+  universe: []
+};
+
+function esc(value) {
+  if (value === null || value === undefined) return "";
+  return String(value)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function isNum(value) {
+  return typeof value === "number" && isFinite(value);
+}
+
+function fmtNum(value, digits) {
+  if (!isNum(value)) return NA;
+  const d = digits === undefined ? 2 : digits;
+  return value.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+
+function fmtPct(value, digits) {
+  if (!isNum(value)) return NA;
+  const d = digits === undefined ? 1 : digits;
+  return (value * 100).toFixed(d) + "%";
+}
+
+function fmtSignedPct(value, digits) {
+  if (!isNum(value)) return NA;
+  const d = digits === undefined ? 1 : digits;
+  const sign = value > 0 ? "+" : "";
+  return sign + (value * 100).toFixed(d) + "%";
+}
+
+function fmtScore(value, digits) {
+  if (!isNum(value)) return NA;
+  const d = digits === undefined ? 1 : digits;
+  return value.toFixed(d);
+}
+
+function fmtMoney(value) {
+  if (!isNum(value)) return NA;
+  const abs = Math.abs(value);
+  if (abs >= 1e12) return (value / 1e12).toFixed(2) + "T";
+  if (abs >= 1e9) return (value / 1e9).toFixed(2) + "B";
+  if (abs >= 1e6) return (value / 1e6).toFixed(1) + "M";
+  return value.toLocaleString("en-US", { maximumFractionDigits: 0 });
+}
+
+function fmtMetricValue(value, unit) {
+  if (unit === "USD") return fmtMoney(value);
+  if (unit === "ratio") return fmtPct(value, 2);
+  if (unit === "shares") return isNum(value) ? fmtNum(value, 0) : NA;
+  return isNum(value) ? fmtNum(value, 2) : NA;
+}
+
+function fmtDateTime(iso) {
+  if (!iso) return NA;
+  const parsed = new Date(iso);
+  if (isNaN(parsed.getTime())) return String(iso);
+  try {
+    return parsed.toLocaleString("ko-KR", { timeZone: "Asia/Seoul", hour12: false }) + " KST";
+  } catch (e) {
+    return parsed.toISOString();
+  }
+}
+
+function badge(text, extraClass) {
+  const cls = (extraClass ? extraClass + " " : "") + String(text || "na").replace(/\s+/g, "_");
+  return '<span class="badge ' + esc(cls) + '">' + esc(text || NA) + "</span>";
+}
+
+function badgeClass(text) {
+  return String(text || "na").replace(/\s+/g, "_");
+}
+
+function errorText(err) {
+  const code = err && err.code ? err.code : "요청 실패";
+  const message = err && err.message ? err.message : String(err);
+  const detail = err && err.detail && Object.keys(err.detail).length
+    ? "\n" + JSON.stringify(err.detail, null, 1) : "";
+  return code + ": " + message + detail;
+}
+
+async function api(path, options) {
+  const init = Object.assign({ headers: { "Accept": "application/json" } }, options || {});
+  if (init.body && !init.headers["Content-Type"]) {
+    init.headers = Object.assign({}, init.headers, { "Content-Type": "application/json" });
+  }
+  const response = await fetch(path, init);
+  const text = await response.text();
+  let body = null;
+  try { body = text ? JSON.parse(text) : null; } catch (e) { body = { raw: text }; }
+  if (!response.ok) {
+    const envelope = body && body.error ? body.error : null;
+    const error = new Error(envelope ? envelope.message : (body && body.raw ? body.raw.slice(0, 400) : response.statusText));
+    error.code = envelope ? envelope.code : "HTTP_" + response.status;
+    error.detail = envelope ? envelope.detail : {};
+    error.status = response.status;
+    throw error;
+  }
+  return body;
+}
+
+function setStatus(target, kind, html) {
+  const node = typeof target === "string" ? document.getElementById(target) : target;
+  if (!node) return;
+  node.innerHTML = html;
+  node.className = kind === "error" ? "err" : (kind === "note" ? "note" : "");
+}
+
+function loading(target, label) {
+  setStatus(target, "note", '<span class="spinner"></span> ' + esc(label));
+}
+
+/* ------------------------------------------------------------------------- */
+/* 탭 전환                                                                   */
+/* ------------------------------------------------------------------------- */
+function activateTab(name) {
+  document.querySelectorAll("nav.tabs .tab").forEach(function (tab) {
+    tab.classList.toggle("active", tab.getAttribute("data-tab") === name);
+  });
+  document.querySelectorAll("main .panel").forEach(function (panel) {
+    panel.classList.toggle("active", panel.id === "panel-" + name);
+  });
+}
+
+document.querySelectorAll("nav.tabs .tab").forEach(function (tab) {
+  tab.addEventListener("click", function () { activateTab(tab.getAttribute("data-tab")); });
+});
+
+/* ------------------------------------------------------------------------- */
+/* 서버 상태                                                                 */
+/* ------------------------------------------------------------------------- */
+async function loadHealth() {
+  const node = document.getElementById("server-status");
+  try {
+    const health = await api("/api/health");
+    state.health = health;
+    document.getElementById("version-label").textContent =
+      "schema " + (health.schema_version || NA) + " · " + (health.formula_version || NA);
+    const journalCount = health.journal && health.journal.entries != null ? health.journal.entries : NA;
+    node.innerHTML =
+      "API " + '<span class="' + (health.status === "ok" ? "ok" : "bad") + '">' + esc(health.status) + "</span>" +
+      " · 유니버스 " + esc(health.universe_preset_size) + "종목" +
+      " · Journal " + esc(journalCount) + "건" +
+      " · 서버시각 " + esc(fmtDateTime(health.server_time)) +
+      " · 관측 " + esc(fmtDateTime(health.server_time));
+  } catch (error) {
+    node.innerHTML = '<span class="bad">서버 상태 조회 실패</span> ' + esc(errorText(error));
+  }
+}
+
+/* ------------------------------------------------------------------------- */
+/* 탭 1 — 실시간 스크리닝                                                    */
+/* ------------------------------------------------------------------------- */
+async function loadScreen() {
+  const limit = parseInt(document.getElementById("screen-limit").value, 10) || 50;
+  const sort = document.getElementById("screen-sort").value || "score";
+  const refresh = document.getElementById("screen-refresh").checked ? "&refresh=true" : "";
+  loading("screen-status", "GET /api/screen?limit=" + limit + "&sort=" + sort + " — 프리셋 50종목 실시간 스캔 중 (캐시가 없으면 1~3분 걸릴 수 있습니다)…");
+  const button = document.getElementById("screen-load");
+  button.disabled = true;
+  try {
+    const body = await api("/api/screen?limit=" + limit + "&sort=" + sort + refresh);
+    state.screen = body;
+    setStatus("screen-status", "note", "");
+    renderScreen();
+  } catch (error) {
+    setStatus("screen-status", "error", errorText(error));
+    document.getElementById("screen-meta").textContent = "";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function renderScreen() {
+  const body = state.screen;
+  if (!body) return;
+  const items = body.items || [];
+  document.getElementById("screen-meta").textContent =
+    "생성 " + fmtDateTime(body.generated_at) + " · 스캔 " + (body.scanned != null ? body.scanned : NA) +
+    "종목 · 실패 " + ((body.failed || []).length) + " · " + (body.cached ? "캐시 응답" : "신규 스캔");
+  document.getElementById("screen-note").innerHTML =
+    esc(body.disclaimer || "") + (body.as_of_note ? '<br><span class="meta">' + esc(body.as_of_note) + "</span>" : "");
+
+  const counts = { ALL: items.length, PASS: 0, WATCH: 0, FAIL: 0 };
+  items.forEach(function (row) { if (counts[row.label] != null) counts[row.label] += 1; });
+  document.querySelectorAll("#screen-filters button").forEach(function (button) {
+    const filter = button.getAttribute("data-filter");
+    button.classList.toggle("active", filter === state.screenFilter);
+    const counter = button.querySelector(".cnt");
+    if (counter) counter.textContent = "(" + (counts[filter] != null ? counts[filter] : 0) + ")";
+  });
+
+  const rows = items.filter(function (row) {
+    return state.screenFilter === "ALL" || row.label === state.screenFilter;
+  });
+  const tbody = document.getElementById("screen-body");
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="12" class="empty">표시할 종목이 없습니다 (필터: ' +
+      esc(state.screenFilter) + ").</td></tr>";
+  } else {
+    tbody.innerHTML = rows.map(function (row) {
+      return '<tr class="clickable" data-ticker="' + esc(row.ticker) + '" tabindex="0">' +
+        "<td><b>" + esc(row.ticker || NA) + "</b></td>" +
+        "<td>" + esc(row.company_name || NA) + "</td>" +
+        "<td>" + badge(row.label || NA) + "</td>" +
+        '<td class="num">' + fmtScore(row.total_score) + "</td>" +
+        '<td class="num">' + fmtScore(row.quality_score) + "</td>" +
+        '<td class="num">' + fmtScore(row.valuation_score) + "</td>" +
+        '<td class="num">' + fmtPct(row.safety_margin) + "</td>" +
+        '<td class="num">' + fmtPct(row.roic_mean) + "</td>" +
+        '<td class="num">' + fmtPct(row.owner_earnings_yield, 2) + "</td>" +
+        '<td class="num">' + (isNum(row.price) ? fmtNum(row.price, 2) : NA) + "</td>" +
+        "<td>" + esc(row.as_of || NA) + "</td>" +
+        "<td>" + esc(row.api_status || NA) + "</td>" +
+        "</tr>";
+    }).join("");
+    tbody.querySelectorAll("tr.clickable").forEach(function (tr) {
+      tr.addEventListener("click", function () {
+        const ticker = tr.getAttribute("data-ticker");
+        document.getElementById("analyze-ticker").value = ticker;
+        document.getElementById("analyze-asof").value = "";
+        activateTab("analyze");
+        runAnalysis();
+      });
+    });
+  }
+
+  const failed = body.failed || [];
+  const failedNode = document.getElementById("screen-failed");
+  if (failed.length) {
+    failedNode.innerHTML = '<div class="card" style="margin-top:12px"><h3>스캔 실패 종목 (' + failed.length +
+      ")</h3><div class=\"note warn\">실패한 종목은 표에서 빠지며, 아래에 사유가 그대로 남습니다(값을 채우지 않습니다).</div>" +
+      '<div class="table-wrap"><table><thead><tr><th>티커</th><th>코드</th><th>메시지</th></tr></thead><tbody>' +
+      failed.map(function (item) {
+        return "<tr><td><b>" + esc(item.ticker) + "</b></td><td>" + badge(item.code) +
+          "</td><td>" + esc(item.message || "") + "</td></tr>";
+      }).join("") + "</tbody></table></div></div>";
+  } else {
+    failedNode.innerHTML = "";
+  }
+}
+
+document.querySelectorAll("#screen-filters button").forEach(function (button) {
+  button.addEventListener("click", function () {
+    state.screenFilter = button.getAttribute("data-filter");
+    renderScreen();
+  });
+});
+document.getElementById("screen-load").addEventListener("click", loadScreen);
+document.getElementById("screen-sort").addEventListener("change", function () {
+  if (state.screen) loadScreen();
+});
+
+async function loadUniverse() {
+  try {
+    const body = await api("/api/universe");
+    state.universe = body.tickers || [];
+    document.getElementById("universe-list").innerHTML = state.universe.map(function (ticker) {
+      return '<option value="' + esc(ticker) + '"></option>';
+    }).join("");
+  } catch (error) {
+    state.universe = [];
+  }
+}
+
+/* ------------------------------------------------------------------------- */
+/* 탭 2 — 종목 실시간 분석                                                   */
+/* ------------------------------------------------------------------------- */
+const HYPOTHESES = [
+  {
+    id: 1,
+    main: "roic",
+    others: ["gp_over_assets", "margins"],
+    statement: "경쟁우위(해자)가 있고 장기적으로 일관된다",
+    measures: [
+      ["roic_mean", "ROIC 평균", "pct"],
+      ["gpa_mean", "GP/A", "pct"],
+      ["opm_mean", "영업이익률", "pct"],
+      ["opm_trend_per_year", "OPM 추세/년", "pct3"]
+    ]
+  },
+  {
+    id: 2,
+    main: "roe",
+    others: [],
+    statement: "높은 자기자본이익률이 유지된다",
+    measures: [
+      ["roe_mean", "ROE 평균", "pct"]
+    ]
+  },
+  {
+    id: 3,
+    main: "owner_earnings",
+    others: ["shareholder_returns"],
+    statement: "이익이 현금으로 남고 주주에게 돌아간다",
+    measures: [
+      ["owner_earnings_ttm", "Owner Earnings (TTM)", "money"],
+      ["fcf_conversion_mean", "FCF 전환율", "ratio"],
+      ["payout_ratio_mean", "주주환원율", "pct"],
+      ["share_cagr", "주식수 CAGR", "pct3"]
+    ]
+  }
+];
+
+const COMPONENT_LABELS = {
+  roic: "ROIC (투하자본수익률)",
+  roe: "ROE (자기자본이익률)",
+  gp_over_assets: "GP/A (매출총이익/총자산)",
+  margins: "영업이익률 수준·추세·안정성",
+  owner_earnings: "Owner Earnings (OCF−CapEx)",
+  shareholder_returns: "주주환원 (배당+자사주)",
+  balance_sheet: "재무건전성 (부채·현금)"
+};
+
+function componentState(component) {
+  if (!component || !isNum(component.score) || !isNum(component.max_score) || !component.max_score) return "unknown";
+  const ratio = component.score / component.max_score;
+  if (ratio >= 0.75) return "met";
+  if (ratio >= 0.40) return "partial";
+  return "not_met";
+}
+
+function measureValue(metrics, key, kind) {
+  const value = metrics ? metrics[key] : null;
+  if (kind === "money") return fmtMoney(value);
+  if (kind === "pct") return fmtPct(value);
+  if (kind === "pct3") return fmtPct(value, 3);
+  if (kind === "ratio") return isNum(value) ? fmtNum(value, 3) : NA;
+  return isNum(value) ? fmtNum(value, 2) : NA;
+}
+
+async function runAnalysis() {
+  const input = document.getElementById("analyze-ticker");
+  const ticker = (input.value || "").trim().toUpperCase();
+  const asOf = document.getElementById("analyze-asof").value || "";
+  const refresh = document.getElementById("analyze-refresh").checked;
+  if (!ticker) {
+    setStatus("analyze-status", "error", "티커를 입력하세요. 예: HD, LOW, AAPL");
+    return;
+  }
+  const params = [];
+  if (asOf) params.push("as_of=" + encodeURIComponent(asOf));
+  if (refresh) params.push("refresh=true");
+  const query = params.length ? "?" + params.join("&") : "";
+  loading("analyze-status", "GET /api/analyze/" + ticker + query + " — SEC·시세 조회·계산 중…");
+  document.getElementById("analyze-body").innerHTML = "";
+  const button = document.getElementById("analyze-run");
+  button.disabled = true;
+  try {
+    const analysis = await api("/api/analyze/" + encodeURIComponent(ticker) + query);
+    state.analysis = analysis;
+    state.analysisAsOf = asOf || null;
+    state.sources = null;
+    state.sourcesFor = null;
+    setStatus("analyze-status", "note", "");
+    document.getElementById("analyze-meta").textContent =
+      ticker + " · " + fmtDateTime(analysis.generated_at) + (analysis.cached ? " · 캐시" : "");
+    renderAnalysis(analysis);
+  } catch (error) {
+    setStatus("analyze-status", "error", errorText(error));
+    document.getElementById("analyze-meta").textContent = "";
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function renderAnalysis(analysis) {
+  const meta = analysis.meta || {};
+  const verdict = analysis.verdict || {};
+  const body = document.getElementById("analyze-body");
+  const parts = [];
+
+  /* --- 요약 헤더 --- */
+  const priceSource = ((meta.sources || {}).price || {});
+  parts.push(
+    '<div class="card">' +
+      '<div class="section-title">' +
+        "<h2>" + esc(analysis.ticker || NA) + " · " + esc(analysis.company_name || NA) + "</h2>" +
+        badge(verdict.label || NA) +
+        '<span class="meta">CIK ' + esc(analysis.cik || NA) + " · schema " + esc(analysis.schema_version || NA) +
+        " · " + esc(analysis.formula_version || NA) + "</span>" +
+      "</div>" +
+      '<div class="grid h2">' +
+        "<div>" +
+          '<dl class="kv">' +
+            "<dt>총점</dt><dd>" + fmtScore(verdict.total_score, 2) + " / 100</dd>" +
+            "<dt>질 점수</dt><dd>" + fmtScore(verdict.quality_score, 2) + "</dd>" +
+            "<dt>밸류에이션 점수</dt><dd>" + fmtScore(verdict.valuation_score, 2) + "</dd>" +
+            "<dt>안전마진</dt><dd>" + fmtPct(verdict.safety_margin) + "</dd>" +
+            "<dt>현재가</dt><dd>" + (isNum((analysis.market || {}).price) ? fmtNum((analysis.market || {}).price, 2) + " " + esc((analysis.market || {}).price_currency || "") : NA) + "</dd>" +
+            "<dt>시가총액</dt><dd>" + fmtMoney((analysis.market || {}).market_cap) + "</dd>" +
+            "<dt>EV/EBIT</dt><dd>" + (isNum((analysis.metrics || {}).ev_over_ebit) ? fmtNum((analysis.metrics || {}).ev_over_ebit, 2) : NA) + "</dd>" +
+            "<dt>OE 수익률</dt><dd>" + fmtPct((analysis.metrics || {}).owner_earnings_yield, 2) + "</dd>" +
+            "<dt>10년물 금리</dt><dd>" + fmtPct((analysis.valuation || {}).risk_free_10y, 2) + "</dd>" +
+          "</dl>" +
+        "</div>" +
+        "<div>" +
+          '<dl class="kv">' +
+            "<dt>손익 기준일</dt><dd>" + esc(meta.as_of || NA) + "</dd>" +
+            "<dt>재무상태표</dt><dd>" + esc(meta.balance_sheet_as_of || NA) + " (" + esc(meta.balance_sheet_form || NA) + ")</dd>" +
+            "<dt>공시 기준</dt><dd>" + esc(meta.balance_sheet_basis || NA) + "</dd>" +
+            "<dt>as_of 모드</dt><dd>" + (meta.as_of_mode && meta.as_of_mode.requested ? "재현 " + esc(meta.as_of_mode.requested) + " (filed ≤ " + esc(meta.as_of_mode.filed_cutoff || NA) + ")" : "현재") + "</dd>" +
+            "<dt>관측시각</dt><dd>" + esc(fmtDateTime(meta.observed_at)) + "</dd>" +
+            "<dt>지연 여부</dt><dd>" + (meta.is_delayed === true ? "지연/종가" : meta.is_delayed === false ? "실시간" : NA) + "</dd>" +
+            "<dt>데이터 상태</dt><dd>" + esc(meta.api_status || NA) + "</dd>" +
+            "<dt>시세 원천</dt><dd>" + esc(priceSource.source || (analysis.market || {}).price_source || NA) + "</dd>" +
+            "<dt>재무 원천</dt><dd>" + esc(((meta.sources || {}).financials || {}).source || NA) + "</dd>" +
+          "</dl>" +
+        "</div>" +
+      "</div>" +
+      ((analysis.null_fields || []).length
+        ? '<div class="note">결측(null) 항목: <span class="meta">' + esc((analysis.null_fields || []).join(", ")) + "</span></div>"
+        : "") +
+    "</div>"
+  );
+
+  /* --- 3대 가설 + 점수 breakdown --- */
+  const components = (analysis.moat || {}).components || {};
+  const metrics = analysis.metrics || {};
+  const hypoHtml = HYPOTHESES.map(function (hypothesis) {
+    const main = components[hypothesis.main] || {};
+    const stateLabel = componentState(main);
+    const ratio = isNum(main.score) && isNum(main.max_score) && main.max_score ? main.score / main.max_score : null;
+    const others = hypothesis.others.map(function (key) {
+      const comp = components[key] || {};
+      return '<div class="meta">+ ' + esc(COMPONENT_LABELS[key] || key) + ": " +
+        fmtScore(comp.score, 2) + " / " + (isNum(comp.max_score) ? comp.max_score : NA) +
+        " " + badge(componentState(comp)) + "</div>";
+    }).join("");
+    const measures = hypothesis.measures.map(function (item) {
+      return '<div class="meta">' + esc(item[1]) + ": <b>" + measureValue(metrics, item[0], item[2]) + "</b></div>";
+    }).join("");
+    return '<div class="hypo">' +
+      '<div class="title">가설 ' + hypothesis.id + " — " + esc(hypothesis.statement) + "</div>" +
+      '<div class="score">' + fmtScore(main.score, 2) + " <span class=\"meta\">/ " +
+        (isNum(main.max_score) ? main.max_score : NA) + "</span> " + badge(stateLabel) + "</div>" +
+      '<div class="bar"><span style="width:' + (ratio != null ? Math.max(0, Math.min(1, ratio)) * 100 : 0).toFixed(1) + '%"></span></div>' +
+      measures + others +
+      "</div>";
+  }).join("");
+
+  const breakdownRows = Object.keys(components).map(function (key) {
+    const comp = components[key] || {};
+    const ratio = isNum(comp.score) && isNum(comp.max_score) && comp.max_score ? comp.score / comp.max_score : null;
+    return "<tr>" +
+      "<td>" + esc(COMPONENT_LABELS[key] || key) + "<div class=\"meta\">" + esc(key) + "</div></td>" +
+      '<td class="num">' + fmtScore(comp.score, 2) + "</td>" +
+      '<td class="num">' + (isNum(comp.max_score) ? comp.max_score : NA) + "</td>" +
+      '<td class="num">' + (ratio != null ? fmtPct(ratio) : NA) + "</td>" +
+      '<td class="num">' + (isNum(comp.weight) ? fmtPct(comp.weight, 0) : NA) + "</td>" +
+      "<td>" + badge(componentState(comp)) + "</td>" +
+      "<td><details><summary>산식·기준</summary><div class=\"meta\">" + esc(comp.formula || NA) +
+        "<br>기준: " + esc(comp.thresholds || NA) + "</div>" +
+        "<div class=\"meta\">raw: " + esc(JSON.stringify(comp.raw_value || {})) + "</div></details></td>" +
+      "</tr>";
+  }).join("");
+
+  parts.push(
+    '<div class="card">' +
+      '<div class="section-title"><h2>3대 가설 점수 · breakdown</h2>' +
+        '<span class="meta">계약 §7·§10 — moat.components (만점 대비 75%↑ met / 40%↑ partial)</span></div>' +
+      '<div class="grid h3">' + hypoHtml + "</div>" +
+      '<div class="note">가설 점수는 아래 breakdown 의 해당 항목 점수입니다(해자=ROIC·GP/A·마진, ROE, Owner Earnings·주주환원). 산출 불가 항목은 0점이 아니라 분모에서 빠집니다 — 재정규화 커버리지 ' +
+        (isNum((analysis.moat || {}).coverage) ? fmtPct((analysis.moat || {}).coverage, 0) : NA) + ".</div>" +
+      '<div class="table-wrap"><table><thead><tr><th>항목</th><th class="num">점수</th><th class="num">만점</th>' +
+        '<th class="num">달성률</th><th class="num">가중치</th><th>상태</th><th>산식</th></tr></thead><tbody>' +
+        breakdownRows + "</tbody></table></div>" +
+      '<div class="note">' + esc((analysis.moat || {}).method || "") +
+        ((analysis.moat || {}).notes || []).map(function (note) { return " · " + esc(note); }).join("") + "</div>" +
+    "</div>"
+  );
+
+  /* --- 하드 필터 + 사유 코드 --- */
+  const gate = analysis.gate || {};
+  const gateRows = (gate.checks || []).map(function (check) {
+    let value = NA;
+    const code = check.code;
+    if (code === "FREQUENT_LOSSES") value = fmtPct(check.value, 1);
+    else if (code === "NET_DEBT_OVER_5X_NI") value = isNum(check.value) ? fmtNum(check.value, 2) + "년" : NA;
+    else if (code === "SHARE_DILUTION") value = fmtSignedPct(check.value, 2);
+    else if (code === "NEGATIVE_EQUITY") value = fmtMoney(check.value);
+    else value = isNum(check.value) ? fmtNum(check.value, 4) : NA;
+    let threshold = NA;
+    if (code === "FREQUENT_LOSSES") threshold = fmtPct(check.threshold, 1);
+    else if (code === "NET_DEBT_OVER_5X_NI") threshold = isNum(check.threshold) ? fmtNum(check.threshold, 1) + "년" : NA;
+    else if (code === "SHARE_DILUTION") threshold = fmtSignedPct(check.threshold, 2);
+    else if (code === "NEGATIVE_EQUITY") threshold = "$0";
+    else threshold = isNum(check.threshold) ? fmtNum(check.threshold, 4) : NA;
+    return "<tr>" +
+      "<td>" + badge(check.code, "code") + "<div>" + esc(check.label || "") + "</div></td>" +
+      "<td>" + badge(check.status || NA) + "</td>" +
+      '<td class="num">' + value + "</td>" +
+      '<td class="num">' + threshold + "</td>" +
+      "<td>" + esc(check.detail || "") + '<div class="meta">' + esc(check.formula || "") + "</div></td>" +
+      "</tr>";
+  }).join("");
+
+  const reasonCodes = verdict.reason_codes || [];
+  const reasons = verdict.reasons || [];
+  const reasonChips = reasonCodes.map(function (code, index) {
+    return '<span class="badge code" title="' + esc(reasons[index] || "") + '">' + esc(code) + "</span>";
+  }).join("");
+  const warningChips = (verdict.warnings || []).map(function (code) {
+    return '<span class="badge warning">' + esc(code) + "</span>";
+  }).join("");
+
+  parts.push(
+    '<div class="card">' +
+      '<div class="section-title"><h2>하드 필터 (Exclusion Gate)</h2>' +
+        '<span class="meta">게이트 ' + badge(gate.status || NA) + " · 사용 회계연도 " + esc(gate.years_used != null ? gate.years_used : NA) + "년</span></div>" +
+      '<div class="table-wrap"><table><thead><tr><th>검사</th><th>상태</th><th class="num">값</th><th class="num">임계</th><th>근거</th></tr></thead><tbody>' +
+        gateRows + "</tbody></table></div>" +
+      '<div class="note">판정 사유 코드(' + reasonCodes.length + "):</div>" +
+      '<div class="chips">' + (reasonChips || '<span class="meta">없음</span>') + "</div>" +
+      "<div class=\"note\">사유: " + esc(reasons.join(" · ") || NA) + "</div>" +
+      ((verdict.warnings || []).length ? '<div class="note">경고 코드:</div><div class="chips">' + warningChips + "</div>" : "") +
+    "</div>"
+  );
+
+  /* --- evidence 9개 배지 --- */
+  const evidence = analysis.evidence || {};
+  const evidenceMetrics = evidence.metrics || {};
+  const evidenceSummary = evidence.summary || {};
+  const evidenceCards = Object.keys(evidenceMetrics).map(function (key) {
+    const item = evidenceMetrics[key] || {};
+    const status = item.verification_status || "NOT_EVALUABLE";
+    const checks = (item.checks || []).map(function (check) {
+      return '<div class="meta">' + esc(check.check) + " → " + esc(check.status) +
+        (check.note ? " · " + esc(check.note) : "") + "</div>";
+    }).join("");
+    return '<div class="ev">' +
+      '<div class="lbl">' + esc(item.label || key) + " " + badge(status) + "</div>" +
+      '<div class="val">' + fmtMetricValue(item.value, item.unit) + "</div>" +
+      '<div class="src">' + esc(item.unit || "") + " · " + esc(item.form || NA) + " " + esc(item.period || NA) +
+        " · filed " + esc(item.filed || NA) + "</div>" +
+      '<div class="src">tag: ' + esc(item.tag || NA) + "</div>" +
+      (item.reason ? '<div class="src">사유: ' + esc(item.reason) + "</div>" : "") +
+      "<details><summary>산식·검산</summary><div class=\"src\">" + esc(item.formula || NA) + "</div>" + checks + "</details>" +
+      "</div>";
+  }).join("");
+
+  parts.push(
+    '<div class="card">' +
+      '<div class="section-title"><h2>evidence — 지표 9개 원공시 근거</h2>' +
+        '<span class="meta">verified ' + esc(evidenceSummary.verified != null ? evidenceSummary.verified : NA) +
+        " · mismatch " + esc(evidenceSummary.mismatch != null ? evidenceSummary.mismatch : NA) +
+        " · NOT_EVALUABLE " + esc(evidenceSummary.not_evaluable != null ? evidenceSummary.not_evaluable : NA) +
+        (evidence.filed_cutoff ? " · filed ≤ " + esc(evidence.filed_cutoff) : "") + "</span></div>" +
+      '<div class="note">배지: ' + badge("verified") + ' 초록 = 원공시 XBRL 태그·기간과 내부 검산 일치 · ' +
+        badge("mismatch") + ' 빨강 = 두 출처/산식이 어긋남 · ' + badge("NOT_EVALUABLE") + " 회색 = 값·검산 불가</div>" +
+      '<div class="grid h3">' + (evidenceCards || '<div class="empty">evidence 가 없습니다.</div>') + "</div>" +
+    "</div>"
+  );
+
+  /* --- DCF 블록 --- */
+  const dcf = (analysis.valuation || {}).dcf || {};
+  const intrinsic = dcf.intrinsic_value_per_share || {};
+  const margin = dcf.safety_margin || {};
+  const assumptions = dcf.assumptions || {};
+  const scenarios = dcf.scenarios || {};
+  let dcfBody = "";
+  if (dcf.status === "ok") {
+    const scenarioRows = Object.keys(scenarios).map(function (key) {
+      const scenario = scenarios[key] || {};
+      return "<tr><td>" + esc(key) + "</td>" +
+        '<td class="num">' + fmtPct(scenario.growth_stage1, 2) + "</td>" +
+        '<td class="num">' + fmtPct(scenario.discount_rate, 2) + "</td>" +
+        '<td class="num">' + (isNum(scenario.value_per_share) ? fmtNum(scenario.value_per_share, 2) : NA) + "</td></tr>";
+    }).join("");
+    dcfBody =
+      '<div class="grid h2">' +
+        "<div><dl class=\"kv\">" +
+          "<dt>내재가치 (bear)</dt><dd>" + (isNum(intrinsic.low) ? fmtNum(intrinsic.low, 2) : NA) + " /주</dd>" +
+          "<dt>내재가치 (base)</dt><dd>" + (isNum(intrinsic.base) ? fmtNum(intrinsic.base, 2) : NA) + " /주</dd>" +
+          "<dt>내재가치 (bull)</dt><dd>" + (isNum(intrinsic.high) ? fmtNum(intrinsic.high, 2) : NA) + " /주</dd>" +
+          "<dt>안전마진 (base)</dt><dd>" + fmtPct(margin.base) + "</dd>" +
+          "<dt>안전마진 (conservative)</dt><dd>" + fmtPct(margin.conservative) + "</dd>" +
+          "<dt>현재가</dt><dd>" + (isNum(dcf.price) ? fmtNum(dcf.price, 2) : (isNum((analysis.valuation || {}).price) ? fmtNum((analysis.valuation || {}).price, 2) : NA)) + "</dd>" +
+        "</dl></div>" +
+        "<div><dl class=\"kv\">" +
+          "<dt>Owner Earnings TTM</dt><dd>" + fmtMoney(assumptions.owner_earnings_ttm) + "</dd>" +
+          "<dt>과거 OE CAGR</dt><dd>" + fmtPct(assumptions.historical_oe_cagr, 2) + "</dd>" +
+          "<dt>성장 반영 비율</dt><dd>" + fmtPct(assumptions.growth_haircut, 0) + "</dd>" +
+          "<dt>1단계 성장률(base)</dt><dd>" + fmtPct(assumptions.stage1_growth_base, 2) + "</dd>" +
+          "<dt>1단계 기간</dt><dd>" + esc(assumptions.stage1_years != null ? assumptions.stage1_years : NA) + "년</dd>" +
+          "<dt>영구성장률</dt><dd>" + fmtPct(assumptions.terminal_growth, 2) + "</dd>" +
+          "<dt>주식위험프리미엄</dt><dd>" + fmtPct(assumptions.equity_risk_premium, 2) + "</dd>" +
+          "<dt>할인율 하한</dt><dd>" + fmtPct(assumptions.min_discount_rate, 2) + "</dd>" +
+          "<dt>10년물 금리</dt><dd>" + fmtPct(assumptions.risk_free_10y, 2) + "</dd>" +
+        "</dl></div>" +
+      "</div>" +
+      '<div class="table-wrap"><table><thead><tr><th>시나리오</th><th class="num">1단계 성장률</th>' +
+        '<th class="num">할인율</th><th class="num">주당 내재가치</th></tr></thead><tbody>' + scenarioRows +
+      "</tbody></table></div>";
+  } else {
+    dcfBody = '<div class="empty">DCF 계산 불가 — <code>status: ' + esc(dcf.status || NA) + "</code>" +
+      (dcf.reason ? " (사유 코드 <code>" + esc(dcf.reason) + "</code>)" : "") +
+      "<br>내재가치·안전마진은 " + NA + " 입니다(시세·금리·Owner Earnings 결측 시 계산하지 않습니다).</div>";
+  }
+
+  parts.push(
+    '<div class="card">' +
+      '<div class="section-title"><h2>DCF 내재가치 · 안전마진</h2>' +
+        '<span class="tag">미검증 가설 (백테스트 전)</span>' +
+        '<span class="meta">status ' + esc(dcf.status || NA) + " · " + esc(dcf.model || "") + "</span></div>" +
+      dcfBody +
+      '<div class="note">' + esc(dcf.note || "") + "</div>" +
+      '<div class="note warn">' + esc(dcf.disclaimer || "") + "</div>" +
+    "</div>"
+  );
+
+  /* --- Source 원문 인용 + Journal 저장 --- */
+  const sourcesSummary = analysis.sources_summary || {};
+  const latest10k = sourcesSummary.latest_10k || {};
+  const latest10q = sourcesSummary.latest_10q || {};
+  parts.push(
+    '<div class="card">' +
+      '<div class="section-title"><h2>Source — SEC 공시 원문 인용</h2>' +
+        '<span class="meta">GET /api/sources/' + esc(analysis.ticker) + " — 웹 요약이 아니라 원문 발췌(verbatim)</span></div>" +
+      '<div class="grid h2">' +
+        "<div><h3>최신 10-K</h3><dl class=\"kv\">" +
+          "<dt>접수번호</dt><dd>" + esc(latest10k.accession || NA) + "</dd>" +
+          "<dt>제출일</dt><dd>" + esc(latest10k.filing_date || NA) + "</dd>" +
+          "<dt>기준일</dt><dd>" + esc(latest10k.report_date || NA) + "</dd>" +
+          "<dt>원문</dt><dd>" + (latest10k.sec_url ? '<a href="' + esc(latest10k.sec_url) + '" target="_blank" rel="noopener">SEC 원문 열기</a>' : NA) + "</dd>" +
+        "</dl></div>" +
+        "<div><h3>최신 10-Q</h3><dl class=\"kv\">" +
+          "<dt>접수번호</dt><dd>" + esc(latest10q.accession || NA) + "</dd>" +
+          "<dt>제출일</dt><dd>" + esc(latest10q.filing_date || NA) + "</dd>" +
+          "<dt>기준일</dt><dd>" + esc(latest10q.report_date || NA) + "</dd>" +
+          "<dt>원문</dt><dd>" + (latest10q.sec_url ? '<a href="' + esc(latest10q.sec_url) + '" target="_blank" rel="noopener">SEC 원문 열기</a>' : NA) + "</dd>" +
+        "</dl></div>" +
+      "</div>" +
+      '<div class="note">인용 ' + esc(sourcesSummary.citation_count != null ? sourcesSummary.citation_count : NA) +
+        "건 (verified " + esc(sourcesSummary.verified_count != null ? sourcesSummary.verified_count : NA) +
+        ", NOT_EVALUABLE " + esc(sourcesSummary.not_evaluable_count != null ? sourcesSummary.not_evaluable_count : NA) + ") · " +
+        esc(sourcesSummary.note || "") + "</div>" +
+      '<div class="toolbar"><button id="sources-load">원문 인용 보기</button>' +
+        '<span class="meta" id="sources-meta"></span></div>' +
+      '<div id="sources-status"></div>' +
+      '<div id="sources-body"></div>' +
+    "</div>" +
+    '<div class="card">' +
+      '<div class="section-title"><h2>Journal 저장</h2>' +
+        '<span class="meta">POST /api/journal — 판정 스냅샷·반증 조건 고정</span></div>' +
+      '<div class="toolbar">' +
+        '<label style="flex:1 1 320px">메모 <input type="text" id="journal-note" placeholder="판정 사유 메모(선택)" style="width:100%"></label>' +
+        '<button class="primary" id="journal-save">이 판정을 Journal 에 저장</button>' +
+        '<span class="meta" id="journal-save-meta"></span>' +
+      "</div>" +
+      '<label class="meta">직접 적는 반증 조건 (줄바꿈으로 구분, 선택)' +
+        '<textarea id="journal-custom" placeholder="예: 매출 성장률이 2분기 연속 마이너스가 되면 가설 폐기"></textarea></label>' +
+      '<div id="journal-save-status"></div>' +
+    "</div>"
+  );
+
+  body.innerHTML = parts.join("");
+
+  const sourcesButton = document.getElementById("sources-load");
+  if (sourcesButton) sourcesButton.addEventListener("click", loadSources);
+  const saveButton = document.getElementById("journal-save");
+  if (saveButton) saveButton.addEventListener("click", saveJournal);
+}
+
+async function loadSources() {
+  const analysis = state.analysis;
+  if (!analysis) return;
+  const ticker = analysis.ticker;
+  const asOf = state.analysisAsOf || "";
+  const button = document.getElementById("sources-load");
+  loading("sources-status", "GET /api/sources/" + ticker + " — SEC submissions + 원문 HTML 정제 중…");
+  if (button) button.disabled = true;
+  try {
+    const params = [];
+    if (asOf) params.push("as_of=" + encodeURIComponent(asOf));
+    const body = await api("/api/sources/" + encodeURIComponent(ticker) + (params.length ? "?" + params.join("&") : ""));
+    state.sources = body;
+    state.sourcesFor = ticker + "|" + asOf;
+    setStatus("sources-status", "note", "");
+    renderSources(body);
+  } catch (error) {
+    setStatus("sources-status", "error", errorText(error));
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
+function renderSources(body) {
+  const citations = body.citations || [];
+  const summary = body.summary || {};
+  document.getElementById("sources-meta").textContent =
+    body.ticker + " · api_status " + (body.api_status || NA) + " · 인용 " + (summary.citations != null ? summary.citations : citations.length) +
+    "건 · " + fmtDateTime(body.generated_at);
+  const head = '<div class="note">정책: ' + esc((body.policy || {}).not_used || NA) +
+    " · 발췌 " + esc(JSON.stringify((body.policy || {}).excerpt_chars || {})) + "</div>";
+  if (!citations.length) {
+    document.getElementById("sources-body").innerHTML = head +
+      '<div class="empty">가져온 인용이 없습니다' + (body.as_of ? " (as_of=" + esc(body.as_of) + ")" : "") +
+      ". null_fields: " + esc((body.null_fields || []).join(", ") || NA) + "</div>";
+    return;
+  }
+  document.getElementById("sources-body").innerHTML = head + citations.map(function (citation) {
+    const verification = citation.verification || {};
+    return '<div class="cite">' +
+      '<div class="head">' + badge(citation.status || NA) +
+        "<b>" + esc(citation.form || NA) + "</b>" +
+        "<span>" + esc(citation.section_label || citation.section || NA) + "</span>" +
+        "<span>제출 " + esc(citation.filing_date || NA) + "</span>" +
+        "<span>기준 " + esc(citation.report_date || NA) + "</span>" +
+        "<span>접수번호 " + esc(citation.accession || NA) + "</span>" +
+        "<span>발췌 " + esc(citation.excerpt_chars != null ? citation.excerpt_chars : NA) + "자 · offset " + esc(citation.char_offset != null ? citation.char_offset : NA) + "</span>" +
+      "</div>" +
+      (citation.excerpt ? "<blockquote>" + esc(citation.excerpt) + "</blockquote>"
+                        : '<div class="empty">excerpt null — ' + esc(citation.reason || "NOT_EVALUABLE") + "</div>") +
+      '<div class="head">' +
+        (citation.sec_url ? '<a href="' + esc(citation.sec_url) + '" target="_blank" rel="noopener">SEC 원문</a>' : "") +
+        (citation.filing_index_url ? '<a href="' + esc(citation.filing_index_url) + '" target="_blank" rel="noopener">공시 목록</a>' : "") +
+        (verification.checked ? "<span>verbatim 검산 " + esc(verification.offset_matches ? "일치" : "불일치") +
+          " · sha256 " + esc(String(verification.text_sha256 || "").slice(0, 12)) + "…</span>" : "") +
+      "</div>" +
+    "</div>";
+  }).join("");
+}
+
+async function saveJournal() {
+  const analysis = state.analysis;
+  if (!analysis) return;
+  const ticker = analysis.ticker;
+  const asOf = state.analysisAsOf || null;
+  const note = (document.getElementById("journal-note").value || "").trim();
+  const custom = (document.getElementById("journal-custom").value || "")
+    .split("\n").map(function (line) { return line.trim(); }).filter(Boolean);
+  const payload = { ticker: ticker };
+  if (note) payload.note = note;
+  if (asOf) payload.as_of = asOf;
+  if (custom.length) payload.custom_disproof = custom;
+  const button = document.getElementById("journal-save");
+  loading("journal-save-status", "POST /api/journal — 판정 스냅샷 저장 중…");
+  button.disabled = true;
+  try {
+    const entry = await api("/api/journal", { method: "POST", body: JSON.stringify(payload) });
+    const drift = entry.drift_check || {};
+    document.getElementById("journal-save-meta").textContent = entry.entry_id || "";
+    setStatus("journal-save-status", "note",
+      "저장됨 — entry_id <b>" + esc(entry.entry_id || NA) + "</b> · 판정 " + badge((entry.verdict || {}).label || NA) +
+      " · 총점 " + fmtScore((entry.verdict || {}).total_score, 2) +
+      " · drift_check " + badge(drift.status || NA) +
+      (drift.status === "disproved" ? '<div class="err">주의: 저장 직후 대조에서 반증 조건이 성립했습니다 — 상세는 Journal 탭.</div>' : ""));
+    state.journal = null;
+  } catch (error) {
+    setStatus("journal-save-status", "error", errorText(error));
+  } finally {
+    button.disabled = false;
+  }
+}
+
+/* ------------------------------------------------------------------------- */
+/* 탭 3 — Journal & 워치                                                     */
+/* ------------------------------------------------------------------------- */
+async function loadJournal() {
+  const ticker = (document.getElementById("journal-ticker").value || "").trim().toUpperCase();
+  const refresh = document.getElementById("journal-refresh").checked;
+  const params = [];
+  if (ticker) params.push("ticker=" + encodeURIComponent(ticker));
+  if (refresh) params.push("refresh=true");
+  loading("journal-status", "GET /api/journal — 저장 판정과 현재 분석 대조 중…");
+  const button = document.getElementById("journal-load");
+  button.disabled = true;
+  try {
+    const body = await api("/api/journal" + (params.length ? "?" + params.join("&") : ""));
+    state.journal = body;
+    setStatus("journal-status", "note", "");
+    renderJournal(body);
+  } catch (error) {
+    setStatus("journal-status", "error", errorText(error));
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function renderJournal(body) {
+  document.getElementById("journal-meta").textContent =
+    "생성 " + fmtDateTime(body.generated_at) + " · " + (body.journal_path || NA) + " · schema " + (body.journal_schema || NA);
+  const drift = body.drift_summary || {};
+  document.getElementById("journal-summary").innerHTML =
+    '<div class="chips" style="margin-bottom:10px">' +
+      '<span class="meta">저장 ' + esc(body.count != null ? body.count : NA) + "건</span>" +
+      badge("intact") + '<span class="meta">' + esc(drift.intact != null ? drift.intact : NA) + "</span>" +
+      badge("warning") + '<span class="meta">' + esc(drift.warning != null ? drift.warning : NA) + "</span>" +
+      badge("disproved") + '<span class="meta">' + esc(drift.disproved != null ? drift.disproved : NA) + "</span>" +
+      badge("unknown") + '<span class="meta">' + esc(drift.unknown != null ? drift.unknown : NA) + "</span>" +
+    "</div>";
+
+  const entries = body.entries || [];
+  const tbody = document.getElementById("journal-body");
+  if (!entries.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty">Journal 이 비어 있습니다 — [② 종목 실시간 분석] 에서 판정을 저장하면 여기에 쌓입니다.</td></tr>';
+    document.getElementById("journal-detail").innerHTML = "";
+    return;
+  }
+  tbody.innerHTML = entries.map(function (entry, index) {
+    const verdict = entry.verdict || {};
+    const driftCheck = entry.drift_check || {};
+    return '<tr class="clickable" data-index="' + index + '">' +
+      "<td>" + esc(fmtDateTime(entry.created_at)) + "</td>" +
+      "<td><b>" + esc(entry.ticker || NA) + "</b><div class=\"meta\">" + esc(entry.company_name || "") + "</div></td>" +
+      "<td>" + badge(verdict.label || NA) + "</td>" +
+      '<td class="num">' + fmtScore(verdict.total_score, 2) + "</td>" +
+      '<td class="num">' + fmtPct(verdict.safety_margin) + "</td>" +
+      "<td>" + badge(driftCheck.status || NA) + "</td>" +
+      "<td>" + esc(entry.note || "") + '<div class="meta">' + esc(entry.entry_id || "") + "</div></td>" +
+      "</tr>";
+  }).join("");
+
+  tbody.querySelectorAll("tr.clickable").forEach(function (tr) {
+    tr.addEventListener("click", function () {
+      renderJournalDetail(entries[parseInt(tr.getAttribute("data-index"), 10)], body);
+    });
+  });
+  document.getElementById("journal-detail").innerHTML = "";
+}
+
+function renderJournalDetail(entry, body) {
+  if (!entry) return;
+  const drift = entry.drift_check || {};
+  const deltas = drift.deltas || {};
+  const conditions = (entry.disproof_conditions || []).map(function (condition) {
+    return "<tr>" +
+      "<td>" + badge(condition.state || NA) + "</td>" +
+      "<td>" + badge(condition.id, "code") + " " + esc(condition.label || "") +
+        (condition.hypothesis ? '<div class="meta">가설 ' + esc(condition.hypothesis) + "</div>" : "") + "</td>" +
+      '<td class="num">' + fmtMetricValue(condition.value, condition.unit) + "</td>" +
+      '<td class="num">' + esc(condition.operator || "") + " " + fmtMetricValue(condition.threshold, condition.unit) + "</td>" +
+      "</tr>";
+  }).join("");
+
+  const triggered = (drift.triggered_conditions || []).map(function (item) {
+    return '<div class="meta">' + badge(item.id, "code") + " " + esc(item.label || "") +
+      " · 현재 " + fmtMetricValue(item.current_value, "ratio") +
+      " " + esc(item.operator || "") + " " + fmtMetricValue(item.threshold, "ratio") +
+      (item.new ? ' <span class="badge disproved">NEW</span>' : "") + "</div>";
+  }).join("");
+
+  const deltaRows = Object.keys(deltas).map(function (key) {
+    return "<dt>" + esc(key) + "</dt><dd>" + (isNum(deltas[key]) ? fmtNum(deltas[key], 4) : NA) + "</dd>";
+  }).join("");
+
+  document.getElementById("journal-detail").innerHTML =
+    '<div class="card" style="margin-top:12px">' +
+      '<div class="section-title"><h2>' + esc(entry.ticker) + " · " + esc(entry.entry_id) + "</h2>" +
+        badge((entry.verdict || {}).label || NA) + badge(drift.status || NA) +
+        '<span class="meta">저장 ' + esc(fmtDateTime(entry.created_at)) + " · 대조 " + esc(fmtDateTime(drift.checked_at)) + "</span></div>" +
+      '<div class="grid h2">' +
+        "<div><h3>저장 시점 판정</h3><dl class=\"kv\">" +
+          "<dt>총점</dt><dd>" + fmtScore((entry.verdict || {}).total_score, 2) + "</dd>" +
+          "<dt>질 점수</dt><dd>" + fmtScore((entry.verdict || {}).quality_score, 2) + "</dd>" +
+          "<dt>밸류 점수</dt><dd>" + fmtScore((entry.verdict || {}).valuation_score, 2) + "</dd>" +
+          "<dt>안전마진</dt><dd>" + fmtPct((entry.verdict || {}).safety_margin) + "</dd>" +
+          "<dt>가격</dt><dd>" + (isNum((entry.price || {}).price) ? fmtNum((entry.price || {}).price, 2) : NA) +
+            " (" + esc(fmtDateTime((entry.price || {}).price_as_of)) + ")</dd>" +
+          "<dt>손익 기준일</dt><dd>" + esc((entry.financial_basis || {}).as_of || NA) + "</dd>" +
+          "<dt>최근 공시</dt><dd>" + esc((entry.financial_basis || {}).latest_filed || NA) + "</dd>" +
+        "</dl></div>" +
+        "<div><h3>현재 분석 대조</h3><dl class=\"kv\">" +
+          "<dt>현재 판정</dt><dd>" + esc(drift.current_label || NA) + "</dd>" +
+          "<dt>현재 총점</dt><dd>" + fmtScore(drift.current_total_score, 2) + "</dd>" +
+          "<dt>현재 안전마진</dt><dd>" + fmtPct(drift.current_safety_margin) + "</dd>" +
+          "<dt>현재 기준일</dt><dd>" + esc(drift.current_as_of || NA) + "</dd>" +
+          "<dt>현재 최근 공시</dt><dd>" + esc(drift.current_latest_filed || NA) + "</dd>" +
+          "<dt>새 공시</dt><dd>" + esc(JSON.stringify(drift.new_filings || [])) + "</dd>" +
+          "<dt>악화 신호</dt><dd>" + esc((drift.deterioration || []).join(", ") || "없음") + "</dd>" +
+          "<dt>evidence 경고</dt><dd>" + esc(((drift.evidence_warnings || []).length) + "건") + "</dd>" +
+        "</dl></div>" +
+      "</div>" +
+      ((drift.notes || []).length ? '<div class="note warn">' + (drift.notes || []).map(esc).join("<br>") + "</div>" : "") +
+      (triggered ? '<h3>성립한 반증 조건</h3>' + triggered : "") +
+      (deltaRows ? '<h3>변화량</h3><dl class="kv">' + deltaRows + "</dl>" : "") +
+      '<h3>저장된 반증 조건 ' + (entry.disproof_conditions || []).length + "건</h3>" +
+      '<div class="table-wrap"><table><thead><tr><th>저장 시 상태</th><th>조건</th><th class="num">저장 값</th>' +
+        '<th class="num">조건식</th></tr></thead><tbody>' + conditions + "</tbody></table></div>" +
+      '<div class="note">Journal 경로: ' + esc(body.journal_path || NA) + " · schema " + esc(body.journal_schema || NA) + "</div>" +
+    "</div>";
+}
+
+async function runWatch() {
+  const tickers = (document.getElementById("watch-tickers").value || "").trim().toUpperCase();
+  const threshold = document.getElementById("watch-threshold").value;
+  const forceDrift = document.getElementById("watch-force-drift").checked;
+  const params = [];
+  if (tickers) params.push("tickers=" + encodeURIComponent(tickers));
+  if (threshold !== "") params.push("price_threshold=" + encodeURIComponent(threshold));
+  if (forceDrift) params.push("force_drift=true");
+  loading("watch-status", "GET /api/watch/check — 새 공시·가격 변동·판정 악화 확인 중…");
+  const button = document.getElementById("watch-run");
+  button.disabled = true;
+  try {
+    const body = await api("/api/watch/check" + (params.length ? "?" + params.join("&") : ""));
+    state.watch = body;
+    setStatus("watch-status", "note", "");
+    renderWatch(body);
+  } catch (error) {
+    setStatus("watch-status", "error", errorText(error));
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function renderWatch(body) {
+  const summary = body.summary || {};
+  const byCode = summary.by_code || {};
+  document.getElementById("watch-meta").textContent =
+    "생성 " + fmtDateTime(body.generated_at) + " · 임계치 ±" + fmtPct(body.price_threshold, 2) +
+    " · drift " + (body.drift_check_mode || NA);
+  const triggerChips = (body.trigger_codes || []).map(function (code) {
+    return '<span class="badge code" title="' + esc((body.trigger_code_labels || {})[code] || "") + '">' + esc(code) +
+      "</span> <span class=\"meta\">" + esc(byCode[code] != null ? byCode[code] : 0) + "</span>";
+  }).join(" ");
+
+  const items = body.items || [];
+  const rows = items.map(function (item) {
+    const baseline = item.baseline || {};
+    const current = item.current || {};
+    return "<tr>" +
+      "<td><b>" + esc(item.ticker || NA) + "</b><div class=\"meta\">" + esc(item.baseline_source || "") + "</div></td>" +
+      "<td>" + badge(item.recommended_action || "NONE") + "</td>" +
+      "<td>" + (item.trigger_codes || []).map(function (code) { return badge(code, "code"); }).join(" ") + "</td>" +
+      "<td>" + esc(baseline.verdict_label || NA) + '<div class="meta">' + fmtScore(baseline.total_score, 2) +
+        " · " + (isNum(baseline.price) ? fmtNum(baseline.price, 2) : NA) + "</div></td>" +
+      "<td>" + esc(current.verdict_label || NA) + '<div class="meta">' +
+        (isNum(current.price) ? fmtNum(current.price, 2) : NA) +
+        " · drift " + esc(current.drift_status || NA) + "</div></td>" +
+      "<td>" + (item.reasons || []).map(function (reason) { return '<div class="meta">' + esc(reason) + "</div>"; }).join("") + "</td>" +
+      "</tr>";
+  }).join("");
+
+  document.getElementById("watch-body").innerHTML =
+    '<div class="chips" style="margin-bottom:10px">' +
+      '<span class="meta">확인 ' + esc(summary.checked != null ? summary.checked : NA) + "종목 · 발화 " +
+      esc(summary.triggered != null ? summary.triggered : NA) + " · 미발화 " +
+      esc(summary.not_triggered != null ? summary.not_triggered : NA) + " · 오류 " +
+      esc(summary.errors != null ? summary.errors : NA) + "</span>" +
+      triggerChips +
+    "</div>" +
+    (items.length
+      ? '<div class="table-wrap"><table><thead><tr><th>티커</th><th>권고</th><th>발화 코드</th>' +
+        "<th>기준선(저장 판정)</th><th>현재</th><th>사유</th></tr></thead><tbody>" + rows + "</tbody></table></div>"
+      : '<div class="empty">워치 대상이 없습니다 — 먼저 [② 종목 실시간 분석] 에서 판정을 Journal 에 저장하거나, 위 티커 칸에 종목을 적어 실행하세요.</div>') +
+    '<div class="note">대상: ' + esc(JSON.stringify(body.targets || {})) + "</div>";
+}
+
+document.getElementById("journal-load").addEventListener("click", loadJournal);
+document.getElementById("watch-run").addEventListener("click", runWatch);
+document.getElementById("analyze-run").addEventListener("click", runAnalysis);
+document.getElementById("analyze-ticker").addEventListener("keydown", function (event) {
+  if (event.key === "Enter") runAnalysis();
+});
+
+/* ------------------------------------------------------------------------- */
+/* 시작                                                                      */
+/* ------------------------------------------------------------------------- */
+activateTab("screen");
+loadHealth();
+loadUniverse();
+loadScreen();
+setInterval(loadHealth, 60000);
+</script>
+</body>
+</html>

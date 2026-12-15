@@ -20,7 +20,8 @@ from pathlib import Path
 # 버전
 # ---------------------------------------------------------------------------
 # 3.2.0 — Source 원문 인용(/api/sources, 분석 응답의 sources_summary), /api/watch(조건 발화 워치) 추가
-SCHEMA_VERSION = "3.2.0"
+# 3.3.0 — 배포 패키징(CORS 환경변수·GET / 대시보드 UI·Docker)·환경변수 기본값 명세
+SCHEMA_VERSION = "3.3.0"
 # 1.1.0 — ① 같은 최신 시점이면 개념 우선순위(영업이익 > 세전이익)가 이기도록 태그 선택 교정
 #          ② 재무상태표 항목(EV·부채상환연수·자기자본)을 최신 10-Q 스냅샷 기준으로 계산
 #  (evidence·as_of 는 계산식을 바꾸지 않으므로 1.1.0 유지 — as_of 는 데이터 입력을 자른다)
@@ -34,9 +35,37 @@ SOURCE_EXTRACT_VERSION = "sources-extract-1.3.0"
 ROOT = Path(__file__).resolve().parents[2]
 
 # ---------------------------------------------------------------------------
+# 배포 환경변수 (v3.3) — 이름·기본값·필수 여부는 docs/deploy_v3.md 에 명세
+# ---------------------------------------------------------------------------
+CACHE_DIR_ENV = "SCREENER_CACHE_DIR"     # 선택, 기본 data/v3/cache (공시·분석·스캔 캐시 루트)
+CORS_ORIGINS_ENV = "SCREENER_CORS_ORIGINS"  # 선택, 기본 "*" (쉼표 구분 origin 목록)
+PORT_ENV = "PORT"                         # 선택, 기본 8000 (uvicorn 바인딩 포트)
+DEFAULT_PORT = 8000
+DEFAULT_CORS_ORIGINS = "*"
+# CORS 허용 메서드·헤더(브라우저 프리플라이트 표준 헤더 + 우리가 실제로 쓰는 것만)
+CORS_ALLOW_METHODS: tuple[str, ...] = ("GET", "POST", "OPTIONS")
+CORS_ALLOW_HEADERS: tuple[str, ...] = (
+    "Accept", "Accept-Language", "Authorization", "Content-Type",
+    "Origin", "User-Agent", "X-Requested-With",
+)
+
+# ---------------------------------------------------------------------------
 # 경로 / 캐시
 # ---------------------------------------------------------------------------
-CACHE_ROOT = ROOT / "data" / "v3" / "cache"
+_DEFAULT_CACHE_ROOT = ROOT / "data" / "v3" / "cache"
+
+
+def cache_root() -> Path:
+    """캐시 루트. ``SCREENER_CACHE_DIR`` 가 있으면 그 경로(배포·테스트용).
+
+    모듈 상수(``CACHE_ROOT`` 이하 경로들)는 import 시점에 이 값으로 고정되므로
+    환경변수는 **서버 프로세스를 띄우기 전에** 설정해야 한다.
+    """
+    value = os.environ.get(CACHE_DIR_ENV, "").strip()
+    return Path(value).expanduser() if value else _DEFAULT_CACHE_ROOT
+
+
+CACHE_ROOT = cache_root()
 SCREEN_CACHE_DIR = CACHE_ROOT / "screen"
 ANALYZE_CACHE_DIR = CACHE_ROOT / "analyze"
 FACTS_CACHE_DIR = CACHE_ROOT / "companyfacts"
@@ -311,6 +340,48 @@ def sec_identity() -> str:
     """SEC User-Agent 식별자. 환경변수 우선, 없으면 저장소 관례 주소."""
     value = os.environ.get(SEC_UA_ENV, "").strip()
     return value or DEFAULT_SEC_IDENTITY
+
+
+def cors_origins() -> list[str]:
+    """``SCREENER_CORS_ORIGINS`` 를 쉼표로 나눈 origin 목록(기본 ``["*"]``).
+
+    빈 문자열·공백만 있는 항목은 버리고, 전부 비면 기본값 ``*`` 로 돌아간다.
+    예: ``SCREENER_CORS_ORIGINS="https://muse.example, https://app.example"``
+    """
+    raw = os.environ.get(CORS_ORIGINS_ENV, "").strip()
+    if not raw:
+        return [DEFAULT_CORS_ORIGINS]
+    origins = [part.strip() for part in raw.split(",") if part.strip()]
+    return origins or [DEFAULT_CORS_ORIGINS]
+
+
+def cors_settings() -> dict[str, object]:
+    """CORSMiddleware 인자. ``*`` 일 때는 표준상 ``allow_credentials=False`` 로 고정한다.
+
+    이 API 는 쿠키·세션·Basic 인증을 쓰지 않으므로, 특정 origin 목록을 지정했을 때도
+    자격증명은 허용하지 않는다(브라우저가 쿠키를 실어 보내지 않는다). 와일드카드와
+    자격증명을 동시에 켜면 브라우저가 응답을 거부하므로 어느 쪽이든 False 가 안전하다.
+    """
+    origins = cors_origins()
+    wildcard = DEFAULT_CORS_ORIGINS in origins
+    return {
+        "allow_origins": [DEFAULT_CORS_ORIGINS] if wildcard else origins,
+        "allow_credentials": False,
+        "allow_methods": list(CORS_ALLOW_METHODS),
+        "allow_headers": list(CORS_ALLOW_HEADERS),
+    }
+
+
+def server_port(default: int = DEFAULT_PORT) -> int:
+    """``PORT`` 환경변수(없거나 숫자가 아니면 ``default``)."""
+    raw = os.environ.get(PORT_ENV, "").strip()
+    if not raw:
+        return default
+    try:
+        port = int(raw)
+    except ValueError:
+        return default
+    return port if 1 <= port <= 65535 else default
 
 
 # ---------------------------------------------------------------------------

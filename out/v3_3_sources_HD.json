@@ -1,0 +1,328 @@
+{
+ "schema_version": "3.3.0",
+ "extract_version": "sources-extract-1.3.0",
+ "ticker": "HD",
+ "company_name": "HOME DEPOT, INC.",
+ "cik": 354950,
+ "as_of": null,
+ "generated_at": "2026-12-15T10:42:46+00:00",
+ "sources_endpoint": "/api/sources/HD",
+ "policy": {
+  "primary_source": "SEC EDGAR submissions API (data.sec.gov) + 공시 원문 HTML(primary document)",
+  "not_used": "웹 검색 요약·2차 기사·생성 요약 — 인용은 원문에서 그대로 잘라낸 문자열만 쓴다",
+  "excerpt_chars": {
+   "min": 300,
+   "target_max": 600,
+   "accept_min": 150
+  },
+  "status_enum": [
+   "verified",
+   "NOT_EVALUABLE"
+  ],
+  "no_fabrication": "공시·섹션을 확보하지 못하면 excerpt=null, status=NOT_EVALUABLE (요약·추정 금지)",
+  "char_offset_basis": "정제된 문서 텍스트(줄바꿈으로 이은 문단 블록) 안의 위치",
+  "text_normalization": "HTML 태그·스크립트 제거, HTML 엔티티 해제, 유니코드 공백을 보통 공백으로 바꾸고 연속 공백을 1개로 축약(문단은 줄바꿈 1개). 단어·숫자·문장은 바꾸지 않는다",
+  "sec_policy": {
+   "user_agent_required": true,
+   "max_requests_per_second": 8
+  }
+ },
+ "filings": {
+  "latest_10k": {
+   "accession": "0001628280-26-019436",
+   "form": "10-K",
+   "filing_date": "2026-03-18",
+   "report_date": "2026-02-01",
+   "primary_document": "hd-20260201.htm",
+   "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm",
+   "filing_index_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/0001628280-26-019436-index.htm",
+   "api_status": "cached",
+   "error": null
+  },
+  "latest_10q": {
+   "accession": "0001628280-26-075287",
+   "form": "10-Q",
+   "filing_date": "2026-11-20",
+   "report_date": "2026-11-01",
+   "primary_document": "hd-20261101.htm",
+   "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026075287/hd-20261101.htm",
+   "filing_index_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026075287/0001628280-26-075287-index.htm",
+   "api_status": "cached",
+   "error": null
+  },
+  "as_of_filter": {
+   "as_of": null,
+   "basis": "필터 없음(가장 최근 제출 공시)",
+   "major_filing_count": 35
+  }
+ },
+ "documents": {
+  "latest_10k": {
+   "accession": "0001628280-26-019436",
+   "api_status": "cached",
+   "source_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm",
+   "error": null
+  },
+  "latest_10q": {
+   "accession": "0001628280-26-075287",
+   "api_status": "cached",
+   "source_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026075287/hd-20261101.htm",
+   "error": null
+  }
+ },
+ "citations": [
+  {
+   "citation_id": "SRC_HD_10-K_0001628280-26-019436_ITEM_7_MDA",
+   "ticker": "HD",
+   "form": "10-K",
+   "accession": "0001628280-26-019436",
+   "filing_date": "2026-03-18",
+   "report_date": "2026-02-01",
+   "section": "ITEM_7_MDA",
+   "section_label": "Item 7. 경영진 논의 및 분석(MD&A)",
+   "section_heading": "Item 7. Management’s Discussion and Analysis of Financial Condition and Results of Operations.",
+   "excerpt": "The following discussion provides an analysis of the Company’s financial condition and results of operations from management's perspective and should be read in conjunction with the consolidated financial statements and related notes included in this report. The discussion in this Form 10-K generally focuses on fiscal 2025 compared to fiscal 2024.",
+   "excerpt_chars": 349,
+   "char_offset": 183075,
+   "boundary": "sentence",
+   "short_section": false,
+   "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm",
+   "filing_index_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/0001628280-26-019436-index.htm",
+   "status": "verified",
+   "reason": null,
+   "detail": {
+    "block_index": 827,
+    "body_run_chars": 31366,
+    "section_chars": 31271,
+    "truncated": false,
+    "short_section": false
+   },
+   "verification": {
+    "method": "verbatim_slice_check",
+    "checked": true,
+    "offset_matches": true,
+    "text_sha256": "b796cdad0f0e37a99fa6da529fc910fd396cd5efd4e9a9a3e9914eb41ef254d1",
+    "document_sha256": "db5e5736331a25d784df4d6a446c077d354adcac3a0e7af006816d5d306fbe38",
+    "document_chars": 363345,
+    "text_normalization": "HTML 태그·스크립트 제거, HTML 엔티티 해제, 유니코드 공백을 보통 공백으로 바꾸고 연속 공백을 1개로 축약(문단은 줄바꿈 1개). 단어·숫자·문장은 바꾸지 않는다"
+   },
+   "error": null
+  },
+  {
+   "citation_id": "SRC_HD_10-K_0001628280-26-019436_ITEM_1A_RISK_FACTORS",
+   "ticker": "HD",
+   "form": "10-K",
+   "accession": "0001628280-26-019436",
+   "filing_date": "2026-03-18",
+   "report_date": "2026-02-01",
+   "section": "ITEM_1A_RISK_FACTORS",
+   "section_label": "Item 1A. 위험 요인(Risk Factors)",
+   "section_heading": "Item 1A. Risk Factors.",
+   "excerpt": "Our business, results of operations, cash flows, financial condition and prospects are subject to numerous risks and uncertainties. In connection with any investment decision with respect to our securities, you should carefully consider the following risk factors, as well as the other information contained in this report and our other filings with the SEC.",
+   "excerpt_chars": 358,
+   "char_offset": 90321,
+   "boundary": "sentence",
+   "short_section": false,
+   "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm",
+   "filing_index_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/0001628280-26-019436-index.htm",
+   "status": "verified",
+   "reason": null,
+   "detail": {
+    "block_index": 348,
+    "body_run_chars": 75352,
+    "section_chars": 75329,
+    "truncated": false,
+    "short_section": false
+   },
+   "verification": {
+    "method": "verbatim_slice_check",
+    "checked": true,
+    "offset_matches": true,
+    "text_sha256": "b837b2adacfda0a84ea3e32065dd7e7f151e06ef54e37e9326afaa082686e305",
+    "document_sha256": "db5e5736331a25d784df4d6a446c077d354adcac3a0e7af006816d5d306fbe38",
+    "document_chars": 363345,
+    "text_normalization": "HTML 태그·스크립트 제거, HTML 엔티티 해제, 유니코드 공백을 보통 공백으로 바꾸고 연속 공백을 1개로 축약(문단은 줄바꿈 1개). 단어·숫자·문장은 바꾸지 않는다"
+   },
+   "error": null
+  },
+  {
+   "citation_id": "SRC_HD_10-K_0001628280-26-019436_ITEM_8_FINANCIAL_STATEMENTS",
+   "ticker": "HD",
+   "form": "10-K",
+   "accession": "0001628280-26-019436",
+   "filing_date": "2026-03-18",
+   "report_date": "2026-02-01",
+   "section": "ITEM_8_FINANCIAL_STATEMENTS",
+   "section_label": "Item 8. 재무제표 및 보충 정보(10-K)",
+   "section_heading": "Item 8. Financial Statements and Supplementary Data.",
+   "excerpt": "Report of Independent Registered Public Accounting Firm\n37\nConsolidated Balance Sheets\n39\nConsolidated Statements of Earnings\n40\nConsolidated Statements of Comprehensive Income\n41\nConsolidated Statements of Stockholders' Equity\n42\nConsolidated Statements of Cash Flows\n43\nNotes to Consolidated Financial Statements\n44",
+   "excerpt_chars": 317,
+   "char_offset": 216534,
+   "boundary": "max_chars",
+   "short_section": false,
+   "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm",
+   "filing_index_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/0001628280-26-019436-index.htm",
+   "status": "verified",
+   "reason": null,
+   "detail": {
+    "block_index": 1188,
+    "body_run_chars": 389,
+    "section_chars": 318,
+    "truncated": true,
+    "short_section": false
+   },
+   "verification": {
+    "method": "verbatim_slice_check",
+    "checked": true,
+    "offset_matches": true,
+    "text_sha256": "0f7afa792d347a7b0ef14c7702033465939b6fd057db54414b044a655063d710",
+    "document_sha256": "db5e5736331a25d784df4d6a446c077d354adcac3a0e7af006816d5d306fbe38",
+    "document_chars": 363345,
+    "text_normalization": "HTML 태그·스크립트 제거, HTML 엔티티 해제, 유니코드 공백을 보통 공백으로 바꾸고 연속 공백을 1개로 축약(문단은 줄바꿈 1개). 단어·숫자·문장은 바꾸지 않는다"
+   },
+   "error": null
+  },
+  {
+   "citation_id": "SRC_HD_10-Q_0001628280-26-075287_ITEM_2_MDA",
+   "ticker": "HD",
+   "form": "10-Q",
+   "accession": "0001628280-26-075287",
+   "filing_date": "2026-11-20",
+   "report_date": "2026-11-01",
+   "section": "ITEM_2_MDA",
+   "section_label": "Item 2. 경영진 논의 및 분석(10-Q MD&A)",
+   "section_heading": "Item 2. Management’s Discussion and Analysis of Financial Condition and Results of Operations.",
+   "excerpt": "The following discussion provides an analysis of the Company’s financial condition and results of operations from management’s perspective and should be read in conjunction with the consolidated financial statements and related notes included in this report and in the 2025 Form 10-K and with our MD&A included in the 2025 Form 10-K.",
+   "excerpt_chars": 333,
+   "char_offset": 60427,
+   "boundary": "sentence",
+   "short_section": false,
+   "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026075287/hd-20261101.htm",
+   "filing_index_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026075287/0001628280-26-075287-index.htm",
+   "status": "verified",
+   "reason": null,
+   "detail": {
+    "block_index": 1363,
+    "body_run_chars": 27032,
+    "section_chars": 26937,
+    "truncated": false,
+    "short_section": false
+   },
+   "verification": {
+    "method": "verbatim_slice_check",
+    "checked": true,
+    "offset_matches": true,
+    "text_sha256": "f76c7c9f70f74ce59bb28be8d552724aa0a64c9432bc1d673b24d404b0a59f82",
+    "document_sha256": "a9fbcc9eb324de7dccc01b4167270266d22e412da8a01c5d8b87a5aef27dcf0d",
+    "document_chars": 95502,
+    "text_normalization": "HTML 태그·스크립트 제거, HTML 엔티티 해제, 유니코드 공백을 보통 공백으로 바꾸고 연속 공백을 1개로 축약(문단은 줄바꿈 1개). 단어·숫자·문장은 바꾸지 않는다"
+   },
+   "error": null
+  },
+  {
+   "citation_id": "SRC_HD_10-Q_0001628280-26-075287_ITEM_1A_RISK_FACTORS",
+   "ticker": "HD",
+   "form": "10-Q",
+   "accession": "0001628280-26-075287",
+   "filing_date": "2026-11-20",
+   "report_date": "2026-11-01",
+   "section": "ITEM_1A_RISK_FACTORS",
+   "section_label": "Item 1A. 위험 요인(Risk Factors)",
+   "section_heading": "Item 1A. Risk Factors.",
+   "excerpt": "In addition to the information set forth in this report, you should carefully consider the factors discussed under Part I, Item 1A. “Risk Factors” and elsewhere in the 2025 Form 10-K. These risks and uncertainties could materially and adversely affect our business, consolidated financial condition, results of operations, or cash flows.",
+   "excerpt_chars": 337,
+   "char_offset": 89205,
+   "boundary": "sentence",
+   "short_section": false,
+   "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026075287/hd-20261101.htm",
+   "filing_index_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026075287/0001628280-26-075287-index.htm",
+   "status": "verified",
+   "reason": null,
+   "detail": {
+    "block_index": 1775,
+    "body_run_chars": 619,
+    "section_chars": 596,
+    "truncated": false,
+    "short_section": false
+   },
+   "verification": {
+    "method": "verbatim_slice_check",
+    "checked": true,
+    "offset_matches": true,
+    "text_sha256": "46e5c0df5fdb1d2cfac8fc68c0b7a88e7b84389de1bcd439747d357492a41faf",
+    "document_sha256": "a9fbcc9eb324de7dccc01b4167270266d22e412da8a01c5d8b87a5aef27dcf0d",
+    "document_chars": 95502,
+    "text_normalization": "HTML 태그·스크립트 제거, HTML 엔티티 해제, 유니코드 공백을 보통 공백으로 바꾸고 연속 공백을 1개로 축약(문단은 줄바꿈 1개). 단어·숫자·문장은 바꾸지 않는다"
+   },
+   "error": null
+  },
+  {
+   "citation_id": "SRC_HD_10-Q_0001628280-26-075287_ITEM_1_FINANCIAL_STATEMENTS",
+   "ticker": "HD",
+   "form": "10-Q",
+   "accession": "0001628280-26-075287",
+   "filing_date": "2026-11-20",
+   "report_date": "2026-11-01",
+   "section": "ITEM_1_FINANCIAL_STATEMENTS",
+   "section_label": "Item 1. 재무제표(10-Q)",
+   "section_heading": "Item 1. Financial Statements.",
+   "excerpt": "in millions, except per share data\nNovember 1, 2026\nFebruary 1, 2026\nAssets\nCurrent assets:\nCash and cash equivalents\n$\n1,968\n$\n1,389\nReceivables, net\n6,924\n5,597\nMerchandise inventories\n27,603\n25,817\nOther current assets\n1,760\n1,588\nTotal current assets\n38,255\n34,391\nNet property and equipment\n28,249\n28,021\nOperating lease right-of-use assets\n9,104\n9,204\nGoodwill\n23,129\n22,344\nIntangible assets, net\n10,522\n10,329\nOther assets\n843\n806\nTotal assets\n$\n110,102\n$\n105,095\nLiabilities and Stockholders' Equity\nCurrent liabilities:\nShort-term debt\n$\n5,609\n$\n4,464\nAccounts",
+   "excerpt_chars": 570,
+   "char_offset": 23095,
+   "boundary": "word",
+   "short_section": false,
+   "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026075287/hd-20261101.htm",
+   "filing_index_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026075287/0001628280-26-075287-index.htm",
+   "status": "verified",
+   "reason": null,
+   "detail": {
+    "block_index": 165,
+    "body_run_chars": 37328,
+    "section_chars": 37237,
+    "truncated": true,
+    "short_section": false
+   },
+   "verification": {
+    "method": "verbatim_slice_check",
+    "checked": true,
+    "offset_matches": true,
+    "text_sha256": "dd9353b3cf6d572a054dbee7f052c0d92fb158cfe32562f84a3487e332575240",
+    "document_sha256": "a9fbcc9eb324de7dccc01b4167270266d22e412da8a01c5d8b87a5aef27dcf0d",
+    "document_chars": 95502,
+    "text_normalization": "HTML 태그·스크립트 제거, HTML 엔티티 해제, 유니코드 공백을 보통 공백으로 바꾸고 연속 공백을 1개로 축약(문단은 줄바꿈 1개). 단어·숫자·문장은 바꾸지 않는다"
+   },
+   "error": null
+  }
+ ],
+ "summary": {
+  "total": 6,
+  "verified": 6,
+  "not_evaluable": 0,
+  "verified_by_form": {
+   "10-K": 3,
+   "10-Q": 3
+  },
+  "sections": [
+   "ITEM_7_MDA",
+   "ITEM_1A_RISK_FACTORS",
+   "ITEM_8_FINANCIAL_STATEMENTS",
+   "ITEM_2_MDA",
+   "ITEM_1A_RISK_FACTORS",
+   "ITEM_1_FINANCIAL_STATEMENTS"
+  ],
+  "forms": [
+   "10-K",
+   "10-Q"
+  ]
+ },
+ "submissions": {
+  "api_status": "cached",
+  "source_url": "https://data.sec.gov/submissions/CIK0000354950.json",
+  "fetched_at": "2026-12-15T10:25:16+00:00",
+  "observed_at": "2026-12-15T10:42:46+00:00",
+  "error": null
+ },
+ "api_status": "ok",
+ "null_fields": [],
+ "errors": []
+}
