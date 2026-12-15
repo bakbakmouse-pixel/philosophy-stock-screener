@@ -1,0 +1,501 @@
+{
+ "bundle_version": "price-data-1.0.0",
+ "fetched_at": "2026-12-15T06:18:17+00:00",
+ "role": "관측일·회계연도 말 종가. 판정(screening)에는 쓰이지 않고 price_context에만 쓰인다.",
+ "price_kind": "정규장 마감 종가(close, 배당 미조정). 배당 조정 종가(adjclose)는 참고 필드.",
+ "currency": "USD",
+ "exchange_timezone": "America/New_York",
+ "match_tolerance_usd": 0.01,
+ "lookback_days": 10,
+ "redistribution": "원 일별 시계열은 재배포하지 않는다. 이 파일에는 보고서가 인용한 종가만 출처 URL·조회 시각·두 출처 값과 함께 담는다.",
+ "sources": {
+  "Yahoo Finance chart API (v8)": {
+   "endpoint": "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?period1={p1}&period2={p2}&interval=1d&events=div%2Csplits",
+   "doc": "https://query1.finance.yahoo.com/v8/finance/chart/",
+   "fields": "indicators.quote[0].close (정규장 종가), indicators.adjclose[0].adjclose (배당 조정)",
+   "license_note": "조회·인용 목적 사용. 원 시계열 재배포는 하지 않는다.",
+   "retrieved_at": "2026-12-15T06:18:17+00:00"
+  },
+  "stockanalysis.com history API": {
+   "endpoint": "https://stockanalysis.com/api/symbol/s/{symbol_lower}/history?range=10Y&period=Daily",
+   "doc": "https://stockanalysis.com/stocks/{symbol_lower}/history/",
+   "fields": "data[].c (종가), data[].a (조정 종가), data[].t (거래일)",
+   "license_note": "조회·인용 목적 사용. 원 시계열 재배포는 하지 않는다.",
+   "retrieved_at": "2026-12-15T06:18:17+00:00"
+  }
+ },
+ "quotes": {
+  "HD": {
+   "2021-01-31": {
+    "requested_date": "2021-01-31",
+    "sources": {
+     "Yahoo Finance chart API (v8)": {
+      "price_date": "2021-01-29",
+      "close": 270.82,
+      "adjclose": 233.136,
+      "query": "HD ≤ 2021-01-31"
+     }
+    },
+    "source_values": {
+     "Yahoo Finance chart API (v8)": 270.82
+    },
+    "value": 270.82,
+    "value_adjclose": null,
+    "price_date": "2021-01-29",
+    "price_kind": "종가(정규장 마감, 배당 미조정)",
+    "verified": false,
+    "max_abs_diff_usd": 0.0,
+    "status": "단일 출처",
+    "reason": "출처 1곳만 응답해 교차 검증 실패. 값은 참고로만 남기고 FCF 수익률 계산에서는 뺀다",
+    "retrieved_at": "2026-12-15T06:18:17+00:00"
+   },
+   "2022-01-30": {
+    "requested_date": "2022-01-30",
+    "sources": {
+     "Yahoo Finance chart API (v8)": {
+      "price_date": "2022-01-28",
+      "close": 366.54,
+      "adjclose": 322.1286,
+      "query": "HD ≤ 2022-01-30"
+     },
+     "stockanalysis.com history API": {
+      "price_date": "2022-01-28",
+      "close": 366.54,
+      "adjclose": 322.1287,
+      "query": "HD ≤ 2022-01-30"
+     }
+    },
+    "source_values": {
+     "Yahoo Finance chart API (v8)": 366.54,
+     "stockanalysis.com history API": 366.54
+    },
+    "value": 366.54,
+    "value_adjclose": 322.1286,
+    "price_date": "2022-01-28",
+    "price_kind": "종가(정규장 마감, 배당 미조정)",
+    "verified": true,
+    "max_abs_diff_usd": 0.0,
+    "status": "교차 검증 통과",
+    "reason": null,
+    "retrieved_at": "2026-12-15T06:18:17+00:00"
+   },
+   "2023-01-29": {
+    "requested_date": "2023-01-29",
+    "sources": {
+     "Yahoo Finance chart API (v8)": {
+      "price_date": "2023-01-27",
+      "close": 316.69,
+      "adjclose": 285.3207,
+      "query": "HD ≤ 2023-01-29"
+     },
+     "stockanalysis.com history API": {
+      "price_date": "2023-01-27",
+      "close": 316.69,
+      "adjclose": 285.3208,
+      "query": "HD ≤ 2023-01-29"
+     }
+    },
+    "source_values": {
+     "Yahoo Finance chart API (v8)": 316.69,
+     "stockanalysis.com history API": 316.69
+    },
+    "value": 316.69,
+    "value_adjclose": 285.3207,
+    "price_date": "2023-01-27",
+    "price_kind": "종가(정규장 마감, 배당 미조정)",
+    "verified": true,
+    "max_abs_diff_usd": 0.0,
+    "status": "교차 검증 통과",
+    "reason": null,
+    "retrieved_at": "2026-12-15T06:18:17+00:00"
+   },
+   "2023-04-28": {
+    "requested_date": "2023-04-28",
+    "sources": {
+     "Yahoo Finance chart API (v8)": {
+      "price_date": "2023-04-28",
+      "close": 300.54,
+      "adjclose": 272.7313,
+      "query": "HD ≤ 2023-04-28"
+     },
+     "stockanalysis.com history API": {
+      "price_date": "2023-04-28",
+      "close": 300.54,
+      "adjclose": 272.7313,
+      "query": "HD ≤ 2023-04-28"
+     }
+    },
+    "source_values": {
+     "Yahoo Finance chart API (v8)": 300.54,
+     "stockanalysis.com history API": 300.54
+    },
+    "value": 300.54,
+    "value_adjclose": 272.7313,
+    "price_date": "2023-04-28",
+    "price_kind": "종가(정규장 마감, 배당 미조정)",
+    "verified": true,
+    "max_abs_diff_usd": 0.0,
+    "status": "교차 검증 통과",
+    "reason": null,
+    "retrieved_at": "2026-12-15T06:18:17+00:00"
+   },
+   "2024-01-28": {
+    "requested_date": "2024-01-28",
+    "sources": {
+     "Yahoo Finance chart API (v8)": {
+      "price_date": "2024-01-26",
+      "close": 355.3,
+      "adjclose": 329.0139,
+      "query": "HD ≤ 2024-01-28"
+     },
+     "stockanalysis.com history API": {
+      "price_date": "2024-01-26",
+      "close": 355.3,
+      "adjclose": 329.0139,
+      "query": "HD ≤ 2024-01-28"
+     }
+    },
+    "source_values": {
+     "Yahoo Finance chart API (v8)": 355.3,
+     "stockanalysis.com history API": 355.3
+    },
+    "value": 355.3,
+    "value_adjclose": 329.0139,
+    "price_date": "2024-01-26",
+    "price_kind": "종가(정규장 마감, 배당 미조정)",
+    "verified": true,
+    "max_abs_diff_usd": 0.0,
+    "status": "교차 검증 통과",
+    "reason": null,
+    "retrieved_at": "2026-12-15T06:18:17+00:00"
+   },
+   "2024-04-30": {
+    "requested_date": "2024-04-30",
+    "sources": {
+     "Yahoo Finance chart API (v8)": {
+      "price_date": "2024-04-30",
+      "close": 334.22,
+      "adjclose": 311.3445,
+      "query": "HD ≤ 2024-04-30"
+     },
+     "stockanalysis.com history API": {
+      "price_date": "2024-04-30",
+      "close": 334.22,
+      "adjclose": 311.3445,
+      "query": "HD ≤ 2024-04-30"
+     }
+    },
+    "source_values": {
+     "Yahoo Finance chart API (v8)": 334.22,
+     "stockanalysis.com history API": 334.22
+    },
+    "value": 334.22,
+    "value_adjclose": 311.3445,
+    "price_date": "2024-04-30",
+    "price_kind": "종가(정규장 마감, 배당 미조정)",
+    "verified": true,
+    "max_abs_diff_usd": 0.0,
+    "status": "교차 검증 통과",
+    "reason": null,
+    "retrieved_at": "2026-12-15T06:18:17+00:00"
+   },
+   "2025-02-02": {
+    "requested_date": "2025-02-02",
+    "sources": {
+     "Yahoo Finance chart API (v8)": {
+      "price_date": "2025-01-31",
+      "close": 411.98,
+      "adjclose": 390.8448,
+      "query": "HD ≤ 2025-02-02"
+     },
+     "stockanalysis.com history API": {
+      "price_date": "2025-01-31",
+      "close": 411.98,
+      "adjclose": 390.8449,
+      "query": "HD ≤ 2025-02-02"
+     }
+    },
+    "source_values": {
+     "Yahoo Finance chart API (v8)": 411.98,
+     "stockanalysis.com history API": 411.98
+    },
+    "value": 411.98,
+    "value_adjclose": 390.8449,
+    "price_date": "2025-01-31",
+    "price_kind": "종가(정규장 마감, 배당 미조정)",
+    "verified": true,
+    "max_abs_diff_usd": 0.0,
+    "status": "교차 검증 통과",
+    "reason": null,
+    "retrieved_at": "2026-12-15T06:18:17+00:00"
+   },
+   "2025-04-01": {
+    "requested_date": "2025-04-01",
+    "sources": {
+     "Yahoo Finance chart API (v8)": {
+      "price_date": "2025-04-01",
+      "close": 365.52,
+      "adjclose": 348.9689,
+      "query": "HD ≤ 2025-04-01"
+     },
+     "stockanalysis.com history API": {
+      "price_date": "2025-04-01",
+      "close": 365.52,
+      "adjclose": 348.969,
+      "query": "HD ≤ 2025-04-01"
+     }
+    },
+    "source_values": {
+     "Yahoo Finance chart API (v8)": 365.52,
+     "stockanalysis.com history API": 365.52
+    },
+    "value": 365.52,
+    "value_adjclose": 348.969,
+    "price_date": "2025-04-01",
+    "price_kind": "종가(정규장 마감, 배당 미조정)",
+    "verified": true,
+    "max_abs_diff_usd": 0.0,
+    "status": "교차 검증 통과",
+    "reason": null,
+    "retrieved_at": "2026-12-15T06:18:17+00:00"
+   }
+  },
+  "LOW": {
+   "2021-01-29": {
+    "requested_date": "2021-01-29",
+    "sources": {
+     "Yahoo Finance chart API (v8)": {
+      "price_date": "2021-01-29",
+      "close": 166.85,
+      "adjclose": 149.431,
+      "query": "LOW ≤ 2021-01-29"
+     }
+    },
+    "source_values": {
+     "Yahoo Finance chart API (v8)": 166.85
+    },
+    "value": 166.85,
+    "value_adjclose": null,
+    "price_date": "2021-01-29",
+    "price_kind": "종가(정규장 마감, 배당 미조정)",
+    "verified": false,
+    "max_abs_diff_usd": 0.0,
+    "status": "단일 출처",
+    "reason": "출처 1곳만 응답해 교차 검증 실패. 값은 참고로만 남기고 FCF 수익률 계산에서는 뺀다",
+    "retrieved_at": "2026-12-15T06:18:17+00:00"
+   },
+   "2022-01-28": {
+    "requested_date": "2022-01-28",
+    "sources": {
+     "Yahoo Finance chart API (v8)": {
+      "price_date": "2022-01-28",
+      "close": 234.99,
+      "adjclose": 213.4261,
+      "query": "LOW ≤ 2022-01-28"
+     },
+     "stockanalysis.com history API": {
+      "price_date": "2022-01-28",
+      "close": 234.99,
+      "adjclose": 213.426,
+      "query": "LOW ≤ 2022-01-28"
+     }
+    },
+    "source_values": {
+     "Yahoo Finance chart API (v8)": 234.99,
+     "stockanalysis.com history API": 234.99
+    },
+    "value": 234.99,
+    "value_adjclose": 213.426,
+    "price_date": "2022-01-28",
+    "price_kind": "종가(정규장 마감, 배당 미조정)",
+    "verified": true,
+    "max_abs_diff_usd": 0.0,
+    "status": "교차 검증 통과",
+    "reason": null,
+    "retrieved_at": "2026-12-15T06:18:17+00:00"
+   },
+   "2023-02-03": {
+    "requested_date": "2023-02-03",
+    "sources": {
+     "Yahoo Finance chart API (v8)": {
+      "price_date": "2023-02-03",
+      "close": 215.97,
+      "adjclose": 200.1665,
+      "query": "LOW ≤ 2023-02-03"
+     },
+     "stockanalysis.com history API": {
+      "price_date": "2023-02-03",
+      "close": 215.97,
+      "adjclose": 200.1665,
+      "query": "LOW ≤ 2023-02-03"
+     }
+    },
+    "source_values": {
+     "Yahoo Finance chart API (v8)": 215.97,
+     "stockanalysis.com history API": 215.97
+    },
+    "value": 215.97,
+    "value_adjclose": 200.1665,
+    "price_date": "2023-02-03",
+    "price_kind": "종가(정규장 마감, 배당 미조정)",
+    "verified": true,
+    "max_abs_diff_usd": 0.0,
+    "status": "교차 검증 통과",
+    "reason": null,
+    "retrieved_at": "2026-12-15T06:18:17+00:00"
+   },
+   "2023-04-28": {
+    "requested_date": "2023-04-28",
+    "sources": {
+     "Yahoo Finance chart API (v8)": {
+      "price_date": "2023-04-28",
+      "close": 207.83,
+      "adjclose": 193.5853,
+      "query": "LOW ≤ 2023-04-28"
+     },
+     "stockanalysis.com history API": {
+      "price_date": "2023-04-28",
+      "close": 207.83,
+      "adjclose": 193.5853,
+      "query": "LOW ≤ 2023-04-28"
+     }
+    },
+    "source_values": {
+     "Yahoo Finance chart API (v8)": 207.83,
+     "stockanalysis.com history API": 207.83
+    },
+    "value": 207.83,
+    "value_adjclose": 193.5853,
+    "price_date": "2023-04-28",
+    "price_kind": "종가(정규장 마감, 배당 미조정)",
+    "verified": true,
+    "max_abs_diff_usd": 0.0,
+    "status": "교차 검증 통과",
+    "reason": null,
+    "retrieved_at": "2026-12-15T06:18:17+00:00"
+   },
+   "2024-02-02": {
+    "requested_date": "2024-02-02",
+    "sources": {
+     "Yahoo Finance chart API (v8)": {
+      "price_date": "2024-02-02",
+      "close": 219.49,
+      "adjclose": 207.6571,
+      "query": "LOW ≤ 2024-02-02"
+     },
+     "stockanalysis.com history API": {
+      "price_date": "2024-02-02",
+      "close": 219.49,
+      "adjclose": 207.6571,
+      "query": "LOW ≤ 2024-02-02"
+     }
+    },
+    "source_values": {
+     "Yahoo Finance chart API (v8)": 219.49,
+     "stockanalysis.com history API": 219.49
+    },
+    "value": 219.49,
+    "value_adjclose": 207.6571,
+    "price_date": "2024-02-02",
+    "price_kind": "종가(정규장 마감, 배당 미조정)",
+    "verified": true,
+    "max_abs_diff_usd": 0.0,
+    "status": "교차 검증 통과",
+    "reason": null,
+    "retrieved_at": "2026-12-15T06:18:17+00:00"
+   },
+   "2024-04-30": {
+    "requested_date": "2024-04-30",
+    "sources": {
+     "Yahoo Finance chart API (v8)": {
+      "price_date": "2024-04-30",
+      "close": 227.99,
+      "adjclose": 216.7299,
+      "query": "LOW ≤ 2024-04-30"
+     },
+     "stockanalysis.com history API": {
+      "price_date": "2024-04-30",
+      "close": 227.99,
+      "adjclose": 216.7299,
+      "query": "LOW ≤ 2024-04-30"
+     }
+    },
+    "source_values": {
+     "Yahoo Finance chart API (v8)": 227.99,
+     "stockanalysis.com history API": 227.99
+    },
+    "value": 227.99,
+    "value_adjclose": 216.7299,
+    "price_date": "2024-04-30",
+    "price_kind": "종가(정규장 마감, 배당 미조정)",
+    "verified": true,
+    "max_abs_diff_usd": 0.0,
+    "status": "교차 검증 통과",
+    "reason": null,
+    "retrieved_at": "2026-12-15T06:18:17+00:00"
+   },
+   "2025-01-31": {
+    "requested_date": "2025-01-31",
+    "sources": {
+     "Yahoo Finance chart API (v8)": {
+      "price_date": "2025-01-31",
+      "close": 260.04,
+      "adjclose": 250.5394,
+      "query": "LOW ≤ 2025-01-31"
+     },
+     "stockanalysis.com history API": {
+      "price_date": "2025-01-31",
+      "close": 260.04,
+      "adjclose": 250.5394,
+      "query": "LOW ≤ 2025-01-31"
+     }
+    },
+    "source_values": {
+     "Yahoo Finance chart API (v8)": 260.04,
+     "stockanalysis.com history API": 260.04
+    },
+    "value": 260.04,
+    "value_adjclose": 250.5394,
+    "price_date": "2025-01-31",
+    "price_kind": "종가(정규장 마감, 배당 미조정)",
+    "verified": true,
+    "max_abs_diff_usd": 0.0,
+    "status": "교차 검증 통과",
+    "reason": null,
+    "retrieved_at": "2026-12-15T06:18:17+00:00"
+   },
+   "2025-04-01": {
+    "requested_date": "2025-04-01",
+    "sources": {
+     "Yahoo Finance chart API (v8)": {
+      "price_date": "2025-04-01",
+      "close": 234.01,
+      "adjclose": 225.4604,
+      "query": "LOW ≤ 2025-04-01"
+     },
+     "stockanalysis.com history API": {
+      "price_date": "2025-04-01",
+      "close": 234.01,
+      "adjclose": 225.4604,
+      "query": "LOW ≤ 2025-04-01"
+     }
+    },
+    "source_values": {
+     "Yahoo Finance chart API (v8)": 234.01,
+     "stockanalysis.com history API": 234.01
+    },
+    "value": 234.01,
+    "value_adjclose": 225.4604,
+    "price_date": "2025-04-01",
+    "price_kind": "종가(정규장 마감, 배당 미조정)",
+    "verified": true,
+    "max_abs_diff_usd": 0.0,
+    "status": "교차 검증 통과",
+    "reason": null,
+    "retrieved_at": "2026-12-15T06:18:17+00:00"
+   }
+  }
+ },
+ "fetch_errors": [],
+ "used_closes_sha256": "d3408d74b15444af906fece64e0cd723e2b302a93b6b7e7e3862fd5fc7464cca"
+}

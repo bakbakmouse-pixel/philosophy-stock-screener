@@ -14,6 +14,8 @@ PERIODS = {
     "FY2": ("2021-02-01", "2022-01-30"),
     "FY3": ("2022-01-31", "2023-01-29"),
     "FY4": ("2023-01-30", "2024-01-28"),
+    # 53-week year (370 days): lets the tests exercise the 53-week flag.
+    "FY5": ("2024-01-29", "2025-02-02"),
 }
 
 REVENUE = "RevenueFromContractWithCustomerExcludingAssessedTax"

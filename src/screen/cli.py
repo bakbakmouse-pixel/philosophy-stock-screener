@@ -12,6 +12,8 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_BUNDLE = ROOT / "data" / "bundle" / "hd_low_bundle.json"
 DEFAULT_OUT = ROOT / "out"
 DEFAULT_RAW = ROOT / "data" / "raw"
+DEFAULT_PRICES = ROOT / "data" / "prices" / "prices_used.json"
+DEFAULT_OUTCOME_DIR = ROOT / "data" / "outcomes"
 
 
 def _cmd_bundle(args) -> int:
@@ -28,6 +30,53 @@ def _cmd_bundle(args) -> int:
     return 0
 
 
+def _cmd_prices(args) -> int:
+    from . import prices
+
+    bundle = json.loads(Path(args.bundle).read_text(encoding="utf-8"))
+    book = prices.build_price_book(
+        bundle,
+        book_path=Path(args.out),
+        raw_dir=Path(args.raw_cache),
+    )
+    ok = sum(1 for sym in book["quotes"].values() for q in sym.values() if q.get("verified"))
+    total = sum(len(sym) for sym in book["quotes"].values())
+    print(f"price book written: {args.out}")
+    print(f"cross-checked quotes: {ok}/{total} (verified), errors={len(book['fetch_errors'])}")
+    for err in book["fetch_errors"]:
+        print(f"  ! {err['symbol']} {err['source']}: {err['error']}", file=sys.stderr)
+    return 0 if ok == total else 1
+
+
+def _cmd_outcomes(args) -> int:
+    from . import outcome
+
+    bundle = json.loads(Path(args.bundle).read_text(encoding="utf-8"))
+    payload = outcome.build_outcomes(bundle)
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    combined = out_dir / "outcomes.json"
+    combined.write_text(
+        json.dumps({k: v for k, v in payload.items() if k != "documents"},
+                   ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    for doc in payload["documents"]:
+        (out_dir / f"{doc['symbol']}_{doc['as_of_label']}.json").write_text(
+            json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
+    record_dir = Path(args.record_dir)
+    record_dir.mkdir(parents=True, exist_ok=True)
+    for symbol, record in payload["records"].items():
+        (record_dir / f"{symbol}.json").write_text(
+            json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"outcome records: {combined} (+ {record_dir}/<SYMBOL>.json)")
+    for symbol, record in payload["records"].items():
+        v = record["verdict"]
+        print(f"  {symbol}: B={v['quant_status_b']} → {v['quant_status_follow_up']} "
+              f"(hypothesis {record['hypothesis']['result_code']})")
+    return 0
+
+
 def _cmd_replay(args) -> int:
     bundle_path = Path(args.bundle)
     if not bundle_path.exists():
@@ -38,19 +87,32 @@ def _cmd_replay(args) -> int:
         bundle,
         with_outcomes=args.with_outcomes,
         outcome_dir=Path(args.outcome_dir) if args.outcome_dir else None,
+        with_prices=not args.no_prices,
+        price_book_path=Path(args.prices) if not args.no_prices else None,
+        with_qualitative=not args.no_qualitative,
+        with_follow_up=not args.no_follow_up,
     )
     paths = replay.write_outputs(result, Path(args.out))
     for key, value in paths.items():
         print(f"{key}: {value}")
     print()
     for c in result["comparison"]:
-        print(f"{c['symbol']}: A={c['status_a']} B={c['status_b']} 전이={c['transition']}")
+        print(f"{c['symbol']}: A={c['status_a']} B={c['status_b']} 전이={c['transition']}"
+              + (f" | 정성={c['qualitative_status_b']}" if c.get("qualitative_status_b") else "")
+              + (f" | FCF수익률={c['price_b']['fcf_yield_latest'] * 100:.2f}%"
+                 if c.get("price_b") and c["price_b"].get("fcf_yield_latest") is not None else ""))
+    if result.get("follow_up"):
+        print()
+        for symbol, record in result["follow_up"]["records"].items():
+            v = record["verdict"]
+            print(f"outcome {symbol}: B={v['quant_status_b']} → 후속={v['quant_status_follow_up']} "
+                  f"({record['follow_up']['fiscal_period']}, 가설 {record['hypothesis']['result_code']})")
     return 0
 
 
 def _cmd_verify(args) -> int:
     bundle = json.loads(Path(args.bundle).read_text(encoding="utf-8"))
-    result = replay.build(bundle, log=lambda *_: None)
+    result = replay.build(bundle, log=lambda *_: None, with_follow_up=False)
     report = verify.cross_check(bundle, Path(args.raw), result)
     out = Path(args.out) / "cross_check.json"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -64,7 +126,7 @@ def _cmd_verify(args) -> int:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="python -m screen.cli",
-        description="HD·LOW 연차공시 재생 스크리너 (1단계)",
+        description="HD·LOW 연차공시 재생 스크리너 (2단계: 가격·사후평가·사례카드)",
     )
     sub = p.add_subparsers(dest="command", required=True)
 
@@ -75,11 +137,28 @@ def build_parser() -> argparse.ArgumentParser:
     b.add_argument("--max-filings", type=int, default=3, help="기업당 최근 N개 10-K만 파싱")
     b.set_defaults(func=_cmd_bundle)
 
+    pr = sub.add_parser("prices", help="관측일·회계연도 말 종가를 두 출처에서 받아 교차 검증 (인터넷 필요)")
+    pr.add_argument("--bundle", default=str(DEFAULT_BUNDLE))
+    pr.add_argument("--out", default=str(DEFAULT_PRICES))
+    pr.add_argument("--raw-cache", default=str(ROOT / "data" / "prices" / "raw"))
+    pr.set_defaults(func=_cmd_prices)
+
+    oc = sub.add_parser("outcomes", help="B 고정 이후 다음 연차공시로 사후 평가 레코드 생성 (인터넷 불필요)")
+    oc.add_argument("--bundle", default=str(DEFAULT_BUNDLE))
+    oc.add_argument("--out", default=str(DEFAULT_OUT))
+    oc.add_argument("--record-dir", default=str(DEFAULT_OUTCOME_DIR))
+    oc.set_defaults(func=_cmd_outcomes)
+
     r = sub.add_parser("replay", help="번들만으로 A·B 재생 (인터넷 불필요)")
     r.add_argument("--bundle", default=str(DEFAULT_BUNDLE))
     r.add_argument("--out", default=str(DEFAULT_OUT))
-    r.add_argument("--outcome-dir", default=str(ROOT / "data" / "outcomes"))
-    r.add_argument("--with-outcomes", action="store_true", help="후속 실적 outcome 레코드를 함께 읽는다")
+    r.add_argument("--prices", default=str(DEFAULT_PRICES))
+    r.add_argument("--no-prices", action="store_true", help="가격 컨텍스트를 붙이지 않는다")
+    r.add_argument("--no-qualitative", action="store_true", help="뮤즈 정성 검토 필드를 붙이지 않는다")
+    r.add_argument("--no-follow-up", action="store_true", help="사후 평가(outcome)를 계산하지 않는다")
+    r.add_argument("--outcome-dir", default=str(DEFAULT_OUTCOME_DIR))
+    r.add_argument("--with-outcomes", action="store_true",
+                   help="data/outcomes/*.json 레코드를 문서에 붙인다(판정에는 영향 없음)")
     r.set_defaults(func=_cmd_replay)
 
     v = sub.add_parser("verify", help="번들 사실값을 SEC companyfacts 원본과 대조")

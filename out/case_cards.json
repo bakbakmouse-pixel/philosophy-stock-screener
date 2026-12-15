@@ -1,0 +1,1212 @@
+{
+  "schema_version": "case-cards-1.0.0",
+  "generated_at": "2026-12-15T06:22:41+00:00",
+  "audience": "자비스 팀 · 민준(주 사용자)",
+  "focus_observation": "B",
+  "rule_version": "screen-rules-v1.0.0",
+  "formula_version": "metric-formulas-v1.0.0",
+  "cards": [
+    {
+      "schema_version": "case-cards-1.0.0",
+      "card_id": "HD-B-2024-04-30",
+      "symbol": "HD",
+      "company_name": "The Home Depot, Inc.",
+      "cik": 354950,
+      "audience": "자비스 팀(JSON 소비) · 민준(주 사용자, 2분 리뷰)",
+      "focus_observation": "B",
+      "observation_dates": {
+        "A": {
+          "trading_date": "2023-04-28",
+          "as_of": "2023-04-28T16:00:00-04:00",
+          "fiscal_period": "FY2022",
+          "accession": "0000354950-23-000059",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495023000059/0000354950-23-000059-index.html",
+          "screen_status": "혼재"
+        },
+        "B": {
+          "trading_date": "2024-04-30",
+          "as_of": "2024-04-30T16:00:00-04:00",
+          "fiscal_period": "FY2023",
+          "accession": "0000354950-24-000062",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000062/0000354950-24-000062-index.html",
+          "screen_status": "혼재"
+        }
+      },
+      "verdict": {
+        "quant_status_a": "혼재",
+        "quant_status_b": "혼재",
+        "transition": "유지",
+        "transition_detail": "혼재 → 혼재",
+        "caveat": "비교한 두 관측일 중 처음",
+        "rule_version": "screen-rules-v1.0.0",
+        "rule_statement": "최근 회계연도 영업이익률과 희석주당 FCF가 직전 연도보다 모두 개선되고 최근 3년 누적 FCF가 양수이면 '정량 검토 후보'. 한 지표만 개선되면 '혼재', 둘 다 개선되지 않으면 '관찰', 필수 입력이 없으면 '보류'. 경계·동률은 개선으로 세지 않는다(표시 반올림 전 판정).",
+        "reasons": [
+          "희석주당 FCF는 개선, 영업이익률은 개선되지 않음"
+        ],
+        "qualitative_review": {
+          "schema_version": "qualitative-review-1.0.0",
+          "symbol": "HD",
+          "as_of_label": "B",
+          "reviewer": "뮤즈 (독립 검토: 투자 논리·원문 대조·검산)",
+          "source": "셋톡 공동 작업방 #34 (2026-12-15) — B 시점 정성 보정",
+          "status": "관찰",
+          "headline": "HD 관찰 — 재고 축소로 늘어난 현금은 일회성, 기존점 매출은 감소",
+          "basis": [
+            "FY2023 잉여현금흐름 증가의 상당 부분이 재고 축소(운전자본 방출)에서 나와 이듬해에 반복되기 어렵다.",
+            "기존점(comp) 매출 -3.2% — 현금 증가를 가격 결정력이나 수요 개선으로 읽을 수 없다."
+          ],
+          "unverified_by_pickle": [
+            "기존점 매출 -3.2%는 뮤즈가 제시한 값이며, 이 저장소의 XBRL 파이프라인은 기존점 매출을 수치화하지 않는다(원공시 본문 대조 항목).",
+            "재고 감소액의 정확한 분해(재고 단가·수량)는 본문 MD&A 확인이 필요하다."
+          ],
+          "quant_status": "혼재",
+          "overrides_quant": false,
+          "effect_on_quant": "없음 — 정량 판정은 혼재로 유지한다(별도 필드 병기 원칙).",
+          "combined_label": "혼재(정량) / 관찰(정성)",
+          "note": "정성 의견은 판단의 근거를 넓히기 위한 별도 필드다. 숫자 판정을 덮어쓰지 않으며 정량 라벨과 함께 읽어야 한다."
+        },
+        "combined_label": "혼재(정량) / 관찰(정성)",
+        "one_line": "HD FY2023 정량 판정은 혼재, 뮤즈 정성 검토는 관찰."
+      },
+      "evidence_metrics": [
+        {
+          "metric_id": "operating_margin",
+          "label": "영업이익률",
+          "fiscal_period": "FY2023",
+          "value": 0.1420655143,
+          "unit": "ratio",
+          "change_vs_prior": "악화",
+          "change_detail": {
+            "delta_pp": -1.065711,
+            "prior_value": 0.1527226292,
+            "this_value": 0.1420655143,
+            "tolerance_pp": 0.01,
+            "change": "악화"
+          },
+          "status": "완료",
+          "reason": "영업이익 $21.689B ÷ 매출 $152.669B = 14.21%",
+          "formula": "operating_income / revenue",
+          "formula_version": "metric-formulas-v1.0.0",
+          "trace": {
+            "accession": "0000354950-24-000062",
+            "filing_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000062/0000354950-24-000062-index.html",
+            "inputs": [
+              {
+                "input_id": "operating_income",
+                "tag": "OperatingIncomeLoss",
+                "value": 21689000000.0,
+                "fact_id": "f-128",
+                "context_ref": "c-1",
+                "statement": "CONSOLIDATEDSTATEMENTSOFEARNINGS"
+              },
+              {
+                "input_id": "revenue",
+                "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+                "value": 152669000000.0,
+                "fact_id": "f-110",
+                "context_ref": "c-1",
+                "statement": "CONSOLIDATEDSTATEMENTSOFEARNINGS"
+              }
+            ]
+          }
+        },
+        {
+          "metric_id": "free_cash_flow",
+          "label": "잉여현금흐름(FCF)",
+          "fiscal_period": "FY2023",
+          "value": 17946000000.0,
+          "unit": "USD",
+          "change_vs_prior": null,
+          "change_detail": {
+            "delta_usd": 6450000000.0
+          },
+          "status": "완료",
+          "reason": "영업활동현금흐름 $21.172B − 설비투자 $3.226B = $17.946B",
+          "formula": "operating_cash_flow - abs(capex); 투자활동현금흐름 전체는 차감하지 않음",
+          "formula_version": "metric-formulas-v1.0.0",
+          "trace": {
+            "accession": "0000354950-24-000062",
+            "filing_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000062/0000354950-24-000062-index.html",
+            "inputs": [
+              {
+                "input_id": "operating_cash_flow",
+                "tag": "NetCashProvidedByUsedInOperatingActivities",
+                "value": 21172000000.0,
+                "fact_id": "f-275",
+                "context_ref": "c-1",
+                "statement": "CONSOLIDATEDSTATEMENTSOFCASHFLOWS"
+              },
+              {
+                "input_id": "capex",
+                "tag": "PaymentsToAcquireProductiveAssets",
+                "value": 3226000000.0,
+                "fact_id": "f-278",
+                "context_ref": "c-1",
+                "statement": "CONSOLIDATEDSTATEMENTSOFCASHFLOWS"
+              }
+            ]
+          }
+        },
+        {
+          "metric_id": "diluted_fcf_per_share",
+          "label": "희석주당 FCF",
+          "fiscal_period": "FY2023",
+          "value": 17.9101796407,
+          "unit": "USD/shares",
+          "change_vs_prior": "개선",
+          "change_detail": {
+            "delta_usd": 6.69457,
+            "prior_value": 11.2156097561,
+            "this_value": 17.9101796407,
+            "tolerance_usd": 0.01,
+            "change": "개선"
+          },
+          "status": "완료",
+          "reason": "FCF $17.946B ÷ 희석주식수 1,002.0백만주 = $17.91/주",
+          "formula": "free_cash_flow / weighted_average_diluted_shares_outstanding",
+          "formula_version": "metric-formulas-v1.0.0",
+          "trace": {
+            "accession": "0000354950-24-000062",
+            "filing_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000062/0000354950-24-000062-index.html",
+            "inputs": [
+              {
+                "input_id": "diluted_shares",
+                "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+                "value": 1002000000.0,
+                "fact_id": "f-155",
+                "context_ref": "c-1",
+                "statement": "CONSOLIDATEDSTATEMENTSOFEARNINGS"
+              }
+            ]
+          }
+        },
+        {
+          "metric_id": "cash_conversion_3y",
+          "label": "현금전환(3년)",
+          "fiscal_period": "FY2021~FY2023",
+          "value": 0.8924837205,
+          "unit": "ratio",
+          "change_vs_prior": null,
+          "change_detail": null,
+          "status": "완료",
+          "reason": "3년 FCF 합 $43.447B ÷ 3년 순이익 합 $48.681B = 89.2%",
+          "formula": "sum(free_cash_flow, 3 fiscal years) / sum(net_income, same 3 fiscal years)",
+          "formula_version": "metric-formulas-v1.0.0",
+          "trace": {
+            "accession": null,
+            "filing_url": null,
+            "inputs": [
+              {
+                "input_id": "net_income",
+                "tag": "NetIncomeLoss",
+                "value": 16433000000.0,
+                "fact_id": "f-148",
+                "context_ref": "c-7",
+                "statement": "CONSOLIDATEDSTATEMENTSOFEARNINGS"
+              },
+              {
+                "input_id": "net_income",
+                "tag": "NetIncomeLoss",
+                "value": 17105000000.0,
+                "fact_id": "f-147",
+                "context_ref": "c-6",
+                "statement": "CONSOLIDATEDSTATEMENTSOFEARNINGS"
+              },
+              {
+                "input_id": "net_income",
+                "tag": "NetIncomeLoss",
+                "value": 15143000000.0,
+                "fact_id": "f-146",
+                "context_ref": "c-1",
+                "statement": "CONSOLIDATEDSTATEMENTSOFEARNINGS"
+              }
+            ]
+          }
+        },
+        {
+          "metric_id": "roic",
+          "label": "ROIC(보조)",
+          "fiscal_period": "FY2023",
+          "value": 0.3340452972,
+          "unit": "ratio",
+          "change_vs_prior": null,
+          "change_detail": null,
+          "status": "완료",
+          "reason": "NOPAT $16.484B ÷ 평균 투자자본 $49.348B = 33.40% (기말 IC $49.527B, 기초 IC $49.169B)",
+          "formula": "operating_income*(1-effective_tax_rate) / average(equity + debt_incl_short_term + operating_lease_liability + finance_lease_liability - cash)",
+          "formula_version": "metric-formulas-v1.0.0",
+          "trace": {
+            "accession": "0000354950-24-000062",
+            "filing_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000062/0000354950-24-000062-index.html",
+            "inputs": [
+              {
+                "input_id": "operating_income",
+                "tag": "OperatingIncomeLoss",
+                "value": 21689000000.0,
+                "fact_id": "f-128",
+                "context_ref": "c-1",
+                "statement": "CONSOLIDATEDSTATEMENTSOFEARNINGS"
+              },
+              {
+                "input_id": "pretax_income",
+                "tag": "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+                "value": 19924000000.0,
+                "fact_id": "f-140",
+                "context_ref": "c-1",
+                "statement": "CONSOLIDATEDSTATEMENTSOFEARNINGS"
+              },
+              {
+                "input_id": "income_tax",
+                "tag": "IncomeTaxExpenseBenefit",
+                "value": 4781000000.0,
+                "fact_id": "f-143",
+                "context_ref": "c-1",
+                "statement": "CONSOLIDATEDSTATEMENTSOFEARNINGS"
+              },
+              {
+                "input_id": "end.equity",
+                "tag": "StockholdersEquity",
+                "value": 1044000000.0,
+                "fact_id": null,
+                "context_ref": null,
+                "statement": null
+              },
+              {
+                "input_id": "end.cash",
+                "tag": "CashAndCashEquivalentsAtCarryingValue",
+                "value": 3760000000.0,
+                "fact_id": null,
+                "context_ref": null,
+                "statement": null
+              },
+              {
+                "input_id": "end.debt_noncurrent",
+                "tag": "LongTermDebtAndCapitalLeaseObligations",
+                "value": 42743000000.0,
+                "fact_id": null,
+                "context_ref": null,
+                "statement": null
+              },
+              {
+                "input_id": "end.debt_current",
+                "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+                "value": 1368000000.0,
+                "fact_id": null,
+                "context_ref": null,
+                "statement": null
+              },
+              {
+                "input_id": "end.lease_op_current",
+                "tag": "OperatingLeaseLiabilityCurrent",
+                "value": 1050000000.0,
+                "fact_id": null,
+                "context_ref": null,
+                "statement": null
+              },
+              {
+                "input_id": "end.lease_op_noncurrent",
+                "tag": "OperatingLeaseLiabilityNoncurrent",
+                "value": 7082000000.0,
+                "fact_id": null,
+                "context_ref": null,
+                "statement": null
+              }
+            ]
+          }
+        }
+      ],
+      "strongest_counterargument": {
+        "text": "주당 현금은 늘었지만 마진은 내렸다. 현금 증가가 재고 축소·운전자본 방출·투자 축소에서 온 일회성이라면 반복되지 않는다. 사실: 매출 -3.0%, 영업이익률 -1.07pp, FCF +56.1%, 희석주당 FCF +6.69. (팀 1차 분석 · 뮤즈 원문 대조 대상)",
+        "branch": "margin_down_cash_up",
+        "owner": "팀 1차 분석 · 뮤즈 원문 대조 대상"
+      },
+      "price_context": {
+        "A": {
+          "schema_version": "price-data-1.0.0",
+          "symbol": "HD",
+          "as_of": "2023-04-28T16:00:00-04:00",
+          "as_of_label": "A",
+          "observation_date": "2023-04-28",
+          "price": {
+            "value": 300.54,
+            "currency": "USD",
+            "kind": "종가(정규장 마감, 배당 미조정)",
+            "requested_date": "2023-04-28",
+            "price_date": "2023-04-28",
+            "adjusted_close": 272.7313,
+            "verified": true,
+            "status": "교차 검증 통과",
+            "max_abs_diff_usd": 0.0,
+            "retrieved_at": "2026-12-15T06:18:17+00:00",
+            "sources": [
+              {
+                "name": "Yahoo Finance chart API (v8)",
+                "url": "https://query1.finance.yahoo.com/v8/finance/chart/",
+                "value": 300.54,
+                "price_date": "2023-04-28"
+              },
+              {
+                "name": "stockanalysis.com history API",
+                "url": "https://stockanalysis.com/stocks/{symbol_lower}/history/",
+                "value": 300.54,
+                "price_date": "2023-04-28"
+              }
+            ],
+            "note": null
+          },
+          "valuation_basis": {
+            "metric_id": "diluted_fcf_per_share",
+            "fiscal_period": "FY2022",
+            "value": 11.2156097561,
+            "filing_accession": "0000354950-23-000059",
+            "filing_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495023000059/0000354950-23-000059-index.html",
+            "note": "그 관측일까지 공개된 최신 연차공시의 희석주당 FCF. 이후 실적은 쓰지 않는다."
+          },
+          "fcf_yield_latest": 0.037318193106075724,
+          "fcf_yield_3y_avg": 0.03576457254342768,
+          "fcf_yield_vs_3y_avg_pp": 0.15536205626480448,
+          "peer": {
+            "symbol": "LOW",
+            "fcf_yield_latest": 0.05154767706394649,
+            "diff_pp": -1.4229483957870763,
+            "note": "같은 관측일의 두 회사 희석주당 FCF 수익률 차이(단순 비교, 업종 순위 아님)."
+          },
+          "price_return": null,
+          "alternative_explanation": "FCF 수익률 3.73% · 같은 날 LOW 대비 -1.42pp · 자기 2년 평균 대비 +0.16pp. 대안 해석(팀 1차, 미검증): 시장이 동종보다 이 회사의 현금흐름을 높게 평가(낮은 수익률을 받아들임)하거나, 이 회사의 현금이 일회성 요인으로 줄어 보일 수 있다.",
+          "limitations": [
+            "단일 시점 종가와 그 시점에 알려진 희석주당 FCF의 단순 비율이다. 할인율·성장률 가정을 넣은 역산(DCF)이 아니며 '시장 컨센서스'가 아니다.",
+            "두 관측일 종가만 비교한 서술이며 이 표본으로 초과수익이나 예측력을 입증하지 않는다.",
+            "회계연도 말 종가가 교차 검증을 통과한 연도가 2개뿐이라 평균은 2년 기준이다(필드명은 fcf_yield_3y_avg)."
+          ],
+          "annual_yields": [
+            {
+              "fiscal_period": "FY2020",
+              "period_end": "2021-01-31",
+              "diluted_fcf_per_share": 15.1910946197,
+              "price": null,
+              "price_date": "2021-01-29",
+              "fcf_yield": null
+            },
+            {
+              "fiscal_period": "FY2021",
+              "period_end": "2022-01-30",
+              "diluted_fcf_per_share": 13.2372400756,
+              "price": 366.54,
+              "price_date": "2022-01-28",
+              "fcf_yield": 0.03611403960168058
+            },
+            {
+              "fiscal_period": "FY2022",
+              "period_end": "2023-01-29",
+              "diluted_fcf_per_share": 11.2156097561,
+              "price": 316.69,
+              "price_date": "2023-01-27",
+              "fcf_yield": 0.03541510548517478
+            }
+          ],
+          "fcf_yield_avg_years": 2,
+          "fcf_yield_3y_avg_note": "최근 2개 회계연도의 희석주당 FCF를 각 연도 말 종가로 나눈 단순 평균(교차 검증을 통과한 연도만)."
+        },
+        "B": {
+          "schema_version": "price-data-1.0.0",
+          "symbol": "HD",
+          "as_of": "2024-04-30T16:00:00-04:00",
+          "as_of_label": "B",
+          "observation_date": "2024-04-30",
+          "price": {
+            "value": 334.22,
+            "currency": "USD",
+            "kind": "종가(정규장 마감, 배당 미조정)",
+            "requested_date": "2024-04-30",
+            "price_date": "2024-04-30",
+            "adjusted_close": 311.3445,
+            "verified": true,
+            "status": "교차 검증 통과",
+            "max_abs_diff_usd": 0.0,
+            "retrieved_at": "2026-12-15T06:18:17+00:00",
+            "sources": [
+              {
+                "name": "Yahoo Finance chart API (v8)",
+                "url": "https://query1.finance.yahoo.com/v8/finance/chart/",
+                "value": 334.22,
+                "price_date": "2024-04-30"
+              },
+              {
+                "name": "stockanalysis.com history API",
+                "url": "https://stockanalysis.com/stocks/{symbol_lower}/history/",
+                "value": 334.22,
+                "price_date": "2024-04-30"
+              }
+            ],
+            "note": null
+          },
+          "valuation_basis": {
+            "metric_id": "diluted_fcf_per_share",
+            "fiscal_period": "FY2023",
+            "value": 17.9101796407,
+            "filing_accession": "0000354950-24-000062",
+            "filing_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000062/0000354950-24-000062-index.html",
+            "note": "그 관측일까지 공개된 최신 연차공시의 희석주당 FCF. 이후 실적은 쓰지 않는다."
+          },
+          "fcf_yield_latest": 0.05358799485578361,
+          "fcf_yield_3y_avg": 0.040645918838596216,
+          "fcf_yield_vs_3y_avg_pp": 1.2942076017187394,
+          "peer": {
+            "symbol": "LOW",
+            "fcf_yield_latest": 0.04638511542523795,
+            "diff_pp": 0.7202879430545663,
+            "note": "같은 관측일의 두 회사 희석주당 FCF 수익률 차이(단순 비교, 업종 순위 아님)."
+          },
+          "price_return": {
+            "from": {
+              "label": "A",
+              "date": "2023-04-28",
+              "adjusted_close": 272.7313
+            },
+            "to": {
+              "label": "B",
+              "date": "2024-04-30",
+              "adjusted_close": 311.3445
+            },
+            "change_pct": 0.1415796426739433,
+            "note": "배당 조정 종가 기준 단순 가격 변화(서술용). 수익률 검증·예측력 주장이 아니다."
+          },
+          "alternative_explanation": "FCF 수익률 5.36% · 같은 날 LOW 대비 +0.72pp · 자기 3년 평균 대비 +1.29pp. 대안 해석(팀 1차, 미검증): 시장이 동종보다 이 회사의 현금흐름을 낮게 평가(더 높은 수익률을 요구)하거나, 동종의 현금이 일회성 요인으로 부풀려졌을 수 있다.",
+          "limitations": [
+            "단일 시점 종가와 그 시점에 알려진 희석주당 FCF의 단순 비율이다. 할인율·성장률 가정을 넣은 역산(DCF)이 아니며 '시장 컨센서스'가 아니다.",
+            "두 관측일 종가만 비교한 서술이며 이 표본으로 초과수익이나 예측력을 입증하지 않는다."
+          ],
+          "annual_yields": [
+            {
+              "fiscal_period": "FY2021",
+              "period_end": "2022-01-30",
+              "diluted_fcf_per_share": 13.2372400756,
+              "price": 366.54,
+              "price_date": "2022-01-28",
+              "fcf_yield": 0.03611403960168058
+            },
+            {
+              "fiscal_period": "FY2022",
+              "period_end": "2023-01-29",
+              "diluted_fcf_per_share": 11.2156097561,
+              "price": 316.69,
+              "price_date": "2023-01-27",
+              "fcf_yield": 0.03541510548517478
+            },
+            {
+              "fiscal_period": "FY2023",
+              "period_end": "2024-01-28",
+              "diluted_fcf_per_share": 17.9101796407,
+              "price": 355.3,
+              "price_date": "2024-01-26",
+              "fcf_yield": 0.0504086114289333
+            }
+          ],
+          "fcf_yield_avg_years": 3,
+          "fcf_yield_3y_avg_note": "최근 3개 회계연도의 희석주당 FCF를 각 연도 말 종가로 나눈 단순 평균(교차 검증을 통과한 연도만)."
+        },
+        "how_to_read": "가격은 관측일 정규장 종가(교차 검증 통과)이고, FCF 수익률은 그 시점까지 공개된 연차공시의 희석주당 FCF를 종가로 나눈 단순 비율이다. 할인율·성장률 가정 역산(DCF)이 아니며 시장 컨센서스가 아니다."
+      },
+      "next_quarter_checks": [
+        {
+          "check": "영업이익률이 B 연도보다 높아지는가",
+          "threshold": "14.22% 초과",
+          "kind": "정량 · 동결 규칙",
+          "source": "screen-rules-v1.0.0 C1"
+        },
+        {
+          "check": "희석주당 FCF가 B 연도보다 높아지는가",
+          "threshold": "$17.92 초과",
+          "kind": "정량 · 동결 규칙",
+          "source": "screen-rules-v1.0.0 C2"
+        },
+        {
+          "check": "3년 누적 FCF가 양수를 유지하는가",
+          "threshold": "> 0",
+          "kind": "정량 · 동결 규칙",
+          "source": "screen-rules-v1.0.0 C3"
+        },
+        {
+          "check": "기존점 매출·재고 회전·매출총이익률이 같은 방향으로 움직이는가",
+          "threshold": "방향 일치",
+          "kind": "정성 · 원문(MD&A) 확인",
+          "source": "팀 1차 항목 · 뮤즈 원문 대조 대상"
+        }
+      ],
+      "outcome": {
+        "status": "제공",
+        "separated": true,
+        "separation_note": "사후 평가는 B 판정을 파일·커밋으로 고정한 뒤에 열린 다음 연차공시(FY2024 10-K)로 만든 별도 레코드다. 판정 로직·임계치·사례 선택에 되먹이지 않았다.",
+        "record_file": "out/outcomes.json",
+        "frozen_commit": "5d5897731fad7700965ba9de9417040e0b3f327a",
+        "follow_up": {
+          "label": "C_FY2024",
+          "fiscal_period": "FY2024",
+          "accession": "0000354950-25-000085",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495025000085/0000354950-25-000085-index.html",
+          "accepted_at": "2025-03-20T18:36:42-04:00",
+          "is_53_week": true
+        },
+        "observed_metrics": {
+          "operating_margin": 0.1349474027,
+          "operating_margin_change": "악화",
+          "operating_margin_delta_pp": -0.711811,
+          "diluted_fcf_per_share": 16.4400805639,
+          "diluted_fcf_change": "악화",
+          "diluted_fcf_delta_usd": -1.470099,
+          "free_cash_flow": 16325000000.0,
+          "cash_conversion_3y": 0.9726484465,
+          "roic": 0.2812287027,
+          "roic_status": "완료"
+        },
+        "quant_status_applying_frozen_rule": "관찰",
+        "hypothesis_result": {
+          "statement": "주당 현금 증가는 재고 축소·운전자본 방출 등 일회성이라 이듬해 반복되지 않고, 마진은 가격 결정력 부재로 이어질 수 있다.",
+          "falsifier": "다음 연차공시에서 희석주당 FCF가 다시 늘고 영업이익률이 유지되면 이 반론은 약해진다.",
+          "result": "반론 지지 — 주당 현금 증가는 반복되지 않았다(일회성 해석과 일치).",
+          "result_code": "supported"
+        },
+        "verdict_change": {
+          "b": "혼재",
+          "follow_up": "관찰",
+          "changed": true,
+          "candidate_any_step": false
+        },
+        "notes": [
+          "FY2024 영업이익률 13.49% (-0.71pp), 희석주당 FCF $16.44 (-1.47)",
+          "370일 회계연도(53주) — 52주 연도와 기간 길이가 달라 비교에 주의",
+          "53주 연도를 52주로 단순 환산하면 희석주당 FCF는 약 $16.13 (표시값 $16.44의 52/53) — 근사치이며 공시값이 아니다",
+          "동결된 규칙을 후속 데이터에 그대로 적용한 결과: 관찰",
+          "후속 연도 변화 방향 — 영업이익률 개선 아님, 희석주당 FCF 개선 아님"
+        ]
+      },
+      "filing_links": {
+        "A": {
+          "accession": "0000354950-23-000059",
+          "url": "https://www.sec.gov/Archives/edgar/data/354950/000035495023000059/0000354950-23-000059-index.html",
+          "primary_document_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495023000059/hd-20230129.htm"
+        },
+        "B": {
+          "accession": "0000354950-24-000062",
+          "url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000062/0000354950-24-000062-index.html",
+          "primary_document_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000062/hd-20240128.htm"
+        }
+      },
+      "limitations": [
+        "현재 시점의 사실을 알고 수행한 역사적 재현이다. 이 카드는 최신 투자 판단이 아니다.",
+        "두 회사만 비교했다. 업종 순위·매수 확률·목표주가는 산출하지 않는다.",
+        "정성 검토(뮤즈)는 숫자 판정을 덮어쓰지 않는다. 두 라벨을 함께 읽어야 한다.",
+        "가격 지표는 단순 비율이며, 역산 시나리오·민감도는 범위 밖(보류)이다."
+      ]
+    },
+    {
+      "schema_version": "case-cards-1.0.0",
+      "card_id": "LOW-B-2024-04-30",
+      "symbol": "LOW",
+      "company_name": "Lowe's Companies, Inc.",
+      "cik": 60667,
+      "audience": "자비스 팀(JSON 소비) · 민준(주 사용자, 2분 리뷰)",
+      "focus_observation": "B",
+      "observation_dates": {
+        "A": {
+          "trading_date": "2023-04-28",
+          "as_of": "2023-04-28T16:00:00-04:00",
+          "fiscal_period": "FY2022",
+          "accession": "0000060667-23-000034",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066723000034/0000060667-23-000034-index.html",
+          "screen_status": "관찰"
+        },
+        "B": {
+          "trading_date": "2024-04-30",
+          "as_of": "2024-04-30T16:00:00-04:00",
+          "fiscal_period": "FY2023",
+          "accession": "0000060667-24-000033",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066724000033/0000060667-24-000033-index.html",
+          "screen_status": "혼재"
+        }
+      },
+      "verdict": {
+        "quant_status_a": "관찰",
+        "quant_status_b": "혼재",
+        "transition": "유지",
+        "transition_detail": "관찰 → 혼재",
+        "caveat": "비교한 두 관측일 중 처음",
+        "rule_version": "screen-rules-v1.0.0",
+        "rule_statement": "최근 회계연도 영업이익률과 희석주당 FCF가 직전 연도보다 모두 개선되고 최근 3년 누적 FCF가 양수이면 '정량 검토 후보'. 한 지표만 개선되면 '혼재', 둘 다 개선되지 않으면 '관찰', 필수 입력이 없으면 '보류'. 경계·동률은 개선으로 세지 않는다(표시 반올림 전 판정).",
+        "reasons": [
+          "영업이익률은 개선, 희석주당 FCF는 개선되지 않음"
+        ],
+        "qualitative_review": {
+          "schema_version": "qualitative-review-1.0.0",
+          "symbol": "LOW",
+          "as_of_label": "B",
+          "reviewer": "뮤즈 (독립 검토: 투자 논리·원문 대조·검산)",
+          "source": "셋톡 공동 작업방 #34 (2026-12-15) — B 시점 정성 보정",
+          "status": "보류",
+          "headline": "LOW 보류 — 총·주당 FCF 감소와 캐나다 매각·53주 왜곡을 보정해야 판단 가능",
+          "basis": [
+            "FY2023 총 FCF와 희석주당 FCF가 모두 감소해 '현금이 개선됐다'고 말할 수 없다.",
+            "캐나다 사업 매각(캐나다 소매 사업 정리)으로 기간 간 비교 가능성이 떨어진다.",
+            "FY2022가 53주(370일) 회계연도여서 FY2023(363일)과 기간 길이가 달라 마진·현금 변화에 왜곡이 섞인다."
+          ],
+          "unverified_by_pickle": [
+            "캐나다 매각의 손익·현금흐름 영향을 이 파이프라인은 분리하지 않는다(XBRL 연결 수치만 사용)."
+          ],
+          "quant_status": "혼재",
+          "overrides_quant": false,
+          "effect_on_quant": "없음 — 정량 판정은 혼재로 유지한다(별도 필드 병기 원칙).",
+          "combined_label": "혼재(정량) / 보류(정성)",
+          "note": "정성 의견은 판단의 근거를 넓히기 위한 별도 필드다. 숫자 판정을 덮어쓰지 않으며 정량 라벨과 함께 읽어야 한다."
+        },
+        "combined_label": "혼재(정량) / 보류(정성)",
+        "one_line": "LOW FY2023 정량 판정은 혼재, 뮤즈 정성 검토는 보류."
+      },
+      "evidence_metrics": [
+        {
+          "metric_id": "operating_margin",
+          "label": "영업이익률",
+          "fiscal_period": "FY2023",
+          "value": 0.1337971914,
+          "unit": "ratio",
+          "change_vs_prior": "개선",
+          "change_detail": {
+            "delta_pp": 2.91289,
+            "prior_value": 0.1046682945,
+            "this_value": 0.1337971914,
+            "tolerance_pp": 0.01,
+            "change": "개선"
+          },
+          "status": "완료",
+          "reason": "영업이익 $11.557B ÷ 매출 $86.377B = 13.38%",
+          "formula": "operating_income / revenue",
+          "formula_version": "metric-formulas-v1.0.0",
+          "trace": {
+            "accession": "0000060667-24-000033",
+            "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066724000033/0000060667-24-000033-index.html",
+            "inputs": [
+              {
+                "input_id": "operating_income",
+                "tag": "OperatingIncomeLoss",
+                "value": 11557000000.0,
+                "fact_id": "f-69",
+                "context_ref": "c-1",
+                "statement": "ConsolidatedStatementsofEarnings"
+              },
+              {
+                "input_id": "revenue",
+                "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+                "value": 86377000000.0,
+                "fact_id": "f-39",
+                "context_ref": "c-1",
+                "statement": "ConsolidatedStatementsofEarnings"
+              }
+            ]
+          }
+        },
+        {
+          "metric_id": "free_cash_flow",
+          "label": "잉여현금흐름(FCF)",
+          "fiscal_period": "FY2023",
+          "value": 6176000000.0,
+          "unit": "USD",
+          "change_vs_prior": null,
+          "change_detail": {
+            "delta_usd": -584000000.0
+          },
+          "status": "완료",
+          "reason": "영업활동현금흐름 $8.140B − 설비투자 $1.964B = $6.176B",
+          "formula": "operating_cash_flow - abs(capex); 투자활동현금흐름 전체는 차감하지 않음",
+          "formula_version": "metric-formulas-v1.0.0",
+          "trace": {
+            "accession": "0000060667-24-000033",
+            "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066724000033/0000060667-24-000033-index.html",
+            "inputs": [
+              {
+                "input_id": "operating_cash_flow",
+                "tag": "NetCashProvidedByUsedInOperatingActivities",
+                "value": 8140000000.0,
+                "fact_id": "f-335",
+                "context_ref": "c-1",
+                "statement": "ConsolidatedStatementsofCashFlows"
+              },
+              {
+                "input_id": "capex",
+                "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+                "value": 1964000000.0,
+                "fact_id": "f-344",
+                "context_ref": "c-1",
+                "statement": "ConsolidatedStatementsofCashFlows"
+              }
+            ]
+          }
+        },
+        {
+          "metric_id": "diluted_fcf_per_share",
+          "label": "희석주당 FCF",
+          "fiscal_period": "FY2023",
+          "value": 10.5753424658,
+          "unit": "USD/shares",
+          "change_vs_prior": "악화",
+          "change_detail": {
+            "delta_usd": -0.137811,
+            "prior_value": 10.7131537242,
+            "this_value": 10.5753424658,
+            "tolerance_usd": 0.01,
+            "change": "악화"
+          },
+          "status": "완료",
+          "reason": "FCF $6.176B ÷ 희석주식수 584.0백만주 = $10.58/주",
+          "formula": "free_cash_flow / weighted_average_diluted_shares_outstanding",
+          "formula_version": "metric-formulas-v1.0.0",
+          "trace": {
+            "accession": "0000060667-24-000033",
+            "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066724000033/0000060667-24-000033-index.html",
+            "inputs": [
+              {
+                "input_id": "diluted_shares",
+                "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+                "value": 584000000.0,
+                "fact_id": "f-1288",
+                "context_ref": "c-1",
+                "statement": "EarningsPerShareEPSScheduleDetails"
+              }
+            ]
+          }
+        },
+        {
+          "metric_id": "cash_conversion_3y",
+          "label": "현금전환(3년)",
+          "fiscal_period": "FY2021~FY2023",
+          "value": 0.9376686574,
+          "unit": "ratio",
+          "change_vs_prior": null,
+          "change_detail": null,
+          "status": "완료",
+          "reason": "3년 FCF 합 $21.196B ÷ 3년 순이익 합 $22.605B = 93.8%",
+          "formula": "sum(free_cash_flow, 3 fiscal years) / sum(net_income, same 3 fiscal years)",
+          "formula_version": "metric-formulas-v1.0.0",
+          "trace": {
+            "accession": null,
+            "filing_url": null,
+            "inputs": [
+              {
+                "input_id": "net_income",
+                "tag": "NetIncomeLoss",
+                "value": 8442000000.0,
+                "fact_id": "f-97",
+                "context_ref": "c-5",
+                "statement": "ConsolidatedStatementsofEarnings"
+              },
+              {
+                "input_id": "net_income",
+                "tag": "NetIncomeLoss",
+                "value": 6437000000.0,
+                "fact_id": "f-95",
+                "context_ref": "c-4",
+                "statement": "ConsolidatedStatementsofEarnings"
+              },
+              {
+                "input_id": "net_income",
+                "tag": "NetIncomeLoss",
+                "value": 7726000000.0,
+                "fact_id": "f-93",
+                "context_ref": "c-1",
+                "statement": "ConsolidatedStatementsofEarnings"
+              }
+            ]
+          }
+        },
+        {
+          "metric_id": "roic",
+          "label": "ROIC(보조)",
+          "fiscal_period": "FY2023",
+          "value": null,
+          "unit": "ratio",
+          "change_vs_prior": null,
+          "change_detail": null,
+          "status": "보류",
+          "reason": "자기자본이 -$15.050B로 음수 — 투자자본이 불안정해 ROIC 보류",
+          "formula": "operating_income*(1-effective_tax_rate) / average(equity + debt_incl_short_term + operating_lease_liability + finance_lease_liability - cash)",
+          "formula_version": "metric-formulas-v1.0.0",
+          "trace": {
+            "accession": "0000060667-24-000033",
+            "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066724000033/0000060667-24-000033-index.html",
+            "inputs": [
+              {
+                "input_id": "operating_income",
+                "tag": "OperatingIncomeLoss",
+                "value": 11557000000.0,
+                "fact_id": "f-69",
+                "context_ref": "c-1",
+                "statement": "ConsolidatedStatementsofEarnings"
+              },
+              {
+                "input_id": "pretax_income",
+                "tag": "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+                "value": 10175000000.0,
+                "fact_id": "f-81",
+                "context_ref": "c-1",
+                "statement": "ConsolidatedStatementsofEarnings"
+              },
+              {
+                "input_id": "income_tax",
+                "tag": "IncomeTaxExpenseBenefit",
+                "value": 2449000000.0,
+                "fact_id": "f-87",
+                "context_ref": "c-1",
+                "statement": "ConsolidatedStatementsofEarnings"
+              },
+              {
+                "input_id": "end.equity",
+                "tag": "StockholdersEquity",
+                "value": -15050000000.0,
+                "fact_id": null,
+                "context_ref": null,
+                "statement": null
+              },
+              {
+                "input_id": "end.cash",
+                "tag": "CashAndCashEquivalentsAtCarryingValue",
+                "value": 921000000.0,
+                "fact_id": null,
+                "context_ref": null,
+                "statement": null
+              },
+              {
+                "input_id": "end.debt_noncurrent",
+                "tag": "LongTermDebtAndCapitalLeaseObligations",
+                "value": 35384000000.0,
+                "fact_id": null,
+                "context_ref": null,
+                "statement": null
+              },
+              {
+                "input_id": "end.debt_current",
+                "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+                "value": 537000000.0,
+                "fact_id": null,
+                "context_ref": null,
+                "statement": null
+              },
+              {
+                "input_id": "end.short_term",
+                "tag": "ShortTermBorrowings",
+                "value": 0.0,
+                "fact_id": null,
+                "context_ref": null,
+                "statement": null
+              },
+              {
+                "input_id": "end.lease_op_current",
+                "tag": "OperatingLeaseLiabilityCurrent",
+                "value": 487000000.0,
+                "fact_id": null,
+                "context_ref": null,
+                "statement": null
+              },
+              {
+                "input_id": "end.lease_op_noncurrent",
+                "tag": "OperatingLeaseLiabilityNoncurrent",
+                "value": 3737000000.0,
+                "fact_id": null,
+                "context_ref": null,
+                "statement": null
+              }
+            ]
+          }
+        }
+      ],
+      "strongest_counterargument": {
+        "text": "마진은 올랐지만 주당 현금은 줄었다. 마진 개선이 가격 결정력이 아니라 원가·인플레이션 효과나 비용 이연에서 온 것이라면 다음 연도에 되돌려질 수 있다. 사실: 매출 -11.0%, 영업이익률 +2.91pp, FCF -8.6%, 희석주당 FCF -0.14. (팀 1차 분석 · 뮤즈 원문 대조 대상)",
+        "branch": "margin_up_cash_down",
+        "owner": "팀 1차 분석 · 뮤즈 원문 대조 대상"
+      },
+      "price_context": {
+        "A": {
+          "schema_version": "price-data-1.0.0",
+          "symbol": "LOW",
+          "as_of": "2023-04-28T16:00:00-04:00",
+          "as_of_label": "A",
+          "observation_date": "2023-04-28",
+          "price": {
+            "value": 207.83,
+            "currency": "USD",
+            "kind": "종가(정규장 마감, 배당 미조정)",
+            "requested_date": "2023-04-28",
+            "price_date": "2023-04-28",
+            "adjusted_close": 193.5853,
+            "verified": true,
+            "status": "교차 검증 통과",
+            "max_abs_diff_usd": 0.0,
+            "retrieved_at": "2026-12-15T06:18:17+00:00",
+            "sources": [
+              {
+                "name": "Yahoo Finance chart API (v8)",
+                "url": "https://query1.finance.yahoo.com/v8/finance/chart/",
+                "value": 207.83,
+                "price_date": "2023-04-28"
+              },
+              {
+                "name": "stockanalysis.com history API",
+                "url": "https://stockanalysis.com/stocks/{symbol_lower}/history/",
+                "value": 207.83,
+                "price_date": "2023-04-28"
+              }
+            ],
+            "note": null
+          },
+          "valuation_basis": {
+            "metric_id": "diluted_fcf_per_share",
+            "fiscal_period": "FY2022",
+            "value": 10.7131537242,
+            "filing_accession": "0000060667-23-000034",
+            "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066723000034/0000060667-23-000034-index.html",
+            "note": "그 관측일까지 공개된 최신 연차공시의 희석주당 FCF. 이후 실적은 쓰지 않는다."
+          },
+          "fcf_yield_latest": 0.05154767706394649,
+          "fcf_yield_3y_avg": 0.04994578221508396,
+          "fcf_yield_vs_3y_avg_pp": 0.16018948488625284,
+          "peer": {
+            "symbol": "HD",
+            "fcf_yield_latest": 0.037318193106075724,
+            "diff_pp": 1.4229483957870763,
+            "note": "같은 관측일의 두 회사 희석주당 FCF 수익률 차이(단순 비교, 업종 순위 아님)."
+          },
+          "price_return": null,
+          "alternative_explanation": "FCF 수익률 5.15% · 같은 날 HD 대비 +1.42pp · 자기 2년 평균 대비 +0.16pp. 대안 해석(팀 1차, 미검증): 시장이 동종보다 이 회사의 현금흐름을 낮게 평가(더 높은 수익률을 요구)하거나, 동종의 현금이 일회성 요인으로 부풀려졌을 수 있다.",
+          "limitations": [
+            "단일 시점 종가와 그 시점에 알려진 희석주당 FCF의 단순 비율이다. 할인율·성장률 가정을 넣은 역산(DCF)이 아니며 '시장 컨센서스'가 아니다.",
+            "두 관측일 종가만 비교한 서술이며 이 표본으로 초과수익이나 예측력을 입증하지 않는다.",
+            "회계연도 말 종가가 교차 검증을 통과한 연도가 2개뿐이라 평균은 2년 기준이다(필드명은 fcf_yield_3y_avg)."
+          ],
+          "annual_yields": [
+            {
+              "fiscal_period": "FY2020",
+              "period_end": "2021-01-29",
+              "diluted_fcf_per_share": 12.344,
+              "price": null,
+              "price_date": "2021-01-29",
+              "fcf_yield": null
+            },
+            {
+              "fiscal_period": "FY2021",
+              "period_end": "2022-01-28",
+              "diluted_fcf_per_share": 11.8168812589,
+              "price": 234.99,
+              "price_date": "2022-01-28",
+              "fcf_yield": 0.0502867409630197
+            },
+            {
+              "fiscal_period": "FY2022",
+              "period_end": "2023-02-03",
+              "diluted_fcf_per_share": 10.7131537242,
+              "price": 215.97,
+              "price_date": "2023-02-03",
+              "fcf_yield": 0.049604823467148215
+            }
+          ],
+          "fcf_yield_avg_years": 2,
+          "fcf_yield_3y_avg_note": "최근 2개 회계연도의 희석주당 FCF를 각 연도 말 종가로 나눈 단순 평균(교차 검증을 통과한 연도만)."
+        },
+        "B": {
+          "schema_version": "price-data-1.0.0",
+          "symbol": "LOW",
+          "as_of": "2024-04-30T16:00:00-04:00",
+          "as_of_label": "B",
+          "observation_date": "2024-04-30",
+          "price": {
+            "value": 227.99,
+            "currency": "USD",
+            "kind": "종가(정규장 마감, 배당 미조정)",
+            "requested_date": "2024-04-30",
+            "price_date": "2024-04-30",
+            "adjusted_close": 216.7299,
+            "verified": true,
+            "status": "교차 검증 통과",
+            "max_abs_diff_usd": 0.0,
+            "retrieved_at": "2026-12-15T06:18:17+00:00",
+            "sources": [
+              {
+                "name": "Yahoo Finance chart API (v8)",
+                "url": "https://query1.finance.yahoo.com/v8/finance/chart/",
+                "value": 227.99,
+                "price_date": "2024-04-30"
+              },
+              {
+                "name": "stockanalysis.com history API",
+                "url": "https://stockanalysis.com/stocks/{symbol_lower}/history/",
+                "value": 227.99,
+                "price_date": "2024-04-30"
+              }
+            ],
+            "note": null
+          },
+          "valuation_basis": {
+            "metric_id": "diluted_fcf_per_share",
+            "fiscal_period": "FY2023",
+            "value": 10.5753424658,
+            "filing_accession": "0000060667-24-000033",
+            "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066724000033/0000060667-24-000033-index.html",
+            "note": "그 관측일까지 공개된 최신 연차공시의 희석주당 FCF. 이후 실적은 쓰지 않는다."
+          },
+          "fcf_yield_latest": 0.04638511542523795,
+          "fcf_yield_3y_avg": 0.049357665410083316,
+          "fcf_yield_vs_3y_avg_pp": -0.29725499848453696,
+          "peer": {
+            "symbol": "HD",
+            "fcf_yield_latest": 0.05358799485578361,
+            "diff_pp": -0.7202879430545663,
+            "note": "같은 관측일의 두 회사 희석주당 FCF 수익률 차이(단순 비교, 업종 순위 아님)."
+          },
+          "price_return": {
+            "from": {
+              "label": "A",
+              "date": "2023-04-28",
+              "adjusted_close": 193.5853
+            },
+            "to": {
+              "label": "B",
+              "date": "2024-04-30",
+              "adjusted_close": 216.7299
+            },
+            "change_pct": 0.11955763170034084,
+            "note": "배당 조정 종가 기준 단순 가격 변화(서술용). 수익률 검증·예측력 주장이 아니다."
+          },
+          "alternative_explanation": "FCF 수익률 4.64% · 같은 날 HD 대비 -0.72pp · 자기 3년 평균 대비 -0.30pp. 대안 해석(팀 1차, 미검증): 시장이 동종보다 이 회사의 현금흐름을 높게 평가(낮은 수익률을 받아들임)하거나, 이 회사의 현금이 일회성 요인으로 줄어 보일 수 있다.",
+          "limitations": [
+            "단일 시점 종가와 그 시점에 알려진 희석주당 FCF의 단순 비율이다. 할인율·성장률 가정을 넣은 역산(DCF)이 아니며 '시장 컨센서스'가 아니다.",
+            "두 관측일 종가만 비교한 서술이며 이 표본으로 초과수익이나 예측력을 입증하지 않는다."
+          ],
+          "annual_yields": [
+            {
+              "fiscal_period": "FY2021",
+              "period_end": "2022-01-28",
+              "diluted_fcf_per_share": 11.8168812589,
+              "price": 234.99,
+              "price_date": "2022-01-28",
+              "fcf_yield": 0.0502867409630197
+            },
+            {
+              "fiscal_period": "FY2022",
+              "period_end": "2023-02-03",
+              "diluted_fcf_per_share": 10.7131537242,
+              "price": 215.97,
+              "price_date": "2023-02-03",
+              "fcf_yield": 0.049604823467148215
+            },
+            {
+              "fiscal_period": "FY2023",
+              "period_end": "2024-02-02",
+              "diluted_fcf_per_share": 10.5753424658,
+              "price": 219.49,
+              "price_date": "2024-02-02",
+              "fcf_yield": 0.04818143180008201
+            }
+          ],
+          "fcf_yield_avg_years": 3,
+          "fcf_yield_3y_avg_note": "최근 3개 회계연도의 희석주당 FCF를 각 연도 말 종가로 나눈 단순 평균(교차 검증을 통과한 연도만)."
+        },
+        "how_to_read": "가격은 관측일 정규장 종가(교차 검증 통과)이고, FCF 수익률은 그 시점까지 공개된 연차공시의 희석주당 FCF를 종가로 나눈 단순 비율이다. 할인율·성장률 가정 역산(DCF)이 아니며 시장 컨센서스가 아니다."
+      },
+      "next_quarter_checks": [
+        {
+          "check": "영업이익률이 B 연도보다 높아지는가",
+          "threshold": "13.39% 초과",
+          "kind": "정량 · 동결 규칙",
+          "source": "screen-rules-v1.0.0 C1"
+        },
+        {
+          "check": "희석주당 FCF가 B 연도보다 높아지는가",
+          "threshold": "$10.59 초과",
+          "kind": "정량 · 동결 규칙",
+          "source": "screen-rules-v1.0.0 C2"
+        },
+        {
+          "check": "3년 누적 FCF가 양수를 유지하는가",
+          "threshold": "> 0",
+          "kind": "정량 · 동결 규칙",
+          "source": "screen-rules-v1.0.0 C3"
+        },
+        {
+          "check": "기존점 매출·재고 회전·매출총이익률이 같은 방향으로 움직이는가",
+          "threshold": "방향 일치",
+          "kind": "정성 · 원문(MD&A) 확인",
+          "source": "팀 1차 항목 · 뮤즈 원문 대조 대상"
+        }
+      ],
+      "outcome": {
+        "status": "제공",
+        "separated": true,
+        "separation_note": "사후 평가는 B 판정을 파일·커밋으로 고정한 뒤에 열린 다음 연차공시(FY2024 10-K)로 만든 별도 레코드다. 판정 로직·임계치·사례 선택에 되먹이지 않았다.",
+        "record_file": "out/outcomes.json",
+        "frozen_commit": "5d5897731fad7700965ba9de9417040e0b3f327a",
+        "follow_up": {
+          "label": "C_FY2024",
+          "fiscal_period": "FY2024",
+          "accession": "0000060667-25-000049",
+          "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066725000049/0000060667-25-000049-index.html",
+          "accepted_at": "2025-03-24T16:33:13-04:00",
+          "is_53_week": false
+        },
+        "observed_metrics": {
+          "operating_margin": 0.1250806702,
+          "operating_margin_change": "악화",
+          "operating_margin_delta_pp": -0.871652,
+          "diluted_fcf_per_share": 13.5528169014,
+          "diluted_fcf_change": "개선",
+          "diluted_fcf_delta_usd": 2.977474,
+          "free_cash_flow": 7698000000.0,
+          "cash_conversion_3y": 0.9769886364,
+          "roic": null,
+          "roic_status": "보류"
+        },
+        "quant_status_applying_frozen_rule": "혼재",
+        "hypothesis_result": {
+          "statement": "마진 개선이 가격 결정력이 아니라 원가·인플레이션 효과나 비용 이연에서 온 것이라면 다음 연도에 되돌려질 수 있다.",
+          "falsifier": "다음 연차공시에서 영업이익률이 다시 개선되면 이 반론은 약해진다.",
+          "result": "반론 지지 — 마진 개선은 이듬해 되돌려졌다(일시적 요인 해석과 일치).",
+          "result_code": "supported"
+        },
+        "verdict_change": {
+          "b": "혼재",
+          "follow_up": "혼재",
+          "changed": false,
+          "candidate_any_step": false
+        },
+        "notes": [
+          "FY2024 영업이익률 12.51% (-0.87pp), 희석주당 FCF $13.55 (+2.98)",
+          "후속 연도 ROIC는 자기자본 음수 등으로 보류",
+          "동결된 규칙을 후속 데이터에 그대로 적용한 결과: 혼재",
+          "후속 연도 변화 방향 — 영업이익률 개선 아님, 희석주당 FCF 개선"
+        ]
+      },
+      "filing_links": {
+        "A": {
+          "accession": "0000060667-23-000034",
+          "url": "https://www.sec.gov/Archives/edgar/data/60667/000006066723000034/0000060667-23-000034-index.html",
+          "primary_document_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066723000034/low-20230203.htm"
+        },
+        "B": {
+          "accession": "0000060667-24-000033",
+          "url": "https://www.sec.gov/Archives/edgar/data/60667/000006066724000033/0000060667-24-000033-index.html",
+          "primary_document_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066724000033/low-20240202.htm"
+        }
+      },
+      "limitations": [
+        "현재 시점의 사실을 알고 수행한 역사적 재현이다. 이 카드는 최신 투자 판단이 아니다.",
+        "두 회사만 비교했다. 업종 순위·매수 확률·목표주가는 산출하지 않는다.",
+        "정성 검토(뮤즈)는 숫자 판정을 덮어쓰지 않는다. 두 라벨을 함께 읽어야 한다.",
+        "가격 지표는 단순 비율이며, 역산 시나리오·민감도는 범위 밖(보류)이다."
+      ]
+    }
+  ],
+  "field_guide": {
+    "verdict.quant_status_b": "동결 규칙(screen-rules-v1.0.0)의 정량 판정 — 덮어쓰지 않는다",
+    "verdict.qualitative_review": "뮤즈 정성 보정(별도 필드, 판정 대체 아님)",
+    "evidence_metrics": "근거 수치 4개(영업이익률·FCF·희석주당 FCF·3년 현금전환) + ROIC 보조",
+    "strongest_counterargument": "가장 강한 반대 근거와 그 근거가 뒤집히는 조건",
+    "price_context": "관측일 종가·FCF 수익률·3년 평균·동종 비교 (할인·역산 아님)",
+    "next_quarter_checks": "다음 공시에서 확인할 항목과 임계값",
+    "outcome": "B 판정 고정 후 사후 평가(분리 필드, 판정에 미반영)"
+  }
+}

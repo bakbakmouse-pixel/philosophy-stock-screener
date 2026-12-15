@@ -44,6 +44,19 @@ OBSERVATION_DATES: tuple[ObservationDate, ...] = (
     ),
 )
 
+# Stage 2 only: the follow-up observation used for the post-B outcome record
+# (the first annual filing after B is fully accepted).  It is deliberately NOT
+# part of OBSERVATION_DATES, so it never enters the A/B replay, the decisions
+# fingerprint or the frozen screen rule.  The rule applied there is the frozen
+# one; only the data is newer.
+FOLLOW_UP_OBSERVATION = ObservationDate(
+    label="C_FY2024",
+    trading_date="2025-04-01",
+    as_of="2025-04-01T16:00:00-04:00",
+    note=("B 이후 첫 연차공시(FY2024 10-K: HD accepted 2025-03-20, LOW accepted 2025-03-24)가 "
+          "모두 접수된 뒤의 사후 평가 시점. 판단 규칙은 동결본 그대로 적용한다."),
+)
+
 PRIMARY_FORM = "10-K"
 AMENDMENT_FORM = "10-K/A"
 ACCEPTED_FORMS = (PRIMARY_FORM, AMENDMENT_FORM)
@@ -173,5 +186,6 @@ LIMITATION_STANDING: tuple[str, ...] = (
     "두 미국 주택개량 소매업체만 비교했다. 업종 전체 순위·백분위·매수 확률은 "
     "산출하지 않으며 이 표본으로 초과수익이나 예측력을 입증하지 않는다.",
     "판정 규칙은 팀의 1차 연구 가설이며 검증된 투자 전략이 아니다.",
-    "가격·시가총액 자료는 이 단계 범위에 포함되지 않아 가치 평가 열은 보류다.",
+    "가격은 관측일 종가만 교차 검증해 FCF 수익률(단순 비율)로 쓴다. 할인율·성장률을 "
+    "가정한 역산(DCF)과 시장 컨센서스 비교는 범위 밖이며 보류다.",
 )

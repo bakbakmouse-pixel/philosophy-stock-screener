@@ -42,6 +42,127 @@
   "filed_date": "2024-03-25",
   "form": "10-K",
   "screen_status": "혼재",
+  "quant_status": "혼재",
+  "qualitative_review": {
+    "schema_version": "qualitative-review-1.0.0",
+    "symbol": "LOW",
+    "as_of_label": "B",
+    "reviewer": "뮤즈 (독립 검토: 투자 논리·원문 대조·검산)",
+    "source": "셋톡 공동 작업방 #34 (2026-12-15) — B 시점 정성 보정",
+    "status": "보류",
+    "headline": "LOW 보류 — 총·주당 FCF 감소와 캐나다 매각·53주 왜곡을 보정해야 판단 가능",
+    "basis": [
+      "FY2023 총 FCF와 희석주당 FCF가 모두 감소해 '현금이 개선됐다'고 말할 수 없다.",
+      "캐나다 사업 매각(캐나다 소매 사업 정리)으로 기간 간 비교 가능성이 떨어진다.",
+      "FY2022가 53주(370일) 회계연도여서 FY2023(363일)과 기간 길이가 달라 마진·현금 변화에 왜곡이 섞인다."
+    ],
+    "unverified_by_pickle": [
+      "캐나다 매각의 손익·현금흐름 영향을 이 파이프라인은 분리하지 않는다(XBRL 연결 수치만 사용)."
+    ],
+    "quant_status": "혼재",
+    "overrides_quant": false,
+    "effect_on_quant": "없음 — 정량 판정은 혼재로 유지한다(별도 필드 병기 원칙).",
+    "combined_label": "혼재(정량) / 보류(정성)",
+    "note": "정성 의견은 판단의 근거를 넓히기 위한 별도 필드다. 숫자 판정을 덮어쓰지 않으며 정량 라벨과 함께 읽어야 한다."
+  },
+  "price_context": {
+    "schema_version": "price-data-1.0.0",
+    "symbol": "LOW",
+    "as_of": "2024-04-30T16:00:00-04:00",
+    "as_of_label": "B",
+    "observation_date": "2024-04-30",
+    "price": {
+      "value": 227.99,
+      "currency": "USD",
+      "kind": "종가(정규장 마감, 배당 미조정)",
+      "requested_date": "2024-04-30",
+      "price_date": "2024-04-30",
+      "adjusted_close": 216.7299,
+      "verified": true,
+      "status": "교차 검증 통과",
+      "max_abs_diff_usd": 0.0,
+      "retrieved_at": "2026-12-15T06:18:17+00:00",
+      "sources": [
+        {
+          "name": "Yahoo Finance chart API (v8)",
+          "url": "https://query1.finance.yahoo.com/v8/finance/chart/",
+          "value": 227.99,
+          "price_date": "2024-04-30"
+        },
+        {
+          "name": "stockanalysis.com history API",
+          "url": "https://stockanalysis.com/stocks/{symbol_lower}/history/",
+          "value": 227.99,
+          "price_date": "2024-04-30"
+        }
+      ],
+      "note": null
+    },
+    "valuation_basis": {
+      "metric_id": "diluted_fcf_per_share",
+      "fiscal_period": "FY2023",
+      "value": 10.5753424658,
+      "filing_accession": "0000060667-24-000033",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066724000033/0000060667-24-000033-index.html",
+      "note": "그 관측일까지 공개된 최신 연차공시의 희석주당 FCF. 이후 실적은 쓰지 않는다."
+    },
+    "fcf_yield_latest": 0.04638511542523795,
+    "fcf_yield_3y_avg": 0.049357665410083316,
+    "fcf_yield_vs_3y_avg_pp": -0.29725499848453696,
+    "peer": {
+      "symbol": "HD",
+      "fcf_yield_latest": 0.05358799485578361,
+      "diff_pp": -0.7202879430545663,
+      "note": "같은 관측일의 두 회사 희석주당 FCF 수익률 차이(단순 비교, 업종 순위 아님)."
+    },
+    "price_return": {
+      "from": {
+        "label": "A",
+        "date": "2023-04-28",
+        "adjusted_close": 193.5853
+      },
+      "to": {
+        "label": "B",
+        "date": "2024-04-30",
+        "adjusted_close": 216.7299
+      },
+      "change_pct": 0.11955763170034084,
+      "note": "배당 조정 종가 기준 단순 가격 변화(서술용). 수익률 검증·예측력 주장이 아니다."
+    },
+    "alternative_explanation": "FCF 수익률 4.64% · 같은 날 HD 대비 -0.72pp · 자기 3년 평균 대비 -0.30pp. 대안 해석(팀 1차, 미검증): 시장이 동종보다 이 회사의 현금흐름을 높게 평가(낮은 수익률을 받아들임)하거나, 이 회사의 현금이 일회성 요인으로 줄어 보일 수 있다.",
+    "limitations": [
+      "단일 시점 종가와 그 시점에 알려진 희석주당 FCF의 단순 비율이다. 할인율·성장률 가정을 넣은 역산(DCF)이 아니며 '시장 컨센서스'가 아니다.",
+      "두 관측일 종가만 비교한 서술이며 이 표본으로 초과수익이나 예측력을 입증하지 않는다."
+    ],
+    "annual_yields": [
+      {
+        "fiscal_period": "FY2021",
+        "period_end": "2022-01-28",
+        "diluted_fcf_per_share": 11.8168812589,
+        "price": 234.99,
+        "price_date": "2022-01-28",
+        "fcf_yield": 0.0502867409630197
+      },
+      {
+        "fiscal_period": "FY2022",
+        "period_end": "2023-02-03",
+        "diluted_fcf_per_share": 10.7131537242,
+        "price": 215.97,
+        "price_date": "2023-02-03",
+        "fcf_yield": 0.049604823467148215
+      },
+      {
+        "fiscal_period": "FY2023",
+        "period_end": "2024-02-02",
+        "diluted_fcf_per_share": 10.5753424658,
+        "price": 219.49,
+        "price_date": "2024-02-02",
+        "fcf_yield": 0.04818143180008201
+      }
+    ],
+    "fcf_yield_avg_years": 3,
+    "fcf_yield_3y_avg_note": "최근 3개 회계연도의 희석주당 FCF를 각 연도 말 종가로 나눈 단순 평균(교차 검증을 통과한 연도만)."
+  },
   "screen": {
     "rule_version": "screen-rules-v1.0.0",
     "rule_statement": "최근 회계연도 영업이익률과 희석주당 FCF가 직전 연도보다 모두 개선되고 최근 3년 누적 FCF가 양수이면 '정량 검토 후보'. 한 지표만 개선되면 '혼재', 둘 다 개선되지 않으면 '관찰', 필수 입력이 없으면 '보류'. 경계·동률은 개선으로 세지 않는다(표시 반올림 전 판정).",
@@ -129,9 +250,11 @@
     "현재 시점의 사실을 알고 수행한 역사적 재현이다. A·B 판정에는 규칙 버전 screen-rules-v1.0.0만 적용했고, B 이후 공시는 별도 outcome 레코드로 분리했다.",
     "두 미국 주택개량 소매업체만 비교했다. 업종 전체 순위·백분위·매수 확률은 산출하지 않으며 이 표본으로 초과수익이나 예측력을 입증하지 않는다.",
     "판정 규칙은 팀의 1차 연구 가설이며 검증된 투자 전략이 아니다.",
-    "가격·시가총액 자료는 이 단계 범위에 포함되지 않아 가치 평가 열은 보류다.",
+    "가격은 관측일 종가만 교차 검증해 FCF 수익률(단순 비율)로 쓴다. 할인율·성장률을 가정한 역산(DCF)과 시장 컨센서스 비교는 범위 밖이며 보류다.",
     "B 시점 사용 공시: 10-K 0000060667-24-000033 (accepted 2024-03-25T16:18:34-04:00, period 2024-02-02)",
-    "기업 연결(consolidated) 수치만 사용했고 사업부 수치와 섞지 않았다."
+    "기업 연결(consolidated) 수치만 사용했고 사업부 수치와 섞지 않았다.",
+    "outcome 레코드는 B 판정 고정 이후 별도 파일에서 읽은 것으로 판정 계산에 쓰이지 않는다.",
+    "outcome 레코드는 B 판정 고정 이후 다음 연차공시로 별도 작성된 사후 평가다. 판정 계산에 쓰이지 않는다."
   ],
   "metrics": [
     {
@@ -1335,5 +1458,87 @@
       "reason": "as_of 이후 접수되어 사용하지 않음"
     }
   ],
-  "outcome": null
+  "outcome": {
+    "schema_version": "outcome-1.0.0",
+    "symbol": "LOW",
+    "record_type": "outcome",
+    "candidate_as_of": "2024-04-30T16:00:00-04:00",
+    "candidate_label": "B",
+    "candidate_accession": "0000060667-24-000033",
+    "frozen_at": "2026-12-15T15:07:18+09:00",
+    "observations": [
+      {
+        "kind": "annual",
+        "sort_order": 1,
+        "period_end": "2025-01-31",
+        "accession": "0000060667-25-000049",
+        "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066725000049/0000060667-25-000049-index.html",
+        "accepted_at": "2025-03-24T16:33:13-04:00",
+        "metrics": {
+          "operating_margin": 0.1250806702,
+          "operating_margin_change": "악화",
+          "operating_margin_delta_pp": -0.871652,
+          "diluted_fcf_per_share": 13.5528169014,
+          "diluted_fcf_change": "개선",
+          "diluted_fcf_delta_usd": 2.977474,
+          "free_cash_flow": 7698000000.0,
+          "cash_conversion_3y": 0.9769886364,
+          "roic": null,
+          "roic_status": "보류"
+        },
+        "screen_status_applying_frozen_rule": "혼재",
+        "hypothesis_result": "supported",
+        "notes": [
+          "FY2024 영업이익률 12.51% (-0.87pp), 희석주당 FCF $13.55 (+2.98)",
+          "후속 연도 ROIC는 자기자본 음수 등으로 보류",
+          "동결된 규칙을 후속 데이터에 그대로 적용한 결과: 혼재",
+          "후속 연도 변화 방향 — 영업이익률 개선 아님, 희석주당 FCF 개선"
+        ]
+      }
+    ],
+    "hypothesis_result": null,
+    "limitations": [
+      "outcome 레코드는 후보 판정을 고정한 뒤에만 채운다.",
+      "이 레코드는 어떤 스크리닝 판정에도 입력으로 쓰이지 않는다.",
+      "분기(10-Q) 자료는 번들에 없어, 후속 4개 분기를 포함하는 다음 연차공시(FY2024 10-K)로 대체 평가했다. 분기별 경로(어느 분기에 뒤집혔는지)는 확인하지 않았다.",
+      "후속 판정은 동결된 규칙(screen-rules-v1.0.0)에 새 데이터만 넣은 결과다. 규칙·임계치는 B 고정 이후 바꾸지 않았다.",
+      "이 사후 평가 2건으로 규칙의 예측력을 입증하지 않는다. 표본은 2개 회사다."
+    ],
+    "candidate_filing_accepted_at": "2024-03-25T16:18:34-04:00",
+    "frozen_commit": "5d5897731fad7700965ba9de9417040e0b3f327a",
+    "frozen_note": "B 판정(파일·커밋 5d58977)을 먼저 고정한 뒤에 후속 공시를 열었다. 이 레코드는 그 뒤에 작성됐고, B 판정 계산에는 어떤 값도 들어가지 않는다.",
+    "follow_up": {
+      "as_of": "2025-04-01T16:00:00-04:00",
+      "label": "C_FY2024",
+      "trading_date": "2025-04-01",
+      "accession": "0000060667-25-000049",
+      "form": "10-K",
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066725000049/0000060667-25-000049-index.html",
+      "primary_document_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066725000049/low-20250131.htm",
+      "accepted_at": "2025-03-24T16:33:13-04:00",
+      "fiscal_period": "FY2024",
+      "days_in_fiscal_year": 363,
+      "is_53_week": false
+    },
+    "hypothesis": {
+      "branch": "margin_up_cash_down",
+      "statement": "마진 개선이 가격 결정력이 아니라 원가·인플레이션 효과나 비용 이연에서 온 것이라면 다음 연도에 되돌려질 수 있다.",
+      "falsifier": "다음 연차공시에서 영업이익률이 다시 개선되면 이 반론은 약해진다.",
+      "result": "반론 지지 — 마진 개선은 이듬해 되돌려졌다(일시적 요인 해석과 일치).",
+      "result_code": "supported",
+      "components": {
+        "cash_repeated": true,
+        "margin_repeated": false
+      }
+    },
+    "verdict": {
+      "quant_status_b": "혼재",
+      "quant_status_follow_up": "혼재",
+      "transition": "변화 없음",
+      "changed": false,
+      "candidate_at_b": false,
+      "candidate_at_follow_up": false,
+      "candidate_any_step": false
+    }
+  }
 }

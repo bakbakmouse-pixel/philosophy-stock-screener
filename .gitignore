@@ -4,3 +4,6 @@ __pycache__/
 .venv/
 *.egg-info/
 .DS_Store
+
+# 가격 원자료(일별 시계열)는 재배포하지 않는다. 인용 종가만 data/prices/prices_used.json 에 남긴다.
+data/prices/raw/

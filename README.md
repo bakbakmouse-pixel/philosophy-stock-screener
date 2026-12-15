@@ -1,50 +1,60 @@
-# HD·LOW 공시 재생 스크리너 — 1단계
+# HD·LOW 공시·가격 기반 스크리너 — 2단계
 
 미국 주택개량 소매업 두 기업(Home Depot `HD`, Lowe's `LOW`)의 **연차 공시(10-K)만**으로
-영업이익률·잉여현금흐름(FCF)·희석주당 FCF·현금전환(3년)을 계산하고, 동결한 규칙으로
-두 과거 관측일 **A(2023-04-28 미국 정규장 마감)**·**B(2024-04-30 미국 정규장 마감)**를
-다시 판정하는 재생(replay) 엔진이다. 인터넷 없이 같은 결과를 다시 만들 수 있다.
+영업이익률·잉여현금흐름(FCF)·희석주당 FCF·현금전환(3년)·ROIC(보조)를 계산하고, 동결한 규칙으로
+두 과거 관측일 **A(2023-04-28 미국 정규장 마감)**·**B(2024-04-30 미국 정규장 마감)**를 다시 판정하는
+재생(replay) 엔진이다. 2단계에서 다음을 더했다.
 
-> 이 문서의 숫자는 모두 실제 SEC 공시에서 나온 값이다. 테스트용 합성 숫자는
+| 2단계 추가 | 내용 | 산출물 |
+|---|---|---|
+| **B 판단 동결** | 1단계 커밋 `5d58977`이 기준점. 판정 로직·임계치는 이후 한 줄도 바꾸지 않았다 | `out/decisions.json`(1단계와 바이트 동일) |
+| **사후 평가** | B 고정 **뒤에** 연 FY2024 10-K로 사업 가설 검증 (분리 레코드) | `out/outcomes.json`, `data/outcomes/*.json`, `out/*_C_FY2024.json` |
+| **가격 지표** | 관측일 종가를 **두 출처로 교차 검증**하고 FCF 수익률·3년 평균·동종 비교 기록 | `data/prices/prices_used.json`, `price_context` |
+| **정성 검토 병기** | 뮤즈 정성 보정을 `qualitative_review`로 별도 연결(정량 판정 덮어쓰지 않음) | `out/*.json`, `out/comparison.md` |
+| **사례 카드 JSON** | 자비스 팀·민준 2분 리뷰용 카드 | `out/case_cards.json` |
+
+> 이 문서의 숫자는 모두 실제 SEC 공시와 실제 시세에서 나온 값이다. 테스트용 합성 숫자는
 > `tests/factories.py` 안에만 있고 실증 결과와 섞이지 않는다.
+> 투자 철학 → 지표 변환의 근거와 한계는 **[docs/philosophy_framework.md](docs/philosophy_framework.md)** 에 있다.
 
 ---
 
 ## 1. 지금 바로 실행하기 (인터넷 불필요)
 
 ```bash
-cd investment-screen
+cd philosophy-stock-screener
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 export PYTHONPATH=src
 
-# A·B 재생 → 비교표(MD/HTML) + 상세 JSON
-python -m screen.cli replay --bundle data/bundle/hd_low_bundle.json --out out
-
-# (선택) 후속 실적 outcome 레코드까지 함께 읽기 — 판정에는 영향 없음
-python -m screen.cli replay --with-outcomes --outcome-dir data/outcomes --out out
+# A·B 재생 → 비교표(MD/HTML) + 상세 JSON + 사례 카드 + 사후 평가
+python -m screen.cli replay --with-outcomes
 ```
 
 결과 파일:
 
 | 파일 | 내용 |
 |---|---|
-| `out/comparison.md` | 마크다운 비교표 + 사례 카드 |
+| `out/case_cards.json` | **자비스 팀·민준용 사례 카드** (기업, A/B, 정량+정성 판단, 근거 4개+ROIC, 가장 강한 반론, 가격 지표, 다음 분기 조건, 분리된 outcome) |
+| `out/comparison.md` | 비교표 + 사례 카드 + **가격 지표** + **뮤즈 정성 검토** + **사후 평가** |
 | `out/comparison.html` | 같은 내용의 정적 HTML (한 줄 결론 → A→B → 주요 수치 → 원문 링크 → 반론 → 다음 조건) |
-| `out/screen_result.json` | A·B 전체 결과(비교·문서·한계) |
-| `out/HD_A.json`, `HD_B.json`, `LOW_A.json`, `LOW_B.json` | 기업·시점별 상세 레코드 |
-| `out/decisions.json` | 판정에 해당하는 필드만 뽑은 지문(fingerprint). 재실행 비교용 |
+| `out/outcomes.json` | B 판정 고정 이후 사후 평가 레코드 (판정과 분리) |
+| `out/screen_result.json` | A·B 전체 결과(비교·문서·가격 컨텍스트·사후 평가·한계) |
+| `out/HD_A.json` … `out/LOW_B.json` | 기업·시점별 상세 레코드 (`price_context`, `qualitative_review`, `outcome` 포함) |
+| `out/HD_C_FY2024.json`, `out/LOW_C_FY2024.json` | 사후 평가 시점(FY2024 10-K) 재생 문서 |
+| `out/decisions.json` | 판정 지문(fingerprint). 재실행·단계 간 비교용 — **1단계 커밋과 동일해야 한다** |
 | `out/cross_check.json` | `verify` 실행 시 SEC companyfacts 대조 결과 |
 
-### 원자료를 다시 받으려면 (인터넷 필요)
+### 데이터를 다시 받으려면 (인터넷 필요)
 
 ```bash
 export EDGAR_IDENTITY="<이름 또는 팀> <실제 이메일>"   # SEC가 요구하는 식별 정보
-python -m screen.cli bundle --since 2022-06-01 --max-filings 3
+python -m screen.cli bundle --since 2022-06-01 --max-filings 3   # 공시 번들
+python -m screen.cli prices                                      # 종가(두 출처 교차 검증)
+python -m screen.cli outcomes                                    # 사후 평가 레코드(인터넷 불필요)
 ```
 
-`EDGAR_IDENTITY`가 비어 있으면 클라이언트가 **요청을 보내지 않고 즉시 실패**한다.
-예시 이메일을 대신 넣지 않는다(`src/screen/edgar_source.py: identity()`).
+`EDGAR_IDENTITY`가 비어 있으면 클라이언트가 **요청을 보내지 않고 즉시 실패**한다(`src/screen/edgar_source.py: identity()`).
 
 ---
 
@@ -55,16 +65,17 @@ python -m screen.cli bundle --since 2022-06-01 --max-filings 3
 | 비교 기업 | HD (CIK 354950), LOW (CIK 60667) | 같은 업종(미국 주택개량 소매). 사후 성과로 고르지 않았다 |
 | A | `2023-04-28T16:00:00-04:00` (미국 정규장 마감) | 그 시각까지 **접수(accepted)** 된 공시만 사용 |
 | B | `2024-04-30T16:00:00-04:00` (미국 정규장 마감) | 〃 |
+| 사후 평가 시점 | `2025-04-01T16:00:00-04:00` | FY2024 10-K가 모두 접수된 뒤. **규칙은 동결본 그대로** |
 | 연차 공시 | 10-K, 10-K/A | A·B 각각 그 시점의 최신 10-K **한 건**에서 3개년을 모두 읽는다 |
 | A에 쓴 공시 | HD `0000354950-23-000059`(FY2022), LOW `0000060667-23-000034`(FY2022) | accepted 2023-03-15 / 2023-03-27 |
 | B에 쓴 공시 | HD `0000354950-24-000062`(FY2023), LOW `0000060667-24-000033`(FY2023) | accepted 2024-03-13 / 2024-03-25 |
-| 회계연도 | HD 1월 말 최근접 일요일, LOW 1월 말 최근접 금요일 (52/53주) | 2020~2023 모두 363일(52주) |
+| 사후 평가에 쓴 공시 | HD `0000354950-25-000085`(FY2024), LOW `0000060667-25-000049`(FY2024) | accepted 2025-03-20 / 2025-03-24 |
+| 회계연도 | HD 1월 말 최근접 일요일, LOW 1월 말 최근접 금요일 (52/53주) | LOW FY2022·HD FY2024는 370일(53주) |
 
-**미래 정보 차단 방식**: 판정에 쓰는 숫자는 *그 시점 최신 10-K 한 건* 안의 XBRL 사실에서만
-가져온다(그 공시가 제시한 3개년 비교치 포함). 따라서 이후 정정·재작성 수치가 과거에 섞일
-경로가 구조적으로 없다. 선택 자체도 `accepted_at <= as_of`로 자른다
-(`src/screen/facts.py: select_filing`). 번들에는 B 이후 공시(FY2024 10-K)도 들어 있고,
-결과 JSON의 `excluded_filings`에 "쓰지 않음"으로 남는다.
+**미래 정보 차단 방식**: 판정에 쓰는 숫자는 *그 시점 최신 10-K 한 건* 안의 XBRL 사실에서만 가져온다
+(그 공시가 제시한 3개년 비교치 포함). 선택 자체도 `accepted_at <= as_of`로 자른다
+(`src/screen/facts.py: select_filing`). 번들에는 B 이후 공시(FY2024 10-K)도 들어 있고, 결과 JSON의
+`excluded_filings`에 "쓰지 않음"으로 남는다. 후속 공시를 읽는 코드는 `src/screen/outcome.py` 한 곳뿐이다.
 
 ---
 
@@ -72,23 +83,23 @@ python -m screen.cli bundle --since 2022-06-01 --max-filings 3
 
 | 패키지 | 버전 | 라이선스 | 실제로 쓰는 기능 | 우리 코드의 호출 위치 |
 |---|---|---|---|---|
-| [edgartools](https://github.com/dgunning/edgartools) | 6.6.0 | MIT (`.../edgartools-6.6.0.dist-info`, `LICENSE.txt`) | `Company().get_filings(form="10-K")` → accession·filing_date·**accepted_at**·period_of_report·homepage_url / `Filing.xbrl()` → `.facts.get_facts_by_concept("us-gaap:...")`(태그별 사실) / `.statements.balance_sheet()`·`income_statement()`·`cash_flow_statement()` → `.to_dataframe()`(재무제표 표시값) | `src/screen/edgar_source.py: list_ten_k()`, `extract_filing()`, `_extract_statements()` |
-| [pandas](https://github.com/pandas-dev/pandas) | 3.1.2 | BSD-3-Clause | edgartools가 돌려준 사실/표 DataFrame을 레코드로 변환(`to_dict("records")`), 재무제표 표 열 정렬 | `src/screen/edgar_source.py: _fact_rows()`, `_extract_statements()` |
-| [pytest](https://github.com/pytest-dev/pytest) | 9.2.0 | MIT | 아래 §7의 테스트 19건 | `tests/` |
-| (SciPy) | 미채택 | — | 가격·역산 단계가 이번 범위 밖이라 근 찾기 함수를 쓰지 않았다 | — |
+| [edgartools](https://github.com/dgunning/edgartools) | 6.6.0 | MIT | `Company().get_filings(form="10-K")` → accession·filing_date·**accepted_at**·period_of_report·homepage_url / `Filing.xbrl()` → `.facts.get_facts_by_concept("us-gaap:...")` / `.statements.balance_sheet()`·`income_statement()`·`cash_flow_statement()` → `.to_dataframe()` | `src/screen/edgar_source.py: list_ten_k()`, `extract_filing()`, `_extract_statements()` |
+| [pandas](https://github.com/pandas-dev/pandas) | 3.1.2 | BSD-3-Clause | edgartools가 돌려준 사실/표 DataFrame을 레코드로 변환, 재무제표 표 열 정렬 | `src/screen/edgar_source.py: _fact_rows()`, `_extract_statements()` |
+| [pytest](https://github.com/pytest-dev/pytest) | 9.2.0 | MIT | 아래 §8의 테스트 35건 | `tests/` |
+| 표준 라이브러리 `urllib` | 3.12 | PSF | 가격 두 출처 조회(2단계) | `src/screen/prices.py: _fetch_yahoo()`, `_fetch_stockanalysis()` |
+| (SciPy) | 미채택 | — | 가격·역산 단계에서 근 찾기 함수를 쓰지 않았다(역산 DCF는 범위 밖) | — |
 
 전이 의존성: `lxml==6.1.3`, `numpy==2.5.4`, `pydantic==2.14.4` (`pip freeze` 기준).
 재배포: SEC 공시·XBRL 사실값은 미국 정부 공개 기록이라 번들에 담아 배포해도 된다.
-가격·시세 원자료는 이 저장소에 **없다**(재배포 조건 검토 대상이 아니라 애초에 수집하지 않음).
+**가격 원자료(일별 시계열)는 재배포하지 않는다** — §6 참고.
 
 ### SEC EDGAR 접근 규칙
 
 - User-Agent: 환경변수 `EDGAR_IDENTITY` (필수, 실제 연락처). 값이 없으면 요청하지 않는다.
 - 요청은 공시 목록 1회 + 공시별 XBRL 1회로 회사당 3건 수준이며, 초당 10건 제한 안에 있다.
-- 실패 시 지수 백오프로 최대 3회 재시도(`list_ten_k`). 받은 공시는
-  `data/bundle/raw_filings/*.v3.json`에 캐시해 재파싱을 피한다.
-- EDGAR이 막히면 발행사 IR 공식 보고서로 대체할 수 있지만, **이번 1단계는 EDGAR에서
-  전부 받았고 IR 대체 경로를 실제로 쓰지 않았다**(미검증).
+- 실패 시 지수 백오프로 최대 3회 재시도(`list_ten_k`). 받은 공시는 `data/bundle/raw_filings/*.v3.json`에 캐시.
+- EDGAR이 막히면 발행사 IR 공식 보고서로 대체할 수 있지만, **이번 작업도 EDGAR에서 전부 받았고
+  IR 대체 경로를 실제로 쓰지 않았다**(미검증).
 
 ---
 
@@ -96,154 +107,217 @@ python -m screen.cli bundle --since 2022-06-01 --max-filings 3
 
 | 지표 | 계산 | 이 구현이 특별히 막는 오류 |
 |---|---|---|
-| 영업이익률 | `OperatingIncomeLoss / 매출` (매출은 `RevenueFromContractWithCustomerExcludingAssessedTax` → `Revenues` → `SalesRevenueNet` 순) | 태그 부재 시 대체 순서를 결과에 기록 |
-| FCF | `영업활동현금흐름 − abs(설비투자)` | ① 설비투자를 음수로 보고해도 **절대값 정규화**(원부호는 `sign_normalized_from`에 보존) ② 투자활동현금흐름 전체를 빼지 않음 ③ 회사별로 다른 태그(HD `PaymentsToAcquireProductiveAssets`, LOW `PaymentsToAcquirePropertyPlantAndEquipment`)를 대체 목록으로 해결 |
-| 희석주당 FCF | `FCF / WeightedAverageNumberOfDilutedSharesOutstanding` | 주식수 단위(`shares`, `shares_millions`, `shares_thousands`) 환산. 기말 발행주식수와 혼용하지 않음(태그 고정) |
-| 현금전환(3년) | `ΣFCF / Σ순이익` (같은 3개 회계연도) | 분모가 0 이하면 `null` + 이유. LOW의 `Net earnings allocable to common shares`(EPS 주석, 6,416) 대신 **손익계산서 `Net earnings`(6,437)** 를 고르도록 문장 우선순위를 둔다 |
+| 영업이익률 | `OperatingIncomeLoss / 매출` | 태그 부재 시 대체 순서를 결과에 기록 |
+| FCF | `영업활동현금흐름 − abs(설비투자)` | ① 설비투자 음수 보고 시 절대값 정규화(원부호는 `sign_normalized_from`에 보존) ② 투자활동현금흐름 전체를 빼지 않음 ③ 회사별로 다른 태그(HD `PaymentsToAcquireProductiveAssets`, LOW `PaymentsToAcquirePropertyPlantAndEquipment`)를 대체 목록으로 해결 |
+| 희석주당 FCF | `FCF / WeightedAverageNumberOfDilutedSharesOutstanding` | 주식수 단위(`shares`, `shares_millions`, `shares_thousands`) 환산. 기말 발행주식수와 혼용하지 않음 |
+| 현금전환(3년) | `ΣFCF / Σ순이익` (같은 3개 회계연도) | 분모가 0 이하면 `null` + 이유. LOW의 EPS 주석 값 대신 **손익계산서 본문 `Net earnings`** 를 고르도록 문장 우선순위를 둔다 |
 | ROIC(보조) | `NOPAT / 평균 투자자본`, NOPAT=`영업이익×(1−유효세율)`, 투자자본=`자기자본 + 장기부채(유동+비유동) + 단기차입 + 운용리스부채 + 금융리스부채 − 현금성자산`, 기초·기말 평균 | 자기자본이 음수인 해(자사주 매입)가 있으면 **보류** + 이유. ±150% 초과 시 왜곡으로 보고 보류 |
+
+**LOW A·B, HD A의 ROIC가 `N/A`인 사유**: LOW A 자기자본 −$14.254B, LOW B −$15.050B, HD A 기초 자기자본
+−$1.696B로 **분모(평균 투자자본)가 왜곡**되어 규칙상 보류했다. 계산 실패가 아니라 의도된 결측이다.
+HD B만 33.40% (`NOPAT $16.484B ÷ 평균 투자자본 $49.348B`).
 
 모든 값은 **반올림 전 원값**으로 판정한다. 표시는 2자리 반올림이며, 반올림 오차 범위
 (영업이익률 0.01pp, 주당 FCF $0.01) 안의 변화는 `동률`로 처리하고 `경계` 주석을 붙인다.
-
 결측은 `null` + `reasons`(한국어 사유)로 반환한다. 0으로 채우지 않는다.
 
 ---
 
-## 5. 판정 규칙 (버전 `screen-rules-v1.0.0` — **팀 1차 연구 가설**)
+## 5. 판정 규칙 (버전 `screen-rules-v1.0.0` — **팀 1차 연구 가설, 동결**)
 
-1. 최근 회계연도 영업이익률 **AND** 희석주당 FCF가 직전 연도보다 모두 개선, **AND**
-   최근 3년 누적 FCF > 0 → `정량 검토 후보`
-2. 한 지표만 개선(다른 지표 악화/동률) → `혼재`
+1. 최근 회계연도 영업이익률 **AND** 희석주당 FCF가 직전 연도보다 모두 개선, **AND** 최근 3년 누적 FCF > 0
+   → `정량 검토 후보`
+2. 한 지표만 개선 → `혼재`
 3. 둘 다 개선되지 않음 → `관찰`
 4. 필수 입력 결측 → `보류`
-5. 두 지표는 개선인데 3년 누적 FCF ≤ 0 → `혼재`(사유 명시)
+5. 두 지표는 개선인데 3년 누적 FCF ≤ 0 → `혼재`
 
-A→B 전이는 `비후보→후보` / `유지` / `탈락` / `보류`로 남기고, 두 관측일만 비교했다는
-`비교한 두 관측일 중 처음` 표기를 함께 쓴다. 전이 라벨 규칙: 후보→후보와 비후보→비후보는
-둘 다 `유지`이고, 실제 상태 쌍은 `transition_detail`(예: `관찰 → 혼재`)에 남긴다. 후보가
-0개여도 유효한 결과다.
-
-**이 규칙은 검증된 전략이 아니다.** 회사 순위·매수 확률로 쓰지 않는다.
+A→B 전이는 `비후보→후보` / `유지` / `탈락` / `보류`로 남기고 `비교한 두 관측일 중 처음` 표기를 함께 쓴다.
+후보가 0개여도 유효한 결과다. **이 규칙은 검증된 전략이 아니다.**
 
 ---
 
-## 6. JSON 구조 (스키마 `1.0.0`)
+## 6. 가격 데이터 (2단계)
 
-기업·시점 문서(`out/HD_B.json`) 하나에 최소 필드가 모두 들어 있고, 각 지표 레코드에도
-같은 필드가 반복된다.
+- 출처: **Yahoo Finance chart API(v8)** + **stockanalysis.com history API**. 같은 거래일 종가가
+  **$0.01 이내**로 일치할 때만 값을 쓴다(`price-data-1.0.0`).
+- 불일치 → `null` + 사유 / 단일 출처 → 값은 참고로만 남기고 **FCF 수익률 계산에서 제외** /
+  거래일이 다르면 `날짜 불일치`로 보류. **임의 가격 생성 금지.**
+- 요청일이 휴장일이면 직전 거래일 종가를 쓰고 `price_date`에 실제 사용일을 남긴다.
+- 재배포: 원 일별 시계열은 저장소에 넣지 않는다(`data/prices/raw/`는 `.gitignore`). 저장소에는 보고서가
+  인용한 종가만 `data/prices/prices_used.json`에 출처 URL·조회 시각·두 출처 값·SHA-256과 함께 남긴다.
+  다시 받는 방법: `python -m screen.cli prices`.
+- 2026-12-15 조회 시 **2021-01 두 건은 두 번째 출처가 5년치만 제공**해 단일 출처로 남았다 → A 시점
+  3년 평균은 검증 통과 2개 연도만 사용(문서·JSON에 표시).
+
+---
+
+## 7. JSON 구조
+
+### 7.1 기업·시점 문서 (`out/HD_B.json`)
 
 ```jsonc
 {
   "schema_version": "1.0.0",
-  "symbol": "HD",
-  "company_name": "The Home Depot, Inc.",
-  "as_of": "2024-04-30T16:00:00-04:00",     // 시간대 포함
-  "as_of_label": "B",
+  "symbol": "HD", "company_name": "The Home Depot, Inc.", "cik": 354950,
+  "as_of": "2024-04-30T16:00:00-04:00", "as_of_label": "B", "trading_date": "2024-04-30",
   "fiscal_period": {"latest_label": "FY2023", "latest_period_end": "2024-01-28", "history": [...]},
   "accession": "0000354950-24-000062",
   "filing_url": "https://www.sec.gov/Archives/edgar/data/354950/...-index.html",
   "primary_document_url": ".../hd-20240128.htm",
   "accepted_at": "2024-03-13T16:31:59-04:00",
-  "screen_status": "혼재",
-  "screen": {"rule_version": "...", "checks": [{"check_id": "C1_...", "passed": true, ...}], "reasons": [...]},
-  "reasons": [...],
-  "evidence_refs": [{"type": "sec_filing", "accession": "...", "url": "..."}],
-  "limitations": [...],
-  "metrics": [
-    {
-      "schema_version": "1.0.0", "symbol": "HD", "as_of": "...", "as_of_label": "B",
-      "fiscal_period": {"label": "FY2023", "period_start": "2023-01-30", "period_end": "2024-01-28"},
-      "filing_url": "...", "accession": "...", "accepted_at": "...",
-      "metric_id": "diluted_fcf_per_share", "metric_label": "희석주당 FCF",
-      "value": 17.9101796407, "unit": "USD/shares",
-      "formula": "free_cash_flow / weighted_average_diluted_shares_outstanding",
-      "formula_version": "metric-formulas-v1.0.0",
-      "metric_status": "완료", "change_vs_prior": "개선",
-      "change_detail": {"delta_usd": 6.6945, "tolerance_usd": 0.01},
-      "boundary_note": null, "screen_status": "혼재",
-      "reasons": ["FCF $17.946B ÷ 희석주식수 1,002.0백만주 = $17.91/주"],
-      "evidence_refs": [{"input_id": "diluted_shares", "tag": "...", "value": 1002000000,
-                         "context_ref": "...", "fact_id": "f-...", "statement": "...", "label": "..."}],
-      "limitations": [], "inputs": [...]
-    }
-  ],
+  "screen_status": "혼재",           // 동결 규칙의 정량 판정
+  "quant_status": "혼재",            // 같은 값의 별칭(정성 검토와 구분하기 위해)
+  "qualitative_review": {            // 뮤즈 정성 보정 — 판정을 덮어쓰지 않는다
+    "status": "관찰", "quant_status": "혼재", "overrides_quant": false,
+    "basis": ["FY2023 잉여현금흐름 증가의 상당 부분이 재고 축소에서 나와 반복되기 어렵다", "..."],
+    "unverified_by_pickle": ["기존점 매출 -3.2%는 뮤즈 제시 값, 이 파이프라인 미검증"],
+    "combined_label": "혼재(정량) / 관찰(정성)"
+  },
+  "price_context": {                 // 하워드 막스 관점
+    "price": {"value": 334.22, "kind": "종가(정규장 마감, 배당 미조정)", "price_date": "2024-04-30",
+              "verified": true, "sources": [{"name": "Yahoo Finance chart API (v8)", "value": 334.22}, {...}]},
+    "valuation_basis": {"metric_id": "diluted_fcf_per_share", "value": 17.9101796407, "fiscal_period": "FY2023"},
+    "fcf_yield_latest": 0.05359, "fcf_yield_3y_avg": 0.04060, "fcf_yield_vs_3y_avg_pp": 1.29,
+    "peer": {"symbol": "LOW", "fcf_yield_latest": 0.04639, "diff_pp": 0.72},
+    "alternative_explanation": "…(팀 1차, 미검증)…", "limitations": [...]
+  },
+  "screen": {...}, "reasons": [...], "evidence_refs": [...], "limitations": [...],
+  "metrics": [ /* 지표별 레코드: 태그·fact_id·context_ref 추적 */ ],
   "excluded_filings": [{"accession": "0000354950-25-000085", "reason": "as_of 이후 접수되어 사용하지 않음"}],
-  "outcome": null          // 후속 실적은 별도 레코드. 판정 계산에 절대 쓰이지 않는다
+  "outcome": { /* --with-outcomes/사후평가 시에만. 별도 레코드, 판정 계산에 쓰이지 않음 */ }
 }
 ```
 
-`outcome`은 `data/outcomes/<SYMBOL>.json`에 따로 두고(`src/screen/outcome.py: outcome_template`),
-`--with-outcomes`로 읽을 때만 문서에 붙는다. 파일을 지워도 A·B 판정은 같다(테스트 ⑥).
+### 7.2 사례 카드 (`out/case_cards.json`)
+
+```jsonc
+{
+  "schema_version": "case-cards-1.0.0",
+  "cards": [{
+    "card_id": "HD-B-2024-04-30", "symbol": "HD", "company_name": "The Home Depot, Inc.",
+    "audience": "자비스 팀(JSON 소비) · 민준(주 사용자, 2분 리뷰)", "focus_observation": "B",
+    "observation_dates": {"A": {...}, "B": {...}},
+    "verdict": {"quant_status_a": "혼재", "quant_status_b": "혼재", "transition": "유지",
+                "qualitative_review": {...}, "combined_label": "혼재(정량) / 관찰(정성)", "one_line": "..."},
+    "evidence_metrics": [ /* 영업이익률·FCF·희석주당 FCF·3년 현금전환 + ROIC, 각 trace 포함 */ ],
+    "strongest_counterargument": {"text": "...", "branch": "margin_down_cash_up", "owner": "팀 1차 분석"},
+    "price_context": {"A": {...}, "B": {...}, "how_to_read": "..."},
+    "next_quarter_checks": [{"check": "...", "threshold": "14.22% 초과", "kind": "정량 · 동결 규칙"}],
+    "outcome": {"separated": true, "hypothesis_result": {...}, "verdict_change": {...}},
+    "filing_links": {"A": {...}, "B": {...}}, "limitations": [...]
+  }]
+}
+```
+
+### 7.3 사후 평가 (`out/outcomes.json`)
+
+```jsonc
+{
+  "schema_version": "outcome-1.0.0",
+  "frozen_commit": "5d5897731fad7700965ba9de9417040e0b3f327a",
+  "frozen_rule_version": "screen-rules-v1.0.0",
+  "records": {
+    "HD": {
+      "record_type": "outcome", "candidate_label": "B", "candidate_accession": "0000354950-24-000062",
+      "frozen_at": "2026-12-15T15:07:18+09:00",
+      "follow_up": {"fiscal_period": "FY2024", "accession": "0000354950-25-000085",
+                    "accepted_at": "2025-03-20T18:36:42-04:00", "is_53_week": true, "filing_url": "..."},
+      "observations": [{"kind": "annual", "metrics": {...}, "screen_status_applying_frozen_rule": "관찰",
+                        "hypothesis_result": "supported", "notes": ["..."]}],
+      "hypothesis": {"statement": "...", "falsifier": "...", "result": "...", "result_code": "supported"},
+      "verdict": {"quant_status_b": "혼재", "quant_status_follow_up": "관찰", "changed": true},
+      "limitations": ["분기(10-Q) 자료는 번들에 없어 다음 연차공시로 대체 평가했다", "..."]
+    }
+  }
+}
+```
+
+`outcome`은 candidate/screen 판정과 **분리된 레코드**다. `data/outcomes/` 폴더를 지우거나 비워도 A·B 판정과
+`decisions.json`은 같다(테스트 ⑥).
 
 ---
 
-## 7. 테스트
+## 8. 테스트
 
 ```bash
-PYTHONPATH=src:tests python -m pytest tests -q     # 19 passed
+PYTHONPATH=src:tests python -m pytest tests -q     # 35 passed
 ```
 
 | 구분 | 파일 | 건수 | 내용 |
 |---|---|---|---|
 | **합성 입력** | `tests/test_screen_rules.py` | 11 | ① 미래 공시 무영향 ② 백만 단위 주식수 ③ 설비투자 부호 ④ 중복 공시 멱등 ⑤ 핵심 결측 → 보류 ⑥ outcome 파일 제거 무영향 + 동률·경계·음수 분모·3년 FCF 음수 + 최소 JSON 필드 계약 |
-| **실제 공시 대조** | `tests/test_empirical_replay.py` | 8 | A·B에 쓴 accession 고정, FY2022/FY2023 값(매출 157,403 / 152,669백만 등) 고정, LOW 설비투자 태그, 판정 4건, 음의 자기자본 ROIC 보류, 재실행 결정론 |
+| **실제 공시 대조** | `tests/test_empirical_replay.py` | 8 | A·B에 쓴 accession 고정, FY2022/FY2023 값 고정, LOW 설비투자 태그, 판정 4건, 음의 자기자본 ROIC 보류, 재실행 결정론 |
+| **2단계** | `tests/test_stage2_prices_outcomes_cards.py` | 16 | 가격 두 출처 일치/불일치/단일 출처/날짜 불일치/null 사유, FCF 수익률 계산, 사후 평가 분리·가설 판정·53주 표시, 사례 카드 필수 필드·정성 미덮어쓰기·결정론, 실제 번들·가격 파일 고정값(HD $300.54/$334.22, LOW $207.83/$227.99), A·B 지문 불변 |
 
-**실증 교차 대조** (`python -m screen.cli verify`):
-
-- 판정에 실제로 쓰인 입력 **107개 전부**가 SEC `companyfacts`(accession 단위)와
-  정확히 일치, 불일치 0, 미발견 0.
-- 이 중 기간(duration) 항목 80개가 손익·현금흐름 항목, 나머지 27개가 재무상태표 잔액.
+**실증 교차 대조** (`python -m screen.cli verify`): 판정에 실제로 쓰인 입력 **107개 전부**가 SEC
+`companyfacts`(accession 단위)와 정확히 일치, 불일치 0, 미발견 0.
 
 ---
 
-## 8. 1단계 결과 요약
+## 9. 2단계 결과 요약
 
-| 회사 | 시점 | 최신 FY | 영업이익률 | Δ | FCF | 희석주당 FCF | Δ | 3년 FCF | 현금전환 | 판정 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| HD | A | FY2022 | 15.27% | +0.03pp | $11.50B | $11.22 | −2.02 | $41.88B | 90% | 혼재 |
-| LOW | A | FY2022 | 10.47% | −2.10pp | $6.76B | $10.71 | −1.10 | $24.28B | 117% | 관찰 |
-| HD | B | FY2023 | 14.21% | −1.07pp | $17.95B | $17.91 | +6.69 | $43.45B | 89% | 혼재 |
-| LOW | B | FY2023 | 13.38% | +2.91pp | $6.18B | $10.58 | −0.14 | $21.20B | 94% | 혼재 |
+| 회사 | 시점 | 최신 FY | 영업이익률 | Δ | FCF | 희석주당 FCF | Δ | 3년 FCF | 현금전환 | ROIC | 정량 | 정성(뮤즈) | 종가 | FCF 수익률 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| HD | A | FY2022 | 15.27% | +0.03pp | $11.50B | $11.22 | −2.02 | $41.88B | 90% | N/A | 혼재 | — | $300.54 | 3.73% |
+| LOW | A | FY2022 | 10.47% | −2.10pp | $6.76B | $10.71 | −1.10 | $24.28B | 117% | N/A | 관찰 | — | $207.83 | 5.15% |
+| HD | B | FY2023 | 14.21% | −1.07pp | $17.95B | $17.91 | +6.69 | $43.45B | 89% | 33.40% | 혼재 | 관찰 | $334.22 | 5.36% |
+| LOW | B | FY2023 | 13.38% | +2.91pp | $6.18B | $10.58 | −0.14 | $21.20B | 94% | N/A | 혼재 | 보류 | $227.99 | 4.64% |
 
 - **B 시점 정량 검토 후보 0개.** HD `혼재→혼재`, LOW `관찰→혼재`(둘 다 비후보 유지).
-- ROIC는 HD A(기초 자기자본 −$1.70B), LOW A·B(자기자본 −$14.3B / −$15.1B)에서 보류.
-  HD B만 33.40%.
-- 결과는 최신 투자 판단이 아니라 **역사적 재현**이며, 가격·가치 평가 열은 이번 범위 밖이다.
+- 정성 보정(뮤즈): HD `관찰`(재고 축소 일회성·기존점 매출 −3.2%), LOW `보류`(총·주당 FCF 감소, 캐나다
+  매각·53주 왜곡 보정). **정량 판정은 덮어쓰지 않았다.**
+- 가격(막스): HD B 5.36%(자기 3년 평균 +1.29pp, LOW 대비 +0.72pp), LOW B 4.64%(평균 −0.30pp, HD 대비 −0.72pp).
+- 사후 평가(FY2024): HD `혼재 → 관찰`(마진·주당 현금 모두 악화, "현금은 일회성" 반론 지지),
+  LOW `혼재 → 혼재`(마진 반등 되돌려짐, 주당 현금은 +2.98 개선). **B 판정은 그대로 유지**.
+- 결과는 최신 투자 판단이 아니라 **역사적 재현**이다.
 
 ---
 
-## 9. 한계·미검증
+## 10. 한계·미검증
 
-- **현재 관점의 지식으로 수행한 역사적 재현**이다. 표본 선택·규칙·임계치를 결과를 알고
-  정했다는 비판에서 자유롭지 않다. 이 표본으로 초과수익·예측력을 입증하지 않는다.
-- 가격·시가총액·FCF 수익률·역산 시나리오는 **계산하지 않았다**(가격 자료 미수집).
-  막스 관점의 "가격이 요구하는 기대"는 이 단계에서 **보류**다.
-- `기존점 매출`, 거래 건수, 객단가 등 사업 질 지표는 원문 서술이라 숫자화하지 않았다.
-  사례 카드의 반론 문장은 팀 1차 분석이며 뮤즈 원문 대조 대상이다.
+- **현재 관점의 지식으로 수행한 역사적 재현**이다. 표본 선택·규칙·임계치를 결과를 알고 정했다는 비판에서
+  자유롭지 않다. 이 표본으로 초과수익·예측력을 입증하지 않는다.
+- **역산 DCF·내재 성장률·민감도·시장 컨센서스 비교는 하지 않았다**(확장 목표, 보류). 가격은 관측일
+  종가와 그 시점 FCF의 단순 비율뿐이다.
+- **분기(10-Q) 자료는 번들에 없다.** 사후 평가는 후속 4개 분기를 포함하는 다음 연차공시(FY2024 10-K)로
+  대체했고, 어느 분기에 뒤집혔는지는 확인하지 않았다.
+- **자사주 매입 효과를 FCF/share에서 분해하지 않는다.** LOW의 주당 현금 개선(+$2.98)에는 주식수 감소가
+  섞여 있다.
+- 53주 회계연도(LOW FY2022 370일, HD FY2024 370일)는 `is_53_week`로 표시만 하고 52주로 환산해 판정하지
+  않는다. 사후 평가에는 52주 단순 환산 **근사치**(공시값 아님)를 참고로 남겼다.
+- 가격 두 출처 중 **2021-01 두 건은 단일 출처**로 남아 A 시점 3년 평균에서 빠졌다.
+- 뮤즈 정성 검토의 "기존점 매출 −3.2%"와 캐나다 매각 영향은 **피클 파이프라인 미검증**이며, 원공시 본문
+  (MD&A) 대조가 남은 항목이다.
 - EDGAR 장애 시 발행사 IR 대체 경로는 구현했지만 실제로 사용해 보지 않았다.
-- 53주 회계연도는 이 표본(2020~2023)에 없었다. 로직은 `days > 364`로 표시만 한다.
-- GitHub 푸시는 저장소·기본 브랜치를 지정받은 뒤 `pickle/filing-screen` 브랜치로 진행한다
-  (현재 로컬 작업만 완료).
+- 뮤즈 산출물(`research/`, `audit/`)은 아직 이 저장소 원격에 없다(뮤즈는 로컬 ZIP 상태). 통합 시
+  `muse/independent-review` 브랜치를 받아 `research/`·`audit/`만 합치면 된다.
 
 ---
 
-## 10. 폴더 구조
+## 11. 폴더 구조
 
 ```
-investment-screen/
+.
 ├─ src/screen/
-│  ├─ config.py        # 표본·시점·태그 대체 목록·공식 버전 동결
+│  ├─ config.py        # 표본·시점·태그 대체 목록·공식 버전 동결 (+ 사후 평가 시점)
 │  ├─ edgar_source.py  # edgartools로 공시 메타데이터·XBRL·재무제표 추출 → 번들
 │  ├─ facts.py         # as_of 필터, 회계연도, 사실 선택(중복·문장 우선순위)
 │  ├─ metrics.py       # 4개 지표 + ROIC 계산·증거·결측 사유
 │  ├─ rules.py         # 판정 규칙과 A→B 전이
-│  ├─ replay.py        # A·B 재생 → JSON·비교표 생성
+│  ├─ replay.py        # A·B 재생 → JSON·비교표, 가격/정성/사후평가 연결
 │  ├─ report.py        # Markdown / HTML
-│  ├─ outcome.py       # 후속 실적 레코드(분리)
+│  ├─ prices.py        # 종가 두 출처 교차 검증 + price_context (막스 관점)
+│  ├─ qualitative.py   # 뮤즈 정성 검토(별도 필드, 판정 미개입)
+│  ├─ outcome.py       # 사후 평가 레코드(분리)
+│  ├─ case_cards.py    # 자비스 팀·민준용 사례 카드 JSON
 │  ├─ verify.py        # SEC companyfacts 교차 대조
-│  └─ cli.py           # bundle / replay / verify
-├─ tests/              # 합성 10 + 실증 8 = 18
+│  └─ cli.py           # bundle / prices / outcomes / replay / verify
+├─ tests/              # 합성 11 + 실증 8 + 2단계 16 = 35
 ├─ data/bundle/        # hd_low_bundle.json (공시 원자료, 재배포 가능)
+├─ data/prices/        # prices_used.json (인용 종가만) · raw/는 .gitignore
+├─ data/outcomes/      # <SYMBOL>.json 사후 평가 레코드
 ├─ data/raw/           # SEC companyfacts 원본(대조용)
+├─ docs/               # philosophy_framework.md (철학→지표 근거·한계)
 └─ out/                # 실행 산출물
 ```

@@ -1,0 +1,1317 @@
+{
+  "schema_version": "1.0.0",
+  "symbol": "LOW",
+  "company_name": "Lowe's Companies, Inc.",
+  "cik": 60667,
+  "as_of": "2025-04-01T16:00:00-04:00",
+  "as_of_label": "C_FY2024",
+  "trading_date": "2025-04-01",
+  "as_of_note": "B 이후 첫 연차공시(FY2024 10-K: HD accepted 2025-03-20, LOW accepted 2025-03-24)가 모두 접수된 뒤의 사후 평가 시점. 판단 규칙은 동결본 그대로 적용한다.",
+  "fiscal_period": {
+    "latest_label": "FY2024",
+    "latest_period_start": "2024-02-03",
+    "latest_period_end": "2025-01-31",
+    "latest_days": 363,
+    "latest_is_53_week": false,
+    "history": [
+      {
+        "label": "FY2022",
+        "period_start": "2022-01-29",
+        "period_end": "2023-02-03",
+        "days": 370
+      },
+      {
+        "label": "FY2023",
+        "period_start": "2023-02-04",
+        "period_end": "2024-02-02",
+        "days": 363
+      },
+      {
+        "label": "FY2024",
+        "period_start": "2024-02-03",
+        "period_end": "2025-01-31",
+        "days": 363
+      }
+    ],
+    "fiscal_year_end_note": "1월 말에 가장 가까운 금요일 (52주/53주 회계연도)"
+  },
+  "accession": "0000060667-25-000049",
+  "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066725000049/0000060667-25-000049-index.html",
+  "primary_document_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066725000049/low-20250131.htm",
+  "accepted_at": "2025-03-24T16:33:13-04:00",
+  "filed_date": "2025-03-24",
+  "form": "10-K",
+  "screen_status": "혼재",
+  "quant_status": "혼재",
+  "qualitative_review": null,
+  "price_context": null,
+  "screen": {
+    "rule_version": "screen-rules-v1.0.0",
+    "rule_statement": "최근 회계연도 영업이익률과 희석주당 FCF가 직전 연도보다 모두 개선되고 최근 3년 누적 FCF가 양수이면 '정량 검토 후보'. 한 지표만 개선되면 '혼재', 둘 다 개선되지 않으면 '관찰', 필수 입력이 없으면 '보류'. 경계·동률은 개선으로 세지 않는다(표시 반올림 전 판정).",
+    "screen_status": "혼재",
+    "checks": [
+      {
+        "check_id": "C1_operating_margin_improved",
+        "passed": false,
+        "change": "악화",
+        "detail": {
+          "delta_pp": -0.871652,
+          "prior_value": 0.1337971914,
+          "this_value": 0.1250806702,
+          "tolerance_pp": 0.01,
+          "change": "악화"
+        },
+        "boundary_note": null,
+        "fiscal_period": "FY2024"
+      },
+      {
+        "check_id": "C2_diluted_fcf_per_share_improved",
+        "passed": true,
+        "change": "개선",
+        "detail": {
+          "delta_usd": 2.977474,
+          "prior_value": 10.5753424658,
+          "this_value": 13.5528169014,
+          "tolerance_usd": 0.01,
+          "change": "개선"
+        },
+        "boundary_note": null,
+        "fiscal_period": "FY2024"
+      },
+      {
+        "check_id": "C3_three_year_cumulative_fcf_positive",
+        "passed": true,
+        "value": 20634000000.0,
+        "unit": "USD"
+      }
+    ],
+    "reasons": [
+      "희석주당 FCF는 개선, 영업이익률은 개선되지 않음"
+    ],
+    "missing_inputs": [],
+    "latest_fiscal_year": {
+      "label": "FY2024",
+      "period_start": "2024-02-03",
+      "period_end": "2025-01-31",
+      "days": 363,
+      "is_53_week": false
+    }
+  },
+  "reasons": [
+    "희석주당 FCF는 개선, 영업이익률은 개선되지 않음"
+  ],
+  "evidence_refs": [
+    {
+      "type": "sec_filing",
+      "accession": "0000060667-25-000049",
+      "url": "https://www.sec.gov/Archives/edgar/data/60667/000006066725000049/0000060667-25-000049-index.html",
+      "primary_document_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066725000049/low-20250131.htm",
+      "form": "10-K",
+      "accepted_at": "2025-03-24T16:33:13-04:00",
+      "period_of_report": "2025-01-31"
+    },
+    {
+      "type": "metric_inputs",
+      "note": "각 지표 레코드의 inputs/evidence_refs에 태그·기간·fact_id·context_ref가 있다",
+      "metric_ids": [
+        "operating_margin",
+        "operating_margin",
+        "operating_margin",
+        "free_cash_flow",
+        "free_cash_flow",
+        "free_cash_flow",
+        "diluted_fcf_per_share",
+        "diluted_fcf_per_share",
+        "diluted_fcf_per_share",
+        "cash_conversion_3y",
+        "roic"
+      ]
+    }
+  ],
+  "limitations": [
+    "현재 시점의 사실을 알고 수행한 역사적 재현이다. A·B 판정에는 규칙 버전 screen-rules-v1.0.0만 적용했고, B 이후 공시는 별도 outcome 레코드로 분리했다.",
+    "두 미국 주택개량 소매업체만 비교했다. 업종 전체 순위·백분위·매수 확률은 산출하지 않으며 이 표본으로 초과수익이나 예측력을 입증하지 않는다.",
+    "판정 규칙은 팀의 1차 연구 가설이며 검증된 투자 전략이 아니다.",
+    "가격은 관측일 종가만 교차 검증해 FCF 수익률(단순 비율)로 쓴다. 할인율·성장률을 가정한 역산(DCF)과 시장 컨센서스 비교는 범위 밖이며 보류다.",
+    "C_FY2024 시점 사용 공시: 10-K 0000060667-25-000049 (accepted 2025-03-24T16:33:13-04:00, period 2025-01-31)",
+    "기업 연결(consolidated) 수치만 사용했고 사업부 수치와 섞지 않았다."
+  ],
+  "metrics": [
+    {
+      "schema_version": "1.0.0",
+      "symbol": "LOW",
+      "company_name": "Lowe's Companies, Inc.",
+      "as_of": "2025-04-01T16:00:00-04:00",
+      "as_of_label": "C_FY2024",
+      "fiscal_period": {
+        "label": "FY2022",
+        "period_start": "2022-01-29",
+        "period_end": "2023-02-03",
+        "days": 370,
+        "is_53_week": true
+      },
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066725000049/0000060667-25-000049-index.html",
+      "accession": "0000060667-25-000049",
+      "accepted_at": "2025-03-24T16:33:13-04:00",
+      "metric_id": "operating_margin",
+      "metric_label": "영업이익률",
+      "value": 0.1046682945,
+      "unit": "ratio",
+      "formula": "operating_income / revenue",
+      "formula_version": "metric-formulas-v1.0.0",
+      "metric_status": "완료",
+      "change_vs_prior": null,
+      "change_detail": null,
+      "boundary_note": null,
+      "screen_status": "혼재",
+      "reasons": [
+        "영업이익 $10.159B ÷ 매출 $97.059B = 10.47%"
+      ],
+      "evidence_refs": [
+        {
+          "input_id": "operating_income",
+          "tag": "OperatingIncomeLoss",
+          "value": 10159000000.0,
+          "value_as_reported": 10159000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-5",
+          "fact_id": "f-88",
+          "statement": "ConsolidatedStatementsofEarnings",
+          "label": "Operating income",
+          "decimals": "-6",
+          "period_start": "2022-01-29",
+          "period_end": "2023-02-03"
+        },
+        {
+          "input_id": "revenue",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "value": 97059000000.0,
+          "value_as_reported": 97059000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-5",
+          "fact_id": "f-58",
+          "statement": "ConsolidatedStatementsofEarnings",
+          "label": "Net sales",
+          "decimals": "-6",
+          "period_start": "2022-01-29",
+          "period_end": "2023-02-03"
+        }
+      ],
+      "limitations": [
+        "370일 회계연도(53주)로 52주 연도와 기간 길이가 다름"
+      ],
+      "inputs": [
+        {
+          "input_id": "operating_income",
+          "tag": "OperatingIncomeLoss",
+          "value": 10159000000.0,
+          "value_as_reported": 10159000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-5",
+          "fact_id": "f-88",
+          "statement": "ConsolidatedStatementsofEarnings",
+          "label": "Operating income",
+          "decimals": "-6",
+          "period_start": "2022-01-29",
+          "period_end": "2023-02-03"
+        },
+        {
+          "input_id": "revenue",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "value": 97059000000.0,
+          "value_as_reported": 97059000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-5",
+          "fact_id": "f-58",
+          "statement": "ConsolidatedStatementsofEarnings",
+          "label": "Net sales",
+          "decimals": "-6",
+          "period_start": "2022-01-29",
+          "period_end": "2023-02-03"
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "symbol": "LOW",
+      "company_name": "Lowe's Companies, Inc.",
+      "as_of": "2025-04-01T16:00:00-04:00",
+      "as_of_label": "C_FY2024",
+      "fiscal_period": {
+        "label": "FY2023",
+        "period_start": "2023-02-04",
+        "period_end": "2024-02-02",
+        "days": 363,
+        "is_53_week": false
+      },
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066725000049/0000060667-25-000049-index.html",
+      "accession": "0000060667-25-000049",
+      "accepted_at": "2025-03-24T16:33:13-04:00",
+      "metric_id": "operating_margin",
+      "metric_label": "영업이익률",
+      "value": 0.1337971914,
+      "unit": "ratio",
+      "formula": "operating_income / revenue",
+      "formula_version": "metric-formulas-v1.0.0",
+      "metric_status": "완료",
+      "change_vs_prior": "개선",
+      "change_detail": {
+        "delta_pp": 2.91289,
+        "prior_value": 0.1046682945,
+        "this_value": 0.1337971914,
+        "tolerance_pp": 0.01,
+        "change": "개선"
+      },
+      "boundary_note": null,
+      "screen_status": "혼재",
+      "reasons": [
+        "영업이익 $11.557B ÷ 매출 $86.377B = 13.38%"
+      ],
+      "evidence_refs": [
+        {
+          "input_id": "operating_income",
+          "tag": "OperatingIncomeLoss",
+          "value": 11557000000.0,
+          "value_as_reported": 11557000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-4",
+          "fact_id": "f-86",
+          "statement": "ConsolidatedStatementsofEarnings",
+          "label": "Operating income",
+          "decimals": "-6",
+          "period_start": "2023-02-04",
+          "period_end": "2024-02-02"
+        },
+        {
+          "input_id": "revenue",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "value": 86377000000.0,
+          "value_as_reported": 86377000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-4",
+          "fact_id": "f-56",
+          "statement": "ConsolidatedStatementsofEarnings",
+          "label": "Net sales",
+          "decimals": "-6",
+          "period_start": "2023-02-04",
+          "period_end": "2024-02-02"
+        }
+      ],
+      "limitations": [],
+      "inputs": [
+        {
+          "input_id": "operating_income",
+          "tag": "OperatingIncomeLoss",
+          "value": 11557000000.0,
+          "value_as_reported": 11557000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-4",
+          "fact_id": "f-86",
+          "statement": "ConsolidatedStatementsofEarnings",
+          "label": "Operating income",
+          "decimals": "-6",
+          "period_start": "2023-02-04",
+          "period_end": "2024-02-02"
+        },
+        {
+          "input_id": "revenue",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "value": 86377000000.0,
+          "value_as_reported": 86377000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-4",
+          "fact_id": "f-56",
+          "statement": "ConsolidatedStatementsofEarnings",
+          "label": "Net sales",
+          "decimals": "-6",
+          "period_start": "2023-02-04",
+          "period_end": "2024-02-02"
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "symbol": "LOW",
+      "company_name": "Lowe's Companies, Inc.",
+      "as_of": "2025-04-01T16:00:00-04:00",
+      "as_of_label": "C_FY2024",
+      "fiscal_period": {
+        "label": "FY2024",
+        "period_start": "2024-02-03",
+        "period_end": "2025-01-31",
+        "days": 363,
+        "is_53_week": false
+      },
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066725000049/0000060667-25-000049-index.html",
+      "accession": "0000060667-25-000049",
+      "accepted_at": "2025-03-24T16:33:13-04:00",
+      "metric_id": "operating_margin",
+      "metric_label": "영업이익률",
+      "value": 0.1250806702,
+      "unit": "ratio",
+      "formula": "operating_income / revenue",
+      "formula_version": "metric-formulas-v1.0.0",
+      "metric_status": "완료",
+      "change_vs_prior": "악화",
+      "change_detail": {
+        "delta_pp": -0.871652,
+        "prior_value": 0.1337971914,
+        "this_value": 0.1250806702,
+        "tolerance_pp": 0.01,
+        "change": "악화"
+      },
+      "boundary_note": null,
+      "screen_status": "혼재",
+      "reasons": [
+        "영업이익 $10.466B ÷ 매출 $83.674B = 12.51%"
+      ],
+      "evidence_refs": [
+        {
+          "input_id": "operating_income",
+          "tag": "OperatingIncomeLoss",
+          "value": 10466000000.0,
+          "value_as_reported": 10466000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-84",
+          "statement": "ConsolidatedStatementsofEarnings",
+          "label": "Operating income",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        },
+        {
+          "input_id": "revenue",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "value": 83674000000.0,
+          "value_as_reported": 83674000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-54",
+          "statement": "ConsolidatedStatementsofEarnings",
+          "label": "Net sales",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        }
+      ],
+      "limitations": [],
+      "inputs": [
+        {
+          "input_id": "operating_income",
+          "tag": "OperatingIncomeLoss",
+          "value": 10466000000.0,
+          "value_as_reported": 10466000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-84",
+          "statement": "ConsolidatedStatementsofEarnings",
+          "label": "Operating income",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        },
+        {
+          "input_id": "revenue",
+          "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "value": 83674000000.0,
+          "value_as_reported": 83674000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-54",
+          "statement": "ConsolidatedStatementsofEarnings",
+          "label": "Net sales",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "symbol": "LOW",
+      "company_name": "Lowe's Companies, Inc.",
+      "as_of": "2025-04-01T16:00:00-04:00",
+      "as_of_label": "C_FY2024",
+      "fiscal_period": {
+        "label": "FY2022",
+        "period_start": "2022-01-29",
+        "period_end": "2023-02-03",
+        "days": 370,
+        "is_53_week": true
+      },
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066725000049/0000060667-25-000049-index.html",
+      "accession": "0000060667-25-000049",
+      "accepted_at": "2025-03-24T16:33:13-04:00",
+      "metric_id": "free_cash_flow",
+      "metric_label": "잉여현금흐름(FCF)",
+      "value": 6760000000.0,
+      "unit": "USD",
+      "formula": "operating_cash_flow - abs(capex); 투자활동현금흐름 전체는 차감하지 않음",
+      "formula_version": "metric-formulas-v1.0.0",
+      "metric_status": "완료",
+      "change_vs_prior": null,
+      "change_detail": null,
+      "boundary_note": null,
+      "screen_status": "혼재",
+      "reasons": [
+        "영업활동현금흐름 $8.589B − 설비투자 $1.829B = $6.760B"
+      ],
+      "evidence_refs": [
+        {
+          "input_id": "operating_cash_flow",
+          "tag": "NetCashProvidedByUsedInOperatingActivities",
+          "value": 8589000000.0,
+          "value_as_reported": 8589000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-5",
+          "fact_id": "f-345",
+          "statement": "ConsolidatedStatementsofCashFlows",
+          "label": "Net cash provided by operating activities",
+          "decimals": "-6",
+          "period_start": "2022-01-29",
+          "period_end": "2023-02-03"
+        },
+        {
+          "input_id": "capex",
+          "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+          "value": 1829000000.0,
+          "value_as_reported": 1829000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-5",
+          "fact_id": "f-354",
+          "statement": "ConsolidatedStatementsofCashFlows",
+          "label": "Capital expenditures",
+          "decimals": "-6",
+          "period_start": "2022-01-29",
+          "period_end": "2023-02-03",
+          "sign_normalized_from": 1829000000.0
+        }
+      ],
+      "limitations": [],
+      "inputs": [
+        {
+          "input_id": "operating_cash_flow",
+          "tag": "NetCashProvidedByUsedInOperatingActivities",
+          "value": 8589000000.0,
+          "value_as_reported": 8589000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-5",
+          "fact_id": "f-345",
+          "statement": "ConsolidatedStatementsofCashFlows",
+          "label": "Net cash provided by operating activities",
+          "decimals": "-6",
+          "period_start": "2022-01-29",
+          "period_end": "2023-02-03"
+        },
+        {
+          "input_id": "capex",
+          "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+          "value": 1829000000.0,
+          "value_as_reported": 1829000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-5",
+          "fact_id": "f-354",
+          "statement": "ConsolidatedStatementsofCashFlows",
+          "label": "Capital expenditures",
+          "decimals": "-6",
+          "period_start": "2022-01-29",
+          "period_end": "2023-02-03",
+          "sign_normalized_from": 1829000000.0
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "symbol": "LOW",
+      "company_name": "Lowe's Companies, Inc.",
+      "as_of": "2025-04-01T16:00:00-04:00",
+      "as_of_label": "C_FY2024",
+      "fiscal_period": {
+        "label": "FY2023",
+        "period_start": "2023-02-04",
+        "period_end": "2024-02-02",
+        "days": 363,
+        "is_53_week": false
+      },
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066725000049/0000060667-25-000049-index.html",
+      "accession": "0000060667-25-000049",
+      "accepted_at": "2025-03-24T16:33:13-04:00",
+      "metric_id": "free_cash_flow",
+      "metric_label": "잉여현금흐름(FCF)",
+      "value": 6176000000.0,
+      "unit": "USD",
+      "formula": "operating_cash_flow - abs(capex); 투자활동현금흐름 전체는 차감하지 않음",
+      "formula_version": "metric-formulas-v1.0.0",
+      "metric_status": "완료",
+      "change_vs_prior": null,
+      "change_detail": {
+        "delta_usd": -584000000.0
+      },
+      "boundary_note": null,
+      "screen_status": "혼재",
+      "reasons": [
+        "영업활동현금흐름 $8.140B − 설비투자 $1.964B = $6.176B"
+      ],
+      "evidence_refs": [
+        {
+          "input_id": "operating_cash_flow",
+          "tag": "NetCashProvidedByUsedInOperatingActivities",
+          "value": 8140000000.0,
+          "value_as_reported": 8140000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-4",
+          "fact_id": "f-344",
+          "statement": "ConsolidatedStatementsofCashFlows",
+          "label": "Net cash provided by operating activities",
+          "decimals": "-6",
+          "period_start": "2023-02-04",
+          "period_end": "2024-02-02"
+        },
+        {
+          "input_id": "capex",
+          "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+          "value": 1964000000.0,
+          "value_as_reported": 1964000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-4",
+          "fact_id": "f-353",
+          "statement": "ConsolidatedStatementsofCashFlows",
+          "label": "Capital expenditures",
+          "decimals": "-6",
+          "period_start": "2023-02-04",
+          "period_end": "2024-02-02",
+          "sign_normalized_from": 1964000000.0
+        }
+      ],
+      "limitations": [],
+      "inputs": [
+        {
+          "input_id": "operating_cash_flow",
+          "tag": "NetCashProvidedByUsedInOperatingActivities",
+          "value": 8140000000.0,
+          "value_as_reported": 8140000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-4",
+          "fact_id": "f-344",
+          "statement": "ConsolidatedStatementsofCashFlows",
+          "label": "Net cash provided by operating activities",
+          "decimals": "-6",
+          "period_start": "2023-02-04",
+          "period_end": "2024-02-02"
+        },
+        {
+          "input_id": "capex",
+          "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+          "value": 1964000000.0,
+          "value_as_reported": 1964000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-4",
+          "fact_id": "f-353",
+          "statement": "ConsolidatedStatementsofCashFlows",
+          "label": "Capital expenditures",
+          "decimals": "-6",
+          "period_start": "2023-02-04",
+          "period_end": "2024-02-02",
+          "sign_normalized_from": 1964000000.0
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "symbol": "LOW",
+      "company_name": "Lowe's Companies, Inc.",
+      "as_of": "2025-04-01T16:00:00-04:00",
+      "as_of_label": "C_FY2024",
+      "fiscal_period": {
+        "label": "FY2024",
+        "period_start": "2024-02-03",
+        "period_end": "2025-01-31",
+        "days": 363,
+        "is_53_week": false
+      },
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066725000049/0000060667-25-000049-index.html",
+      "accession": "0000060667-25-000049",
+      "accepted_at": "2025-03-24T16:33:13-04:00",
+      "metric_id": "free_cash_flow",
+      "metric_label": "잉여현금흐름(FCF)",
+      "value": 7698000000.0,
+      "unit": "USD",
+      "formula": "operating_cash_flow - abs(capex); 투자활동현금흐름 전체는 차감하지 않음",
+      "formula_version": "metric-formulas-v1.0.0",
+      "metric_status": "완료",
+      "change_vs_prior": null,
+      "change_detail": {
+        "delta_usd": 1522000000.0
+      },
+      "boundary_note": null,
+      "screen_status": "혼재",
+      "reasons": [
+        "영업활동현금흐름 $9.625B − 설비투자 $1.927B = $7.698B"
+      ],
+      "evidence_refs": [
+        {
+          "input_id": "operating_cash_flow",
+          "tag": "NetCashProvidedByUsedInOperatingActivities",
+          "value": 9625000000.0,
+          "value_as_reported": 9625000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-343",
+          "statement": "ConsolidatedStatementsofCashFlows",
+          "label": "Net cash provided by operating activities",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        },
+        {
+          "input_id": "capex",
+          "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+          "value": 1927000000.0,
+          "value_as_reported": 1927000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-352",
+          "statement": "ConsolidatedStatementsofCashFlows",
+          "label": "Capital expenditures",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31",
+          "sign_normalized_from": 1927000000.0
+        }
+      ],
+      "limitations": [],
+      "inputs": [
+        {
+          "input_id": "operating_cash_flow",
+          "tag": "NetCashProvidedByUsedInOperatingActivities",
+          "value": 9625000000.0,
+          "value_as_reported": 9625000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-343",
+          "statement": "ConsolidatedStatementsofCashFlows",
+          "label": "Net cash provided by operating activities",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        },
+        {
+          "input_id": "capex",
+          "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+          "value": 1927000000.0,
+          "value_as_reported": 1927000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-352",
+          "statement": "ConsolidatedStatementsofCashFlows",
+          "label": "Capital expenditures",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31",
+          "sign_normalized_from": 1927000000.0
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "symbol": "LOW",
+      "company_name": "Lowe's Companies, Inc.",
+      "as_of": "2025-04-01T16:00:00-04:00",
+      "as_of_label": "C_FY2024",
+      "fiscal_period": {
+        "label": "FY2022",
+        "period_start": "2022-01-29",
+        "period_end": "2023-02-03",
+        "days": 370,
+        "is_53_week": true
+      },
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066725000049/0000060667-25-000049-index.html",
+      "accession": "0000060667-25-000049",
+      "accepted_at": "2025-03-24T16:33:13-04:00",
+      "metric_id": "diluted_fcf_per_share",
+      "metric_label": "희석주당 FCF",
+      "value": 10.7131537242,
+      "unit": "USD/shares",
+      "formula": "free_cash_flow / weighted_average_diluted_shares_outstanding",
+      "formula_version": "metric-formulas-v1.0.0",
+      "metric_status": "완료",
+      "change_vs_prior": null,
+      "change_detail": null,
+      "boundary_note": null,
+      "screen_status": "혼재",
+      "reasons": [
+        "FCF $6.760B ÷ 희석주식수 631.0백만주 = $10.71/주"
+      ],
+      "evidence_refs": [
+        {
+          "input_id": "diluted_shares",
+          "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+          "value": 631000000.0,
+          "value_as_reported": 631000000.0,
+          "unit": "shares",
+          "unit_ref_raw": "shares",
+          "context_ref": "c-5",
+          "fact_id": "f-1257",
+          "statement": "EarningsPerShareEPSScheduleDetails",
+          "label": "Weighted-average common shares, as adjusted (in shares)",
+          "decimals": "-6",
+          "period_start": "2022-01-29",
+          "period_end": "2023-02-03"
+        }
+      ],
+      "limitations": [],
+      "inputs": [
+        {
+          "input_id": "diluted_shares",
+          "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+          "value": 631000000.0,
+          "value_as_reported": 631000000.0,
+          "unit": "shares",
+          "unit_ref_raw": "shares",
+          "context_ref": "c-5",
+          "fact_id": "f-1257",
+          "statement": "EarningsPerShareEPSScheduleDetails",
+          "label": "Weighted-average common shares, as adjusted (in shares)",
+          "decimals": "-6",
+          "period_start": "2022-01-29",
+          "period_end": "2023-02-03"
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "symbol": "LOW",
+      "company_name": "Lowe's Companies, Inc.",
+      "as_of": "2025-04-01T16:00:00-04:00",
+      "as_of_label": "C_FY2024",
+      "fiscal_period": {
+        "label": "FY2023",
+        "period_start": "2023-02-04",
+        "period_end": "2024-02-02",
+        "days": 363,
+        "is_53_week": false
+      },
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066725000049/0000060667-25-000049-index.html",
+      "accession": "0000060667-25-000049",
+      "accepted_at": "2025-03-24T16:33:13-04:00",
+      "metric_id": "diluted_fcf_per_share",
+      "metric_label": "희석주당 FCF",
+      "value": 10.5753424658,
+      "unit": "USD/shares",
+      "formula": "free_cash_flow / weighted_average_diluted_shares_outstanding",
+      "formula_version": "metric-formulas-v1.0.0",
+      "metric_status": "완료",
+      "change_vs_prior": "악화",
+      "change_detail": {
+        "delta_usd": -0.137811,
+        "prior_value": 10.7131537242,
+        "this_value": 10.5753424658,
+        "tolerance_usd": 0.01,
+        "change": "악화"
+      },
+      "boundary_note": null,
+      "screen_status": "혼재",
+      "reasons": [
+        "FCF $6.176B ÷ 희석주식수 584.0백만주 = $10.58/주"
+      ],
+      "evidence_refs": [
+        {
+          "input_id": "diluted_shares",
+          "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+          "value": 584000000.0,
+          "value_as_reported": 584000000.0,
+          "unit": "shares",
+          "unit_ref_raw": "shares",
+          "context_ref": "c-4",
+          "fact_id": "f-1256",
+          "statement": "EarningsPerShareEPSScheduleDetails",
+          "label": "Weighted-average common shares, as adjusted (in shares)",
+          "decimals": "-6",
+          "period_start": "2023-02-04",
+          "period_end": "2024-02-02"
+        }
+      ],
+      "limitations": [],
+      "inputs": [
+        {
+          "input_id": "diluted_shares",
+          "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+          "value": 584000000.0,
+          "value_as_reported": 584000000.0,
+          "unit": "shares",
+          "unit_ref_raw": "shares",
+          "context_ref": "c-4",
+          "fact_id": "f-1256",
+          "statement": "EarningsPerShareEPSScheduleDetails",
+          "label": "Weighted-average common shares, as adjusted (in shares)",
+          "decimals": "-6",
+          "period_start": "2023-02-04",
+          "period_end": "2024-02-02"
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "symbol": "LOW",
+      "company_name": "Lowe's Companies, Inc.",
+      "as_of": "2025-04-01T16:00:00-04:00",
+      "as_of_label": "C_FY2024",
+      "fiscal_period": {
+        "label": "FY2024",
+        "period_start": "2024-02-03",
+        "period_end": "2025-01-31",
+        "days": 363,
+        "is_53_week": false
+      },
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066725000049/0000060667-25-000049-index.html",
+      "accession": "0000060667-25-000049",
+      "accepted_at": "2025-03-24T16:33:13-04:00",
+      "metric_id": "diluted_fcf_per_share",
+      "metric_label": "희석주당 FCF",
+      "value": 13.5528169014,
+      "unit": "USD/shares",
+      "formula": "free_cash_flow / weighted_average_diluted_shares_outstanding",
+      "formula_version": "metric-formulas-v1.0.0",
+      "metric_status": "완료",
+      "change_vs_prior": "개선",
+      "change_detail": {
+        "delta_usd": 2.977474,
+        "prior_value": 10.5753424658,
+        "this_value": 13.5528169014,
+        "tolerance_usd": 0.01,
+        "change": "개선"
+      },
+      "boundary_note": null,
+      "screen_status": "혼재",
+      "reasons": [
+        "FCF $7.698B ÷ 희석주식수 568.0백만주 = $13.55/주"
+      ],
+      "evidence_refs": [
+        {
+          "input_id": "diluted_shares",
+          "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+          "value": 568000000.0,
+          "value_as_reported": 568000000.0,
+          "unit": "shares",
+          "unit_ref_raw": "shares",
+          "context_ref": "c-1",
+          "fact_id": "f-1255",
+          "statement": "EarningsPerShareEPSScheduleDetails",
+          "label": "Weighted-average common shares, as adjusted (in shares)",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        }
+      ],
+      "limitations": [],
+      "inputs": [
+        {
+          "input_id": "diluted_shares",
+          "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+          "value": 568000000.0,
+          "value_as_reported": 568000000.0,
+          "unit": "shares",
+          "unit_ref_raw": "shares",
+          "context_ref": "c-1",
+          "fact_id": "f-1255",
+          "statement": "EarningsPerShareEPSScheduleDetails",
+          "label": "Weighted-average common shares, as adjusted (in shares)",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "symbol": "LOW",
+      "company_name": "Lowe's Companies, Inc.",
+      "as_of": "2025-04-01T16:00:00-04:00",
+      "as_of_label": "C_FY2024",
+      "fiscal_period": {
+        "label": "FY2022~FY2024",
+        "period_start": "2022-01-29",
+        "period_end": "2025-01-31",
+        "days": null,
+        "is_53_week": true
+      },
+      "filing_url": null,
+      "accession": null,
+      "accepted_at": null,
+      "metric_id": "cash_conversion_3y",
+      "metric_label": "현금전환(3년)",
+      "value": 0.9769886364,
+      "unit": "ratio",
+      "formula": "sum(free_cash_flow, 3 fiscal years) / sum(net_income, same 3 fiscal years)",
+      "formula_version": "metric-formulas-v1.0.0",
+      "metric_status": "완료",
+      "change_vs_prior": null,
+      "change_detail": null,
+      "boundary_note": null,
+      "screen_status": "혼재",
+      "reasons": [
+        "3년 FCF 합 $20.634B ÷ 3년 순이익 합 $21.120B = 97.7%"
+      ],
+      "evidence_refs": [
+        {
+          "input_id": "net_income",
+          "tag": "NetIncomeLoss",
+          "value": 6437000000.0,
+          "value_as_reported": 6437000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-5",
+          "fact_id": "f-112",
+          "statement": "ConsolidatedStatementsofEarnings",
+          "label": "Net earnings",
+          "decimals": "-6",
+          "period_start": "2022-01-29",
+          "period_end": "2023-02-03"
+        },
+        {
+          "input_id": "net_income",
+          "tag": "NetIncomeLoss",
+          "value": 7726000000.0,
+          "value_as_reported": 7726000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-4",
+          "fact_id": "f-110",
+          "statement": "ConsolidatedStatementsofEarnings",
+          "label": "Net earnings",
+          "decimals": "-6",
+          "period_start": "2023-02-04",
+          "period_end": "2024-02-02"
+        },
+        {
+          "input_id": "net_income",
+          "tag": "NetIncomeLoss",
+          "value": 6957000000.0,
+          "value_as_reported": 6957000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-108",
+          "statement": "ConsolidatedStatementsofEarnings",
+          "label": "Net earnings",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        }
+      ],
+      "limitations": [
+        "재고 유동화·일회성 현금 유입 여부는 별도 정성 검토 대상"
+      ],
+      "inputs": [
+        {
+          "input_id": "net_income",
+          "tag": "NetIncomeLoss",
+          "value": 6437000000.0,
+          "value_as_reported": 6437000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-5",
+          "fact_id": "f-112",
+          "statement": "ConsolidatedStatementsofEarnings",
+          "label": "Net earnings",
+          "decimals": "-6",
+          "period_start": "2022-01-29",
+          "period_end": "2023-02-03"
+        },
+        {
+          "input_id": "net_income",
+          "tag": "NetIncomeLoss",
+          "value": 7726000000.0,
+          "value_as_reported": 7726000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-4",
+          "fact_id": "f-110",
+          "statement": "ConsolidatedStatementsofEarnings",
+          "label": "Net earnings",
+          "decimals": "-6",
+          "period_start": "2023-02-04",
+          "period_end": "2024-02-02"
+        },
+        {
+          "input_id": "net_income",
+          "tag": "NetIncomeLoss",
+          "value": 6957000000.0,
+          "value_as_reported": 6957000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-108",
+          "statement": "ConsolidatedStatementsofEarnings",
+          "label": "Net earnings",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "symbol": "LOW",
+      "company_name": "Lowe's Companies, Inc.",
+      "as_of": "2025-04-01T16:00:00-04:00",
+      "as_of_label": "C_FY2024",
+      "fiscal_period": {
+        "label": "FY2024",
+        "period_start": "2024-02-03",
+        "period_end": "2025-01-31",
+        "days": 363,
+        "is_53_week": false
+      },
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066725000049/0000060667-25-000049-index.html",
+      "accession": "0000060667-25-000049",
+      "accepted_at": "2025-03-24T16:33:13-04:00",
+      "metric_id": "roic",
+      "metric_label": "ROIC(보조)",
+      "value": null,
+      "unit": "ratio",
+      "formula": "operating_income*(1-effective_tax_rate) / average(equity + debt_incl_short_term + operating_lease_liability + finance_lease_liability - cash)",
+      "formula_version": "metric-formulas-v1.0.0",
+      "metric_status": "보류",
+      "change_vs_prior": null,
+      "change_detail": null,
+      "boundary_note": null,
+      "screen_status": "혼재",
+      "reasons": [
+        "자기자본이 -$14.231B로 음수 — 투자자본이 불안정해 ROIC 보류"
+      ],
+      "evidence_refs": [
+        {
+          "input_id": "operating_income",
+          "tag": "OperatingIncomeLoss",
+          "value": 10466000000.0,
+          "value_as_reported": 10466000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-84",
+          "statement": "ConsolidatedStatementsofEarnings",
+          "label": "Operating income",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        },
+        {
+          "input_id": "pretax_income",
+          "tag": "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+          "value": 9153000000.0,
+          "value_as_reported": 9153000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-96",
+          "statement": "ConsolidatedStatementsofEarnings",
+          "label": "Pre-tax earnings",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        },
+        {
+          "input_id": "income_tax",
+          "tag": "IncomeTaxExpenseBenefit",
+          "value": 2196000000.0,
+          "value_as_reported": 2196000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-102",
+          "statement": "ConsolidatedStatementsofEarnings",
+          "label": "Income tax provision",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        },
+        {
+          "input_id": "end.equity",
+          "tag": "StockholdersEquity",
+          "value": -14231000000.0,
+          "value_as_reported": -14231000000.0,
+          "unit": "USD",
+          "label": "Total shareholders’ deficit",
+          "instant": "2025-01-31"
+        },
+        {
+          "input_id": "end.cash",
+          "tag": "CashAndCashEquivalentsAtCarryingValue",
+          "value": 1761000000.0,
+          "value_as_reported": 1761000000.0,
+          "unit": "USD",
+          "label": "Cash and cash equivalents",
+          "instant": "2025-01-31"
+        },
+        {
+          "input_id": "end.debt_noncurrent",
+          "tag": "LongTermDebtAndCapitalLeaseObligations",
+          "value": 32901000000.0,
+          "value_as_reported": 32901000000.0,
+          "unit": "USD",
+          "label": "Long-term debt, excluding current maturities",
+          "instant": "2025-01-31"
+        },
+        {
+          "input_id": "end.debt_current",
+          "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+          "value": 2586000000.0,
+          "value_as_reported": 2586000000.0,
+          "unit": "USD",
+          "label": "Current maturities of long-term debt",
+          "instant": "2025-01-31"
+        },
+        {
+          "input_id": "end.lease_op_current",
+          "tag": "OperatingLeaseLiabilityCurrent",
+          "value": 563000000.0,
+          "value_as_reported": 563000000.0,
+          "unit": "USD",
+          "label": "Current operating lease liabilities",
+          "instant": "2025-01-31"
+        },
+        {
+          "input_id": "end.lease_op_noncurrent",
+          "tag": "OperatingLeaseLiabilityNoncurrent",
+          "value": 3628000000.0,
+          "value_as_reported": 3628000000.0,
+          "unit": "USD",
+          "label": "Noncurrent operating lease liabilities",
+          "instant": "2025-01-31"
+        }
+      ],
+      "limitations": [
+        "보조 지표. NOPAT = 영업이익 × (1 − 유효세율), 투자자본 = 자기자본 + 부채(유동·비유동·단기차입) + 운용리스부채 + 금융리스부채 − 현금성자산, 기초·기말 평균. 재무상태표 표시 금액을 그대로 사용."
+      ],
+      "inputs": [
+        {
+          "input_id": "operating_income",
+          "tag": "OperatingIncomeLoss",
+          "value": 10466000000.0,
+          "value_as_reported": 10466000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-84",
+          "statement": "ConsolidatedStatementsofEarnings",
+          "label": "Operating income",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        },
+        {
+          "input_id": "pretax_income",
+          "tag": "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+          "value": 9153000000.0,
+          "value_as_reported": 9153000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-96",
+          "statement": "ConsolidatedStatementsofEarnings",
+          "label": "Pre-tax earnings",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        },
+        {
+          "input_id": "income_tax",
+          "tag": "IncomeTaxExpenseBenefit",
+          "value": 2196000000.0,
+          "value_as_reported": 2196000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-102",
+          "statement": "ConsolidatedStatementsofEarnings",
+          "label": "Income tax provision",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        },
+        {
+          "input_id": "end.equity",
+          "tag": "StockholdersEquity",
+          "value": -14231000000.0,
+          "value_as_reported": -14231000000.0,
+          "unit": "USD",
+          "label": "Total shareholders’ deficit",
+          "instant": "2025-01-31"
+        },
+        {
+          "input_id": "end.cash",
+          "tag": "CashAndCashEquivalentsAtCarryingValue",
+          "value": 1761000000.0,
+          "value_as_reported": 1761000000.0,
+          "unit": "USD",
+          "label": "Cash and cash equivalents",
+          "instant": "2025-01-31"
+        },
+        {
+          "input_id": "end.debt_noncurrent",
+          "tag": "LongTermDebtAndCapitalLeaseObligations",
+          "value": 32901000000.0,
+          "value_as_reported": 32901000000.0,
+          "unit": "USD",
+          "label": "Long-term debt, excluding current maturities",
+          "instant": "2025-01-31"
+        },
+        {
+          "input_id": "end.debt_current",
+          "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+          "value": 2586000000.0,
+          "value_as_reported": 2586000000.0,
+          "unit": "USD",
+          "label": "Current maturities of long-term debt",
+          "instant": "2025-01-31"
+        },
+        {
+          "input_id": "end.lease_op_current",
+          "tag": "OperatingLeaseLiabilityCurrent",
+          "value": 563000000.0,
+          "value_as_reported": 563000000.0,
+          "unit": "USD",
+          "label": "Current operating lease liabilities",
+          "instant": "2025-01-31"
+        },
+        {
+          "input_id": "end.lease_op_noncurrent",
+          "tag": "OperatingLeaseLiabilityNoncurrent",
+          "value": 3628000000.0,
+          "value_as_reported": 3628000000.0,
+          "unit": "USD",
+          "label": "Noncurrent operating lease liabilities",
+          "instant": "2025-01-31"
+        }
+      ]
+    }
+  ],
+  "excluded_filings": [],
+  "outcome": null
+}

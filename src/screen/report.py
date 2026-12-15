@@ -97,7 +97,24 @@ def _revenue_change(doc: dict[str, Any]) -> float | None:
     return cur / prev - 1.0
 
 
-def _counterargument(doc: dict[str, Any]) -> str:
+def counterargument_branch(doc: dict[str, Any]) -> str:
+    """Which direction the two headline metrics moved (drives the counterargument)."""
+    card = _case_card(doc)
+    margin, dcf = card["margin"], card["dcf"]
+    if margin["value"] is None or dcf["value"] is None:
+        return "missing_inputs"
+    d1 = margin["change_detail"]["delta_pp"] if margin.get("change_detail") else 0.0
+    d2 = dcf["change_detail"]["delta_usd"] if dcf.get("change_detail") else 0.0
+    if d1 > 0 and d2 <= 0:
+        return "margin_up_cash_down"
+    if d1 <= 0 and d2 > 0:
+        return "margin_down_cash_up"
+    if d1 <= 0 and d2 <= 0:
+        return "both_down"
+    return "both_up"
+
+
+def counterargument(doc: dict[str, Any]) -> str:
     card = _case_card(doc)
     margin, dcf = card["margin"], card["dcf"]
     rev_chg = _revenue_change(doc)
@@ -114,22 +131,21 @@ def _counterargument(doc: dict[str, Any]) -> str:
     facts = ", ".join(bits)
     if margin["value"] is None or dcf["value"] is None:
         return f"핵심 입력이 결측이라 반론을 세울 수 없다({facts}). 원공시 대조가 먼저다."
-    d1 = margin["change_detail"]["delta_pp"] if margin.get("change_detail") else 0.0
-    d2 = dcf["change_detail"]["delta_usd"] if dcf.get("change_detail") else 0.0
-    if d1 > 0 and d2 <= 0:
+    branch = counterargument_branch(doc)
+    if branch == "margin_up_cash_down":
         core = ("마진은 올랐지만 주당 현금은 줄었다. 마진 개선이 가격 결정력이 아니라 "
                 "원가·인플레이션 효과나 비용 이연에서 온 것이라면 다음 연도에 되돌려질 수 있다.")
-    elif d1 <= 0 and d2 > 0:
+    elif branch == "margin_down_cash_up":
         core = ("주당 현금은 늘었지만 마진은 내렸다. 현금 증가가 재고 축소·운전자본 방출·"
                 "투자 축소에서 온 일회성이라면 반복되지 않는다.")
-    elif d1 <= 0 and d2 <= 0:
+    elif branch == "both_down":
         core = "수익성과 주당 현금이 같은 방향으로 나빠졌다. 규모 확대가 실적을 키운 것이 아니라 사업의 질이 흔들린 신호일 수 있다."
     else:
         core = "두 지표가 함께 개선됐다. 다만 이 표본만으로 가격 결정력이나 재투자 성과가 증명되지는 않는다."
     return f"{core} 사실: {facts}. (팀 1차 분석 · 뮤즈 원문 대조 대상)"
 
 
-def _next_check(doc: dict[str, Any]) -> str:
+def next_check(doc: dict[str, Any]) -> str:
     card = _case_card(doc)
     margin, dcf = card["margin"], card["dcf"]
     if margin["value"] is None or dcf["value"] is None:
@@ -143,13 +159,31 @@ def _next_check(doc: dict[str, Any]) -> str:
     )
 
 
+def next_check_thresholds(doc: dict[str, Any]) -> dict[str, Any]:
+    card = _case_card(doc)
+    margin, dcf = card["margin"], card["dcf"]
+    if margin["value"] is None or dcf["value"] is None:
+        return {"operating_margin_pct_above": None, "diluted_fcf_per_share_above": None}
+    return {
+        "operating_margin_pct_above": round(margin["value"] * 100 + config.TOLERANCE_OP_MARGIN_PP, 4),
+        "diluted_fcf_per_share_above": round(dcf["value"] + config.TOLERANCE_DILUTED_FCF_USD, 4),
+        "tolerance_op_margin_pp": config.TOLERANCE_OP_MARGIN_PP,
+        "tolerance_diluted_fcf_usd": config.TOLERANCE_DILUTED_FCF_USD,
+    }
+
+
+# Backwards-compatible private aliases (stage 1 call sites).
+_counterargument = counterargument
+_next_check = next_check
+
+
 # ---------------------------------------------------------------------------
 # Markdown
 # ---------------------------------------------------------------------------
 def render_markdown(result: dict[str, Any]) -> str:
     L: list[str] = []
     scope = result["scope"]
-    L.append("# HD·LOW 공시 기반 기업 발굴 — 1단계 재생 결과")
+    L.append("# HD·LOW 공시·가격 기반 기업 발굴 — 2단계 재생 결과")
     L.append("")
     L.append(f"**한 줄 결론:** {_headline(result)}")
     L.append("")
@@ -160,17 +194,22 @@ def render_markdown(result: dict[str, Any]) -> str:
         L.append(f"- {o['label']} = {o['as_of']} ({o['note']})")
     L.append(f"- 규칙 {scope['rule_version']} · 수식 {scope['formula_version']} · 스키마 {scope['schema_version']}")
     L.append("- 판정은 표시 반올림 전 원값으로 한다. 경계·동률은 개선으로 세지 않는다.")
+    L.append("- 정량 판정과 뮤즈 정성 검토, B 이후 사후 평가는 각각 별도 필드다(서로 덮어쓰지 않는다).")
     L.append("")
 
     L.append("## 비교표")
     L.append("")
-    L.append("| 회사 | 시점 | 최신 회계연도 | 영업이익률 | Δ | FCF | 희석주당 FCF | Δ | 3년 FCF 누적 | 현금전환(3년) | ROIC | 판정 |")
-    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
+    L.append("| 회사 | 시점 | 최신 회계연도 | 영업이익률 | Δ | FCF | 희석주당 FCF | Δ | 3년 FCF 누적 | 현금전환(3년) | ROIC | 정량 판정 | 정성(뮤즈) | B 종가 | FCF 수익률(B 기준) |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for doc in result["documents"]:
         card = _case_card(doc)
         fcf_sum = card["c3"].get("value")
+        ctx = doc.get("price_context") or {}
+        review = doc.get("qualitative_review") or {}
+        price = (ctx.get("price") or {}).get("value")
+        yield_latest = ctx.get("fcf_yield_latest")
         L.append(
-            "| {sym} | {label} {date} | {fy} | {m} | {dm} | {fcf} | {dcf} | {dd} | {fsum} | {conv} | {roic} | **{status}** |".format(
+            "| {sym} | {label} {date} | {fy} | {m} | {dm} | {fcf} | {dcf} | {dd} | {fsum} | {conv} | {roic} | **{status}** | {qual} | {price} | {yld} |".format(
                 sym=doc["symbol"],
                 label=doc["as_of_label"],
                 date=doc["trading_date"],
@@ -184,13 +223,20 @@ def render_markdown(result: dict[str, Any]) -> str:
                 conv=_show_value(card["conv"]),
                 roic=_show_value([r for r in doc["metrics"] if r["metric_id"] == "roic"][-1]),
                 status=doc["screen_status"],
+                qual=(review.get("status") or "—") if review else "—",
+                price=("N/A" if price is None else f"${price:,.2f}"),
+                yld=("N/A" if yield_latest is None else f"{yield_latest * 100:,.2f}%") + ("*" if doc["as_of_label"] != "B" else ""),
             )
         )
     L.append("")
-    L.append("| 회사 | A 판정 | B 판정 | A→B 전이 | 비고 |")
-    L.append("|---|---|---|---|---|")
+    L.append("> *FCF 수익률은 각 시점에 알려진 희석주당 FCF ÷ 그 관측일 종가다. "
+             "B 열의 종가·수익률을 먼저 보고, A는 3년 평균과 비교하기 위해 병기했다.")
+    L.append("")
+    L.append("| 회사 | A 판정 | B 판정 | A→B 전이 | 정성(뮤즈, B) | 하나로 읽기 |")
+    L.append("|---|---|---|---|---|---|")
     for c in result["comparison"]:
-        L.append(f"| {c['symbol']} | {c['status_a']} | {c['status_b']} | {c['transition']} ({c['transition_detail']}) | {c['caveat']} |")
+        L.append(f"| {c['symbol']} | {c['status_a']} | {c['status_b']} | {c['transition']} ({c['transition_detail']}) | "
+                 f"{c.get('qualitative_status_b') or '—'} | {c.get('combined_label_b') or '—'} |")
     L.append("")
     L.append("> 판정이 모두 비후보인 경우의 전이는 상태를 그대로 유지한 것이며, 후보 승격이 아니다.")
     L.append("")
@@ -228,7 +274,14 @@ def render_markdown(result: dict[str, Any]) -> str:
                  f"C3 3년 누적 FCF>0={card['c3']['passed']}")
         L.append(f"- **가장 강한 반론:** {_counterargument(doc)}")
         L.append(f"- **다음 공시에서 볼 조건:** {_next_check(doc)}")
+        review = doc.get("qualitative_review") or {}
+        if review.get("applicable", True) and review.get("status"):
+            L.append(f"- **뮤즈 정성 검토 (정량 판정과 별도):** {_qualitative_line(review)}")
         L.append("")
+
+    L.append(_markdown_prices(result))
+    L.append(_markdown_qualitative(result))
+    L.append(_markdown_outcome(result))
 
     L.append("## 수식·규칙 (동결)")
     L.append("")
@@ -266,6 +319,162 @@ def render_markdown(result: dict[str, Any]) -> str:
     if not any_excluded:
         L.append("- 없음")
     L.append("")
+    return "\n".join(L)
+
+
+# ---------------------------------------------------------------------------
+# Markdown: price / qualitative / outcome sections (stage 2)
+def _pct_or_na(v: float | None, digits: int = 2) -> str:
+    return "N/A" if v is None else f"{v * 100:,.{digits}f}%"
+
+
+def _pp_or_na(v: float | None) -> str:
+    return "N/A" if v is None else f"{v:+,.2f}pp"
+
+
+def _qualitative_line(review: dict[str, Any]) -> str:
+    if not review:
+        return "—"
+    status = review.get("status") or "적용 없음"
+    basis = "; ".join(review.get("basis") or [])
+    return (f"**{status}** — {basis} "
+            f"(정량 {review.get('quant_status') or '—'} 유지, 덮어쓰지 않음 · {review.get('reviewer')})")
+
+
+def _markdown_prices(result: dict[str, Any]) -> str:
+    L: list[str] = ["## 가격 지표 — 하워드 막스 관점", ""]
+    docs = result["documents"]
+    if not any(d.get("price_context") for d in docs):
+        L.append("- 가격 데이터가 이 실행에 포함되지 않았다(`--no-prices` 또는 가격 파일 부재). 가격 열은 보류.")
+        L.append("")
+        return "\n".join(L)
+    L.append("| 회사 | 시점 | 종가(USD) | 종가 거래일 | 기준 희석주당 FCF | FCF 수익률 | 3년 평균 수익률 | 평균 대비 | 동종 대비 |")
+    L.append("|---|---|---|---|---|---|---|---|---|")
+    for doc in docs:
+        ctx = doc.get("price_context") or {}
+        price = ctx.get("price") or {}
+        basis = ctx.get("valuation_basis") or {}
+        peer = ctx.get("peer") or {}
+        L.append(
+            "| {sym} | {label} {date} | {price} | {pdate} | ${dcf} ({fy}) | {y} | {avg} | {vs} | {peer} |".format(
+                sym=doc["symbol"], label=doc["as_of_label"], date=doc["trading_date"],
+                price=("N/A" if price.get("value") is None else f"${price['value']:,.2f}"),
+                pdate=price.get("price_date") or "N/A",
+                dcf=("N/A" if basis.get("value") is None else f"{basis['value']:,.2f}"),
+                fy=basis.get("fiscal_period"),
+                y=_pct_or_na(ctx.get("fcf_yield_latest")),
+                avg=_pct_or_na(ctx.get("fcf_yield_3y_avg")),
+                vs=_pp_or_na(ctx.get("fcf_yield_vs_3y_avg_pp")),
+                peer=(f"{peer.get('symbol')} 대비 {peer.get('diff_pp'):+,.2f}pp"
+                      if peer.get("diff_pp") is not None else "N/A"),
+            )
+        )
+    L.append("")
+    for doc in docs:
+        ctx = doc.get("price_context") or {}
+        if not ctx:
+            continue
+        L.append(f"### {doc['symbol']} {doc['as_of_label']} 가격·기대 차이")
+        L.append("")
+        price = ctx.get("price") or {}
+        if price.get("value") is None:
+            L.append(f"- 종가: 보류 — {price.get('reason')}")
+            L.append("")
+            continue
+        sources = ", ".join(f"{s['name']} ${s['value']:,.2f}" for s in price.get("sources") or [])
+        L.append(f"- 종가: ${price['value']:,.2f} ({price.get('price_date')}, {price.get('kind')}) — 교차 검증: {sources}")
+        if price.get("note"):
+            L.append(f"- {price['note']}")
+        annual = ctx.get("annual_yields") or []
+        if annual:
+            parts = []
+            for a in annual:
+                price_txt = "N/A" if not a.get("price") else "$" + format(a["price"], ",.2f")
+                parts.append(f"{a['fiscal_period']} {_pct_or_na(a.get('fcf_yield'))} (연도말 종가 {price_txt})")
+            L.append("- 연도별 FCF 수익률: " + " · ".join(parts))
+        if ctx.get("alternative_explanation"):
+            L.append(f"- **기대 차이와 대안 해석:** {ctx['alternative_explanation']}")
+        ret = ctx.get("price_return") or {}
+        if ret:
+            L.append(f"- A→B 가격 변화(배당 조정 종가): {ret['change_pct'] * 100:+,.2f}% "
+                     f"({ret['from']['date']} → {ret['to']['date']}) — 서술용 사실, 성과 검증 아님")
+        for lim in ctx.get("limitations") or []:
+            L.append(f"- (한계) {lim}")
+        L.append("")
+    return "\n".join(L)
+
+
+def _markdown_qualitative(result: dict[str, Any]) -> str:
+    L: list[str] = ["## 뮤즈 정성 검토 (정량 판정과 별도 필드)", ""]
+    rows = [(d["symbol"], d.get("qualitative_review")) for d in result["documents"]]
+    rows = [(s, r) for s, r in rows if r and r.get("applicable", True) and r.get("status")]
+    if not rows:
+        L.append("- 이 실행에는 정성 검토가 포함되지 않았다.")
+        L.append("")
+        return "\n".join(L)
+    L.append("| 회사 | 정량 판정 | 정성 검토 | 하나로 읽기 | 근거(뮤즈) |")
+    L.append("|---|---|---|---|---|")
+    for symbol, review in rows:
+        L.append(f"| {symbol} | {review.get('quant_status')} | {review.get('status')} | "
+                 f"{review.get('combined_label') or '—'} | {'; '.join(review.get('basis') or [])} |")
+    L.append("")
+    for symbol, review in rows:
+        L.append(f"- **{symbol}** {review.get('headline')}")
+        L.append(f"  - 출처: {review.get('source')}")
+        L.append(f"  - 정량에 미치는 영향: {review.get('effect_on_quant')}")
+        for item in review.get("unverified_by_pickle") or []:
+            L.append(f"  - (미검증) {item}")
+    L.append("")
+    return "\n".join(L)
+
+
+def _markdown_outcome(result: dict[str, Any]) -> str:
+    L: list[str] = ["## 사후 평가 — B 판정 고정 이후 (분리 레코드)", ""]
+    follow = result.get("follow_up")
+    if not follow:
+        L.append("- 사후 평가가 이 실행에 포함되지 않았다(`--no-follow-up`). B 판정은 그대로다.")
+        L.append("")
+        return "\n".join(L)
+    L.append(f"- 판정 고정: 커밋 `{follow.get('frozen_commit', '')[:7]}` · 규칙 `{follow.get('frozen_rule_version')}`")
+    L.append(f"- 후속 관측: {follow['follow_up_observation']['as_of']} — {follow['follow_up_observation']['note']}")
+    L.append("- 분리 원칙: 이 섹션의 값은 B 판정·사례 선택·임계치에 어떤 식으로도 되먹이지 않았다. "
+             "규칙은 동결본을 그대로 후속 데이터에 적용했다.")
+    L.append("")
+    L.append("| 회사 | B 정량 | 후속 정량 | 변화 | 영업이익률 | 희석주당 FCF | 3년 현금전환 | 가설 판정 | 원공시 |")
+    L.append("|---|---|---|---|---|---|---|---|---|")
+    for symbol, record in (follow.get("records") or {}).items():
+        obs = (record.get("observations") or [{}])[0]
+        m = obs.get("metrics") or {}
+        verdict = record.get("verdict") or {}
+        hyp = record.get("hypothesis") or {}
+        L.append("| {sym} | {b} | {f} | {chg} | {m} | {dcf} | {conv} | {hyp} | {url} |".format(
+            sym=symbol,
+            b=verdict.get("quant_status_b"),
+            f=verdict.get("quant_status_follow_up"),
+            chg="변화 없음" if not verdict.get("changed") else (verdict.get("transition") or "변화"),
+            m=_pct_or_na(m.get("operating_margin")),
+            dcf=("N/A" if m.get("diluted_fcf_per_share") is None else f"${m['diluted_fcf_per_share']:,.2f}"),
+            conv=_pct_or_na(m.get("cash_conversion_3y"), 1),
+            hyp={"supported": "반론 지지", "rejected": "반론 기각",
+                 "not_applicable": "해당 없음"}.get(hyp.get("result_code"), hyp.get("result_code")),
+            url=((record.get("follow_up") or {}).get("filing_url") or "N/A"),
+        ))
+    L.append("")
+    for symbol, record in (follow.get("records") or {}).items():
+        hyp = record.get("hypothesis") or {}
+        obs = (record.get("observations") or [{}])[0]
+        meta = record.get("follow_up") or {}
+        L.append(f"### {symbol} — {meta.get('fiscal_period')} 결과")
+        L.append("")
+        L.append(f"- 사용 공시: {meta.get('accession')} (accepted {meta.get('accepted_at')}) — {meta.get('filing_url')}")
+        L.append(f"- B 카드의 반론 시나리오: {hyp.get('statement')}")
+        L.append(f"- 뒤집히는 조건: {hyp.get('falsifier')}")
+        L.append(f"- 결과: {hyp.get('result')}")
+        for note in obs.get("notes") or []:
+            L.append(f"- {note}")
+        for lim in record.get("limitations") or []:
+            L.append(f"- (한계) {lim}")
+        L.append("")
     return "\n".join(L)
 
 
@@ -312,9 +521,9 @@ def render_html(result: dict[str, Any]) -> str:
     L: list[str] = []
     L.append("<!doctype html><html lang='ko'><head><meta charset='utf-8'>")
     L.append("<meta name='viewport' content='width=device-width, initial-scale=1'>")
-    L.append("<title>HD·LOW 공시 기반 기업 발굴 — 1단계</title>")
+    L.append("<title>HD·LOW 공시·가격 기반 기업 발굴 — 2단계</title>")
     L.append(f"<style>{_CSS}</style></head><body>")
-    L.append("<h1>HD·LOW 공시 기반 기업 발굴 — 1단계 재생 결과</h1>")
+    L.append("<h1>HD·LOW 공시·가격 기반 기업 발굴 — 2단계 재생 결과</h1>")
     L.append(f"<p class='headline'>{e(_headline(result))}</p>")
     L.append("<p class='muted'>" + e(" · ".join(
         f"{o['label']}={o['as_of']}" for o in scope["observation_dates"]))
@@ -323,7 +532,8 @@ def render_html(result: dict[str, Any]) -> str:
     L.append("<h2>비교표</h2><table><tr>"
              "<th>회사</th><th>시점</th><th>최신 회계연도</th><th>영업이익률</th><th>Δ</th>"
              "<th>FCF</th><th>희석주당 FCF</th><th>Δ</th><th>3년 FCF 누적</th>"
-             "<th>현금전환</th><th>ROIC</th><th>판정</th></tr>")
+             "<th>현금전환</th><th>ROIC</th><th>정량 판정</th><th>정성(뮤즈)</th>"
+             "<th>종가</th><th>FCF 수익률</th></tr>")
     for doc in result["documents"]:
         card = _case_card(doc)
         roic = [r for r in doc["metrics"] if r["metric_id"] == "roic"][-1]
@@ -339,7 +549,10 @@ def render_html(result: dict[str, Any]) -> str:
             f"<td>{_usd(card['c3'].get('value'))}</td>"
             f"<td>{_show_value(card['conv'])}</td>"
             f"<td>{_show_value(roic)}</td>"
-            f"<td>{_status_badge(doc['screen_status'])}</td></tr>"
+            f"<td>{_status_badge(doc['screen_status'])}</td>"
+            f"<td>{e(((doc.get('qualitative_review') or {}).get('status')) or '—')}</td>"
+            f"<td>{(lambda p: 'N/A' if p is None else f'${p:,.2f}')(((doc.get('price_context') or {}).get('price') or {}).get('value'))}</td>"
+            f"<td>{(lambda y: 'N/A' if y is None else f'{y * 100:,.2f}%')((doc.get('price_context') or {}).get('fcf_yield_latest'))}</td></tr>"
         )
     L.append("</table>")
 
@@ -378,13 +591,126 @@ def render_html(result: dict[str, Any]) -> str:
                  f"C3 3년 누적 FCF&gt;0 {card['c3']['passed']}</p>")
         L.append(f"<p><b>가장 강한 반론:</b> {e(_counterargument(doc))}</p>")
         L.append(f"<p><b>다음 공시에서 볼 조건:</b> {e(_next_check(doc))}</p>")
+        review = doc.get("qualitative_review") or {}
+        if review.get("applicable", True) and review.get("status"):
+            L.append(f"<p><b>뮤즈 정성 검토(별도 필드):</b> {e(_qualitative_line(review))}</p>")
         L.append("</div>")
+
+    L.append(_html_prices(result))
+    L.append(_html_qualitative(result))
+    L.append(_html_outcome(result))
 
     L.append("<h2>한계와 미검증</h2><ul>")
     for lim in result["limitations"]:
         L.append(f"<li>{e(lim)}</li>")
     L.append("</ul>")
     L.append("<p class='muted'>이 보고서는 팀 1차 연구 규칙의 재생 결과이며 투자 권유가 아니다. "
-             "가격·가치 평가 열은 이 단계 범위 밖으로 보류다.</p>")
+             "가격은 관측일 종가와 단순 FCF 수익률만 쓰고, 할인·역산(DCF)과 시장 컨센서스 비교는 "
+             "범위 밖으로 보류다.</p>")
     L.append("</body></html>")
+    return "\n".join(L)
+
+
+def _html_prices(result: dict[str, Any]) -> str:
+    e = html.escape
+    L: list[str] = ["<h2>가격 지표 — 하워드 막스 관점</h2>"]
+    if not any(d.get("price_context") for d in result["documents"]):
+        L.append("<p>가격 데이터가 이 실행에 포함되지 않아 가격 열은 보류다.</p>")
+        return "\n".join(L)
+    L.append("<table><tr><th>회사</th><th>시점</th><th>종가</th><th>거래일</th>"
+             "<th>기준 희석주당 FCF</th><th>FCF 수익률</th><th>평균 수익률</th>"
+             "<th>평균 대비</th><th>동종 대비</th></tr>")
+    for doc in result["documents"]:
+        ctx = doc.get("price_context") or {}
+        price = ctx.get("price") or {}
+        basis = ctx.get("valuation_basis") or {}
+        peer = ctx.get("peer") or {}
+        pv = price.get("value")
+        L.append(
+            f"<tr><td>{e(doc['symbol'])}</td><td>{doc['as_of_label']} {doc['trading_date']}</td>"
+            f"<td>{'N/A' if pv is None else f'${pv:,.2f}'}</td><td>{e(str(price.get('price_date') or 'N/A'))}</td>"
+            f"<td>{'N/A' if basis.get('value') is None else f'${basis['value']:,.2f}'} ({e(str(basis.get('fiscal_period')))})</td>"
+            f"<td>{_pct_or_na(ctx.get('fcf_yield_latest'))}</td>"
+            f"<td>{_pct_or_na(ctx.get('fcf_yield_3y_avg'))}"
+            + (f" ({ctx.get('fcf_yield_avg_years')}년)" if ctx.get("fcf_yield_avg_years") else "")
+            + f"</td><td>{_pp_or_na(ctx.get('fcf_yield_vs_3y_avg_pp'))}</td>"
+            f"<td>{e(peer.get('symbol') or 'N/A')} {_pp_or_na(peer.get('diff_pp'))}</td></tr>"
+        )
+    L.append("</table>")
+    for doc in result["documents"]:
+        ctx = doc.get("price_context") or {}
+        if not ctx:
+            continue
+        price = ctx.get("price") or {}
+        L.append(f"<div class='card'><b>{e(doc['symbol'])} {doc['as_of_label']}</b>")
+        if price.get("value") is None:
+            L.append(f"<p>종가 보류: {e(str(price.get('reason')))}</p></div>")
+            continue
+        sources = ", ".join(f"{s['name']} ${s['value']:,.2f}" for s in price.get("sources") or [])
+        L.append(f"<p>종가 ${price['value']:,.2f} ({e(str(price.get('price_date')))}, {e(str(price.get('kind')))}) "
+                 f"— 교차 검증: {e(sources)}</p>")
+        if ctx.get("alternative_explanation"):
+            L.append(f"<p><b>기대 차이와 대안 해석:</b> {e(ctx['alternative_explanation'])}</p>")
+        ret = ctx.get("price_return") or {}
+        if ret:
+            L.append(f"<p class='muted'>A→B 가격 변화(배당 조정): {ret['change_pct'] * 100:+,.2f}% "
+                     f"({e(ret['from']['date'])} → {e(ret['to']['date'])}) — 서술용 사실</p>")
+        L.append("</div>")
+    return "\n".join(L)
+
+
+def _html_qualitative(result: dict[str, Any]) -> str:
+    e = html.escape
+    L: list[str] = ["<h2>뮤즈 정성 검토 (정량 판정과 별도 필드)</h2>"]
+    rows = [(d["symbol"], d.get("qualitative_review")) for d in result["documents"]]
+    rows = [(s, r) for s, r in rows if r and r.get("applicable", True) and r.get("status")]
+    if not rows:
+        L.append("<p>이 실행에는 정성 검토가 포함되지 않았다.</p>")
+        return "\n".join(L)
+    L.append("<table><tr><th>회사</th><th>정량</th><th>정성</th><th>하나로 읽기</th><th>근거</th></tr>")
+    for symbol, review in rows:
+        L.append(f"<tr><td>{e(symbol)}</td><td>{e(str(review.get('quant_status')))}</td>"
+                 f"<td>{e(str(review.get('status')))}</td><td>{e(str(review.get('combined_label')))}</td>"
+                 f"<td style='text-align:left'>{e('; '.join(review.get('basis') or []))}</td></tr>")
+    L.append("</table>")
+    for symbol, review in rows:
+        L.append(f"<p><b>{e(symbol)}</b> {e(str(review.get('headline')))}<br>"
+                 f"<span class='muted'>출처: {e(str(review.get('source')))} · 정량 영향: {e(str(review.get('effect_on_quant')))}</span></p>")
+    return "\n".join(L)
+
+
+def _html_outcome(result: dict[str, Any]) -> str:
+    e = html.escape
+    L: list[str] = ["<h2>사후 평가 — B 판정 고정 이후 (분리 레코드)</h2>"]
+    follow = result.get("follow_up")
+    if not follow:
+        L.append("<p>사후 평가가 이 실행에 포함되지 않았다. B 판정은 그대로다.</p>")
+        return "\n".join(L)
+    L.append(f"<p class='muted'>고정 커밋 {e(str(follow.get('frozen_commit'))[:7])} · 규칙 "
+             f"{e(str(follow.get('frozen_rule_version')))} · 후속 관측 "
+             f"{e(str(follow['follow_up_observation']['as_of']))}</p>")
+    L.append("<table><tr><th>회사</th><th>B 정량</th><th>후속 정량</th><th>영업이익률</th>"
+             "<th>희석주당 FCF</th><th>3년 현금전환</th><th>가설 판정</th><th>원공시</th></tr>")
+    label = {"supported": "반론 지지", "rejected": "반론 기각", "not_applicable": "해당 없음"}
+    for symbol, record in (follow.get("records") or {}).items():
+        obs = (record.get("observations") or [{}])[0]
+        m = obs.get("metrics") or {}
+        verdict = record.get("verdict") or {}
+        hyp = record.get("hypothesis") or {}
+        dcf = m.get("diluted_fcf_per_share")
+        L.append(
+            f"<tr><td>{e(symbol)}</td><td>{_status_badge(verdict.get('quant_status_b'))}</td>"
+            f"<td>{_status_badge(verdict.get('quant_status_follow_up'))}</td>"
+            f"<td>{_pct_or_na(m.get('operating_margin'))}</td>"
+            f"<td>{'N/A' if dcf is None else f'${dcf:,.2f}'}</td>"
+            f"<td>{_pct_or_na(m.get('cash_conversion_3y'), 1)}</td>"
+            f"<td>{e(label.get(hyp.get('result_code'), str(hyp.get('result_code'))))}</td>"
+            f"<td><a href='{e(str((record.get('follow_up') or {}).get('filing_url') or ''))}'>10-K</a></td></tr>"
+        )
+    L.append("</table>")
+    for symbol, record in (follow.get("records") or {}).items():
+        hyp = record.get("hypothesis") or {}
+        obs = (record.get("observations") or [{}])[0]
+        L.append(f"<p><b>{e(symbol)}</b> 반론 시나리오: {e(str(hyp.get('statement')))}<br>"
+                 f"결과: {e(str(hyp.get('result')))}</p>")
     return "\n".join(L)
