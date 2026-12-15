@@ -500,10 +500,26 @@ python -m pytest tests -q
 
 | 엔드포인트 | 내용 |
 |---|---|
-| `GET /api/health` | 서버 상태, 유니버스 50종목 프리셋, 마지막 배치 스캔 시각, 캐시 통계 |
-| `GET /api/analyze/{ticker}?refresh=` | 임의 티커 실시간 분석 (TTL 6시간 캐시) |
+| `GET /api/health` | 서버 상태, 유니버스 50종목 프리셋, 마지막 배치 스캔 시각, 캐시·Journal 통계 |
+| `GET /api/analyze/{ticker}?refresh=&as_of=` | 임의 티커 실시간 분석 (TTL 6시간 캐시). `as_of=YYYY-MM-DD` 면 그 시점 공시·종가로 재현 |
 | `GET /api/screen?limit=20&sort=score&refresh=` | 프리셋 스캔 → Top N (`score`·`safety_margin`·`roic`·`ticker` 등 정렬) |
 | `GET /api/universe` | 프리셋 티커 목록 |
+| `POST /api/journal` | 판정 스냅샷·3대 가설·자동 반증 조건 고정 저장 |
+| `GET /api/journal` | 저장 목록 + 현재 분석 대조(`drift_check`: `intact`/`warning`/`disproved`) |
+| `GET /api/journal/{entry_id}` | 항목 하나 + 대조 결과 |
+
+### v3.1.0 추가 (evidence · Journal · as_of)
+
+| 기능 | 내용 | 계약 |
+|---|---|---|
+| `evidence` | 핵심 지표 9개에 `tag`·`period`·`filed`·`formula`·`raw_inputs`·`verification_status`(`verified`/`mismatch`/`NOT_EVALUABLE`) + 내부 검산(OCF−CapEx, 매출총이익≤매출, TTM 구성합, 부채구성합) | §13 |
+| `Journal` | `POST /api/journal` 로 판정 시점 스냅샷·반증 조건 10종을 `data/v3/journal.json` 에 고정, `GET /api/journal` 이 최신 분석과 대조해 `drift_check` 반환 | §14 |
+| `as_of` | `filed <= as_of` 인 공시만 + 그날 종가·금리로 재현(미래 공시 누수 차단). 정정공시는 범위 안 최신 `filed` 우선 | §15 |
+
+```bash
+# 실동작 검증(실제 데이터): HD·LOW as_of 재현 + Journal 저장/조회 → out/v3_1_*.json
+python scripts/run_v3_1_smoke.py
+```
 
 ## 구성
 
@@ -514,9 +530,11 @@ python -m pytest tests -q
 | `src/screener_v3/market.py` | Yahoo 시세·주식분할, `^TNX` + 미 재무부 CSV 교차 확인 10년물 금리 |
 | `src/screener_v3/data.py` | 재무+시세 결합, 분할 보정, 주식수 단위 정규화, 시총 기준 |
 | `src/screener_v3/math_engine.py` | 하드 필터 · 해자 점수 · DCF 안전마진 · 종합 판정 (순수 함수) |
-| `src/screener_v3/service.py` | analyze/screen/health + 404·422·502 에러 규격 |
-| `src/api_v3/app.py` | FastAPI 앱 (CORS, 오류 envelope) |
+| `src/screener_v3/service.py` | analyze/screen/health/journal + 404·422·502 에러 규격 |
+| `src/screener_v3/journal.py` | 투자 Journal — 판정 스냅샷·반증 조건 고정 저장, `drift_check` 자동 대조 |
+| `src/api_v3/app.py` | FastAPI 앱 (CORS, 오류 envelope, Journal 엔드포인트) |
 | `scripts/run_batch_screen.py` | 배치 스캔 CLI |
+| `scripts/run_v3_1_smoke.py` | v3.1 실동작 검증 (as_of 재현 → Journal 저장 → 목록/대조) |
 
 ## 데이터 원칙
 

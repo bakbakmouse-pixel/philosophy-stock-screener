@@ -819,6 +819,260 @@ def verdict(gate: dict[str, Any], moat: dict[str, Any], val: dict[str, Any]) -> 
 
 
 # ---------------------------------------------------------------------------
+# evidence — 수치 하나하나의 출처(tag)·기간·제출일·산식·검증상태
+# ---------------------------------------------------------------------------
+EVIDENCE_LABELS: dict[str, str] = {
+    "revenue": "매출",
+    "operating_income": "영업이익",
+    "net_income": "순이익",
+    "ocf": "영업활동현금흐름(OCF)",
+    "capex": "자본적지출(CapEx)",
+    "owner_earnings": "Owner Earnings",
+    "equity": "자기자본",
+    "long_term_debt": "장기부채(총부채 기준)",
+    "cash": "현금성자산",
+}
+
+def _sums(a: Any, b: Any, *, tolerance_abs: float = 1.0) -> bool | None:
+    """두 금액이 같은 값인지(반올림 오차 1 USD 허용). 하나라도 없으면 None."""
+    x, y = _num(a), _num(b)
+    if x is None or y is None:
+        return None
+    return abs(x - y) <= tolerance_abs + 1e-9 * max(abs(x), abs(y))
+
+
+def _check_row(name: str, passed: bool | None, *, expected: Any = None,
+               actual: Any = None, note: str | None = None) -> dict[str, Any]:
+    return {
+        "check": name,
+        "status": "skipped" if passed is None else ("pass" if passed else "fail"),
+        "expected": _r(_num(expected), 0) if expected is not None else None,
+        "actual": _r(_num(actual), 0) if actual is not None else None,
+        "note": note,
+    }
+
+
+def _status_from_checks(value: Any, checks: list[dict[str, Any]]) -> str:
+    """verified / mismatch / NOT_EVALUABLE — 결측은 추정하지 않고 '평가 불가'로 남긴다."""
+    if value is None:
+        return "NOT_EVALUABLE"
+    if any(c["status"] == "fail" for c in checks):
+        return "mismatch"
+    return "verified"
+
+
+def build_evidence(financials: dict[str, Any], ttm: dict[str, Any],
+                   latest_bs: dict[str, Any] | None,
+                   derived: list[dict[str, Any]] | None = None,
+                   *, filed_cutoff: str | None = None) -> dict[str, Any]:
+    """핵심 지표 9개의 `evidence` 블록을 만든다.
+
+    각 항목은 ``tag``(원공시 XBRL 태그) · ``period``(기간 종료일) · ``filed``(제출일) ·
+    ``formula``(산식) · ``raw_inputs``(산식에 넣은 원값) · ``verification_status``
+    (``verified`` / ``mismatch`` / ``NOT_EVALUABLE``) 를 갖는다. 내부 일관성 검사가
+    어긋나면 ``checks`` 에 ``fail`` 이 남고 상태가 ``mismatch`` 가 된다.
+
+    결측은 ``NOT_EVALUABLE`` 이며 0·추정치를 넣지 않는다(계약 §1-2).
+    """
+    flows = financials.get("flows") or {}
+    instants = financials.get("instants") or {}
+    per_metric = ttm.get("per_metric") or {}
+    bs = latest_bs or {}
+    bs_status = bs.get("status")
+    # 판정에 실제로 쓴 잔액(최신 10-Q 우선, 없으면 회계연도 말) — evidence 도 같은 값을 보여 준다.
+    snap = balance_sheet_snapshot(derived or [], latest_bs)
+    metrics: dict[str, Any] = {}
+
+    def flow_item(name: str, formula: str, extra_checks: list[dict[str, Any]] | None = None,
+                  raw_extra: dict[str, Any] | None = None, value_override: Any = None) -> None:
+        block = per_metric.get(name) or {}
+        ttm_block = (flows.get(name) or {}).get("ttm") or {}
+        value = _num(block.get("value")) if value_override is None else _num(value_override)
+        components = ttm_block.get("components") or {}
+        checks: list[dict[str, Any]] = []
+        if ttm_block.get("method") == "fy_plus_ytd_minus_prior_ytd" and components:
+            expected = (_num(components.get("fiscal_year_value")) or 0.0) \
+                + (_num(components.get("ytd_value")) or 0.0) \
+                - (_num(components.get("prior_ytd_value")) or 0.0)
+            checks.append(_check_row("ttm_components_sum", _sums(expected, value),
+                                     expected=expected, actual=value,
+                                     note="TTM = 직전 회계연도 + YTD − 전년 동기 YTD"))
+        checks.extend(extra_checks or [])
+        raw_inputs = {
+            "tag": block.get("tag"),
+            "method": ttm_block.get("method"),
+            "basis_type": ttm_block.get("basis_type") or block.get("basis_type"),
+            "accn": ttm_block.get("accn"),
+            "frame": ttm_block.get("frame"),
+            "components": components or None,
+            "ttm_quarters": block.get("ttm_quarters") or ttm_block.get("ttm_quarters") or [],
+        }
+        if raw_extra:
+            raw_inputs.update(raw_extra)
+        status = _status_from_checks(value, checks)
+        reason = None
+        if status == "NOT_EVALUABLE":
+            reason = (ttm_block.get("reason")
+                      or ("no_tag" if not block.get("tag") else "no_ttm_value"))
+        metrics[name] = {
+            "label": EVIDENCE_LABELS[name],
+            "value": value,
+            "unit": "USD",
+            "tag": block.get("tag"),
+            "period": block.get("period_end") or ttm_block.get("period_end"),
+            "form": ttm_block.get("form"),
+            "filed": ttm_block.get("filed"),
+            "formula": formula,
+            "raw_inputs": raw_inputs,
+            "checks": checks,
+            "verification_status": status,
+            "reason": reason,
+        }
+
+    def instant_item(name: str, formula: str, value: Any, tag: Any, period: Any,
+                     filed: Any, form: Any, raw_inputs: dict[str, Any],
+                     checks: list[dict[str, Any]] | None = None, reason: str | None = None) -> None:
+        checks = checks or []
+        status = _status_from_checks(_num(value), checks)
+        metrics[name] = {
+            "label": EVIDENCE_LABELS[name],
+            "value": _num(value),
+            "unit": "USD",
+            "tag": tag,
+            "period": period,
+            "form": form,
+            "filed": filed,
+            "formula": formula,
+            "raw_inputs": raw_inputs,
+            "checks": checks,
+            "verification_status": status,
+            "reason": reason if status == "NOT_EVALUABLE" else None,
+        }
+
+    # --- 손익·현금흐름(TTM) -------------------------------------------------
+    flow_item("revenue", "TTM 매출 (10-K 확정치 + 최신 10-Q YTD − 전년 동기 YTD)")
+    flow_item("operating_income", "TTM 영업이익 — OperatingIncomeLoss 우선, 끊기면 세전이익으로 폴백")
+    flow_item("net_income", "TTM 순이익 — NetIncomeLoss 우선, 없으면 보통주 귀속 순이익")
+    flow_item("ocf", "TTM 영업활동현금흐름 — NetCashProvidedByUsedInOperatingActivities")
+    flow_item("capex", "TTM 자본적지출 — PaymentsToAcquirePropertyPlantAndEquipment 계열")
+
+    ocf_value = _num((per_metric.get("ocf") or {}).get("value"))
+    capex_value = _num((per_metric.get("capex") or {}).get("value"))
+    oe_value = _num(ttm.get("owner_earnings"))
+    oe_expected = (None if ocf_value is None or capex_value is None else ocf_value - capex_value)
+    flow_item("owner_earnings", "Owner Earnings = OCF − CapEx (TTM)",
+              extra_checks=[_check_row("ocf_minus_capex", _sums(oe_expected, oe_value),
+                                       expected=oe_expected, actual=oe_value,
+                                       note="OCF − CapEx 가 owner_earnings_ttm 과 같아야 함")],
+              raw_extra={"ocf": ocf_value, "capex": capex_value,
+                         "ocf_tag": (per_metric.get("ocf") or {}).get("tag"),
+                         "capex_tag": (per_metric.get("capex") or {}).get("tag")},
+              value_override=oe_value)
+    oe_ocf = (flows.get("ocf") or {}).get("ttm") or {}
+    metrics["owner_earnings"]["tag"] = (
+        f"{per_metric.get('ocf', {}).get('tag')} − {per_metric.get('capex', {}).get('tag')}"
+        if per_metric.get("ocf", {}).get("tag") and per_metric.get("capex", {}).get("tag") else None)
+    metrics["owner_earnings"]["period"] = oe_ocf.get("period_end")
+    metrics["owner_earnings"]["form"] = oe_ocf.get("form")
+    metrics["owner_earnings"]["filed"] = oe_ocf.get("filed")
+
+    revenue_value = _num((per_metric.get("revenue") or {}).get("value"))
+    gp_value = _num((per_metric.get("gross_profit") or {}).get("value"))
+    gp_check = None if (revenue_value is None or gp_value is None) else gp_value <= revenue_value
+    metrics["revenue"]["checks"].append(_check_row(
+        "gross_profit_le_revenue", gp_check, expected=revenue_value, actual=gp_value,
+        note="매출총이익 ≤ 매출 (총이익 태그가 매출보다 크면 단위·태그 오류)"))
+    metrics["revenue"]["raw_inputs"]["gross_profit"] = gp_value
+    metrics["revenue"]["raw_inputs"]["gross_profit_tag"] = (per_metric.get("gross_profit") or {}).get("tag")
+    metrics["revenue"]["verification_status"] = _status_from_checks(revenue_value, metrics["revenue"]["checks"])
+
+    # --- 재무상태표(최신 분기 잔액) -----------------------------------------
+    def field(name: str) -> dict[str, Any]:
+        return (bs.get("fields") or {}).get(name) or {}
+
+    eq = field("equity")
+    equity_value = _num(snap.get("equity"))
+    instants_equity = instants.get("equity") or {}
+    equity_period = eq.get("period_end") or snap.get("as_of") or (
+        derived[-1]["period_end"] if derived else None)
+    equity_filed = eq.get("filed")
+    equity_form = eq.get("form") or snap.get("form")
+    if equity_filed is None and derived:
+        equity_filed = derived[-1].get("equity__filed")
+    instant_item(
+        "equity", "자기자본 — StockholdersEquity (최신 공시 잔액, 10-Q 우선)", equity_value,
+        eq.get("tag") or instants_equity.get("tag"), equity_period, equity_filed, equity_form,
+        {"basis": snap.get("basis") or "latest_balance_sheet_snapshot",
+         "snapshot_status": bs_status,
+         "field_status": eq.get("status"),
+         "snapshot_status_of_field": eq.get("snapshot_status"),
+         "period_mix": snap.get("period_mix") or bs.get("period_mix")},
+        reason=("balance_sheet_unavailable" if bs_status != "ok" else "no_equity_field"),
+    )
+
+    ltd_nc, ltd_c = field("long_term_debt_noncurrent"), field("long_term_debt_current")
+    short = field("short_term_debt")
+    debt_value = _num(snap.get("debt"))
+    long_term = (None if _num(ltd_nc.get("value")) is None and _num(ltd_c.get("value")) is None
+                 else (_num(ltd_nc.get("value")) or 0.0) + (_num(ltd_c.get("value")) or 0.0))
+    debt_expected = (None if long_term is None and _num(short.get("value")) is None
+                     else (long_term or 0.0) + (_num(short.get("value")) or 0.0))
+    debt_tags = [t for t in (ltd_nc.get("tag"), ltd_c.get("tag"), short.get("tag")) if t]
+    instant_item(
+        "long_term_debt",
+        "총부채 = 장기부채(비유동+유동) + 단기차입 — 부채상환연수·EV 분자",
+        debt_value, " + ".join(debt_tags) if debt_tags else None,
+        ltd_nc.get("period_end") or ltd_c.get("period_end") or snap.get("as_of"),
+        ltd_nc.get("filed"), ltd_nc.get("form") or snap.get("form"),
+        {"long_term_debt": long_term,
+         "long_term_debt_noncurrent": _num(ltd_nc.get("value")),
+         "long_term_debt_current": _num(ltd_c.get("value")),
+         "short_term_debt": _num(short.get("value")),
+         "long_term_debt_noncurrent_tag": ltd_nc.get("tag"),
+         "long_term_debt_current_tag": ltd_c.get("tag"),
+         "short_term_debt_tag": short.get("tag"),
+         "basis": snap.get("basis") or "latest_balance_sheet_snapshot",
+         "excluded_stale_fields": bs.get("excluded_stale_fields") or []},
+        checks=[_check_row("debt_components_sum", _sums(debt_expected, debt_value),
+                           expected=debt_expected, actual=debt_value,
+                           note="장기부채 + 단기차입 = total_debt")],
+        reason=("balance_sheet_unavailable" if bs_status != "ok" else "no_debt_field"),
+    )
+
+    cash_field = field("cash")
+    instants_cash = instants.get("cash") or {}
+    instant_item(
+        "cash", "현금성자산 — CashAndCashEquivalentsAtCarryingValue (최신 공시 잔액)",
+        _num(snap.get("cash")), cash_field.get("tag") or instants_cash.get("tag"),
+        cash_field.get("period_end") or snap.get("as_of"), cash_field.get("filed"),
+        cash_field.get("form") or snap.get("form"),
+        {"basis": snap.get("basis") or "latest_balance_sheet_snapshot",
+         "field_status": cash_field.get("status"),
+         "note": "EV(기업가치) = 시총 + 총부채 − 현금"},
+        reason=("balance_sheet_unavailable" if bs_status != "ok" else "no_cash_field"),
+    )
+
+    mismatches = [{"code": "EVIDENCE_MISMATCH", "metric": name,
+                   "detail": "; ".join(c["check"] for c in item["checks"] if c["status"] == "fail")}
+                  for name, item in metrics.items()
+                  if item["verification_status"] == "mismatch"]
+    counts = {
+        "total": len(metrics),
+        "verified": sum(1 for m in metrics.values() if m["verification_status"] == "verified"),
+        "mismatch": len(mismatches),
+        "not_evaluable": sum(1 for m in metrics.values()
+                             if m["verification_status"] == "NOT_EVALUABLE"),
+    }
+    return {
+        "basis": "각 수치의 원공시 XBRL 태그·기간·제출일(filed)·산식·검증상태",
+        "filed_cutoff": filed_cutoff,
+        "verification_status_enum": ["verified", "mismatch", "NOT_EVALUABLE"],
+        "summary": {**counts, "warnings": mismatches},
+        "metrics": metrics,
+    }
+
+
+# ---------------------------------------------------------------------------
 # 메타데이터 (뮤즈 #107-3: 종목별 as_of·source·observed_at·is_delayed·api_status)
 # ---------------------------------------------------------------------------
 def build_meta(company: dict[str, Any], years: list[dict[str, Any]],
@@ -840,7 +1094,7 @@ def build_meta(company: dict[str, Any], years: list[dict[str, Any]],
         overall = "ok"
 
     as_of = years[-1]["period_end"] if years else None
-    return {
+    block = {
         "as_of": as_of,
         "as_of_basis": "손익·현금흐름·다년 비율의 기준 = 최근 회계연도 말(10-K 시계열 마지막 연도)",
         "balance_sheet_as_of": bs.get("as_of"),
@@ -876,6 +1130,7 @@ def build_meta(company: dict[str, Any], years: list[dict[str, Any]],
                 "source": rf.get("source"),
                 "source_url": rf.get("source_url"),
                 "as_of": rf.get("as_of"),
+                "quote_date": rf.get("quote_date"),
                 "observed_at": rf.get("observed_at"),
                 "is_delayed": rf.get("is_delayed"),
                 "api_status": rf.get("api_status"),
@@ -885,6 +1140,24 @@ def build_meta(company: dict[str, Any], years: list[dict[str, Any]],
             },
         },
     }
+    requested = company.get("as_of_requested")
+    if requested:
+        block.update({
+            "filed_cutoff": requested,
+            "as_of_mode": {
+                "requested": requested,
+                "filed_cutoff": requested,
+                "basis": ("SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — "
+                          "as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다"),
+                "price_basis": price.get("basis"),
+                "price_quote_date": price.get("quote_date"),
+                "risk_free_basis": rf.get("source"),
+                "risk_free_quote_date": rf.get("quote_date") or rf.get("as_of"),
+                "note": ("시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. "
+                         "as_of 이후 시점의 데이터는 섞지 않는다."),
+            },
+        })
+    return block
 
 
 # ---------------------------------------------------------------------------
@@ -902,17 +1175,20 @@ def analyze(company: dict[str, Any]) -> dict[str, Any]:
         "schema_version": config.SCHEMA_VERSION,
         "formula_version": FORMULA_VERSION,
         "rule_version": RULE_VERSION,
+        "data_version": config.DATA_VERSION,
         "units": UNITS,
         "ticker": company.get("ticker"),
         "company_name": company.get("company_name"),
         "cik": company.get("cik"),
         "generated_at": generated_at,
     }
+    requested_as_of = company.get("as_of_requested")
 
     if not years:
+        empty_latest_bs = financials.get("latest_bs") or {}
         return {
             **base,
-            "meta": build_meta(company, [], (financials.get("latest_bs") or {})),
+            "meta": build_meta(company, [], empty_latest_bs),
             "periods": {"annual_years": 0, "first": None, "last": None,
                         "covers_5y": False, "covers_10y": False},
             "gate": {"status": "FAIL", "checks": [], "fail_codes": ["INSUFFICIENT_DATA"],
@@ -927,6 +1203,8 @@ def analyze(company: dict[str, Any]) -> dict[str, Any]:
                         "reasons": [config.REASON_CODES["INSUFFICIENT_DATA"]["label"]],
                         "warnings": [], "thresholds": {}},
             "null_fields": sorted(set(company.get("null_fields") or ["financials.years"])),
+            "evidence": build_evidence(financials, {}, empty_latest_bs, [],
+                                       filed_cutoff=requested_as_of),
             "error": company.get("error") or "no financial data",
         }
 
@@ -975,6 +1253,7 @@ def analyze(company: dict[str, Any]) -> dict[str, Any]:
     moat = moat_score(derived, ttm, gate, latest_bs=latest_bs)
     val = valuation(derived, ttm, company.get("market") or {}, latest_bs=latest_bs)
     verd = verdict(gate, moat, val)
+    evidence = build_evidence(financials, ttm, latest_bs, derived, filed_cutoff=requested_as_of)
 
     null_fields = list(company.get("null_fields") or [])
     if val.get("price") is None:
@@ -1060,6 +1339,7 @@ def analyze(company: dict[str, Any]) -> dict[str, Any]:
         },
         "metrics": {k: _r(v, 6) for k, v in metrics.items()},
         "verdict": verd,
+        "evidence": evidence,
         "null_fields": sorted(set(null_fields)),
         "error": None,
     }

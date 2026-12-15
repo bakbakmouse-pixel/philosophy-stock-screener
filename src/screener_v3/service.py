@@ -10,7 +10,7 @@ import datetime as dt
 import json
 from typing import Any, Iterable
 
-from . import cache, config, data, edgar, market, math_engine
+from . import cache, config, data, edgar, journal, market, math_engine
 
 
 class ServiceError(Exception):
@@ -44,13 +44,43 @@ def _now_iso() -> str:
     return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
 
 
+def _validate_as_of(as_of: str | None) -> str | None:
+    """as_of(YYYY-MM-DD) 형식·범위 검사. 문제가 있으면 ServiceError(400)."""
+    if as_of is None or not str(as_of).strip():
+        return None
+    value = str(as_of).strip()
+    if len(value) != 10 or value[4] != "-" or value[7] != "-":
+        raise ServiceError("INVALID_PARAMETER", 400,
+                           f"as_of 는 YYYY-MM-DD 형식이어야 합니다: {as_of!r}",
+                           {"as_of": value, "expected": "YYYY-MM-DD"})
+    try:
+        parsed = dt.date.fromisoformat(value)
+    except ValueError:
+        raise ServiceError("INVALID_PARAMETER", 400,
+                           f"as_of 는 YYYY-MM-DD 형식이어야 합니다: {as_of!r}",
+                           {"as_of": value, "expected": "YYYY-MM-DD"}) from None
+    today = dt.datetime.now(dt.timezone.utc).date()
+    if parsed > today:
+        raise ServiceError("INVALID_PARAMETER", 400,
+                           "as_of 는 오늘 이후 날짜일 수 없습니다(미래 재현 금지).",
+                           {"as_of": value, "today": today.isoformat()})
+    if parsed.isoformat() < config.AS_OF_MIN_DATE:
+        raise ServiceError("INVALID_PARAMETER", 400,
+                           f"as_of 는 {config.AS_OF_MIN_DATE} 이후여야 합니다.",
+                           {"as_of": value, "min": config.AS_OF_MIN_DATE})
+    return parsed.isoformat()
+
+
 # ---------------------------------------------------------------------------
 # 단일 종목 분석
 # ---------------------------------------------------------------------------
-def analyze_ticker(ticker: str, *, refresh: bool = False) -> dict[str, Any]:
+def analyze_ticker(ticker: str, *, refresh: bool = False,
+                   as_of: str | None = None) -> dict[str, Any]:
+    """티커 하나의 분석. ``as_of`` 를 주면 그 시점에 공시돼 있던 데이터만 쓴다."""
     symbol = (ticker or "").strip().upper().replace(".", "-")
     if not symbol or len(symbol) > 12 or not all(ch.isalnum() or ch in "-" for ch in symbol):
         raise ServiceError("INVALID_PARAMETER", 400, f"유효하지 않은 티커 형식: {ticker!r}")
+    as_of = _validate_as_of(as_of)
 
     info, universe_status = edgar.resolve_ticker(symbol)
     if info is None:
@@ -60,13 +90,13 @@ def analyze_ticker(ticker: str, *, refresh: bool = False) -> dict[str, Any]:
              "api_status": universe_status.get("api_status")},
         )
 
-    cache_key = f"analyze_{symbol}"
+    cache_key = f"analyze_{symbol}" if not as_of else f"analyze_{symbol}__as_of_{as_of}"
     if not refresh:
         cached = cache.analyze_cache.get(cache_key, config.TTL_ANALYZE)
         if cached is not None and cached.get("formula_version") == config.FORMULA_VERSION:
             return cached
 
-    company = data.build_company_data(symbol, refresh=refresh)
+    company = data.build_company_data(symbol, refresh=refresh, as_of=as_of)
     sec_status = (company.get("status") or {}).get("sec_companyfacts") or {}
     if not (company.get("financials") or {}).get("years"):
         api_status = sec_status.get("api_status")
@@ -78,8 +108,9 @@ def analyze_ticker(ticker: str, *, refresh: bool = False) -> dict[str, Any]:
             )
         raise ServiceError(
             "INSUFFICIENT_DATA", 422,
-            f"{symbol} 의 10-K 재무 시계열을 확보하지 못했습니다.",
-            {"ticker": symbol, "null_fields": company.get("null_fields")},
+            (f"{symbol} 의 10-K 재무 시계열을 확보하지 못했습니다." if not as_of else
+             f"{symbol} 은 as_of={as_of} 시점에 공시된 10-K 재무 시계열이 없습니다."),
+            {"ticker": symbol, "as_of": as_of, "null_fields": company.get("null_fields")},
         )
 
     analysis = math_engine.analyze(company)
@@ -88,7 +119,7 @@ def analyze_ticker(ticker: str, *, refresh: bool = False) -> dict[str, Any]:
         raise ServiceError(
             "INSUFFICIENT_DATA", 422,
             f"{symbol} 의 회계연도 데이터가 3개 미만이라 스크리닝할 수 없습니다.",
-            {"ticker": symbol,
+            {"ticker": symbol, "as_of": as_of,
              "annual_years": len((analysis.get("financials") or {}).get("years") or [])},
         )
 
@@ -221,6 +252,72 @@ def _write_last_batch(payload: dict[str, Any], sort: str) -> None:
 
 
 # ---------------------------------------------------------------------------
+# 투자 Journal — 판정 고정 저장 · 자동 대조
+# ---------------------------------------------------------------------------
+def create_journal_entry(
+    ticker: str,
+    *,
+    note: str | None = None,
+    custom_disproof: Any = None,
+    refresh: bool = False,
+    as_of: str | None = None,
+) -> dict[str, Any]:
+    """현재(또는 as_of 시점) 분석 스냅샷과 반증 조건을 Journal 에 저장한다.
+
+    ``as_of`` 로 과거 스냅샷을 고정했다면 응답의 ``drift_check`` 는 **최신 분석과 대조한 결과**다
+    (그래야 "그때 판정 → 지금 무엇이 달라졌나"가 바로 보인다).
+    """
+    analysis = analyze_ticker(ticker, refresh=refresh, as_of=as_of)
+    entry = journal.create_entry(analysis, note=note or None, custom_disproof=custom_disproof)
+    if not as_of:
+        return {**entry, "drift_check": journal.drift_check(entry, analysis)}
+    return {**entry, "drift_check": _drift_for(entry, refresh=False)}
+
+
+def _drift_for(entry: dict[str, Any], *, refresh: bool = False) -> dict[str, Any]:
+    """저장 항목 하나를 현재 분석과 대조한다(실패는 unknown 으로 남긴다)."""
+    try:
+        analysis = analyze_ticker(entry.get("ticker"), refresh=refresh)
+    except ServiceError as exc:
+        return journal.unknown_drift(f"{exc.code}: {exc.message}")
+    except Exception as exc:  # noqa: BLE001
+        return journal.unknown_drift(f"{type(exc).__name__}: {exc}")
+    return journal.drift_check(entry, analysis)
+
+
+def list_journal(*, refresh: bool = False, ticker: str | None = None) -> dict[str, Any]:
+    """저장 목록 + 항목별 현재 대조 결과(``drift_check``)."""
+    symbol = (ticker or "").strip().upper() or None
+    items = [e for e in journal.entries()
+             if symbol is None or str(e.get("ticker")).upper() == symbol]
+    items.sort(key=lambda e: (e.get("created_at") or "", e.get("entry_id") or ""), reverse=True)
+    rows = [{**entry, "drift_check": _drift_for(entry, refresh=refresh)} for entry in items]
+    counts = {status: sum(1 for row in rows if row["drift_check"].get("status") == status)
+              for status in (journal.DRIFT_INTACT, journal.DRIFT_WARNING,
+                             journal.DRIFT_DISPROVED, "unknown")}
+    return {
+        "generated_at": _now_iso(),
+        "journal_path": journal.display_path(),
+        "journal_schema": journal.JOURNAL_SCHEMA,
+        "count": len(rows),
+        "filter": {"ticker": symbol},
+        "drift_summary": counts,
+        "drift_status_enum": [journal.DRIFT_INTACT, journal.DRIFT_WARNING,
+                              journal.DRIFT_DISPROVED, "unknown"],
+        "entries": rows,
+    }
+
+
+def get_journal_entry(entry_id: str, *, refresh: bool = False) -> dict[str, Any]:
+    entry = journal.get_entry(entry_id)
+    if entry is None:
+        raise ServiceError("JOURNAL_ENTRY_NOT_FOUND", 404,
+                           f"Journal 에 없는 entry_id 입니다: {entry_id}",
+                           {"entry_id": entry_id, "journal_path": journal.display_path()})
+    return {**entry, "drift_check": _drift_for(entry, refresh=refresh)}
+
+
+# ---------------------------------------------------------------------------
 # 상태
 # ---------------------------------------------------------------------------
 def health() -> dict[str, Any]:
@@ -251,6 +348,9 @@ def health() -> dict[str, Any]:
         "screen_cache_age_seconds": round(screen_age, 1) if screen_age is not None else None,
         "analyze_cache_entries": len(analyze_files),
         "companyfacts_cache_entries": len(facts_files),
+        "journal": {"path": journal.display_path(),
+                    "entries": len(journal.entries()),
+                    "schema_version": journal.JOURNAL_SCHEMA},
         "price_cache": list(market._cache.keys()),  # noqa: SLF001 - 상태 확인용
         "data_sources": {
             "financials": "SEC EDGAR XBRL companyfacts (무료 공개 API)",

@@ -9,10 +9,13 @@
 
 엔드포인트
 ----------
-* ``GET /api/health``                      서버 상태·유니버스 수·마지막 배치 스캔 시각
-* ``GET /api/analyze/{ticker}``            임의 티커 실시간 조회·계산 (TTL 캐시, ``?refresh=true``)
-* ``GET /api/screen?limit=20&sort=score``  프리셋 유니버스 스캔 후 Top N 정렬
-* ``GET /api/universe``                    프리셋 유니버스 목록
+* ``GET /api/health``                       서버 상태·유니버스 수·Journal 항목 수
+* ``GET /api/analyze/{ticker}``             임의 티커 실시간 조회·계산 (``?as_of=YYYY-MM-DD`` 재현)
+* ``GET /api/screen?limit=20&sort=score``   프리셋 유니버스 스캔 후 Top N 정렬
+* ``GET /api/universe``                     프리셋 유니버스 목록
+* ``POST /api/journal``                     판정 스냅샷·반증 조건 고정 저장
+* ``GET /api/journal``                      저장 목록 + 현재 분석 대조(drift_check)
+* ``GET /api/journal/{entry_id}``           항목 하나 + 대조 결과
 
 계약은 ``docs/api_v3_contract.md`` 참고. 모든 비율은 소수(0.15 = 15%), 결측은 ``null``.
 """
@@ -20,11 +23,13 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from typing import Any
 
 from fastapi import FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
 
 if __package__ in (None, ""):  # python src/api_v3/app.py 로 직접 실행할 때
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -36,14 +41,16 @@ app = FastAPI(
     version=config.SCHEMA_VERSION,
     description=(
         "SEC EDGAR XBRL(10-K/10-Q) + Yahoo/미 재무부 공개 시세·금리로 다년 시계열을 계산하는 "
-        "버핏 철학 스크리너. 모든 수치는 실제 원천에서 조회하며, 없는 값은 null 입니다."
+        "버핏 철학 스크리너. 모든 수치는 실제 원천에서 조회하며, 없는 값은 null 입니다. "
+        "?as_of=YYYY-MM-DD 로 그 시점에 공시돼 있던 데이터만으로 판정을 재현할 수 있고, "
+        "/api/journal 로 판정과 반증 조건을 고정 저장한 뒤 최신 분석과 자동 대조합니다."
     ),
 )
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_methods=["GET"],
+    allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
 
@@ -71,19 +78,32 @@ async def _unhandled_handler(_: Request, exc: Exception) -> JSONResponse:
     )
 
 
+class JournalCreateRequest(BaseModel):
+    """POST /api/journal 본문."""
+
+    ticker: str = Field(..., description="판정을 고정할 티커 (예: HD)")
+    note: str | None = Field(None, description="판정 사유·메모(선택)")
+    custom_disproof: str | list[str] | None = Field(
+        None, description="사용자가 직접 적는 반증 조건(문자열 또는 문자열 배열, 선택)")
+    as_of: str | None = Field(
+        None, description="과거 시점 스냅샷을 고정하려면 YYYY-MM-DD (선택)")
+    refresh: bool = Field(False, description="true면 TTL 캐시를 무시하고 원천을 다시 조회")
+
+
 @app.get("/", include_in_schema=False)
 def root() -> dict:
     return {
         "service": "investment-screen v3 realtime screener",
         "schema_version": config.SCHEMA_VERSION,
         "docs": "/docs",
-        "endpoints": ["/api/health", "/api/analyze/{ticker}", "/api/screen", "/api/universe"],
+        "endpoints": ["/api/health", "/api/analyze/{ticker}", "/api/screen", "/api/universe",
+                      "/api/journal"],
     }
 
 
 @app.get("/api/health")
 def api_health() -> dict:
-    """서버 상태, 캐시된 유니버스 수, 마지막 배치 스캔 시각."""
+    """서버 상태, 캐시된 유니버스 수, 마지막 배치 스캔 시각, Journal 항목 수."""
     return service.health()
 
 
@@ -100,9 +120,11 @@ def api_universe() -> dict:
 def api_analyze(
     ticker: str,
     refresh: bool = Query(False, description="true면 TTL 캐시를 무시하고 원천을 다시 조회"),
+    as_of: str | None = Query(
+        None, description="YYYY-MM-DD — 그 시점에 공시돼 있던 데이터(filed <= as_of)와 그날 종가로 재현"),
 ) -> dict:
-    """임의 티커 실시간 조회·계산 결과."""
-    return service.analyze_ticker(ticker, refresh=refresh)
+    """임의 티커 실시간 조회·계산 결과 (as_of 시점 재현 포함)."""
+    return service.analyze_ticker(ticker, refresh=refresh, as_of=as_of)
 
 
 @app.get("/api/screen")
@@ -113,6 +135,32 @@ def api_screen(
 ) -> dict:
     """프리셋 유니버스를 스캔·점수화해 Top N 반환."""
     return service.screen_universe(limit=limit, sort=sort, refresh=refresh)
+
+
+@app.post("/api/journal", status_code=201)
+def api_journal_create(payload: JournalCreateRequest) -> dict[str, Any]:
+    """현재(또는 as_of 시점) 판정 스냅샷과 반증 조건을 Journal 에 고정 저장한다."""
+    return service.create_journal_entry(
+        payload.ticker, note=payload.note, custom_disproof=payload.custom_disproof,
+        refresh=payload.refresh, as_of=payload.as_of)
+
+
+@app.get("/api/journal")
+def api_journal_list(
+    ticker: str | None = Query(None, description="이 티커의 항목만"),
+    refresh: bool = Query(False, description="true면 대조용 현재 분석을 캐시 없이 다시 계산"),
+) -> dict:
+    """저장된 판정 목록 + 각 항목의 현재 분석 대조 결과(drift_check)."""
+    return service.list_journal(refresh=refresh, ticker=ticker)
+
+
+@app.get("/api/journal/{entry_id}")
+def api_journal_entry(
+    entry_id: str,
+    refresh: bool = Query(False, description="true면 대조용 현재 분석을 캐시 없이 다시 계산"),
+) -> dict:
+    """Journal 항목 하나 + 현재 분석 대조 결과."""
+    return service.get_journal_entry(entry_id, refresh=refresh)
 
 
 def main() -> None:  # pragma: no cover - 실행 편의

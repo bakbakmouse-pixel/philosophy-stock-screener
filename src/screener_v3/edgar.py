@@ -247,6 +247,7 @@ def _annual_flow(entries: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
             "filed": row.get("filed"),
             "form": row.get("form"),
             "accn": row.get("accn"),
+            "frame": row.get("frame"),
             "fy": row.get("fy"),
             "fp": row.get("fp"),
             "duration_days": days,
@@ -276,6 +277,7 @@ def _annual_instant(entries: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
             "filed": row.get("filed"),
             "form": row.get("form"),
             "accn": row.get("accn"),
+            "frame": row.get("frame"),
             "fy": row.get("fy"),
             "fp": row.get("fp"),
         }
@@ -478,6 +480,7 @@ def compute_ttm(gaap: dict[str, Any], tag: str | None, unit: str,
             return {"status": "ok", "value": last["value"], "period_end": last["period_end"],
                     "method": "latest_fiscal_year", "period_start": last.get("period_start"),
                     "tag": tag, "unit": unit, "filed": last.get("filed"), "form": last.get("form"),
+                    "accn": last.get("accn"), "frame": last.get("frame"),
                     "basis_type": "10K_ONLY",
                     "ttm_quarters": _quarter_ends(entries, last["period_end"]),
                     "note": "10-Q YTD 데이터 없음 — 최근 회계연도 확정치 사용"}
@@ -491,6 +494,7 @@ def compute_ttm(gaap: dict[str, Any], tag: str | None, unit: str,
         return {"status": "ok", "value": last["value"], "period_end": last["period_end"],
                 "period_start": last.get("period_start"), "method": "latest_fiscal_year",
                 "tag": tag, "unit": unit, "filed": last.get("filed"), "form": last.get("form"),
+                "accn": last.get("accn"), "frame": last.get("frame"),
                 "basis_type": "10K_ONLY",
                 "ttm_quarters": _quarter_ends(entries, last["period_end"]),
                 "note": "최근 10-K 가 최신 10-Q 이후 — 최근 확정 회계연도를 TTM 으로 사용"}
@@ -499,6 +503,7 @@ def compute_ttm(gaap: dict[str, Any], tag: str | None, unit: str,
         return {"status": "ok", "value": float(latest["val"]), "period_end": latest["end"],
                 "period_start": latest["start"], "method": "ytd_annual",
                 "tag": tag, "unit": unit, "filed": latest.get("filed"), "form": latest.get("form"),
+                "accn": latest.get("accn"), "frame": latest.get("frame"),
                 "basis_type": "10K_ONLY",
                 "ttm_quarters": _quarter_ends(entries, latest["end"])}
 
@@ -540,13 +545,17 @@ def compute_ttm(gaap: dict[str, Any], tag: str | None, unit: str,
         "unit": unit,
         "filed": latest.get("filed"),
         "form": latest.get("form"),
+        "accn": latest.get("accn"),
+        "frame": latest.get("frame"),
         "components": {
             "fiscal_year_value": float(fy["value"]),
             "fiscal_year_end": fy["period_end"],
+            "fiscal_year_filed": fy.get("filed"),
             "ytd_value": float(latest["val"]),
             "ytd_period_end": latest["end"],
             "prior_ytd_value": float(prior["val"]),
             "prior_ytd_period_end": prior["end"],
+            "prior_ytd_filed": prior.get("filed"),
         },
     }
 
@@ -651,6 +660,65 @@ def cover_shares_outstanding(companyfacts: dict[str, Any]) -> dict[str, Any]:
             "tag": "dei:EntityCommonStockSharesOutstanding"}
 
 
+# ---------------------------------------------------------------------------
+# as_of 시간축 — 공시 제출일(filed) 필터
+# ---------------------------------------------------------------------------
+def filter_companyfacts_by_filed(companyfacts: dict[str, Any],
+                                 as_of: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    """`as_of` 시점에 **실제로 제출돼 있던 사실만** 남긴 companyfacts 사본.
+
+    SEC companyfacts 의 모든 사실에는 제출일 ``filed`` 가 붙는다. ``filed > as_of`` 인 행을
+    버리면 그 날짜에 투자자가 볼 수 있었던 데이터만으로 시계열·TTM·게이트·점수를 다시 계산할 수
+    있다(look-ahead bias 제거).
+
+    같은 기간(``end``)에 여러 제출본이 남아 있으면 정정공시(10-K/A·10-Q/A)도 후보에 남고,
+    이후 단계의 ``_annual_flow``/``_annual_instant`` 가 **남은 행 중 가장 늦은 ``filed``** 를 고른다
+    (원본 제출 → 정정 순서를 그대로 재현).
+
+    ``filed`` 가 없는 행은 그 시점에 공시됐음을 증명할 수 없으므로 버린다(추정 금지).
+    원본 payload 는 건드리지 않고 필요한 구조만 새로 만든다.
+    """
+    kept = dropped = undated = 0
+    facts_out: dict[str, Any] = {}
+    for namespace, tags in (companyfacts.get("facts") or {}).items():
+        if not isinstance(tags, dict):
+            continue
+        tags_out: dict[str, Any] = {}
+        for tag, node in tags.items():
+            if not isinstance(node, dict):
+                continue
+            units_in = node.get("units") or {}
+            units_out: dict[str, Any] = {}
+            for unit, rows in units_in.items():
+                kept_rows: list[dict[str, Any]] = []
+                for row in rows or []:
+                    filed = row.get("filed") if isinstance(row, dict) else None
+                    if not filed:
+                        undated += 1
+                        continue
+                    if filed > as_of:
+                        dropped += 1
+                        continue
+                    kept_rows.append(row)
+                kept += len(kept_rows)
+                if kept_rows:
+                    units_out[unit] = kept_rows
+            if units_out:
+                tags_out[tag] = {**node, "units": units_out}
+        if tags_out:
+            facts_out[namespace] = tags_out
+    filtered = {**companyfacts, "facts": facts_out}
+    stats = {
+        "as_of": as_of,
+        "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+        "facts_kept": kept,
+        "facts_dropped_after_as_of": dropped,
+        "facts_dropped_without_filed": undated,
+        "namespaces": sorted(facts_out),
+    }
+    return filtered, stats
+
+
 @dataclass
 class CompanyFacts:
     ticker: str
@@ -664,8 +732,13 @@ class CompanyFacts:
 
 
 def load_company_facts(ticker: str, *, refresh: bool = False,
-                       force_cache_only: bool = False) -> tuple[CompanyFacts | None, dict[str, Any]]:
-    """티커 → companyfacts. 매핑 실패·조회 실패는 (None, status) 로 돌려준다."""
+                       force_cache_only: bool = False,
+                       as_of: str | None = None) -> tuple[CompanyFacts | None, dict[str, Any]]:
+    """티커 → companyfacts. 매핑 실패·조회 실패는 (None, status) 로 돌려준다.
+
+    ``as_of``(YYYY-MM-DD)를 주면 원본은 그대로 캐시하고, 반환하는 facts 만
+    ``filed <= as_of`` 로 자른 사본으로 바꾼다(캐시 파일에는 필터 결과를 쓰지 않는다).
+    """
     info, universe_status = resolve_ticker(ticker, refresh=False)
     if info is None:
         return None, {
@@ -686,14 +759,20 @@ def load_company_facts(ticker: str, *, refresh: bool = False,
     )
     if not isinstance(result.payload, dict) or "facts" not in result.payload:
         return None, result.status_block()
-    gaap = (result.payload.get("facts") or {}).get("us-gaap") or {}
+    payload = result.payload
+    status = result.status_block()
+    if as_of:
+        payload, filter_stats = filter_companyfacts_by_filed(payload, as_of)
+        status = {**status, "filed_cutoff": as_of, "as_of_filter": filter_stats}
+    gaap = (payload.get("facts") or {}).get("us-gaap") or {}
     facts = CompanyFacts(
         ticker=ticker.upper(),
         cik=cik,
-        entity_name=info.get("title") or result.payload.get("entityName") or ticker.upper(),
+        entity_name=info.get("title") or payload.get("entityName") or ticker.upper(),
         gaap=gaap,
-        companyfacts=result.payload,
-        status=result.status_block(),
+        companyfacts=payload,
+        status=status,
         fetched_at=result.fetched_at,
+        extra={"as_of": as_of} if as_of else {},
     )
-    return facts, result.status_block()
+    return facts, status

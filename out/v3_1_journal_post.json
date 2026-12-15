@@ -1,0 +1,662 @@
+{
+ "entry_id": "jrn_20261215T100610_HD_52878f",
+ "schema_version": "journal-1.0.0",
+ "created_at": "2026-12-15T10:06:10+00:00",
+ "ticker": "HD",
+ "company_name": "HOME DEPOT, INC.",
+ "cik": 354950,
+ "verdict": {
+  "label": "WATCH",
+  "total_score": 64.08,
+  "quality_score": 88.27,
+  "valuation_score": 7.65,
+  "safety_margin": -0.4449,
+  "reason_codes": [
+   "GATE_PASSED",
+   "THIN_SAFETY_MARGIN",
+   "SCORE_BELOW_PASS"
+  ],
+  "warnings": [
+   "DECLINING_MARGIN"
+  ]
+ },
+ "price": {
+  "price": 339.63,
+  "price_as_of": "2026-12-14T21:00:03+00:00",
+  "price_is_delayed": true,
+  "market_cap": 338271480000.0,
+  "market_cap_basis": "latest_reported_diluted_shares",
+  "owner_earnings_yield": 0.044656,
+  "owner_earnings_spread": -0.003934,
+  "risk_free_10y": 0.04859,
+  "ev_over_ebit": 18.38
+ },
+ "key_metrics": {
+  "revenue_ttm": 171222000000.0,
+  "operating_income_ttm": 21148000000.0,
+  "net_income_ttm": 14343000000.0,
+  "ocf_ttm": 18843000000.0,
+  "capex_ttm": 3737000000.0,
+  "owner_earnings_ttm": 15106000000.0,
+  "equity": 18134000000.0,
+  "long_term_debt": 52483000000.0,
+  "cash": 1968000000.0,
+  "opm_ttm": 0.123512,
+  "roic_mean": 0.408466,
+  "roe_mean": 26.122846,
+  "opm_mean": 0.142206,
+  "fcf_conversion_mean": 1.012134,
+  "gpa_mean": 0.687705,
+  "share_cagr": -0.023635
+ },
+ "financial_basis": {
+  "as_of": "2026-02-01",
+  "balance_sheet_as_of": "2026-11-01",
+  "balance_sheet_form": "10-Q",
+  "ttm_basis_type": "TTM_PLUS_10K",
+  "ttm_period_end": "2026-11-01",
+  "ttm_quarters": [
+   "2025-11-02",
+   "2026-05-03",
+   "2026-08-02",
+   "2026-11-01"
+  ],
+  "latest_filed": "2026-11-20",
+  "filed_cutoff": null,
+  "schema_version": "3.1.0",
+  "formula_version": "v3-math-1.1.0",
+  "data_version": "v3-data-1.2.0"
+ },
+ "evidence_summary": {
+  "summary": {
+   "total": 9,
+   "verified": 9,
+   "mismatch": 0,
+   "not_evaluable": 0,
+   "warnings": []
+  },
+  "statuses": {
+   "revenue": "verified",
+   "operating_income": "verified",
+   "net_income": "verified",
+   "ocf": "verified",
+   "capex": "verified",
+   "owner_earnings": "verified",
+   "equity": "verified",
+   "long_term_debt": "verified",
+   "cash": "verified"
+  }
+ },
+ "hypotheses": [
+  {
+   "id": 1,
+   "statement": "경쟁우위(해자)가 있고 장기적으로 일관된다",
+   "measures": [
+    "ROIC 평균·최저",
+    "GP/A",
+    "영업이익률 수준·추세·안정성"
+   ],
+   "values": {
+    "roic_mean": 0.408466,
+    "gpa_mean": 0.687705,
+    "opm_mean": 0.142206,
+    "opm_trend_per_year": -0.001066
+   },
+   "score": 24.947,
+   "max_score": 25,
+   "state": "met"
+  },
+  {
+   "id": 2,
+   "statement": "높은 자기자본이익률이 유지된다",
+   "measures": [
+    "ROE 평균",
+    "ROE 양(+) 연수 비율"
+   ],
+   "values": {
+    "roe_mean": 26.122846,
+    "roe_positive_years": 7,
+    "roe_years": 7
+   },
+   "score": 15.0,
+   "max_score": 15,
+   "state": "met"
+  },
+  {
+   "id": 3,
+   "statement": "이익이 현금으로 남고 주주에게 돌아간다",
+   "measures": [
+    "Owner Earnings(OCF−CapEx)",
+    "FCF 전환율",
+    "주주환원율·주식수 감소"
+   ],
+   "values": {
+    "owner_earnings_ttm": 15106000000.0,
+    "fcf_conversion_mean": 1.012134,
+    "payout_ratio_mean": 1.048569,
+    "share_cagr": -0.023635
+   },
+   "score": 15.0,
+   "max_score": 15,
+   "state": "met"
+  }
+ ],
+ "disproof_conditions": [
+  {
+   "id": "OPM_DECLINE",
+   "hypothesis": 1,
+   "label": "영업이익률이 10년 평균 아래로 내려간다",
+   "metric": "opm_ttm",
+   "value": 0.123512,
+   "operator": "<",
+   "threshold": 0.142206,
+   "unit": "ratio",
+   "state": "triggered",
+   "description": "TTM 영업이익률이 다년 평균보다 낮아지면 '가격 결정력이 유지된다'는 해자 가설이 약해진다",
+   "source": "auto",
+   "context": {
+    "opm_mean_10y": 0.142206,
+    "opm_trend_per_year": -0.001066
+   },
+   "order": 1
+  },
+  {
+   "id": "ROIC_BELOW_12PCT",
+   "hypothesis": 1,
+   "label": "ROIC 평균이 12% 아래로 떨어진다",
+   "metric": "roic_mean",
+   "value": 0.408466,
+   "operator": "<",
+   "threshold": 0.12,
+   "unit": "ratio",
+   "state": "clear",
+   "description": "투하자본수익률이 자본비용 근처로 내려오면 경쟁우위가 사라진 것으로 본다",
+   "source": "auto",
+   "context": {
+    "roic_min": 0.236579,
+    "roic_stdev": 0.084144
+   },
+   "order": 2
+  },
+  {
+   "id": "ROE_BELOW_15PCT",
+   "hypothesis": 2,
+   "label": "ROE 평균이 15% 아래로 떨어진다",
+   "metric": "roe_mean",
+   "value": 26.122846,
+   "operator": "<",
+   "threshold": 0.15,
+   "unit": "ratio",
+   "state": "clear",
+   "description": "자기자본이익률이 15% 아래로 내려가면 '높은 ROE 유지' 가설이 반증된다",
+   "source": "auto",
+   "context": {
+    "positive_years": 7,
+    "years": 7
+   },
+   "order": 3
+  },
+  {
+   "id": "NEGATIVE_EQUITY",
+   "hypothesis": 2,
+   "label": "자기자본이 음수가 된다",
+   "metric": "equity",
+   "value": 18134000000.0,
+   "operator": "<",
+   "threshold": 0.0,
+   "unit": "USD",
+   "state": "clear",
+   "description": "자본잠식은 ROE·부채 판정 자체를 무의미하게 만든다(하드 필터 탈락 조건)",
+   "source": "auto",
+   "context": {
+    "as_of": "2026-11-01",
+    "form": "10-Q"
+   },
+   "order": 4
+  },
+  {
+   "id": "FCF_CONVERSION_BELOW_0_6",
+   "hypothesis": 3,
+   "label": "FCF 전환율이 0.6 아래로 떨어진다",
+   "metric": "fcf_conversion_mean",
+   "value": 1.012134,
+   "operator": "<",
+   "threshold": 0.6,
+   "unit": "ratio",
+   "state": "clear",
+   "description": "회계 이익이 현금으로 남지 않으면 '이익이 현금으로 남는다' 가설이 반증된다",
+   "source": "auto",
+   "context": {},
+   "order": 5
+  },
+  {
+   "id": "NEGATIVE_OWNER_EARNINGS",
+   "hypothesis": 3,
+   "label": "TTM Owner Earnings 가 0 이하가 된다",
+   "metric": "owner_earnings_ttm",
+   "value": 15106000000.0,
+   "operator": "<=",
+   "threshold": 0.0,
+   "unit": "USD",
+   "state": "clear",
+   "description": "OCF − CapEx 가 0 이하이면 주주에게 돌아갈 현금이 없다(DCF 계산도 불가)",
+   "source": "auto",
+   "context": {},
+   "order": 6
+  },
+  {
+   "id": "DEBT_PAYBACK_OVER_5",
+   "hypothesis": null,
+   "label": "장기부채 상환연수가 5년을 넘는다",
+   "metric": "debt_payback_years",
+   "value": 3.569463,
+   "operator": ">",
+   "threshold": 5.0,
+   "unit": "ratio",
+   "state": "clear",
+   "description": "장기부채를 최근 3년 평균 순이익의 5배 넘게 갚아야 하면 하드 필터 탈락이다",
+   "source": "auto",
+   "context": {
+    "detail": "장기부채 52.5B (2026-11-01 10-Q) / 순이익 14.7B (3y_average)",
+    "status": "PASS"
+   },
+   "order": 7
+  },
+  {
+   "id": "SHARE_DILUTION_OVER_2PCT",
+   "hypothesis": 3,
+   "label": "희석주식수가 연 2% 넘게 늘어난다",
+   "metric": "share_cagr",
+   "value": -0.023635,
+   "operator": ">",
+   "threshold": 0.02,
+   "unit": "ratio",
+   "state": "clear",
+   "description": "주주 몫이 매년 2% 넘게 희석되면 주주환원 가설이 반증된다",
+   "source": "auto",
+   "context": {},
+   "order": 8
+  },
+  {
+   "id": "SAFETY_MARGIN_BELOW_ZERO",
+   "hypothesis": null,
+   "label": "안전마진이 0 아래로 내려간다",
+   "metric": "safety_margin",
+   "value": -0.4449,
+   "operator": "<",
+   "threshold": 0.0,
+   "unit": "ratio",
+   "state": "triggered",
+   "description": "내재가치 추정치보다 주가가 높아지면 '가격에 여유가 있다'는 판단이 성립하지 않는다(DCF 는 미검증 가설)",
+   "source": "auto",
+   "context": {
+    "intrinsic_value_base": 235.06
+   },
+   "order": 9
+  },
+  {
+   "id": "OE_YIELD_BELOW_RISK_FREE",
+   "hypothesis": null,
+   "label": "Owner Earnings 수익률이 10년물 금리 아래로 간다",
+   "metric": "owner_earnings_spread",
+   "value": -0.003934,
+   "operator": "<",
+   "threshold": 0.0,
+   "unit": "ratio",
+   "state": "triggered",
+   "description": "무위험 금리보다 낮은 현금수익률이면 굳이 이 주식을 들 이유가 줄어든다",
+   "source": "auto",
+   "context": {
+    "owner_earnings_yield": 0.044656,
+    "risk_free_10y": 0.04859
+   },
+   "order": 10
+  },
+  {
+   "id": "CUSTOM_1",
+   "hypothesis": null,
+   "label": "주택 시장 거래량이 두 분기 연속 감소",
+   "metric": "manual",
+   "value": null,
+   "operator": "manual",
+   "threshold": null,
+   "unit": "ratio",
+   "state": "manual",
+   "description": "사용자가 직접 적은 반증 조건 — 자동 대조 불가, 직접 확인",
+   "source": "custom",
+   "context": {}
+  }
+ ],
+ "note": "v3.1 실동작 검증 실행 (2026-12-15)",
+ "custom_disproof": [
+  {
+   "id": "CUSTOM_1",
+   "hypothesis": null,
+   "label": "주택 시장 거래량이 두 분기 연속 감소",
+   "metric": "manual",
+   "value": null,
+   "operator": "manual",
+   "threshold": null,
+   "unit": "ratio",
+   "state": "manual",
+   "description": "사용자가 직접 적은 반증 조건 — 자동 대조 불가, 직접 확인",
+   "source": "custom",
+   "context": {}
+  }
+ ],
+ "drift_check": {
+  "status": "intact",
+  "checked_at": "2026-12-15T10:06:10+00:00",
+  "current_label": "WATCH",
+  "current_total_score": 64.08,
+  "current_safety_margin": -0.4449,
+  "current_as_of": "2026-02-01",
+  "current_latest_filed": "2026-11-20",
+  "triggered_conditions": [
+   {
+    "id": "OPM_DECLINE",
+    "label": "영업이익률이 10년 평균 아래로 내려간다",
+    "metric": "opm_ttm",
+    "threshold": 0.142206,
+    "current_value": 0.123512,
+    "operator": "<",
+    "new": false
+   },
+   {
+    "id": "SAFETY_MARGIN_BELOW_ZERO",
+    "label": "안전마진이 0 아래로 내려간다",
+    "metric": "safety_margin",
+    "threshold": 0.0,
+    "current_value": -0.4449,
+    "operator": "<",
+    "new": false
+   },
+   {
+    "id": "OE_YIELD_BELOW_RISK_FREE",
+    "label": "Owner Earnings 수익률이 10년물 금리 아래로 간다",
+    "metric": "owner_earnings_spread",
+    "threshold": 0.0,
+    "current_value": -0.003934,
+    "operator": "<",
+    "new": false
+   }
+  ],
+  "newly_triggered": [],
+  "already_triggered_at_booking": [
+   "OPM_DECLINE",
+   "SAFETY_MARGIN_BELOW_ZERO",
+   "OE_YIELD_BELOW_RISK_FREE"
+  ],
+  "manual_conditions": [
+   {
+    "id": "CUSTOM_1",
+    "label": "주택 시장 거래량이 두 분기 연속 감소"
+   }
+  ],
+  "new_filings": [],
+  "deltas": {
+   "total_score": 0.0,
+   "quality_score": 0.0,
+   "safety_margin": 0.0,
+   "owner_earnings_ttm_relative": 0.0,
+   "roic_mean_relative": 0.0,
+   "opm_ttm_relative": 0.0,
+   "price_relative": 0.0
+  },
+  "deterioration": [],
+  "evidence_warnings": [],
+  "notes": [
+   "판정 시점에 이미 성립해 있던 반증 조건: OPM_DECLINE, SAFETY_MARGIN_BELOW_ZERO, OE_YIELD_BELOW_RISK_FREE",
+   "사용자 직접 반증 조건 1건은 자동 대조 대상이 아니다(직접 확인)"
+  ],
+  "conditions": [
+   {
+    "id": "OPM_DECLINE",
+    "hypothesis": 1,
+    "label": "영업이익률이 10년 평균 아래로 내려간다",
+    "metric": "opm_ttm",
+    "value": 0.123512,
+    "operator": "<",
+    "threshold": 0.142206,
+    "unit": "ratio",
+    "state": "triggered",
+    "description": "TTM 영업이익률이 다년 평균보다 낮아지면 '가격 결정력이 유지된다'는 해자 가설이 약해진다",
+    "source": "auto",
+    "context": {
+     "opm_mean_10y": 0.142206,
+     "opm_trend_per_year": -0.001066
+    },
+    "order": 1,
+    "current_value": 0.123512,
+    "current_state": "triggered",
+    "changed": false,
+    "current_context": {
+     "opm_mean_10y": 0.142206,
+     "opm_trend_per_year": -0.001066
+    }
+   },
+   {
+    "id": "ROIC_BELOW_12PCT",
+    "hypothesis": 1,
+    "label": "ROIC 평균이 12% 아래로 떨어진다",
+    "metric": "roic_mean",
+    "value": 0.408466,
+    "operator": "<",
+    "threshold": 0.12,
+    "unit": "ratio",
+    "state": "clear",
+    "description": "투하자본수익률이 자본비용 근처로 내려오면 경쟁우위가 사라진 것으로 본다",
+    "source": "auto",
+    "context": {
+     "roic_min": 0.236579,
+     "roic_stdev": 0.084144
+    },
+    "order": 2,
+    "current_value": 0.408466,
+    "current_state": "clear",
+    "changed": false,
+    "current_context": {
+     "roic_min": 0.236579,
+     "roic_stdev": 0.084144
+    }
+   },
+   {
+    "id": "ROE_BELOW_15PCT",
+    "hypothesis": 2,
+    "label": "ROE 평균이 15% 아래로 떨어진다",
+    "metric": "roe_mean",
+    "value": 26.122846,
+    "operator": "<",
+    "threshold": 0.15,
+    "unit": "ratio",
+    "state": "clear",
+    "description": "자기자본이익률이 15% 아래로 내려가면 '높은 ROE 유지' 가설이 반증된다",
+    "source": "auto",
+    "context": {
+     "positive_years": 7,
+     "years": 7
+    },
+    "order": 3,
+    "current_value": 26.122846,
+    "current_state": "clear",
+    "changed": false,
+    "current_context": {
+     "positive_years": 7,
+     "years": 7
+    }
+   },
+   {
+    "id": "NEGATIVE_EQUITY",
+    "hypothesis": 2,
+    "label": "자기자본이 음수가 된다",
+    "metric": "equity",
+    "value": 18134000000.0,
+    "operator": "<",
+    "threshold": 0.0,
+    "unit": "USD",
+    "state": "clear",
+    "description": "자본잠식은 ROE·부채 판정 자체를 무의미하게 만든다(하드 필터 탈락 조건)",
+    "source": "auto",
+    "context": {
+     "as_of": "2026-11-01",
+     "form": "10-Q"
+    },
+    "order": 4,
+    "current_value": 18134000000.0,
+    "current_state": "clear",
+    "changed": false,
+    "current_context": {
+     "as_of": "2026-11-01",
+     "form": "10-Q"
+    }
+   },
+   {
+    "id": "FCF_CONVERSION_BELOW_0_6",
+    "hypothesis": 3,
+    "label": "FCF 전환율이 0.6 아래로 떨어진다",
+    "metric": "fcf_conversion_mean",
+    "value": 1.012134,
+    "operator": "<",
+    "threshold": 0.6,
+    "unit": "ratio",
+    "state": "clear",
+    "description": "회계 이익이 현금으로 남지 않으면 '이익이 현금으로 남는다' 가설이 반증된다",
+    "source": "auto",
+    "context": {},
+    "order": 5,
+    "current_value": 1.012134,
+    "current_state": "clear",
+    "changed": false,
+    "current_context": {}
+   },
+   {
+    "id": "NEGATIVE_OWNER_EARNINGS",
+    "hypothesis": 3,
+    "label": "TTM Owner Earnings 가 0 이하가 된다",
+    "metric": "owner_earnings_ttm",
+    "value": 15106000000.0,
+    "operator": "<=",
+    "threshold": 0.0,
+    "unit": "USD",
+    "state": "clear",
+    "description": "OCF − CapEx 가 0 이하이면 주주에게 돌아갈 현금이 없다(DCF 계산도 불가)",
+    "source": "auto",
+    "context": {},
+    "order": 6,
+    "current_value": 15106000000.0,
+    "current_state": "clear",
+    "changed": false,
+    "current_context": {}
+   },
+   {
+    "id": "DEBT_PAYBACK_OVER_5",
+    "hypothesis": null,
+    "label": "장기부채 상환연수가 5년을 넘는다",
+    "metric": "debt_payback_years",
+    "value": 3.569463,
+    "operator": ">",
+    "threshold": 5.0,
+    "unit": "ratio",
+    "state": "clear",
+    "description": "장기부채를 최근 3년 평균 순이익의 5배 넘게 갚아야 하면 하드 필터 탈락이다",
+    "source": "auto",
+    "context": {
+     "detail": "장기부채 52.5B (2026-11-01 10-Q) / 순이익 14.7B (3y_average)",
+     "status": "PASS"
+    },
+    "order": 7,
+    "current_value": 3.569463,
+    "current_state": "clear",
+    "changed": false,
+    "current_context": {
+     "detail": "장기부채 52.5B (2026-11-01 10-Q) / 순이익 14.7B (3y_average)",
+     "status": "PASS"
+    }
+   },
+   {
+    "id": "SHARE_DILUTION_OVER_2PCT",
+    "hypothesis": 3,
+    "label": "희석주식수가 연 2% 넘게 늘어난다",
+    "metric": "share_cagr",
+    "value": -0.023635,
+    "operator": ">",
+    "threshold": 0.02,
+    "unit": "ratio",
+    "state": "clear",
+    "description": "주주 몫이 매년 2% 넘게 희석되면 주주환원 가설이 반증된다",
+    "source": "auto",
+    "context": {},
+    "order": 8,
+    "current_value": -0.023635,
+    "current_state": "clear",
+    "changed": false,
+    "current_context": {}
+   },
+   {
+    "id": "SAFETY_MARGIN_BELOW_ZERO",
+    "hypothesis": null,
+    "label": "안전마진이 0 아래로 내려간다",
+    "metric": "safety_margin",
+    "value": -0.4449,
+    "operator": "<",
+    "threshold": 0.0,
+    "unit": "ratio",
+    "state": "triggered",
+    "description": "내재가치 추정치보다 주가가 높아지면 '가격에 여유가 있다'는 판단이 성립하지 않는다(DCF 는 미검증 가설)",
+    "source": "auto",
+    "context": {
+     "intrinsic_value_base": 235.06
+    },
+    "order": 9,
+    "current_value": -0.4449,
+    "current_state": "triggered",
+    "changed": false,
+    "current_context": {
+     "intrinsic_value_base": 235.06
+    }
+   },
+   {
+    "id": "OE_YIELD_BELOW_RISK_FREE",
+    "hypothesis": null,
+    "label": "Owner Earnings 수익률이 10년물 금리 아래로 간다",
+    "metric": "owner_earnings_spread",
+    "value": -0.003934,
+    "operator": "<",
+    "threshold": 0.0,
+    "unit": "ratio",
+    "state": "triggered",
+    "description": "무위험 금리보다 낮은 현금수익률이면 굳이 이 주식을 들 이유가 줄어든다",
+    "source": "auto",
+    "context": {
+     "owner_earnings_yield": 0.044656,
+     "risk_free_10y": 0.04859
+    },
+    "order": 10,
+    "current_value": -0.003934,
+    "current_state": "triggered",
+    "changed": false,
+    "current_context": {
+     "owner_earnings_yield": 0.044656,
+     "risk_free_10y": 0.04859
+    }
+   },
+   {
+    "id": "CUSTOM_1",
+    "hypothesis": null,
+    "label": "주택 시장 거래량이 두 분기 연속 감소",
+    "metric": "manual",
+    "value": null,
+    "operator": "manual",
+    "threshold": null,
+    "unit": "ratio",
+    "state": "manual",
+    "description": "사용자가 직접 적은 반증 조건 — 자동 대조 불가, 직접 확인",
+    "source": "custom",
+    "context": {},
+    "current_value": null,
+    "current_state": "manual",
+    "changed": false
+   }
+  ]
+ }
+}

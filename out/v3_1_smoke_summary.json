@@ -1,0 +1,134 @@
+{
+ "started_at": "2026-12-15T10:06:08+00:00",
+ "steps": {
+  "analyze_HD_as_of_2024-04-30": {
+   "status_code": 200,
+   "verdict": "WATCH",
+   "total_score": 74.18,
+   "meta_as_of": "2024-01-28",
+   "balance_sheet_as_of": "2024-01-28",
+   "ttm_basis_type": "10K_ONLY",
+   "annual_years": 10,
+   "max_filed_in_series": "2024-03-13",
+   "filed_cutoff": "2024-04-30",
+   "price": 334.22,
+   "price_basis": "historical_close_on_or_before_as_of",
+   "evidence_summary": {
+    "total": 9,
+    "verified": 9,
+    "mismatch": 0,
+    "not_evaluable": 0,
+    "warnings": []
+   }
+  },
+  "analyze_LOW_as_of_2024-04-30": {
+   "status_code": 200,
+   "verdict": "FAIL",
+   "total_score": 64.13,
+   "meta_as_of": "2024-02-02",
+   "balance_sheet_as_of": "2024-02-02",
+   "ttm_basis_type": "10K_ONLY",
+   "annual_years": 10,
+   "max_filed_in_series": "2024-03-25",
+   "filed_cutoff": "2024-04-30",
+   "price": 227.99,
+   "price_basis": "historical_close_on_or_before_as_of",
+   "evidence_summary": {
+    "total": 9,
+    "verified": 9,
+    "mismatch": 0,
+    "not_evaluable": 0,
+    "warnings": []
+   }
+  },
+  "analyze_HD_current": {
+   "status_code": 200,
+   "verdict": "WATCH",
+   "total_score": 64.08,
+   "meta_as_of": "2026-02-01",
+   "balance_sheet_as_of": "2026-11-01",
+   "ttm_basis_type": "TTM_PLUS_10K",
+   "annual_years": 10,
+   "max_filed_in_series": "2026-03-18",
+   "filed_cutoff": null,
+   "price": 339.63,
+   "price_basis": "latest_quote",
+   "evidence_summary": {
+    "total": 9,
+    "verified": 9,
+    "mismatch": 0,
+    "not_evaluable": 0,
+    "warnings": []
+   }
+  },
+  "journal_post": {
+   "status_code": 201,
+   "entry_id": "jrn_20261215T100610_HD_52878f",
+   "drift_status": "intact",
+   "conditions": 11,
+   "triggered_at_booking": [
+    "OPM_DECLINE",
+    "SAFETY_MARGIN_BELOW_ZERO",
+    "OE_YIELD_BELOW_RISK_FREE"
+   ]
+  },
+  "journal_get": {
+   "status_code": 200,
+   "count": 1,
+   "drift_summary": {
+    "intact": 1,
+    "warning": 0,
+    "disproved": 0,
+    "unknown": 0
+   },
+   "journal_path": "data/v3/journal.json"
+  },
+  "journal_entry": {
+   "status_code": 200,
+   "entry_id": "jrn_20261215T100610_HD_52878f",
+   "drift_status": "intact",
+   "drift_new_filings": [],
+   "drift_deltas": {
+    "total_score": 0.0,
+    "quality_score": 0.0,
+    "safety_margin": 0.0,
+    "owner_earnings_ttm_relative": 0.0,
+    "roic_mean_relative": 0.0,
+    "opm_ttm_relative": 0.0,
+    "price_relative": 0.0
+   }
+  },
+  "journal_post_as_of": {
+   "status_code": 201,
+   "entry_id": "jrn_20261215T100610_HD_a1efc5",
+   "booked_as_of": "2024-04-30",
+   "drift_status": "disproved",
+   "drift_new_filings": [
+    {
+     "stored_latest_filed": "2024-03-13",
+     "current_latest_filed": "2026-11-20"
+    },
+    {
+     "stored_ttm_period_end": "2024-01-28",
+     "current_ttm_period_end": "2026-11-01"
+    }
+   ],
+   "drift_deltas": {
+    "total_score": -10.1,
+    "quality_score": -1.75,
+    "safety_margin": -0.5653,
+    "owner_earnings_ttm_relative": -0.1583,
+    "roic_mean_relative": -0.0444,
+    "opm_ttm_relative": -0.1306,
+    "price_relative": 0.0162
+   },
+   "drift_notes": [
+    "판정 이후 반증 조건이 새로 성립했다 — 가설을 다시 검토해야 한다",
+    "판정 시점에 이미 성립해 있던 반증 조건: OPM_DECLINE",
+    "판정 이후 새 공시(또는 새 기간)가 반영됐다 — 조건 재확인 필요",
+    "핵심 지표가 나빠졌다: total_score_down_5pt, safety_margin_down_10pp, owner_earnings_down_10pct, opm_down_10pct"
+   ]
+  }
+ },
+ "finished_at": "2026-12-15T10:06:10+00:00"
+}

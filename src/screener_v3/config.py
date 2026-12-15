@@ -19,12 +19,15 @@ from pathlib import Path
 # ---------------------------------------------------------------------------
 # 버전
 # ---------------------------------------------------------------------------
-SCHEMA_VERSION = "3.0.0"
+# 3.1.0 — evidence(수치별 tag·기간·제출일·산식·검증상태), /api/journal, ?as_of= 시간축 추가
+SCHEMA_VERSION = "3.1.0"
 # 1.1.0 — ① 같은 최신 시점이면 개념 우선순위(영업이익 > 세전이익)가 이기도록 태그 선택 교정
 #          ② 재무상태표 항목(EV·부채상환연수·자기자본)을 최신 10-Q 스냅샷 기준으로 계산
+#  (evidence·as_of 는 계산식을 바꾸지 않으므로 1.1.0 유지 — as_of 는 데이터 입력을 자른다)
 FORMULA_VERSION = "v3-math-1.1.0"
 RULE_VERSION = "v3-rules-1.0.0"
-DATA_VERSION = "v3-data-1.1.0"
+# 1.2.0 — as_of(공시 제출일 filed <= as_of) 필터와 그 시점 시세·금리 사용
+DATA_VERSION = "v3-data-1.2.0"
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -37,6 +40,14 @@ ANALYZE_CACHE_DIR = CACHE_ROOT / "analyze"
 FACTS_CACHE_DIR = CACHE_ROOT / "companyfacts"
 UNIVERSE_CACHE = CACHE_ROOT / "company_tickers.json"
 LAST_BATCH_FILE = CACHE_ROOT / "last_batch.json"
+
+# 투자 Journal(판정 고정 저장). 재배포 대상이 아니므로 .gitignore 에 넣고,
+# 테스트는 ``SCREENER_JOURNAL_PATH`` 환경변수로 임시 경로를 쓴다.
+JOURNAL_FILE = ROOT / "data" / "v3" / "journal.json"
+JOURNAL_PATH_ENV = "SCREENER_JOURNAL_PATH"
+
+# as_of 시간축: XBRL companyfacts 는 2009년 이후 공시가 안정적이다.
+AS_OF_MIN_DATE = "2009-01-01"
 
 # TTL (초). 재무제표는 분기 단위로 바뀌고, 가격은 장중에 바뀐다.
 TTL_COMPANY_FACTS = 7 * 24 * 3600      # SEC companyfacts
@@ -75,6 +86,12 @@ YAHOO_SPLITS_URL = (
 )
 YAHOO_QUOTE_RANGE = "5d"
 YAHOO_QUOTE_INTERVAL = "1d"
+# as_of 시간축: 특정 날짜의 종가를 구할 때 쓰는 구간 요청(period1/period2 는 유닉스 초)
+YAHOO_HISTORY_URL = (
+    "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
+    "?period1={period1}&period2={period2}&interval=1d&events=div%2Csplits"
+)
+YAHOO_HISTORY_LOOKBACK_DAYS = 10     # as_of 가 휴장일이면 그 직전 거래일 종가를 쓴다
 TREASURY_YIELD_CSV_URL = (
     "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
     "daily-treasury-rates.csv/{year}/all?type=daily_treasury_yield_curve"
@@ -318,6 +335,9 @@ REASON_CODES: dict[str, dict[str, str]] = {
                       "detail": "희석주식수 CAGR 0.5%~2%"},
     "LOW_FCF_CONVERSION": {"severity": "warning", "label": "FCF 전환율 낮음",
                            "detail": "FCF/순이익 평균 < 0.6"},
+    "EVIDENCE_MISMATCH": {"severity": "warning",
+                          "label": "evidence 내부 검증 불일치",
+                          "detail": "같은 값이 두 출처/산식에서 어긋남 (예: OCF − CapEx ≠ owner_earnings_ttm)"},
     # --- 판정 설명 ---
     "GATE_PASSED": {"severity": "info", "label": "하드 필터 통과", "detail": "탈락 조건 없음"},
     "UNDERVALUED_QUALITY": {"severity": "info", "label": "질 점수·안전마진 조건 충족 (PASS)",
@@ -340,7 +360,7 @@ SCREEN_DISCLAIMER = (
 )
 DCF_DISCLAIMER = (
     "내재가치·안전마진은 할인율·성장률 가정에 민감한 미검증 가설입니다(백테스트 전). "
-    "입력값인 Owner Earnings(OCF−CapEx)는 감가상각 등 비현금 비용 가산 및 CapEx 차감 구조로 순이익과 차이가 날 수 있으며, "
+    "입력값인 Owner Earnings(OCF−CapEx)는 감가상각·주식보상 등 비현금 비용 가산과 운전자본·CapEx 현금유출 차감 구조로 순이익과 차이가 날 수 있으며, "
     "가정은 valuation.dcf.assumptions 에 그대로 노출됩니다."
 )
 

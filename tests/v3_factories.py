@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import copy
+import datetime as dt
 from typing import Any
 
 
@@ -227,30 +228,34 @@ def companyfacts_payload(
         usd.setdefault(tag, {"label": tag, "units": {}})
         usd[tag]["units"].setdefault(unit, []).extend(rows)
 
+    def filed_after(date_str: str, days: int = 45) -> str:
+        """실제 공시처럼 기간 종료 뒤 45일에 제출된 것으로 둔다(as_of 필터 테스트용)."""
+        return (dt.date.fromisoformat(date_str) + dt.timedelta(days=days)).isoformat()
+
     fy_rows = []
     for i in range(fiscal_years):
         y = start_year + i
         start, end = f"{y}-01-01", f"{y}-12-31"
         scale = 1.05 ** i
         fy_rows.append((start, end, scale))
-        add(revenue_tag, [_fact(start, end, 100e9 * scale)])
-        add("GrossProfit", [_fact(start, end, 45e9 * scale)])
-        add("OperatingIncomeLoss", [_fact(start, end, 20e9 * scale)])
-        add("NetIncomeLoss", [_fact(start, end, 15e9 * scale)])
-        add("NetCashProvidedByUsedInOperatingActivities", [_fact(start, end, 18e9 * scale)])
-        add("PaymentsToAcquirePropertyPlantAndEquipment", [_fact(start, end, 3e9 * scale)])
-        add("IncomeTaxExpenseBenefit", [_fact(start, end, 4e9 * scale)])
+        add(revenue_tag, [_fact(start, end, 100e9 * scale, filed=filed_after(end))])
+        add("GrossProfit", [_fact(start, end, 45e9 * scale, filed=filed_after(end))])
+        add("OperatingIncomeLoss", [_fact(start, end, 20e9 * scale, filed=filed_after(end))])
+        add("NetIncomeLoss", [_fact(start, end, 15e9 * scale, filed=filed_after(end))])
+        add("NetCashProvidedByUsedInOperatingActivities", [_fact(start, end, 18e9 * scale, filed=filed_after(end))])
+        add("PaymentsToAcquirePropertyPlantAndEquipment", [_fact(start, end, 3e9 * scale, filed=filed_after(end))])
+        add("IncomeTaxExpenseBenefit", [_fact(start, end, 4e9 * scale, filed=filed_after(end))])
         add("IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
-            [_fact(start, end, 19e9 * scale)])
+            [_fact(start, end, 19e9 * scale, filed=filed_after(end))])
         add("WeightedAverageNumberOfDilutedSharesOutstanding",
-            [_fact(start, end, 1e9 / (1.01 ** i))], unit="shares")
-        add("Assets", [_instant(end, 120e9 * scale)])
-        add("StockholdersEquity", [_instant(end, 60e9 * scale)])
-        add("CashAndCashEquivalentsAtCarryingValue", [_instant(end, 10e9 * scale)])
-        add("LongTermDebtNoncurrent", [_instant(end, 20e9 * scale)])
-        add("LongTermDebtCurrent", [_instant(end, 1e9 * scale)])
-        add("PaymentsOfDividends", [_fact(start, end, 2e9 * scale)])
-        add("PaymentsForRepurchaseOfCommonStock", [_fact(start, end, 1e9 * scale)])
+            [_fact(start, end, 1e9 / (1.01 ** i), filed=filed_after(end))], unit="shares")
+        add("Assets", [_instant(end, 120e9 * scale, filed=filed_after(end))])
+        add("StockholdersEquity", [_instant(end, 60e9 * scale, filed=filed_after(end))])
+        add("CashAndCashEquivalentsAtCarryingValue", [_instant(end, 10e9 * scale, filed=filed_after(end))])
+        add("LongTermDebtNoncurrent", [_instant(end, 20e9 * scale, filed=filed_after(end))])
+        add("LongTermDebtCurrent", [_instant(end, 1e9 * scale, filed=filed_after(end))])
+        add("PaymentsOfDividends", [_fact(start, end, 2e9 * scale, filed=filed_after(end))])
+        add("PaymentsForRepurchaseOfCommonStock", [_fact(start, end, 1e9 * scale, filed=filed_after(end))])
 
     if with_10q:
         # 다음 회계연도 Q1(3개월)과 그 전년 동기 Q1 — TTM = 직전 FY + 최신 YTD − 전년 YTD

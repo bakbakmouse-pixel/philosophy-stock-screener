@@ -109,8 +109,15 @@ def _parse_yahoo_chart(payload: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def fetch_price(symbol: str, *, refresh: bool = False) -> dict[str, Any]:
-    """마지막 체결가(또는 종가). 실패 시 price=None."""
+def fetch_price(symbol: str, *, refresh: bool = False,
+                as_of: str | None = None) -> dict[str, Any]:
+    """마지막 체결가(또는 종가). 실패 시 price=None.
+
+    ``as_of``(YYYY-MM-DD)를 주면 **그 날짜(휴장일이면 직전 거래일)의 종가**를 쓴다.
+    과거 판정을 재현할 때 오늘 시세를 섞지 않기 위해서다(가격 시간축 고정).
+    """
+    if as_of:
+        return fetch_price_on(symbol, as_of, refresh=refresh)
     symbol = symbol.upper()
     key = f"price:{symbol}"
     if not refresh:
@@ -162,6 +169,92 @@ def fetch_price(symbol: str, *, refresh: bool = False) -> dict[str, Any]:
         "observed_at": observed_at,
         "error": None,
     }
+    _cache_set(key, result)
+    return result
+
+
+def fetch_price_on(symbol: str, as_of: str, *, refresh: bool = False) -> dict[str, Any]:
+    """`as_of` 날짜의 종가(그 날 휴장이면 직전 거래일 종가). 과거 재현 전용.
+
+    Yahoo chart 를 ``period1/period2`` 구간으로 요청해 일별 종가를 받고,
+    **as_of 이후 날짜는 버린다**(미래 시세 누수 방지). 받은 종가의 날짜를
+    ``as_of`` 와 분리해 ``basis`` 에 남긴다.
+    """
+    symbol = symbol.upper()
+    key = f"price_on:{symbol}:{as_of}"
+    if not refresh:
+        hit = _cache_get(key, config.TTL_PRICE)
+        if hit is not None:
+            return {**hit, "api_status": "cached"}
+
+    end = dt.date.fromisoformat(as_of)
+    start = end - dt.timedelta(days=config.YAHOO_HISTORY_LOOKBACK_DAYS)
+    period1 = int(dt.datetime.combine(start, dt.time(0, 0), UTC).timestamp())
+    period2 = int(dt.datetime.combine(end + dt.timedelta(days=1), dt.time(0, 0), UTC).timestamp())
+    url = config.YAHOO_HISTORY_URL.format(
+        symbol=urllib.request.quote(symbol, safe="^"), period1=period1, period2=period2)
+    observed_at = now_iso()
+
+    def failed(error: str) -> dict[str, Any]:
+        result = {
+            "symbol": symbol, "price": None, "currency": None, "as_of": None,
+            "api_status": "error", "is_delayed": False, "delay_note": None,
+            "quote_date": None, "basis": "historical_close_unavailable",
+            "requested_as_of": as_of,
+            "source": "Yahoo Finance chart API v8 (period1/period2)", "source_url": url,
+            "observed_at": observed_at, "error": error,
+        }
+        _cache_set(key, result)
+        return result
+
+    try:
+        payload = json.loads(_http_get(url).decode("utf-8", "replace"))
+        chart = payload.get("chart") or {}
+        if chart.get("error"):
+            raise MarketError(f"yahoo chart error: {chart['error']}")
+        results = chart.get("result") or []
+        if not results:
+            raise MarketError("yahoo chart: empty result")
+        res = results[0]
+        meta = res.get("meta") or {}
+        quotes = ((res.get("indicators") or {}).get("quote") or [{}])[0]
+        closes = quotes.get("close") or []
+        timestamps = res.get("timestamp") or []
+        picked: tuple[int, float] | None = None
+        for ts, close in zip(timestamps, closes):
+            if close is None:
+                continue
+            day = dt.datetime.fromtimestamp(int(ts), UTC).date()
+            if day > end:
+                continue          # as_of 이후 시세는 쓰지 않는다
+            if picked is None or int(ts) > picked[0]:
+                picked = (int(ts), float(close))
+        if picked is None:
+            return failed(f"no close on or before {as_of} in requested window")
+        stamp, close = picked
+        quote_date = dt.datetime.fromtimestamp(stamp, UTC).date().isoformat()
+        result = {
+            "symbol": symbol,
+            "price": round(close, 4),
+            "last_close": round(close, 4),
+            "previous_close": meta.get("chartPreviousClose"),
+            "currency": meta.get("currency"),
+            "exchange": meta.get("fullExchangeName") or meta.get("exchangeName"),
+            "as_of": dt.datetime.fromtimestamp(stamp, UTC).isoformat(timespec="seconds"),
+            "quote_date": quote_date,
+            "api_status": "ok",
+            "is_delayed": True,
+            "delay_note": (f"as_of {as_of} 시점 종가" if quote_date == as_of
+                           else f"as_of {as_of} 는 휴장일 — 직전 거래일 {quote_date} 종가"),
+            "basis": "historical_close_on_or_before_as_of",
+            "requested_as_of": as_of,
+            "source": "Yahoo Finance chart API v8 (period1/period2 일별 종가)",
+            "source_url": url,
+            "observed_at": observed_at,
+            "error": None,
+        }
+    except Exception as exc:  # noqa: BLE001
+        return failed(str(exc))
     _cache_set(key, result)
     return result
 
@@ -218,18 +311,25 @@ def _human_age(seconds: float) -> str:
 # ---------------------------------------------------------------------------
 # 미 10년물 국채금리
 # ---------------------------------------------------------------------------
-def _treasury_csv_10y(refresh: bool = False) -> dict[str, Any]:
-    """미 재무부 일별 국채금리(공개 CSV)의 최신 10년물 값."""
-    key = "treasury:10y"
+def _treasury_csv_10y(refresh: bool = False, as_of: str | None = None) -> dict[str, Any]:
+    """미 재무부 일별 국채금리(공개 CSV)의 10년물 값.
+
+    ``as_of`` 가 있으면 **그 날짜 이전(당일 포함) 마지막 고시값**을 쓴다(과거 재현).
+    """
+    key = f"treasury:10y:{as_of or 'latest'}"
     if not refresh:
         hit = _cache_get(key, config.TTL_TREASURY)
         if hit is not None:
             return hit
     observed_at = now_iso()
-    year = dt.datetime.now(UTC).year
-    urls = [config.TREASURY_YIELD_CSV_URL.format(year=year)]
-    if dt.datetime.now(UTC).month == 1:
-        urls.append(config.TREASURY_YIELD_CSV_URL.format(year=year - 1))
+    cutoff = as_of
+    anchor = dt.date.fromisoformat(as_of) if as_of else dt.datetime.now(UTC).date()
+    urls = [config.TREASURY_YIELD_CSV_URL.format(year=anchor.year)]
+    if cutoff:
+        # 연초·휴장이면 전년도 마지막 고시를 봐야 하므로 한 해 더 받아 둔다.
+        urls.append(config.TREASURY_YIELD_CSV_URL.format(year=anchor.year - 1))
+    elif dt.datetime.now(UTC).month == 1:
+        urls.append(config.TREASURY_YIELD_CSV_URL.format(year=anchor.year - 1))
     last_error = None
     for url in urls:
         try:
@@ -247,6 +347,8 @@ def _treasury_csv_10y(refresh: bool = False) -> dict[str, Any]:
                     date = dt.datetime.strptime(row[0].strip().strip('"'), "%m/%d/%Y").date()
                     value = float(row[idx])
                 except (ValueError, IndexError):
+                    continue
+                if cutoff and date.isoformat() > cutoff:
                     continue
                 dated.append((date, value))
             if not dated:
@@ -272,16 +374,19 @@ def _treasury_csv_10y(refresh: bool = False) -> dict[str, Any]:
     return result
 
 
-def fetch_risk_free(*, refresh: bool = False) -> dict[str, Any]:
-    """10년물 무위험수익률. Yahoo ^TNX(공시 단위 %)를 **소수 비율**로 변환해 돌려준다."""
-    key = "riskfree:10y"
+def fetch_risk_free(*, refresh: bool = False, as_of: str | None = None) -> dict[str, Any]:
+    """10년물 무위험수익률. Yahoo ^TNX(공시 단위 %)를 **소수 비율**로 변환해 돌려준다.
+
+    ``as_of`` 를 주면 그 날짜의 10년물(금리 CSV 는 당일 포함 이전 고시, ^TNX 는 종가)을 쓴다.
+    """
+    key = f"riskfree:10y:{as_of or 'latest'}"
     if not refresh:
         hit = _cache_get(key, config.TTL_PRICE)
         if hit is not None:
             return {**hit, "api_status": "cached"}
 
-    quote = fetch_price(config.RISK_FREE_SYMBOL, refresh=refresh)
-    treasury = _treasury_csv_10y(refresh=refresh)
+    quote = fetch_price(config.RISK_FREE_SYMBOL, refresh=refresh, as_of=as_of)
+    treasury = _treasury_csv_10y(refresh=refresh, as_of=as_of)
     observed_at = now_iso()
 
     yahoo_quoted = quote.get("price")          # % 단위 (예: 4.859)
@@ -313,6 +418,9 @@ def fetch_risk_free(*, refresh: bool = False) -> dict[str, Any]:
         "value": round(value, 6) if value is not None else None,
         "value_basis": basis,
         "as_of": quote.get("as_of") if yahoo_value is not None else treasury.get("date"),
+        "quote_date": quote.get("quote_date") or treasury.get("date"),
+        "requested_as_of": as_of,
+        "is_historical": bool(as_of),
         "api_status": "ok" if value is not None else "error",
         "is_delayed": bool(quote.get("is_delayed")) if yahoo_value is not None else True,
         "source": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",

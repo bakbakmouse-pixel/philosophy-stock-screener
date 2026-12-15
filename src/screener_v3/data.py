@@ -365,11 +365,16 @@ def build_company_data(
     refresh: bool = False,
     force_cache_only: bool = False,
     include_market: bool = True,
+    as_of: str | None = None,
 ) -> dict[str, Any]:
-    """티커 하나의 재무+시세 번들. 어떤 실패도 예외 대신 status/None 으로 남는다."""
+    """티커 하나의 재무+시세 번들. 어떤 실패도 예외 대신 status/None 으로 남는다.
+
+    ``as_of``(YYYY-MM-DD)를 주면 **그 날짜에 실제로 공시돼 있던 재무 데이터**(`filed <= as_of`)와
+    **그 날짜의 시세·금리**만 쓴다. 미래 공시·미래 시세가 섞이지 않는다(look-ahead 차단).
+    """
     observed_at = edgar.now_iso()
     facts, sec_status = edgar.load_company_facts(
-        ticker, refresh=refresh, force_cache_only=force_cache_only)
+        ticker, refresh=refresh, force_cache_only=force_cache_only, as_of=as_of)
     null_fields: list[str] = []
 
     if facts is None:
@@ -399,9 +404,15 @@ def build_company_data(
     splits_info = {"splits": [], "api_status": "skipped", "source": None,
                    "observed_at": observed_at, "error": None}
     if include_market:
-        price = market.fetch_price(ticker, refresh=refresh)
-        risk_free = market.fetch_risk_free(refresh=refresh)
+        price = market.fetch_price(ticker, refresh=refresh, as_of=as_of)
+        risk_free = market.fetch_risk_free(refresh=refresh, as_of=as_of)
         splits_info = market.fetch_splits(ticker, refresh=refresh)
+    if as_of:
+        # as_of 이후의 주식분할은 그 시점에 알려져 있지 않았으므로 보정에 쓰지 않는다.
+        splits_info = {**splits_info,
+                       "splits": [s for s in (splits_info.get("splits") or [])
+                                  if (s.get("date") or "") <= as_of]}
+        splits_info["filtered_by_as_of"] = as_of
 
     normalize_share_units(fin)
     adjusted_years = apply_split_adjustment(fin, splits_info.get("splits") or [])
@@ -431,6 +442,7 @@ def build_company_data(
         "ticker": facts.ticker,
         "cik": facts.cik,
         "company_name": facts.entity_name,
+        "as_of_requested": as_of,
         "status": {
             "sec_companyfacts": facts.status,
             "market_price": {
@@ -439,6 +451,9 @@ def build_company_data(
                 "source_url": price.get("source_url"),
                 "observed_at": price.get("observed_at"),
                 "as_of": price.get("as_of"),
+                "quote_date": price.get("quote_date"),
+                "requested_as_of": price.get("requested_as_of"),
+                "basis": price.get("basis") or "latest_quote",
                 "is_delayed": price.get("is_delayed"),
                 "note": price.get("delay_note"),
                 "error": price.get("error"),
@@ -449,7 +464,10 @@ def build_company_data(
                 "source_url": risk_free.get("source_url"),
                 "observed_at": risk_free.get("observed_at"),
                 "as_of": risk_free.get("as_of"),
+                "quote_date": risk_free.get("quote_date"),
+                "requested_as_of": risk_free.get("requested_as_of"),
                 "is_delayed": risk_free.get("is_delayed"),
+                "is_historical": risk_free.get("is_historical"),
                 "cross_check": risk_free.get("cross_check"),
                 "warnings": risk_free.get("warnings", []),
                 "error": risk_free.get("error"),
@@ -460,6 +478,9 @@ def build_company_data(
             "price": price.get("price"),
             "price_currency": price.get("currency"),
             "price_as_of": price.get("as_of"),
+            "price_quote_date": price.get("quote_date"),
+            "price_basis": price.get("basis") or "latest_quote",
+            "price_is_historical": bool(price.get("requested_as_of")),
             "price_is_delayed": price.get("is_delayed"),
             "price_source": price.get("source"),
             "market_cap": cap.get("value"),
