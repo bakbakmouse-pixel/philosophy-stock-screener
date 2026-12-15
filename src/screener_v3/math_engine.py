@@ -1,0 +1,980 @@
+"""버핏 철학 수학 엔진 — 하드 필터 · 해자(사업의 질) 점수 · 안전마진 · 종합 판정.
+
+설계 원칙
+---------
+1. **단일연도 보고서가 아니라 다년 시계열**로 계산한다(5~10 회계연도).
+2. 모든 계산은 순수 함수다. 입력에 없는 값은 ``None`` → JSON ``null`` 이고, 그 비율도 ``None``.
+   (0으로 나누거나 0을 채워 넣지 않는다. 숫자 자리에 문자열 "N/A"를 쓰지 않는다.)
+3. 점수는 `raw_value`(원값) · `score`(부분점수) · `max_score`(만점) · `weight`(가중치)를 함께 남긴다.
+4. 데이터가 없는 항목은 **분모에서 뺀다**(가중치 재정규화). 없는 항목을 0점으로 깎지 않는다.
+5. 사유는 자유 텍스트가 아니라 `config.REASON_CODES` 의 고정 코드로만 표기한다.
+
+단위 계약: 금액은 USD 원값, **비율·수익률은 소수**(0.15 = 15%), 주식수는 주 단위 정수.
+"""
+from __future__ import annotations
+
+import datetime as dt
+from typing import Any, Iterable
+
+from . import config
+
+FORMULA_VERSION = config.FORMULA_VERSION
+RULE_VERSION = config.RULE_VERSION
+
+UNITS = {"money": "USD", "ratio": "decimal", "shares": "count", "dates": "ISO-8601"}
+
+
+# ---------------------------------------------------------------------------
+# 작은 수학 도구
+# ---------------------------------------------------------------------------
+def _num(value: Any) -> float | None:
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        out = float(value)
+    except (TypeError, ValueError):
+        return None
+    if out != out or out in (float("inf"), float("-inf")):
+        return None
+    return out
+
+
+def _div(numerator: Any, denominator: Any) -> float | None:
+    a, b = _num(numerator), _num(denominator)
+    if a is None or b is None or b == 0:
+        return None
+    return a / b
+
+
+def _mean(values: Iterable[Any]) -> float | None:
+    xs = [x for x in (_num(v) for v in values) if x is not None]
+    return sum(xs) / len(xs) if xs else None
+
+
+def _stdev(values: Iterable[Any]) -> float | None:
+    xs = [x for x in (_num(v) for v in values) if x is not None]
+    if len(xs) < 2:
+        return None
+    m = sum(xs) / len(xs)
+    return (sum((x - m) ** 2 for x in xs) / (len(xs) - 1)) ** 0.5
+
+
+def _min(values: Iterable[Any]) -> float | None:
+    xs = [x for x in (_num(v) for v in values) if x is not None]
+    return min(xs) if xs else None
+
+
+def _slope(values: Iterable[Any]) -> float | None:
+    """연도 인덱스에 대한 최소제곱 기울기 (단위: 값/년)."""
+    pairs = [(i, v) for i, v in enumerate((_num(x) for x in values)) if v is not None]
+    if len(pairs) < 3:
+        return None
+    n = len(pairs)
+    mean_x = sum(p[0] for p in pairs) / n
+    mean_y = sum(p[1] for p in pairs) / n
+    denom = sum((p[0] - mean_x) ** 2 for p in pairs)
+    if denom == 0:
+        return None
+    return sum((p[0] - mean_x) * (p[1] - mean_y) for p in pairs) / denom
+
+
+def _cagr(first: Any, last: Any, periods: int) -> float | None:
+    a, b = _num(first), _num(last)
+    if a is None or b is None or a <= 0 or b <= 0 or periods <= 0:
+        return None
+    return (b / a) ** (1.0 / periods) - 1.0
+
+
+def _interp(value: Any, curve: tuple[tuple[float, float], ...]) -> float | None:
+    v = _num(value)
+    if v is None:
+        return None
+    pts = sorted(curve)
+    if v <= pts[0][0]:
+        return pts[0][1]
+    if v >= pts[-1][0]:
+        return pts[-1][1]
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        if x0 <= v <= x1:
+            span = x1 - x0
+            return y0 if span == 0 else y0 + (y1 - y0) * (v - x0) / span
+    return None
+
+
+def _clamp(value: float | None, low: float, high: float) -> float | None:
+    if value is None:
+        return None
+    return max(low, min(high, value))
+
+
+def _r(value: float | None, digits: int = 6) -> float | None:
+    return None if value is None else round(value, digits)
+
+
+# ---------------------------------------------------------------------------
+# 연차 파생 지표
+# ---------------------------------------------------------------------------
+def derive_years(years: list[dict[str, Any]], flows: dict[str, Any]) -> list[dict[str, Any]]:
+    """회계연도별 파생 지표. 모든 비율은 원값과 함께 남긴다."""
+    dividends_missing_concept = (flows.get("dividends") or {}).get("status") == "unavailable"
+    buybacks_missing_concept = (flows.get("buybacks") or {}).get("status") == "unavailable"
+
+    derived: list[dict[str, Any]] = []
+    for idx, year in enumerate(years):
+        prev = years[idx - 1] if idx > 0 else None
+        equity = _num(year.get("equity"))
+        equity_prev = _num(prev.get("equity")) if prev else None
+        avg_equity = ((equity + equity_prev) / 2.0
+                      if equity is not None and equity_prev is not None else equity)
+
+        revenue = _num(year.get("revenue"))
+        gross_profit = _num(year.get("gross_profit"))
+        operating_income = _num(year.get("operating_income"))
+        net_income = _num(year.get("net_income"))
+        ocf = _num(year.get("ocf"))
+        capex = _num(year.get("capex"))
+        pretax = _num(year.get("pretax_income"))
+        tax = _num(year.get("tax_expense"))
+        debt = _num(year.get("long_term_debt"))
+        short_debt = _num(year.get("short_term_debt"))
+        cash = _num(year.get("cash"))
+        assets = _num(year.get("total_assets"))
+
+        tax_rate = _div(tax, pretax)
+        tax_rate_source = "effective"
+        if tax_rate is None or not (0.0 < tax_rate < 0.60):
+            tax_rate = config.STATUTORY_TAX_RATE
+            tax_rate_source = "statutory_assumption"
+
+        nopat = None if operating_income is None else operating_income * (1.0 - tax_rate)
+        total_debt = None if debt is None else debt + (short_debt or 0.0)
+        invested_capital = (None if (total_debt is None or equity is None)
+                            else total_debt + equity - (cash or 0.0))
+
+        dividends = _num(year.get("dividends"))
+        buybacks = _num(year.get("buybacks"))
+        dividends_used = dividends
+        buybacks_used = buybacks
+        assumptions: list[str] = []
+        if dividends is None and dividends_missing_concept:
+            dividends_used = 0.0
+            assumptions.append("배당 XBRL 태그 미공시 → 0으로 간주")
+        if buybacks is None and buybacks_missing_concept:
+            buybacks_used = 0.0
+            assumptions.append("자사주매입 XBRL 태그 미공시 → 0으로 간주")
+
+        owner_earnings = None if (ocf is None or capex is None) else ocf - capex
+        conversion = _div(owner_earnings, net_income) if (net_income or 0) > 0 else None
+        capex_intensity = _div(capex, net_income) if (net_income or 0) > 0 else None
+        shareholder_payout = None
+        if owner_earnings is not None and owner_earnings > 0 and (
+                dividends_used is not None or buybacks_used is not None):
+            shareholder_payout = ((dividends_used or 0.0) + (buybacks_used or 0.0)) / owner_earnings
+
+        derived.append({
+            "period_end": year["period_end"],
+            "revenue": revenue,
+            "gross_profit": gross_profit,
+            "operating_income": operating_income,
+            "net_income": net_income,
+            "ocf": ocf,
+            "capex": capex,
+            "total_assets": assets,
+            "equity": equity,
+            "avg_equity": avg_equity,
+            "cash": cash,
+            "total_debt": total_debt,
+            "invested_capital": invested_capital,
+            "diluted_shares": _num(year.get("diluted_shares")),
+            "dividends_paid": dividends,
+            "buybacks": buybacks,
+            "dividends_used": dividends_used,
+            "buybacks_used": buybacks_used,
+            "tax_rate": tax_rate,
+            "tax_rate_source": tax_rate_source,
+            "nopat": nopat,
+            "roic": _div(nopat, invested_capital) if (invested_capital or 0) > 0 else None,
+            "roe": _div(net_income, avg_equity) if (avg_equity or 0) > 0 else None,
+            "gpa": _div(gross_profit, assets),
+            "gpm": _div(gross_profit, revenue),
+            "opm": _div(operating_income, revenue),
+            "owner_earnings": owner_earnings,
+            "fcf_conversion": conversion,
+            "capex_intensity": capex_intensity,
+            "shareholder_payout": shareholder_payout,
+            "assumptions": assumptions,
+        })
+    return derived
+
+
+# ---------------------------------------------------------------------------
+# 하드 필터
+# ---------------------------------------------------------------------------
+def _check(code: str, status: str, value: Any, threshold: Any,
+           formula: str, detail: str = "") -> dict[str, Any]:
+    return {
+        "code": code,
+        "label": config.GATE_CHECK_LABELS.get(code, code),
+        "status": status,              # PASS | FAIL | UNAVAILABLE
+        "value": value,                # 숫자 또는 null
+        "threshold": threshold,
+        "formula": formula,
+        "detail": detail,
+    }
+
+
+def hard_gate(derived: list[dict[str, Any]], ttm_net_income: float | None,
+              shares_split_adjusted: bool = True) -> dict[str, Any]:
+    checks: list[dict[str, Any]] = []
+    fail_codes: list[str] = []
+    warnings: list[str] = []
+
+    window = derived[-config.MAX_YEARS:]
+    net_incomes = [_num(y["net_income"]) for y in window]
+    available_ni = [v for v in net_incomes if v is not None]
+
+    # 1) 다년 적자 비율
+    if len(available_ni) >= config.GATE_MIN_YEARS:
+        loss_years = sum(1 for v in available_ni if v < 0)
+        loss_ratio = loss_years / len(available_ni)
+        status = "FAIL" if loss_ratio > config.GATE_LOSS_RATIO_MAX else "PASS"
+        checks.append(_check(
+            "FREQUENT_LOSSES", status, _r(loss_ratio), config.GATE_LOSS_RATIO_MAX,
+            "적자 회계연도 수 / 전체 회계연도 수",
+            f"{loss_years}개 적자 / {len(available_ni)}개 연도",
+        ))
+        if status == "FAIL":
+            fail_codes.append("FREQUENT_LOSSES")
+    else:
+        checks.append(_check(
+            "FREQUENT_LOSSES", "UNAVAILABLE", None, config.GATE_LOSS_RATIO_MAX,
+            "적자 회계연도 수 / 전체 회계연도 수",
+            f"회계연도 {len(available_ni)}개 — 최소 {config.GATE_MIN_YEARS}개 필요",
+        ))
+        warnings.append("INSUFFICIENT_DATA")
+
+    # 2) 장기부채 상환연수
+    latest = derived[-1] if derived else None
+    debt = _num(latest.get("total_debt")) if latest else None
+    # 일회성 손실(구조조정·상각)로 상환연수가 왜곡되지 않도록 최근 3개 회계연도 평균을 쓴다.
+    recent_ni = [v for v in (_num(y["net_income"]) for y in derived[-3:]) if v is not None]
+    ni_for_debt = _mean(recent_ni)
+    ni_basis = "3y_average"
+    if ni_for_debt is None:
+        ni_for_debt = _num(ttm_net_income) if ttm_net_income is not None else (
+            _num(latest.get("net_income")) if latest else None)
+        ni_basis = "ttm_or_latest_fy"
+    if debt is None or ni_for_debt is None:
+        checks.append(_check(
+            "NET_DEBT_OVER_5X_NI", "UNAVAILABLE", None, config.GATE_DEBT_PAYBACK_MAX,
+            "장기부채 / 최근 3개 회계연도 평균 순이익", "장기부채 또는 순이익 데이터 없음"))
+    elif ni_for_debt <= 0:
+        checks.append(_check(
+            "NET_DEBT_OVER_5X_NI", "FAIL", None, config.GATE_DEBT_PAYBACK_MAX,
+            "장기부채 / 최근 3개 회계연도 평균 순이익", "순이익이 0 이하 — 부채를 이익으로 갚을 수 없음"))
+        fail_codes.append("NET_DEBT_OVER_5X_NI")
+    else:
+        payback = debt / ni_for_debt
+        status = "FAIL" if payback > config.GATE_DEBT_PAYBACK_MAX else "PASS"
+        checks.append(_check(
+            "NET_DEBT_OVER_5X_NI", status, _r(payback), config.GATE_DEBT_PAYBACK_MAX,
+            "장기부채 / 최근 3개 회계연도 평균 순이익 (없으면 TTM)",
+            f"장기부채 {debt / 1e9:,.1f}B / 순이익 {ni_for_debt / 1e9:,.1f}B ({ni_basis})"))
+        if status == "FAIL":
+            fail_codes.append("NET_DEBT_OVER_5X_NI")
+
+    # 3) 지속적 주식 희석
+    share_pairs = [(y["period_end"], _num(y["diluted_shares"])) for y in window]
+    share_pairs = [(d, s) for d, s in share_pairs if s is not None]
+    share_cagr = None
+    suspicious = False
+    if not shares_split_adjusted and len(share_pairs) >= 2:
+        for (_, prev_s), (_, cur_s) in zip(share_pairs, share_pairs[1:]):
+            if prev_s and abs(cur_s / prev_s - 1.0) >= 0.5:
+                suspicious = True
+                break
+    if suspicious:
+        checks.append(_check(
+            "SHARE_DILUTION", "UNAVAILABLE", None, config.GATE_SHARE_CAGR_MAX,
+            "(최근 희석주식수/최초 희석주식수)^(1/연수) − 1",
+            "연간 50% 이상 급변 — 주식분할 의심. 분할 이벤트를 확인하지 못해 CAGR 계산 보류"))
+    elif len(share_pairs) >= 3:
+        periods = len(share_pairs) - 1
+        share_cagr = _cagr(share_pairs[0][1], share_pairs[-1][1], periods)
+        status = "FAIL" if (share_cagr is not None and share_cagr > config.GATE_SHARE_CAGR_MAX) else "PASS"
+        checks.append(_check(
+            "SHARE_DILUTION", status, _r(share_cagr), config.GATE_SHARE_CAGR_MAX,
+            "(최근 희석주식수/최초 희석주식수)^(1/연수) − 1",
+            f"{share_pairs[0][1] / 1e6:,.1f}M → {share_pairs[-1][1] / 1e6:,.1f}M ({periods}년)"))
+        if status == "FAIL":
+            fail_codes.append("SHARE_DILUTION")
+        elif share_cagr is not None and share_cagr > 0.005:
+            warnings.append("SLOW_DILUTION")
+    else:
+        checks.append(_check(
+            "SHARE_DILUTION", "UNAVAILABLE", None, config.GATE_SHARE_CAGR_MAX,
+            "(최근 희석주식수/최초 희석주식수)^(1/연수) − 1", "희석주식수 시계열 부족"))
+
+    # 4) 음수 자기자본
+    equity = _num(latest.get("equity")) if latest else None
+    if equity is None:
+        checks.append(_check("NEGATIVE_EQUITY", "UNAVAILABLE", None, 0.0,
+                             "최근 회계연도 자기자본", "자기자본 데이터 없음"))
+    else:
+        status = "FAIL" if equity < 0 else "PASS"
+        checks.append(_check("NEGATIVE_EQUITY", status, _r(equity), 0.0,
+                             "최근 회계연도 말 자기자본 < 0", f"자기자본 {equity / 1e9:,.1f}B"))
+        if status == "FAIL":
+            fail_codes.append("NEGATIVE_EQUITY")
+
+    # 4-b) 자사주 소각으로 인한 자본 감소 플래그 (탈락 아님)
+    if len(window) >= 3 and equity is not None:
+        first_equity = _num(window[0].get("equity"))
+        buyback_sum = sum(v for v in (_num(y["buybacks_used"]) for y in window) if v is not None)
+        ni_sum = sum(v for v in (_num(y["net_income"]) for y in window) if v is not None)
+        if (first_equity and first_equity > 0
+                and equity < first_equity * (1 - config.EQUITY_SHRINK_FLAG_RATIO)
+                and buyback_sum > abs(ni_sum) * 0.5):
+            warnings.append("EQUITY_SHRED_BY_BUYBACKS")
+            checks.append(_check(
+                "EQUITY_SHRED_BY_BUYBACKS", "WARN", _r(equity / first_equity),
+                1 - config.EQUITY_SHRINK_FLAG_RATIO,
+                "기간 중 자기자본 감소율 + 누적 자사주매입 vs 누적 순이익",
+                f"자기자본 {first_equity / 1e9:,.1f}B → {equity / 1e9:,.1f}B, "
+                f"누적 자사주매입 {buyback_sum / 1e9:,.1f}B, 누적 순이익 {ni_sum / 1e9:,.1f}B"))
+
+    status = "FAIL" if fail_codes else "PASS"
+    return {
+        "status": status,
+        "checks": checks,
+        "fail_codes": fail_codes,
+        "warnings": sorted(set(warnings)),
+        "years_used": len(window),
+        "share_cagr": _r(share_cagr),
+    }
+
+
+# ---------------------------------------------------------------------------
+# 해자(사업의 질) 점수
+# ---------------------------------------------------------------------------
+def moat_score(derived: list[dict[str, Any]], ttm: dict[str, Any], gate: dict[str, Any]) -> dict[str, Any]:
+    window = derived[-config.MAX_YEARS:]
+    weights = config.MOAT_WEIGHTS
+    components: dict[str, Any] = {}
+    notes: list[str] = []
+
+    def component(key: str, score: float | None, raw: dict[str, Any],
+                  formula: str, thresholds: str) -> None:
+        max_score = weights[key]
+        components[key] = {
+            "score": _r(score, 3),
+            "max_score": max_score,
+            "weight": _r(max_score / 100.0, 3),
+            "raw_value": {k: _r(v) if isinstance(v, (int, float)) or v is None else v
+                          for k, v in raw.items()},
+            "formula": formula,
+            "thresholds": thresholds,
+        }
+
+    # --- ROIC (25) --------------------------------------------------------
+    roic_values = [y["roic"] for y in window]
+    roic_mean, roic_stdev, roic_min = _mean(roic_values), _stdev(roic_values), _min(roic_values)
+    roic_pts = None
+    if roic_mean is not None:
+        base = _interp(roic_mean, config.ROIC_CURVE) * weights["roic"]
+        penalty_sd = 0.0
+        if roic_stdev is not None:
+            penalty_sd = min(config.ROIC_STDEV_MAX_PENALTY,
+                             (roic_stdev / config.ROIC_STDEV_PENALTY_PP) * config.ROIC_STDEV_MAX_PENALTY)
+        penalty_min = 0.0
+        if roic_min is not None and roic_min < config.ROIC_MIN_FLOOR:
+            penalty_min = config.ROIC_MIN_FLOOR_PENALTY
+            notes.append("LOW_ROIC")
+        roic_pts = max(0.0, base - penalty_sd - penalty_min)
+    component(
+        "roic", roic_pts,
+        {"mean": roic_mean, "stdev": roic_stdev, "min": roic_min,
+         "years": len([v for v in roic_values if v is not None])},
+        "ROIC = 세후영업이익(NOPAT) / 투하자본(장기부채+자기자본−현금); 다년 평균·표준편차·최저",
+        "평균 0.25↑ 만점, 0.12 0.55; 표준편차 0.08↑ 최대 5점 감점, 최저 0.05 미만 3점 감점")
+
+    # --- ROE (15) ---------------------------------------------------------
+    roe_values = [y["roe"] for y in window]
+    roe_valid = [v for v in roe_values if v is not None]
+    roe_mean = _mean(roe_values)
+    consistency = (sum(1 for v in roe_valid if v > 0) / len(roe_valid)) if roe_valid else None
+    roe_pts = None
+    if roe_mean is not None:
+        roe_pts = _interp(roe_mean, config.ROE_CURVE) * 10.0 + (consistency or 0.0) * 5.0
+    component(
+        "roe", roe_pts,
+        {"mean": roe_mean, "consistency": consistency,
+         "positive_years": sum(1 for v in roe_valid if v > 0), "years": len(roe_valid)},
+        "ROE = 순이익 / 평균자기자본; 점수 = 10×수준 + 5×흑자연수비율",
+        "평균 0.25↑ 수준 만점, 0.20 0.85")
+
+    # --- GP/A (10) --------------------------------------------------------
+    gpa_values = [y["gpa"] for y in window]
+    gpa_mean = _mean(gpa_values)
+    gpa_pts = None if gpa_mean is None else _interp(gpa_mean, config.GPA_CURVE) * weights["gp_over_assets"]
+    component(
+        "gp_over_assets", gpa_pts,
+        {"mean": gpa_mean, "years": len([v for v in gpa_values if v is not None])},
+        "GP/A = 매출총이익 / 총자산 (버핏: 회계 왜곡이 적은 수익성 지표)",
+        "0.80↑ 만점, 0.30 0.70, 0.10 0.20")
+
+    # --- 마진 수준·추세·안정성 (15) ---------------------------------------
+    gpm_values = [y["gpm"] for y in window]
+    opm_values = [y["opm"] for y in window]
+    gpm_mean, opm_mean = _mean(gpm_values), _mean(opm_values)
+    gpm_slope, opm_slope = _slope(gpm_values), _slope(opm_values)
+    opm_stdev = _stdev(opm_values)
+    margin_pts = None
+    if opm_mean is not None:
+        level_pts = _interp(opm_mean, config.OPM_CURVE) * 8.0
+        trend_raw = opm_slope if opm_slope is not None else gpm_slope
+        trend_pts = 0.0
+        if trend_raw is not None:
+            factor = _clamp(trend_raw / config.MARGIN_TREND_FULL_SLOPE, -1.0, 1.0)
+            trend_pts = (factor + 1.0) * (config.MARGIN_TREND_POINTS / 2.0)
+            if trend_raw < 0:
+                notes.append("DECLINING_MARGIN")
+        stab_pts = 0.0
+        if opm_stdev is not None:
+            if opm_stdev <= config.MARGIN_STDEV_STABLE:
+                stab_pts = config.MARGIN_STABILITY_POINTS
+            elif opm_stdev >= config.MARGIN_STDEV_WIDE:
+                stab_pts = 0.0
+                notes.append("VOLATILE_MARGINS")
+            else:
+                ratio = (opm_stdev - config.MARGIN_STDEV_STABLE) / (
+                    config.MARGIN_STDEV_WIDE - config.MARGIN_STDEV_STABLE)
+                stab_pts = config.MARGIN_STABILITY_POINTS * (1 - ratio)
+                notes.append("VOLATILE_MARGINS")
+        margin_pts = level_pts + trend_pts + stab_pts
+    component(
+        "margins", margin_pts,
+        {"gpm_mean": gpm_mean, "opm_mean": opm_mean, "gpm_slope_per_year": gpm_slope,
+         "opm_slope_per_year": opm_slope, "opm_stdev": opm_stdev},
+        "GPM=매출총이익/매출, OPM=영업이익/매출; 점수 = 8×OPM수준 + 4×선형회귀 기울기 + 3×안정성",
+        "OPM 0.30↑ 만점; 기울기 +0.005/년 만점·−0.005/년 0점; 표준편차 0.02 이하 안정")
+
+    # --- Owner Earnings & 전환율 (15) ------------------------------------
+    oe_values = [y["owner_earnings"] for y in window]
+    oe_valid = [v for v in oe_values if v is not None]
+    conversion_mean = _mean([y["fcf_conversion"] for y in window])
+    capex_intensity_mean = _mean([y["capex_intensity"] for y in window])
+    oe_ttm = ttm.get("owner_earnings")
+    oe_pts = None
+    if oe_valid:
+        positive_ratio = sum(1 for v in oe_valid if v > 0) / len(oe_valid)
+        positive_pts = positive_ratio * config.OE_POSITIVE_ALL_POINTS
+        conv_pts = 0.0
+        if conversion_mean is not None:
+            conv_pts = _clamp(conversion_mean / config.OE_CONVERSION_FULL, 0.0, 1.0) * config.OE_CONVERSION_POINTS
+            if conversion_mean < 0.6:
+                notes.append("LOW_FCF_CONVERSION")
+        capex_pts = 1.0 * config.OE_CAPEX_INTENSITY_POINTS
+        if capex_intensity_mean is not None:
+            capex_pts = _clamp((1.5 - capex_intensity_mean) / 1.0, 0.0, 1.0) * config.OE_CAPEX_INTENSITY_POINTS
+        oe_pts = positive_pts + conv_pts + capex_pts
+    component(
+        "owner_earnings", oe_pts,
+        {"owner_earnings_ttm": oe_ttm, "owner_earnings_mean": _mean(oe_valid),
+         "fcf_conversion_mean": conversion_mean, "capex_intensity_mean": capex_intensity_mean,
+         "positive_years": sum(1 for v in oe_valid if v > 0), "years": len(oe_valid)},
+        "Owner Earnings = OCF − CapEx; 점수 = 5×양(+)연수비율 + 5×min(전환율/0.9,1) + 5×CapEx부담",
+        "FCF/순이익 0.9↑ 만점, CapEx/순이익 0.5 이하 만점")
+
+    # --- 주주환원 (10) ----------------------------------------------------
+    payout_mean = _mean([y["shareholder_payout"] for y in window])
+    share_cagr = gate.get("share_cagr")
+    sh_pts = None
+    if payout_mean is not None:
+        payout_pts = _clamp(payout_mean / config.SH_RETURN_FULL, 0.0, 1.0) * config.SH_RETURN_POINTS
+        retire_factor = _clamp((0.01 - (share_cagr or 0.0)) / 0.02, 0.0, 1.0) if share_cagr is not None else 0.0
+        sh_pts = payout_pts + retire_factor * config.SH_BUYBACK_RETIRE_POINTS
+    component(
+        "shareholder_returns", sh_pts,
+        {"payout_ratio_mean": payout_mean, "share_cagr": share_cagr,
+         "dividends_mean": _mean([y["dividends_used"] for y in window]),
+         "buybacks_mean": _mean([y["buybacks_used"] for y in window])},
+        "주주환원율 = (배당+자사주매입)/Owner Earnings; 점수 = 6×min(환원율/0.5,1) + 4×주식수 감소",
+        "환원율 0.5↑ 만점; 주식수 CAGR −0.01 이하 소각 보너스 만점")
+
+    # --- 재무 건전성 (10) -------------------------------------------------
+    debt = _num(derived[-1].get("total_debt")) if derived else None
+    ni_ttm = _num(ttm.get("net_income"))
+    cash = _num(derived[-1].get("cash")) if derived else None
+    debt_ratio = _div(debt, ni_ttm) if (ni_ttm or 0) > 0 else None
+    bs_pts = None
+    if debt is not None:
+        if debt_ratio is not None:
+            debt_factor = _interp(debt_ratio, ((0.0, 1.0), (1.0, 1.0), (2.0, 0.85),
+                                               (3.5, 0.6), (5.0, 0.25), (6.0, 0.0)))
+        elif debt == 0:
+            debt_factor = 1.0
+        else:
+            debt_factor = 0.0
+        cash_factor = 0.0
+        if cash is not None:
+            if debt <= 0 or cash >= debt:
+                cash_factor = 1.0
+            elif cash >= debt * 0.5:
+                cash_factor = 0.6
+            elif cash >= debt * 0.2:
+                cash_factor = 0.4
+            else:
+                cash_factor = 0.2
+        bs_pts = debt_factor * config.BS_DEBT_POINTS + cash_factor * config.BS_CASH_POINTS
+    component(
+        "balance_sheet", bs_pts,
+        {"total_debt": debt, "cash": cash, "debt_over_net_income": debt_ratio},
+        "장기부채/순이익 구간점수(6) + 현금/장기부채 비율(4)",
+        "부채/이익 1배 이하 만점, 5배 0.25; 현금이 부채 이상이면 만점")
+
+    # --- 가중 평균(데이터 없는 항목은 분모에서 제외) ----------------------
+    available = {k: v for k, v in components.items() if v["score"] is not None}
+    total_max = sum(v["max_score"] for v in available.values())
+    total_pts = sum(v["score"] for v in available.values())
+    score = (total_pts / total_max * 100.0) if total_max > 0 else None
+    return {
+        "total_score": _r(score, 2),
+        "max_score": 100,
+        "coverage": _r(total_max / 100.0, 3),
+        "components": components,
+        "notes": sorted(set(notes)),
+        "method": "가중 평균 — 산출 가능한 항목의 배점 합으로 재정규화(없는 항목을 0점 처리하지 않음)",
+    }
+
+
+# ---------------------------------------------------------------------------
+# 밸류에이션 (안전마진)
+# ---------------------------------------------------------------------------
+def dcf_value(owner_earnings: float, growth: float, discount: float,
+              terminal_growth: float, years: int) -> float | None:
+    """2단계 Owner Earnings DCF (1단계 성장 N년 + 영구성장)."""
+    if owner_earnings is None or owner_earnings <= 0:
+        return None
+    if discount <= terminal_growth:
+        return None
+    pv = 0.0
+    oe = owner_earnings
+    for t in range(1, years + 1):
+        oe = oe * (1.0 + growth)
+        pv += oe / ((1.0 + discount) ** t)
+    terminal = oe * (1.0 + terminal_growth) / (discount - terminal_growth)
+    pv += terminal / ((1.0 + discount) ** years)
+    return pv
+
+
+def valuation(derived: list[dict[str, Any]], ttm: dict[str, Any],
+              market_block: dict[str, Any]) -> dict[str, Any]:
+    price = _num(market_block.get("price"))
+    cap = _num(market_block.get("market_cap"))
+    shares = _num(market_block.get("shares_used"))
+    rf = _num(market_block.get("risk_free_10y"))
+
+    oe_ttm = _num(ttm.get("owner_earnings"))
+    ebit_ttm = _num(ttm.get("operating_income"))
+    debt = _num(derived[-1].get("total_debt")) if derived else None
+    cash = _num(derived[-1].get("cash")) if derived else None
+
+    oe_yield = _div(oe_ttm, cap) if cap and cap > 0 else None
+    spread = (oe_yield - rf) if (oe_yield is not None and rf is not None) else None
+    ev = (cap + (debt or 0.0) - (cash or 0.0)) if cap is not None and debt is not None else None
+    ev_ebit = _div(ev, ebit_ttm) if (ebit_ttm or 0) > 0 else None
+
+    oe_pairs = [(y["period_end"], _num(y["owner_earnings"])) for y in derived[-config.MAX_YEARS:]]
+    oe_pairs = [(d, v) for d, v in oe_pairs if v is not None and v > 0]
+    oe_cagr = _cagr(oe_pairs[0][1], oe_pairs[-1][1], len(oe_pairs) - 1) if len(oe_pairs) >= 4 else None
+    growth_base = (_clamp(oe_cagr * config.DCF_GROWTH_HAIRCUT, 0.0, config.DCF_MAX_STAGE1_GROWTH)
+                   if oe_cagr is not None else 0.0)
+
+    scenarios: dict[str, Any] = {}
+    intrinsic: dict[str, Any] = {"low": None, "base": None, "high": None}
+    margins: dict[str, Any] = {"base": None, "conservative": None}
+    dcf_status, dcf_reason = "ok", None
+    if oe_ttm is None:
+        dcf_status, dcf_reason = "unavailable", "MISSING_OWNER_EARNINGS"
+    elif oe_ttm <= 0:
+        dcf_status, dcf_reason = "unavailable", "NEGATIVE_OWNER_EARNINGS"
+    elif rf is None:
+        dcf_status, dcf_reason = "unavailable", "MISSING_RISK_FREE"
+    elif not shares:
+        dcf_status, dcf_reason = "unavailable", "MISSING_SHARES"
+
+    if dcf_status == "ok":
+        for name, (g_mult, r_delta) in config.DCF_SCENARIOS.items():
+            g = min(growth_base * g_mult, config.DCF_BULL_GROWTH_CAP)
+            r = max(rf + config.DCF_ERP + r_delta, config.DCF_MIN_DISCOUNT)
+            total = dcf_value(oe_ttm, g, r, config.DCF_TERMINAL_GROWTH, config.DCF_STAGE1_YEARS)
+            per_share = total / shares if (total is not None and shares) else None
+            scenarios[name] = {
+                "growth_stage1": _r(g),
+                "discount_rate": _r(r),
+                "equity_value": _r(total, 0),
+                "value_per_share": _r(per_share, 2),
+            }
+        intrinsic = {
+            "low": scenarios["bear"]["value_per_share"],
+            "base": scenarios["base"]["value_per_share"],
+            "high": scenarios["bull"]["value_per_share"],
+        }
+        if price is not None:
+            for key, scen in (("base", "base"), ("conservative", "bear")):
+                v = scenarios[scen]["value_per_share"]
+                if v:
+                    margins[key] = _r((v - price) / v, 4)
+
+    return {
+        "price": _r(price, 2),
+        "price_as_of": market_block.get("price_as_of"),
+        "price_is_delayed": market_block.get("price_is_delayed"),
+        "market_cap": _r(cap, 0),
+        "market_cap_basis": market_block.get("market_cap_basis"),
+        "shares_basis": market_block.get("shares_basis"),
+        "owner_earnings_ttm": _r(oe_ttm, 0),
+        "owner_earnings_yield": _r(oe_yield, 6),
+        "risk_free_10y": _r(rf, 6),
+        "owner_earnings_spread": _r(spread, 6),
+        "enterprise_value": _r(ev, 0),
+        "ebit_ttm": _r(ebit_ttm, 0),
+        "ev_over_ebit": _r(ev_ebit, 2),
+        "dcf": {
+            "status": dcf_status,
+            "reason": dcf_reason,
+            "model": ("2단계 Owner Earnings DCF: 1단계 10년 성장 후 영구성장 "
+                      f"{config.DCF_TERMINAL_GROWTH}"),
+            "assumptions": {
+                "owner_earnings_ttm": _r(oe_ttm, 0),
+                "historical_oe_cagr": _r(oe_cagr, 6),
+                "growth_haircut": config.DCF_GROWTH_HAIRCUT,
+                "stage1_growth_base": _r(growth_base, 6),
+                "stage1_years": config.DCF_STAGE1_YEARS,
+                "terminal_growth": config.DCF_TERMINAL_GROWTH,
+                "equity_risk_premium": config.DCF_ERP,
+                "min_discount_rate": config.DCF_MIN_DISCOUNT,
+                "risk_free_10y": _r(rf, 6),
+            },
+            "scenarios": scenarios,
+            "intrinsic_value_per_share": intrinsic,
+            "safety_margin": margins,
+            "note": ("과거 OE CAGR의 60%만 반영하고 1단계 성장 상한 0.08을 둔 보수적 모델. "
+                     "ERP·영구성장·할인율 하한은 config.py 고정 가정. 시세·금리가 null이면 계산하지 않음."),
+            "disclaimer": config.DCF_DISCLAIMER,
+        },
+    }
+
+
+# ---------------------------------------------------------------------------
+# 종합 판정
+# ---------------------------------------------------------------------------
+def _margin_score(margin: float | None) -> float | None:
+    return None if margin is None else _clamp((margin + 0.10) / 0.60, 0.0, 1.0) * 100.0
+
+
+def _spread_score(spread: float | None) -> float | None:
+    return None if spread is None else _clamp((spread + 0.02) / 0.07, 0.0, 1.0) * 100.0
+
+
+def verdict(gate: dict[str, Any], moat: dict[str, Any], val: dict[str, Any]) -> dict[str, Any]:
+    quality = moat.get("total_score")
+    dcf = val.get("dcf", {})
+    margin = (dcf.get("safety_margin") or {}).get("base")
+    spread = val.get("owner_earnings_spread")
+
+    score_parts: list[tuple[float, float]] = []
+    if quality is not None:
+        score_parts.append((quality, 0.70))
+    m_score, s_score = _margin_score(margin), _spread_score(spread)
+    val_parts = [(s, w) for s, w in ((m_score, 0.20), (s_score, 0.10)) if s is not None]
+    if val_parts:
+        val_weight = sum(w for _, w in val_parts)
+        val_score = sum(s * w for s, w in val_parts) / val_weight
+        score_parts.append((val_score, 0.30))
+        val["valuation_score"] = _r(val_score, 2)
+    else:
+        val["valuation_score"] = None
+
+    if score_parts:
+        total_weight = sum(w for _, w in score_parts)
+        total_score = sum(s * w for s, w in score_parts) / total_weight
+    else:
+        total_score = None
+
+    codes: list[str] = []
+    warnings: list[str] = list(gate.get("warnings", [])) + list(moat.get("notes", []))
+
+    if gate["status"] == "FAIL":
+        label = "FAIL"
+        codes.extend(gate["fail_codes"])
+        codes.append("QUALITY_BELOW_THRESHOLD")
+    elif total_score is None:
+        label = "FAIL"
+        codes.append("INSUFFICIENT_DATA")
+    elif total_score >= config.VERDICT_SCORE_PASS and (margin is None or margin >= config.SAFETY_MARGIN_TARGET):
+        if margin is None:
+            label = "WATCH"
+            codes.append("QUALITY_ONLY_MARGIN_UNKNOWN")
+        else:
+            label = "PASS"
+            codes.append("UNDERVALUED_QUALITY")
+    elif total_score >= config.VERDICT_SCORE_WATCH:
+        label = "WATCH"
+        codes.append("GATE_PASSED")
+        if margin is not None and margin < config.SAFETY_MARGIN_TARGET:
+            codes.append("THIN_SAFETY_MARGIN")
+        elif margin is None:
+            codes.append("QUALITY_ONLY_MARGIN_UNKNOWN")
+        if total_score < config.VERDICT_SCORE_PASS:
+            codes.append("SCORE_BELOW_PASS")
+    else:
+        label = "FAIL"
+        codes.append("QUALITY_BELOW_THRESHOLD")
+
+    if dcf.get("status") != "ok":
+        codes.append(dcf.get("reason") or "INSUFFICIENT_DATA")
+    elif margin is None:
+        codes.append("MISSING_MARKET_PRICE")
+
+    unique_codes = list(dict.fromkeys(codes))
+    reasons = [config.REASON_CODES[c]["label"] for c in unique_codes if c in config.REASON_CODES]
+    return {
+        "label": label,
+        "total_score": _r(total_score, 2),
+        "quality_score": _r(quality, 2),
+        "valuation_score": _r(val.get("valuation_score"), 2),
+        "safety_margin": margin,
+        "reason_codes": unique_codes,
+        "reasons": reasons,
+        "warnings": sorted(set(warnings)),
+        "thresholds": {
+            "pass_score": config.VERDICT_SCORE_PASS,
+            "watch_score": config.VERDICT_SCORE_WATCH,
+            "safety_margin_target": config.SAFETY_MARGIN_TARGET,
+        },
+    }
+
+
+# ---------------------------------------------------------------------------
+# 메타데이터 (뮤즈 #107-3: 종목별 as_of·source·observed_at·is_delayed·api_status)
+# ---------------------------------------------------------------------------
+def build_meta(company: dict[str, Any], years: list[dict[str, Any]]) -> dict[str, Any]:
+    status = company.get("status") or {}
+    sec = status.get("sec_companyfacts") or {}
+    price = status.get("market_price") or {}
+    rf = status.get("risk_free_10y") or {}
+
+    api_statuses = [sec.get("api_status"), price.get("api_status"), rf.get("api_status")]
+    if any(s in ("error", None) for s in api_statuses[1:]) and sec.get("api_status") != "ok":
+        overall = "error"
+    elif any(s in ("error", "stale_cache") for s in api_statuses):
+        overall = "partial"
+    elif any(s not in ("ok", "cached", "skipped") for s in api_statuses):
+        overall = "partial"
+    else:
+        overall = "ok"
+
+    as_of = years[-1]["period_end"] if years else None
+    return {
+        "as_of": as_of,
+        "source": "SEC EDGAR XBRL companyfacts (data.sec.gov) + Yahoo Finance + US Treasury",
+        "observed_at": sec.get("observed_at"),
+        "is_delayed": bool(rf.get("is_delayed")) if rf.get("is_delayed") is not None else None,
+        "api_status": overall,
+        "sources": {
+            "financials": {
+                "source": "SEC EDGAR XBRL companyfacts (10-K/10-Q)",
+                "source_url": sec.get("source_url"),
+                "as_of": as_of,
+                "observed_at": sec.get("observed_at"),
+                "is_delayed": False,
+                "api_status": sec.get("api_status"),
+                "error": sec.get("error"),
+            },
+            "price": {
+                "source": price.get("source"),
+                "source_url": price.get("source_url"),
+                "as_of": price.get("as_of"),
+                "observed_at": price.get("observed_at"),
+                "is_delayed": price.get("is_delayed"),
+                "api_status": price.get("api_status"),
+                "note": price.get("note"),
+                "error": price.get("error"),
+            },
+            "risk_free": {
+                "source": rf.get("source"),
+                "source_url": rf.get("source_url"),
+                "as_of": rf.get("as_of"),
+                "observed_at": rf.get("observed_at"),
+                "is_delayed": rf.get("is_delayed"),
+                "api_status": rf.get("api_status"),
+                "cross_check": rf.get("cross_check"),
+                "warnings": rf.get("warnings", []),
+                "error": rf.get("error"),
+            },
+        },
+    }
+
+
+# ---------------------------------------------------------------------------
+# 전체 분석
+# ---------------------------------------------------------------------------
+def analyze(company: dict[str, Any]) -> dict[str, Any]:
+    """data.build_company_data() 결과 → 판정까지 포함한 완전한 분석 JSON."""
+    generated_at = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    financials = company.get("financials") or {}
+    years = financials.get("years") or []
+    ttm_raw = financials.get("ttm") or {}
+    flows = financials.get("flows") or {}
+
+    base = {
+        "schema_version": config.SCHEMA_VERSION,
+        "formula_version": FORMULA_VERSION,
+        "rule_version": RULE_VERSION,
+        "units": UNITS,
+        "ticker": company.get("ticker"),
+        "company_name": company.get("company_name"),
+        "cik": company.get("cik"),
+        "generated_at": generated_at,
+    }
+
+    if not years:
+        return {
+            **base,
+            "meta": build_meta(company, []),
+            "periods": {"annual_years": 0, "first": None, "last": None,
+                        "covers_5y": False, "covers_10y": False},
+            "gate": {"status": "FAIL", "checks": [], "fail_codes": ["INSUFFICIENT_DATA"],
+                     "warnings": [], "years_used": 0, "share_cagr": None},
+            "moat": None,
+            "valuation": None,
+            "scores": {"total_score": None, "quality_score": None, "valuation_score": None,
+                       "weights": {"quality": 0.70, "valuation": 0.30}},
+            "verdict": {"label": "FAIL", "total_score": None, "quality_score": None,
+                        "valuation_score": None, "safety_margin": None,
+                        "reason_codes": ["INSUFFICIENT_DATA"],
+                        "reasons": [config.REASON_CODES["INSUFFICIENT_DATA"]["label"]],
+                        "warnings": [], "thresholds": {}},
+            "null_fields": sorted(set(company.get("null_fields") or ["financials.years"])),
+            "error": company.get("error") or "no financial data",
+        }
+
+    derived = derive_years(years, flows)
+
+    def ttm_value(name: str) -> float | None:
+        return _num((ttm_raw.get(name) or {}).get("value"))
+
+    per_metric_ttm = {
+        name: {
+            "value": ttm_value(name),
+            "period_end": (ttm_raw.get(name) or {}).get("period_end"),
+            "method": (ttm_raw.get(name) or {}).get("method"),
+            "basis_type": (ttm_raw.get(name) or {}).get("basis_type"),
+            "ttm_quarters": (ttm_raw.get(name) or {}).get("ttm_quarters") or [],
+            "tag": (ttm_raw.get(name) or {}).get("tag"),
+        }
+        for name in ("revenue", "gross_profit", "operating_income", "net_income",
+                     "ocf", "capex", "dividends", "buybacks")
+    }
+    ocf_block = per_metric_ttm["ocf"]
+    capex_block = per_metric_ttm["capex"]
+    oe_block = ocf_block if ocf_block["basis_type"] == "TTM_PLUS_10K" else (capex_block or ocf_block)
+    ttm = {
+        "basis_type": oe_block.get("basis_type"),
+        "period_end": ocf_block.get("period_end") or per_metric_ttm["net_income"].get("period_end"),
+        "ttm_quarters": ocf_block.get("ttm_quarters") or per_metric_ttm["net_income"].get("ttm_quarters") or [],
+        "revenue": per_metric_ttm["revenue"]["value"],
+        "gross_profit": per_metric_ttm["gross_profit"]["value"],
+        "operating_income": per_metric_ttm["operating_income"]["value"],
+        "net_income": per_metric_ttm["net_income"]["value"],
+        "ocf": ocf_block["value"],
+        "capex": capex_block["value"],
+        "dividends": per_metric_ttm["dividends"]["value"],
+        "buybacks": per_metric_ttm["buybacks"]["value"],
+        "owner_earnings": (None if ocf_block["value"] is None or capex_block["value"] is None
+                           else ocf_block["value"] - capex_block["value"]),
+        "per_metric": per_metric_ttm,
+    }
+
+    gate = hard_gate(derived, ttm["net_income"],
+                     shares_split_adjusted=bool((financials.get("shares") or {}).get("split_adjusted", True)))
+    moat = moat_score(derived, ttm, gate)
+    val = valuation(derived, ttm, company.get("market") or {})
+    verd = verdict(gate, moat, val)
+
+    null_fields = list(company.get("null_fields") or [])
+    if val.get("price") is None:
+        null_fields.append("valuation.price")
+    if val.get("owner_earnings_yield") is None:
+        null_fields.append("valuation.owner_earnings_yield")
+    if val.get("owner_earnings_spread") is None:
+        null_fields.append("valuation.owner_earnings_spread")
+    if val.get("ev_over_ebit") is None:
+        null_fields.append("valuation.ev_over_ebit")
+    if (val.get("dcf") or {}).get("status") != "ok":
+        null_fields.append("valuation.dcf.intrinsic_value_per_share")
+    if verd.get("safety_margin") is None:
+        null_fields.append("valuation.dcf.safety_margin.base")
+    for comp, block in (moat.get("components") or {}).items():
+        if block.get("score") is None:
+            null_fields.append(f"moat.components.{comp}.score")
+
+    years_summary = {
+        "annual_years": len(derived),
+        "first": derived[0]["period_end"],
+        "last": derived[-1]["period_end"],
+        "covers_5y": len(derived) >= 5,
+        "covers_10y": len(derived) >= 10,
+    }
+
+    metrics = {
+        "roic_mean": _mean([y["roic"] for y in derived]),
+        "roe_mean": _mean([y["roe"] for y in derived]),
+        "gpa_mean": _mean([y["gpa"] for y in derived]),
+        "gpm_mean": _mean([y["gpm"] for y in derived]),
+        "opm_mean": _mean([y["opm"] for y in derived]),
+        "opm_trend_per_year": _slope([y["opm"] for y in derived]),
+        "fcf_conversion_mean": _mean([y["fcf_conversion"] for y in derived]),
+        "capex_intensity_mean": _mean([y["capex_intensity"] for y in derived]),
+        "payout_ratio_mean": _mean([y["shareholder_payout"] for y in derived]),
+        "share_cagr": gate.get("share_cagr"),
+        "price": val.get("price"),
+        "market_cap": val.get("market_cap"),
+        "owner_earnings_ttm": val.get("owner_earnings_ttm"),
+        "owner_earnings_yield": val.get("owner_earnings_yield"),
+        "owner_earnings_spread": val.get("owner_earnings_spread"),
+        "ev_over_ebit": val.get("ev_over_ebit"),
+        "safety_margin": verd.get("safety_margin"),
+    }
+
+    return {
+        **base,
+        "meta": build_meta(company, years),
+        "periods": years_summary,
+        "financials": {
+            "years": years,
+            "derived": derived,
+            "ttm": ttm,
+            "shares_basis": (company.get("market") or {}).get("shares_basis"),
+            "shares_diagnostics": financials.get("shares"),
+            "tag_usage": {name: {"tag": block.get("tag"), "attempts": block.get("tag_attempts")}
+                          for name, block in flows.items()},
+        },
+        "market": company.get("market"),
+        "gate": gate,
+        "moat": moat,
+        "valuation": val,
+        "scores": {
+            "total_score": verd.get("total_score"),
+            "quality_score": verd.get("quality_score"),
+            "valuation_score": verd.get("valuation_score"),
+            "weights": {"quality": 0.70, "valuation": 0.30},
+            "valuation_weight_split": {"safety_margin": 0.20 / 0.30, "oe_spread": 0.10 / 0.30},
+        },
+        "metrics": {k: _r(v, 6) for k, v in metrics.items()},
+        "verdict": verd,
+        "null_fields": sorted(set(null_fields)),
+        "error": None,
+    }

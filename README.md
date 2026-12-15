@@ -474,3 +474,88 @@ python -m screen.cli v2-facts --logicals dividends_paid,share_repurchase   # v2.
 - 추출 결과는 `data/bundle/raw_filings/<accession>.v2.json`에 캐시되므로, 그 뒤 재생은 번들만으로 된다.
 - 한계: FY2021 총자산은 원공시 재무상태표가 2개년만 제시해 **N/A(보류)**로 남는다. GP/A 시계열은
   FY2022~FY2023 두 해만 값이 있다.
+
+---
+
+# v3 실시간 버핏 스크리너 (다년 시계열 엔진 + FastAPI)
+
+브랜치 `v3-realtime-engine`. v2가 `HD`·`LOW` 두 회사의 공시를 사람이 검토하는 재생(replay) 도구였다면,
+v3는 **미국 상장사 아무 티커나 받아 SEC 10-K/10-Q 다년 시계열을 계산하고, HTTP로 결과를 돌려주는 서버**다.
+뮤즈 서버/화면이 호출하는 계약은 **[docs/api_v3_contract.md](docs/api_v3_contract.md)** 에 고정되어 있다.
+
+## 실행
+
+```bash
+pip install -r requirements.txt          # fastapi·uvicorn·httpx 추가됨
+export PYTHONPATH=src
+export EDGAR_IDENTITY="<이름> <실제 이메일>"   # SEC 정책: 요청자 식별용 (없으면 저장소 기본값)
+
+# ① API 서버
+uvicorn api_v3.app:app --host 0.0.0.0 --port 8000
+# ② 유니버스 배치 스캔 (캐시 생성 + CLI 표 + JSON)
+python scripts/run_batch_screen.py --limit 20 --out out/v3_screen.json
+# ③ 테스트
+python -m pytest tests -q
+```
+
+| 엔드포인트 | 내용 |
+|---|---|
+| `GET /api/health` | 서버 상태, 유니버스 50종목 프리셋, 마지막 배치 스캔 시각, 캐시 통계 |
+| `GET /api/analyze/{ticker}?refresh=` | 임의 티커 실시간 분석 (TTL 6시간 캐시) |
+| `GET /api/screen?limit=20&sort=score&refresh=` | 프리셋 스캔 → Top N (`score`·`safety_margin`·`roic`·`ticker` 등 정렬) |
+| `GET /api/universe` | 프리셋 티커 목록 |
+
+## 구성
+
+| 파일 | 역할 |
+|---|---|
+| `src/screener_v3/config.py` | 동결된 규칙·임계치·가중치·DCF 가정, 유니버스 프리셋, 사유 코드 Enum |
+| `src/screener_v3/edgar.py` | SEC companyfacts 조회(초당 8요청 스로틀·캐시), 태그 선택, 연차 시계열·TTM 추출 |
+| `src/screener_v3/market.py` | Yahoo 시세·주식분할, `^TNX` + 미 재무부 CSV 교차 확인 10년물 금리 |
+| `src/screener_v3/data.py` | 재무+시세 결합, 분할 보정, 주식수 단위 정규화, 시총 기준 |
+| `src/screener_v3/math_engine.py` | 하드 필터 · 해자 점수 · DCF 안전마진 · 종합 판정 (순수 함수) |
+| `src/screener_v3/service.py` | analyze/screen/health + 404·422·502 에러 규격 |
+| `src/api_v3/app.py` | FastAPI 앱 (CORS, 오류 envelope) |
+| `scripts/run_batch_screen.py` | 배치 스캔 CLI |
+
+## 데이터 원칙
+
+* 재무: SEC EDGAR XBRL `companyfacts`(무료). 요청마다 `User-Agent`(연락처)와 **초당 8요청 이하** 스로틀.
+* 시세: Yahoo Finance 공개 chart v8. 10년물: `^TNX` 와 미 재무부 일별 CSV를 **교차 확인**(5bp 넘게 벌어지면 `cross_check.agrees=false`).
+* **가짜 값 금지**: 조회 실패는 `null`, 상태는 `api_status`/`status` enum. 숫자 자리에 `"N/A"` 문자열을 쓰지 않는다.
+* XBRL 품질 보정은 숨기지 않는다 — 태그 교체(`tag_usage`), 주식분할(`shares_diagnostics`, 제출일 기준 보정), 백만 주 단위 보고(`unit_scale_applied`).
+
+## v3 규칙 요약
+
+| 단계 | 내용 |
+|---|---|
+| 하드 필터 | 다년 적자 비율 > 0.20 · 장기부채/3년 평균 순이익 > 5 · 희석주식수 CAGR > +0.02 · 자기자본 < 0 → **FAIL** |
+| 해자 점수(0~100) | ROIC 25 · ROE 15 · 마진 15 · GP/A 10 · Owner Earnings 15 · 주주환원 10 · 재무건전성 10 (결측 항목은 분모에서 제외) |
+| 안전마진 | Owner Earnings 수익률−10년물 스프레드, EV/EBIT, 보수적 2단계 DCF(10년 성장 + 영구성장 2.5%, 할인율 = 무위험 + ERP 4.5%, 하한 8%) |
+| 종합 | `total_score = 질 0.70 + 밸류에이션 0.30`, PASS ≥ 75 & 안전마진 ≥ 20% |
+
+**표현 규칙(뮤즈 #114)**: DCF 내재가치·안전마진은 백테스트 전 **미검증 가설**이고, 스크리닝 결과는 추천 후보가 아니라 **가설 통과 목록**이다. `/api/screen` 의 `disclaimer` 에 같은 문장이 들어 있다.
+
+## 실제 실행 결과 (2026-12-15)
+
+50종목 프리셋 스캔: **50/50 성공, 실패 0**. 결과는 `out/v3_screen_20261215.json`,
+개별 분석은 `out/v3_analyze_{AAPL,MSFT,COST,HD,LOW}.json`.
+
+| 순위 | 티커 | 판정 | 총점 | 안전마진 | ROIC 평균 | OE 수익률 |
+|---|---|---|---|---|---|---|
+| 1 | ADBE | PASS | 97.63 | 65.4% | 32.9% | 12.83% |
+| 2 | V | PASS | 92.44 | 55.1% | 33.6% | 10.96% |
+| 3 | INTU | PASS | 92.01 | 63.7% | 56.9% | 12.23% |
+| 4 | NVDA | WATCH | 76.23 | 10.4% | 46.1% | 4.95% |
+| … | | | | | | |
+| 14 | AAPL | WATCH | 66.44 | −74.8% | 56.1% | 2.78% |
+| 32 | LOW | FAIL | 69.32 | 3.6% | 27.1% | 6.34% |
+
+`LOW`는 자기자본 음수(-), `VZ`는 장기부채/이익 10배로 하드 필터 탈락(자사주매입·레버리지 구조는 `reason_codes` 참조).
+
+## 한계
+
+* 금융업(은행·보험)은 매출총이익 태그가 없고 예금성 부채가 장기부채로 잡혀 v3 규칙이 불리하게 작동한다(프리셋 `AXP`가 사례).
+* DCF 가정(ERP·영구성장·haircut)은 고정값이며 백테스트 전 미검증 가설이다.
+* 시세는 실시간 호가가 아니다(장 마감 후 마지막 체결, `is_delayed` 표시).
+* 프리셋 50종목은 미국 대형 우량주 수동 선정이며, 유니버스 확장은 `config.UNIVERSE_PRESET` 수정으로 가능하다(요청 수는 SEC 8rps 안에서).

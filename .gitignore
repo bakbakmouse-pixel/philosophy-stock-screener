@@ -7,3 +7,6 @@ __pycache__/
 
 # 가격 원자료(일별 시계열)는 재배포하지 않는다. 인용 종가만 data/prices/prices_used.json 에 남긴다.
 data/prices/raw/
+
+# v3: SEC companyfacts 원본·분석 캐시는 재배포하지 않는다(재생성 가능).
+data/v3/cache/

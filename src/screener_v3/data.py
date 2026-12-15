@@ -1,0 +1,392 @@
+"""데이터 수집 모듈 — SEC companyfacts(재무 시계열·TTM) + Yahoo/재무부(시세·금리) 결합.
+
+이 모듈이 만드는 dict 는 `math_engine` 의 유일한 입력이다. 모든 수치에는
+``source`` · ``observed_at`` · ``is_delayed`` · ``api_status`` 가 따라붙고,
+없는 값은 ``None`` 이다(0도 추정치도 넣지 않는다).
+"""
+from __future__ import annotations
+
+import datetime as dt
+from typing import Any
+
+from . import config, edgar, market
+
+STATUS_UNAVAILABLE = "unavailable"
+
+
+def _align_instant_map(series: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    return {row["period_end"]: row for row in series}
+
+
+def _instant_at(mapping: dict[str, dict[str, Any]], period_end: str,
+                tolerance_days: int = 6) -> dict[str, Any] | None:
+    """회계연도 말과 같은 날(±tolerance) 잔액을 찾는다."""
+    if period_end in mapping:
+        return mapping[period_end]
+    target = dt.date.fromisoformat(period_end)
+    best = None
+    best_gap = None
+    for date_str, row in mapping.items():
+        gap = abs((dt.date.fromisoformat(date_str) - target).days)
+        if gap <= tolerance_days and (best_gap is None or gap < best_gap):
+            best, best_gap = row, gap
+    return best
+
+
+def _flow_block(gaap: dict[str, Any], name: str, unit: str = "USD") -> dict[str, Any]:
+    sel = edgar.select_series(gaap, config.FLOW_TAGS[name], unit, "flow")
+    ttm = edgar.compute_ttm(gaap, sel["tag"], unit, sel["annual"])
+    return {
+        "tag": sel["tag"],
+        "unit": unit,
+        "status": sel["status"],
+        "annual": sel["annual"],
+        "ttm": ttm,
+        "tag_attempts": sel["tag_attempts"],
+        "source": "SEC EDGAR XBRL companyfacts (us-gaap)",
+    }
+
+
+def _instant_block(gaap: dict[str, Any], name: str, unit: str = "USD") -> dict[str, Any]:
+    # 잔액은 분기 말 값도 함께 보관한 뒤 회계연도 말에 정렬해 쓴다(자르면 과거 연도가 비어 버린다).
+    sel = edgar.select_series(gaap, config.INSTANT_TAGS[name], unit, "instant", limit=None)
+    return {
+        "tag": sel["tag"],
+        "unit": unit,
+        "status": sel["status"],
+        "annual": sel["annual"],
+        "tag_attempts": sel["tag_attempts"],
+        "source": "SEC EDGAR XBRL companyfacts (us-gaap)",
+    }
+
+
+def extract_financials(payload: dict[str, Any]) -> dict[str, Any]:
+    """companyfacts 원본(dict)에서 연차 시계열·TTM·최신 잔액을 뽑는다 (순수 함수)."""
+    gaap = (payload.get("facts") or {}).get("us-gaap") or {}
+
+    flows = {name: _flow_block(gaap, name,
+                               "shares" if name in config.SHARE_UNIT_CONCEPTS else "USD")
+             for name in config.FLOW_TAGS}
+    instants = {
+        "total_assets": _instant_block(gaap, "total_assets"),
+        "equity": _instant_block(gaap, "equity"),
+        "cash": _instant_block(gaap, "cash"),
+        "long_term_debt_noncurrent": _instant_block(gaap, "long_term_debt_noncurrent"),
+        "long_term_debt_current": _instant_block(gaap, "long_term_debt_current"),
+        "short_term_debt": _instant_block(gaap, "short_term_debt"),
+    }
+
+    # 회계연도 달력: 순이익 연차 시계열을 기준으로 삼는다(모든 기업이 공시).
+    calendar_block = flows["net_income"] if flows["net_income"]["annual"] else flows["revenue"]
+    calendar = [row["period_end"] for row in calendar_block["annual"]][-config.MAX_YEARS:]
+
+    inst_map = {k: _align_instant_map(v["annual"]) for k, v in instants.items()}
+
+    years: list[dict[str, Any]] = []
+    flow_by_end = {name: {r["period_end"]: r for r in block["annual"]}
+                   for name, block in flows.items()}
+    for period_end in calendar:
+        record: dict[str, Any] = {"period_end": period_end, "source": "SEC EDGAR XBRL"}
+        for name in config.FLOW_TAGS:
+            row = flow_by_end[name].get(period_end)
+            record[name] = row["value"] if row else None
+            if row:
+                record[f"{name}__filed"] = row.get("filed")
+        for name in ("total_assets", "equity", "cash",
+                     "long_term_debt_noncurrent", "long_term_debt_current", "short_term_debt"):
+            row = _instant_at(inst_map[name], period_end)
+            if row:
+                record[name] = row["value"]
+                record[f"{name}__period_end"] = row["period_end"]
+                record[f"{name}__filed"] = row.get("filed")
+            else:
+                record[name] = None
+        shares_value, shares_scale = normalize_share_scale(record.get("diluted_shares"))
+        record["diluted_shares"] = shares_value
+        if shares_scale != 1.0:
+            record["diluted_shares_unit_scale"] = shares_scale
+        # 장기부채 합계: 비유동 + 유동(둘 중 하나만 있으면 그것)
+        noncurrent = record.get("long_term_debt_noncurrent")
+        current = record.get("long_term_debt_current")
+        if noncurrent is None and current is None:
+            record["long_term_debt"] = None
+        else:
+            record["long_term_debt"] = (noncurrent or 0.0) + (current or 0.0)
+        years.append(record)
+
+    latest_shares = edgar.latest_reported_shares(
+        gaap, config.FLOW_TAGS["diluted_shares"], "shares")
+    cover = edgar.cover_shares_outstanding(payload)
+
+    # 회사 공통 분기 달력(순이익의 90일 구간 사실 기준) — 지표별 분기 공시 여부가 달라서 보정한다.
+    quarter_calendar: list[str] = []
+    ni_tag = flows["net_income"]["tag"]
+    if ni_tag:
+        ni_entries = edgar._unit_entries(gaap, ni_tag, "USD") or []  # noqa: SLF001
+        quarter_calendar = edgar.quarter_end_dates(ni_entries)
+
+    ttm = {name: flows[name]["ttm"] for name in config.FLOW_TAGS}
+    for name, block in ttm.items():
+        if block.get("status") != "ok":
+            continue
+        end = block.get("period_end")
+        if not end:
+            continue
+        end_date = dt.date.fromisoformat(end)
+        calendar_window = [
+            q for q in quarter_calendar
+            if 0 <= (end_date - dt.date.fromisoformat(q)).days <= 380
+        ][-4:]
+        merged = set(block.get("ttm_quarters") or []) | set(calendar_window)
+        if block.get("basis_type") == "10K_ONLY":
+            # 10-K 확정치를 쓴 경우 회계연도 말 자체가 마지막 기간 종료일이다.
+            merged.add(end)
+        block["ttm_quarters"] = sorted(merged)[-4:]
+    return {
+        "years": years,
+        "flows": flows,
+        "instants": instants,
+        "ttm": ttm,
+        "shares": {
+            "diluted_latest": latest_shares,
+            "cover_outstanding": cover,
+        },
+    }
+
+
+
+
+SHARE_MILLIONS_THRESHOLD = 1e5   # 이보다 작은 주식수는 '백만 주' 단위로 보고된 것으로 본다
+
+
+def normalize_share_scale(value: float | None) -> tuple[float | None, float]:
+    """XBRL 주식수 단위 이상(일부 기업은 백만 주 단위로 보고)을 바로잡는다.
+
+    값 자체는 건드리지 않고 단위만 환산하며, 환산했다는 사실을 플래그로 남긴다.
+    """
+    if value is None or value <= 0:
+        return value, 1.0
+    if value < SHARE_MILLIONS_THRESHOLD:
+        return value * 1e6, 1e6
+    return value, 1.0
+
+
+def normalize_share_units(fin: dict[str, Any]) -> list[str]:
+    """주식수 단위(주/백만 주) 정규화 — 분할 보정과 무관하게 항상 적용한다."""
+    scaled: list[str] = []
+    for block_key in ("diluted_latest", "cover_outstanding"):
+        block = (fin.get("shares") or {}).get(block_key) or {}
+        normalized, scale = normalize_share_scale(block.get("value"))
+        if scale != 1.0:
+            block["value"] = normalized
+            block["unit_scale_applied"] = scale
+            scaled.append(block_key)
+    return scaled
+
+
+def apply_split_adjustment(fin: dict[str, Any], splits: list[dict[str, Any]]) -> int:
+    """주식분할 이후 시점의 주식수를 '현재 주식수 기준'으로 환산한다.
+
+    XBRL 의 가중평균 희석주식수는 각 공시 시점 기준으로 적히므로, 분할 전 연도의
+    값을 그대로 쓰면 주식수 CAGR 이 왜곡된다(예: 4:1 분할 → +300% 희석으로 오판).
+    Yahoo 분할 이벤트(실제 원천)로 곱셈 보정한다. 보정한 연도 수를 돌려준다.
+    """
+    if not splits:
+        return 0
+    adjusted = 0
+
+    def factor_after(anchor: str | None) -> float:
+        """값이 '적힌 시점(제출일)' 이후의 분할만 곱한다.
+
+        비교연도로 함께 실린 값(예: FY2020 10-K 의 FY2018 주식수)은 이미 분할 조정된
+        기준이므로 제출일 기준으로 계산해야 이중 보정을 피할 수 있다.
+        """
+        if not anchor:
+            return 1.0
+        factor = 1.0
+        for split in splits:
+            if split["date"] > anchor:
+                factor *= float(split.get("ratio") or 1.0)
+        return factor
+
+    for year in fin.get("years") or []:
+        value = year.get("diluted_shares")
+        if value is None:
+            continue
+        factor = factor_after(year.get("diluted_shares__filed") or year["period_end"])
+        if factor != 1.0:
+            year["diluted_shares"] = value * factor
+            year["diluted_shares_split_factor"] = factor
+            adjusted += 1
+
+    shares = fin.get("shares") or {}
+    for key in ("diluted_latest", "cover_outstanding"):
+        block = shares.get(key) or {}
+        if block.get("value") is not None:
+            factor = factor_after(block.get("filed") or block.get("period_end"))
+            if factor != 1.0:
+                block["value"] = float(block["value"]) * factor
+                block["split_factor"] = factor
+                block["split_adjusted"] = True
+    return adjusted
+
+
+def _market_cap_choice(shares: dict[str, Any], price: float | None) -> dict[str, Any]:
+    """시총 = 주가 × 최신 공시 희석주식수 (없으면 표지 발행주식수로 폴백, 근거 명시)."""
+    if price is None:
+        return {"value": None, "basis": None, "shares": None, "status": "unavailable",
+                "reason": "no_price"}
+    diluted = shares.get("diluted_latest") or {}
+    cover = shares.get("cover_outstanding") or {}
+    if diluted.get("status") == "ok" and diluted.get("value"):
+        return {
+            "value": price * float(diluted["value"]),
+            "basis": "latest_reported_diluted_shares",
+            "basis_note": "주가 × 최근 공시 가중평균 희석주식수",
+            "shares": float(diluted["value"]),
+            "shares_period_end": diluted.get("period_end"),
+            "shares_tag": diluted.get("tag"),
+            "shares_form": diluted.get("form"),
+            "status": "ok",
+        }
+    if cover.get("status") == "ok" and cover.get("value"):
+        return {
+            "value": price * float(cover["value"]),
+            "basis": "cover_shares_outstanding_fallback",
+            "basis_note": "주가 × 표지 발행주식수(희석주식수 미확인 폴백)",
+            "shares": float(cover["value"]),
+            "shares_period_end": cover.get("period_end"),
+            "shares_tag": cover.get("tag"),
+            "shares_form": cover.get("form"),
+            "status": "ok",
+        }
+    return {"value": None, "basis": None, "shares": None, "status": "unavailable",
+            "reason": "no_shares"}
+
+
+def build_company_data(
+    ticker: str,
+    *,
+    refresh: bool = False,
+    force_cache_only: bool = False,
+    include_market: bool = True,
+) -> dict[str, Any]:
+    """티커 하나의 재무+시세 번들. 어떤 실패도 예외 대신 status/None 으로 남는다."""
+    observed_at = edgar.now_iso()
+    facts, sec_status = edgar.load_company_facts(
+        ticker, refresh=refresh, force_cache_only=force_cache_only)
+    null_fields: list[str] = []
+
+    if facts is None:
+        return {
+            "ticker": ticker.upper(),
+            "cik": None,
+            "company_name": None,
+            "status": {
+                "sec_companyfacts": sec_status,
+                "market_price": {"api_status": "skipped", "observed_at": observed_at},
+                "risk_free_10y": {"api_status": "skipped", "observed_at": observed_at},
+            },
+            "financials": {"years": [], "flows": {}, "instants": {}, "ttm": {}, "shares": {}},
+            "market": {},
+            "null_fields": ["financials.years", "market.price", "market.risk_free_10y"],
+            "error": sec_status.get("error") or "companyfacts unavailable",
+        }
+
+    fin = extract_financials(facts.companyfacts)
+
+    price = {"price": None, "api_status": "skipped", "is_delayed": False,
+             "source": None, "observed_at": observed_at}
+    risk_free = {"value": None, "api_status": "skipped", "source": None,
+                 "observed_at": observed_at, "is_delayed": True}
+    splits_info = {"splits": [], "api_status": "skipped", "source": None,
+                   "observed_at": observed_at, "error": None}
+    if include_market:
+        price = market.fetch_price(ticker, refresh=refresh)
+        risk_free = market.fetch_risk_free(refresh=refresh)
+        splits_info = market.fetch_splits(ticker, refresh=refresh)
+
+    normalize_share_units(fin)
+    adjusted_years = apply_split_adjustment(fin, splits_info.get("splits") or [])
+    fin["shares"]["split_adjusted"] = splits_info.get("api_status") == "ok"
+    fin["shares"]["adjusted_year_count"] = adjusted_years
+    fin["shares"]["split_events"] = splits_info.get("splits") or []
+
+    cap = _market_cap_choice(fin["shares"], price.get("price"))
+
+    if not fin["years"]:
+        null_fields.append("financials.years")
+    for name in ("revenue", "gross_profit", "operating_income", "net_income", "ocf", "capex",
+                 "dividends", "buybacks", "total_assets", "equity", "cash", "long_term_debt",
+                 "diluted_shares"):
+        if not any(y.get(name) is not None for y in fin["years"]):
+            null_fields.append(f"financials.{name}")
+    if price.get("price") is None:
+        null_fields.append("market.price")
+    if cap.get("value") is None:
+        null_fields.append("market.market_cap")
+    if risk_free.get("value") is None:
+        null_fields.append("market.risk_free_10y")
+
+    return {
+        "ticker": facts.ticker,
+        "cik": facts.cik,
+        "company_name": facts.entity_name,
+        "status": {
+            "sec_companyfacts": facts.status,
+            "market_price": {
+                "api_status": price.get("api_status"),
+                "source": price.get("source"),
+                "source_url": price.get("source_url"),
+                "observed_at": price.get("observed_at"),
+                "as_of": price.get("as_of"),
+                "is_delayed": price.get("is_delayed"),
+                "note": price.get("delay_note"),
+                "error": price.get("error"),
+            },
+            "risk_free_10y": {
+                "api_status": risk_free.get("api_status"),
+                "source": risk_free.get("source"),
+                "source_url": risk_free.get("source_url"),
+                "observed_at": risk_free.get("observed_at"),
+                "as_of": risk_free.get("as_of"),
+                "is_delayed": risk_free.get("is_delayed"),
+                "cross_check": risk_free.get("cross_check"),
+                "warnings": risk_free.get("warnings", []),
+                "error": risk_free.get("error"),
+            },
+        },
+        "financials": fin,
+        "market": {
+            "price": price.get("price"),
+            "price_currency": price.get("currency"),
+            "price_as_of": price.get("as_of"),
+            "price_is_delayed": price.get("is_delayed"),
+            "price_source": price.get("source"),
+            "market_cap": cap.get("value"),
+            "market_cap_basis": cap.get("basis"),
+            "market_cap_basis_note": cap.get("basis_note"),
+            "shares_used": cap.get("shares"),
+            "shares_period_end": cap.get("shares_period_end"),
+            "shares_basis": {
+                "tag": cap.get("shares_tag"),
+                "source": "SEC EDGAR XBRL companyfacts (us-gaap / dei)",
+                "as_of": cap.get("shares_period_end"),
+                "value": cap.get("shares"),
+                "basis": cap.get("basis"),
+                "form": cap.get("shares_form"),
+                "used_for": "market_cap" if cap.get("value") is not None else None,
+                "alternative": {
+                    "tag": (fin["shares"].get("cover_outstanding") or {}).get("tag"),
+                    "value": (fin["shares"].get("cover_outstanding") or {}).get("value"),
+                    "as_of": (fin["shares"].get("cover_outstanding") or {}).get("period_end"),
+                },
+            },
+            "risk_free_10y": risk_free.get("value"),
+            "risk_free_basis": risk_free.get("value_basis"),
+            "risk_free_as_of": risk_free.get("as_of"),
+            "risk_free_cross_check": risk_free.get("cross_check"),
+        },
+        "null_fields": null_fields,
+        "error": None,
+    }

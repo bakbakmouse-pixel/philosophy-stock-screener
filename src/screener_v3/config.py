@@ -1,0 +1,340 @@
+"""v3 실시간 버핏 스크리너 — 동결된 상수·임계치·데이터 원천 등록부.
+
+이 모듈의 숫자는 '시장 데이터'가 아니라 **규칙(rule)** 이다. 시장 데이터(재무제표·주가·금리)는
+전부 `data.py` / `market.py` 가 실제 원천 API에서 받아 오고, 이 파일에는 그 값을 어떻게
+판정할지만 적는다. 규칙을 바꾸면 `RULE_VERSION` / `FORMULA_VERSION` 도 같이 올린다.
+
+원칙
+----
+* 없는 값을 0으로 채우지 않는다. 조회·추출 실패는 ``None`` 이고, 출력에서 ``null`` (N/A) 이다.
+* 유료 API 키·결제를 쓰지 않는다. SEC EDGAR 는 공개 XBRL API(무료), 시세·금리는 Yahoo
+  Finance 공개 chart 엔드포인트와 미 재무부(US Treasury) 공개 CSV(무료)만 쓴다.
+* SEC 정책: 요청자를 식별하는 User-Agent 필수, 초당 8요청 이하.
+"""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+# ---------------------------------------------------------------------------
+# 버전
+# ---------------------------------------------------------------------------
+SCHEMA_VERSION = "3.0.0"
+FORMULA_VERSION = "v3-math-1.0.0"
+RULE_VERSION = "v3-rules-1.0.0"
+DATA_VERSION = "v3-data-1.0.0"
+
+ROOT = Path(__file__).resolve().parents[2]
+
+# ---------------------------------------------------------------------------
+# 경로 / 캐시
+# ---------------------------------------------------------------------------
+CACHE_ROOT = ROOT / "data" / "v3" / "cache"
+SCREEN_CACHE_DIR = CACHE_ROOT / "screen"
+ANALYZE_CACHE_DIR = CACHE_ROOT / "analyze"
+FACTS_CACHE_DIR = CACHE_ROOT / "companyfacts"
+UNIVERSE_CACHE = CACHE_ROOT / "company_tickers.json"
+LAST_BATCH_FILE = CACHE_ROOT / "last_batch.json"
+
+# TTL (초). 재무제표는 분기 단위로 바뀌고, 가격은 장중에 바뀐다.
+TTL_COMPANY_FACTS = 7 * 24 * 3600      # SEC companyfacts
+TTL_UNIVERSE = 7 * 24 * 3600           # 티커 ↔ CIK 매핑
+TTL_PRICE = 10 * 60                    # 시세 (실시간/지연)
+TTL_TREASURY = 6 * 3600                # 미 재무부 일별 금리 CSV
+TTL_SPLITS = 30 * 24 * 3600            # 주식분할 이벤트(거의 안 바뀜)
+TTL_ANALYZE = 6 * 3600                 # 종목 분석 결과
+TTL_SCREEN = 30 * 60                   # 유니버스 스캔 결과
+
+# ---------------------------------------------------------------------------
+# SEC EDGAR 접근 정책
+# ---------------------------------------------------------------------------
+SEC_UA_ENV = "EDGAR_IDENTITY"
+# 환경변수가 없을 때 쓰는 기본 식별자. SEC 는 '실제 연락 가능한' 주소를 요구하므로
+# 이 저장소의 기존 관례(README·.env.example)와 같은 사용자 주소를 쓴다.
+DEFAULT_SEC_IDENTITY = "Junseo Screener v3 hanjo2952@gmail.com"
+SEC_MAX_REQUESTS_PER_SECOND = 8          # SEC 공지 상한 (초당 10 → 여유를 둔 8)
+SEC_MIN_INTERVAL_SEC = 1.0 / SEC_MAX_REQUESTS_PER_SECOND
+SEC_RETRY_ATTEMPTS = 4
+SEC_RETRY_BACKOFF_SEC = 2.0
+
+SEC_TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
+SEC_FACTS_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
+
+# ---------------------------------------------------------------------------
+# 시세 / 금리 원천
+# ---------------------------------------------------------------------------
+YAHOO_CHART_URL = (
+    "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
+    "?range={range}&interval={interval}&events=div%2Csplits"
+)
+YAHOO_SPLITS_URL = (
+    "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
+    "?range=10y&interval=3mo&events=split"
+)
+YAHOO_QUOTE_RANGE = "5d"
+YAHOO_QUOTE_INTERVAL = "1d"
+TREASURY_YIELD_CSV_URL = (
+    "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+    "daily-treasury-rates.csv/{year}/all?type=daily_treasury_yield_curve"
+    "&field_tdr_date_value={year}&page&_format=csv"
+)
+RISK_FREE_SYMBOL = "^TNX"   # Cboe 10년물 금리 지수 — 값이 곧 % (미 재무부 CSV와 교차 확인)
+MARKET_USER_AGENT = "philosophy-stock-screener-v3/1.0 (research)"
+
+# 지연 표시 기준: 마지막 체결 시각이 이보다 오래되면 '지연/종가' 로 표시한다.
+DELAY_THRESHOLD_SEC = 15 * 60
+
+# ---------------------------------------------------------------------------
+# 유니버스 프리셋 (미국 대형 우량주 50종목)
+#   - 금융업(은행·보험)은 매출총이익 태그가 없어 GP/A 가 구조적으로 N/A 이므로 제외했다.
+#     (결제 네트워크 V·MA·AXP 는 포함: 영업이익이 공시되어 ROIC·안전마진 계산이 된다.)
+#   - 티커는 SEC company_tickers.json 표기 그대로 (BRK-B 처럼 하이픈).
+# ---------------------------------------------------------------------------
+UNIVERSE_PRESET: tuple[str, ...] = (
+    "AAPL", "MSFT", "GOOGL", "AMZN", "META", "NVDA",
+    "COST", "HD", "LOW", "WMT", "TGT",
+    "KO", "PEP", "PG", "CL", "KMB", "MDLZ", "GIS", "ADP", "HSY",
+    "JNJ", "ABT", "TMO", "MRK", "UNH",
+    "MCD", "SBUX", "NKE", "DIS",
+    "V", "MA", "AXP",
+    "TXN", "QCOM", "ADBE", "ORCL", "CSCO", "CRM", "INTU", "AMAT",
+    "CAT", "DE", "ITW", "MMM", "LMT", "GD", "UPS", "FDX", "CSX", "VZ",
+)
+
+# ---------------------------------------------------------------------------
+# XBRL 태그 후보 (앞에서부터 시도, 실제 사용한 태그를 출력에 기록)
+# ---------------------------------------------------------------------------
+FLOW_TAGS: dict[str, tuple[str, ...]] = {
+    "revenue": (
+        "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "Revenues",
+        "RevenueFromContractWithCustomerIncludingAssessedTax",
+        "SalesRevenueNet",
+        "SalesRevenueGoodsNet",
+    ),
+    "gross_profit": ("GrossProfit",),
+    "operating_income": (
+        "OperatingIncomeLoss",
+        "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+    ),
+    "net_income": (
+        "NetIncomeLoss",
+        "NetIncomeLossAvailableToCommonStockholdersBasic",
+    ),
+    "ocf": (
+        "NetCashProvidedByUsedInOperatingActivities",
+        "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    ),
+    "capex": (
+        "PaymentsToAcquirePropertyPlantAndEquipment",
+        "PaymentsToAcquireProductiveAssets",
+        "PaymentsToAcquireOtherPropertyPlantAndEquipment",
+        "PaymentsForCapitalImprovements",
+        "PaymentsToAcquireOilAndGasProperty",
+    ),
+    "dividends": (
+        "PaymentsOfDividendsCommonStock",
+        "PaymentsOfDividends",
+    ),
+    "buybacks": (
+        "PaymentsForRepurchaseOfCommonStock",
+        "PaymentsForRepurchaseOfEquity",
+    ),
+    "pretax_income": (
+        "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+        "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments",
+    ),
+    "tax_expense": ("IncomeTaxExpenseBenefit",),
+    # 희석주식수는 '가중평균'(기간) 개념이라 flow 로 다룬다 (단위: shares).
+    "diluted_shares": (
+        "WeightedAverageNumberOfDilutedSharesOutstanding",
+        "WeightedAverageNumberOfSharesOutstandingBasic",
+    ),
+}
+
+SHARE_UNIT_CONCEPTS = {"diluted_shares"}
+
+INSTANT_TAGS: dict[str, tuple[str, ...]] = {
+    "total_assets": ("Assets",),
+    "equity": (
+        "StockholdersEquity",
+        "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+    ),
+    "cash": (
+        "CashAndCashEquivalentsAtCarryingValue",
+        "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+    ),
+    "long_term_debt_noncurrent": (
+        "LongTermDebtNoncurrent",
+        "LongTermDebtAndCapitalLeaseObligations",
+        "LongTermDebt",
+    ),
+    "long_term_debt_current": ("LongTermDebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent"),
+    "short_term_debt": ("ShortTermBorrowings", "CommercialPaper", "OtherShortTermBorrowings"),
+}
+
+# 재무비율 평균에 쓰는 회계연도 수 (10-K 시계열 상한/하한)
+MAX_YEARS = 10
+MIN_YEARS_FOR_SCORING = 3
+ANNUAL_DAYS_MIN = 340      # 52주(364일) 회계연도 허용
+ANNUAL_DAYS_MAX = 385      # 53주(371일) 회계연도 허용
+
+# ---------------------------------------------------------------------------
+# 하드 필터 (Exclusion Gate) 임계치
+# ---------------------------------------------------------------------------
+GATE_LOSS_RATIO_MAX = 0.20          # 다년 적자 비율(적자 연수/전체 연수)이 20% 초과면 탈락
+GATE_DEBT_PAYBACK_MAX = 5.0         # LongTermDebt / NetIncome > 5 → 탈락
+GATE_SHARE_CAGR_MAX = 0.02          # 희석주식수 CAGR > +2%/yr → 탈락
+GATE_MIN_YEARS = 5                  # 적자 비율을 판정하려면 최소 5개 회계연도
+EQUITY_SHRINK_FLAG_RATIO = 0.50     # 자기자본이 기간 중 50% 넘게 줄고 자사주매입이 순이익을 넘으면 경고
+
+# ---------------------------------------------------------------------------
+# 사업의 질(해자) 점수 — 항목별 배점 합계 100
+# ---------------------------------------------------------------------------
+MOAT_WEIGHTS = {
+    "roic": 25,
+    "roe": 15,
+    "gp_over_assets": 10,
+    "margins": 15,
+    "owner_earnings": 15,
+    "shareholder_returns": 10,
+    "balance_sheet": 10,
+}
+
+# ROIC 평균(%) → 만점 대비 비율. 선형 보간한다.
+ROIC_CURVE = ((0.0, 0.0), (0.08, 0.25), (0.10, 0.40), (0.12, 0.55),
+              (0.15, 0.75), (0.20, 0.90), (0.25, 1.0))
+ROE_CURVE = ((0.0, 0.0), (0.08, 0.25), (0.12, 0.45), (0.15, 0.60),
+             (0.20, 0.85), (0.25, 1.0))
+GPA_CURVE = ((0.0, 0.0), (0.10, 0.20), (0.20, 0.50), (0.30, 0.70),
+             (0.50, 0.90), (0.80, 1.0))
+OPM_CURVE = ((0.0, 0.0), (0.05, 0.20), (0.10, 0.45), (0.15, 0.65),
+             (0.20, 0.85), (0.30, 1.0))
+
+ROIC_STDEV_PENALTY_PP = 8.0          # 표준편차가 이만큼이면 감점 최대치
+ROIC_STDEV_MAX_PENALTY = 5.0
+ROIC_MIN_FLOOR = 0.05                # 최저 ROIC 가 이보다 낮으면 추가 감점
+ROIC_MIN_FLOOR_PENALTY = 3.0
+
+MARGIN_STDEV_STABLE = 0.02           # 영업이익률 표준편차 2%p 이하면 안정
+MARGIN_STDEV_WIDE = 0.08             # 8%p 이상이면 불안정
+MARGIN_STABILITY_POINTS = 3.0
+MARGIN_TREND_POINTS = 4.0            # 기울기(연 +0.5%p) 만점
+MARGIN_TREND_FULL_SLOPE = 0.005
+
+OE_CONVERSION_FULL = 0.90            # FCF/순이익 90% 이상이면 만점
+OE_CAPEX_INTENSITY_FULL = 0.50       # CapEx/순이익 50% 이하면 만점
+OE_POSITIVE_ALL_POINTS = 5.0
+OE_CONVERSION_POINTS = 5.0
+OE_CAPEX_INTENSITY_POINTS = 5.0
+
+SH_RETURN_FULL = 0.50                # (배당+자사주매입)/FCF 50% 이상이면 만점
+SH_RETURN_POINTS = 6.0
+SH_BUYBACK_RETIRE_POINTS = 4.0       # 주식수 CAGR < -1% (소각) 보너스
+
+BS_DEBT_POINTS = 6.0
+BS_CASH_POINTS = 4.0
+
+# ---------------------------------------------------------------------------
+# 밸류에이션 (안전마진) — 모델 가정은 데이터가 아니라 '가정'이므로 여기 고정
+# ---------------------------------------------------------------------------
+DCF_STAGE1_YEARS = 10
+DCF_TERMINAL_GROWTH = 0.025          # 장기 성장 상한 (명목 GDP 수준)
+DCF_ERP = 0.045                      # 주식 위험 프리미엄 가정
+DCF_MIN_DISCOUNT = 0.08              # 할인율 하한
+DCF_GROWTH_HAIRCUT = 0.60            # 과거 OE CAGR 중 이 비율만 반영 (보수적)
+DCF_MAX_STAGE1_GROWTH = 0.08         # 1단계 성장률 상한
+DCF_SCENARIOS = {                    # (성장 배율, 할인율 조정)
+    "bear": (0.50, 0.020),
+    "base": (1.00, 0.000),
+    "bull": (1.25, -0.010),
+}
+DCF_BULL_GROWTH_CAP = 0.10
+STATUTORY_TAX_RATE = 0.21            # 실효세율을 못 구할 때 쓰는 법정세율 (가정, 플래그 기록)
+SAFETY_MARGIN_TARGET = 0.20          # PASS 조건
+
+# 종합 판정 임계치
+VERDICT_SCORE_PASS = 75
+VERDICT_SCORE_WATCH = 55
+VERDICT_SCORE_FAIL = 40
+
+
+def sec_identity() -> str:
+    """SEC User-Agent 식별자. 환경변수 우선, 없으면 저장소 관례 주소."""
+    value = os.environ.get(SEC_UA_ENV, "").strip()
+    return value or DEFAULT_SEC_IDENTITY
+
+
+# ---------------------------------------------------------------------------
+# 사유 코드 Enum (뮤즈 #107 요구: 자유 텍스트 금지, 고정 코드 + 설명 매핑)
+#   severity: fail = 탈락 사유, warning = 경고, info = 판정 설명
+# ---------------------------------------------------------------------------
+REASON_CODES: dict[str, dict[str, str]] = {
+    # --- 하드 필터 탈락 ---
+    "FREQUENT_LOSSES": {"severity": "fail", "label": "최근 다년 적자 비중 20% 초과",
+                        "detail": "적자 회계연도 수 / 전체 회계연도 수 > 0.20"},
+    "NET_DEBT_OVER_5X_NI": {"severity": "fail", "label": "장기부채가 순이익의 5배 초과",
+                            "detail": "장기부채 / TTM 순이익 > 5 (또는 순이익 ≤ 0)"},
+    "SHARE_DILUTION": {"severity": "fail", "label": "희석주식수 연 2% 초과 증가",
+                       "detail": "희석주식수 CAGR > +0.02"},
+    "NEGATIVE_EQUITY": {"severity": "fail", "label": "자기자본 음수",
+                        "detail": "최근 회계연도 말 자기자본 < 0"},
+    # --- 데이터 부족 ---
+    "INSUFFICIENT_DATA": {"severity": "error", "label": "분석 가능한 재무 시계열 부족",
+                          "detail": "회계연도 5개 미만 또는 필수 항목 결측"},
+    "MISSING_MARKET_PRICE": {"severity": "warning", "label": "시세 없음 — 안전마진 계산 불가",
+                             "detail": "Yahoo 시세 조회 실패 또는 N/A"},
+    "MISSING_RISK_FREE": {"severity": "warning", "label": "무위험수익률 없음 — 스프레드·DCF 계산 불가",
+                          "detail": "10년물 금리 조회 실패"},
+    "MISSING_SHARES": {"severity": "warning", "label": "주식수 없음 — 시총·주당가치 계산 불가",
+                       "detail": "희석주식수·표지 발행주식수 모두 N/A"},
+    "MISSING_OWNER_EARNINGS": {"severity": "warning", "label": "Owner Earnings 없음",
+                               "detail": "OCF 또는 CapEx 결측"},
+    "NEGATIVE_OWNER_EARNINGS": {"severity": "warning", "label": "TTM Owner Earnings 음수 — DCF 생략",
+                                "detail": "DCF는 양(+) Owner Earnings에만 적용"},
+    # --- 경고 ---
+    "EQUITY_SHRED_BY_BUYBACKS": {"severity": "warning",
+                                 "label": "자사주매입으로 자기자본 급감(자본잠식 아님, 참고)",
+                                 "detail": "자기자본 50% 이상 감소 + 누적 자사주매입 > 누적 순이익 0.5배"},
+    "LOW_ROIC": {"severity": "warning", "label": "ROIC 최저치가 5% 미만",
+                 "detail": "다년 ROIC 최저값 < 0.05"},
+    "VOLATILE_MARGINS": {"severity": "warning", "label": "영업이익률 변동성 큼",
+                         "detail": "영업이익률 표준편차 ≥ 0.02"},
+    "DECLINING_MARGIN": {"severity": "warning", "label": "영업이익률 추세 하락",
+                         "detail": "영업이익률 선형회귀 기울기 < 0"},
+    "SLOW_DILUTION": {"severity": "warning", "label": "완만한 주식 희석",
+                      "detail": "희석주식수 CAGR 0.5%~2%"},
+    "LOW_FCF_CONVERSION": {"severity": "warning", "label": "FCF 전환율 낮음",
+                           "detail": "FCF/순이익 평균 < 0.6"},
+    # --- 판정 설명 ---
+    "GATE_PASSED": {"severity": "info", "label": "하드 필터 통과", "detail": "탈락 조건 없음"},
+    "UNDERVALUED_QUALITY": {"severity": "info", "label": "질 점수·안전마진 조건 충족 (PASS)",
+                            "detail": "total_score ≥ 75 이고 안전마진 ≥ 20%"},
+    "THIN_SAFETY_MARGIN": {"severity": "info", "label": "안전마진 20% 미만 (WATCH)",
+                           "detail": "질 점수는 좋지만 가격 여유가 부족"},
+    "QUALITY_ONLY_MARGIN_UNKNOWN": {"severity": "info",
+                                    "label": "질 점수만 확인, 안전마진 미확인 (WATCH)",
+                                    "detail": "시세·금리 결측으로 안전마진 산출 불가"},
+    "SCORE_BELOW_PASS": {"severity": "info", "label": "총점이 PASS 기준 미만 (WATCH)",
+                         "detail": "55 ≤ total_score < 75"},
+    "QUALITY_BELOW_THRESHOLD": {"severity": "info", "label": "총점이 기준 미만 (FAIL)",
+                                "detail": "total_score < 55"},
+}
+
+# 뮤즈 #114: 결과 표현 규칙 — 후보 추천이 아니라 '가설 통과 목록', DCF는 '미검증 가설'
+SCREEN_DISCLAIMER = (
+    "이 목록은 발굴 후보가 아니라 버핏 철학 3개 가설을 통과한 종목 목록입니다. "
+    "DCF 내재가치·안전마진은 백테스트 전 미검증 가설입니다. 투자 판단의 근거로 단독 사용하지 마세요."
+)
+DCF_DISCLAIMER = (
+    "내재가치·안전마진은 할인율·성장률 가정에 민감한 미검증 가설입니다(백테스트 전). "
+    "가정은 valuation.dcf.assumptions 에 그대로 노출됩니다."
+)
+
+GATE_CHECK_LABELS: dict[str, str] = {
+    "FREQUENT_LOSSES": "다년 적자 비율",
+    "NET_DEBT_OVER_5X_NI": "장기부채 상환연수",
+    "SHARE_DILUTION": "지속적 주식 희석",
+    "NEGATIVE_EQUITY": "음수 자기자본",
+    "EQUITY_SHRED_BY_BUYBACKS": "자사주매입에 의한 자기자본 감소(참고)",
+}
