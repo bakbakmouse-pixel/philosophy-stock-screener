@@ -112,6 +112,27 @@
   li b{color:var(--ink)}
 
   footer{margin-top:64px;border-top:1px solid var(--line);padding-top:24px;color:var(--muted);font-size:14.5px;line-height:1.75}
+
+  /* 모바일: 표를 화면 너비에 맞게 축소 (가로 스크롤 없음), 웹은 위 기본 크기 유지 */
+  @media(max-width:680px){
+    .scroll{overflow-x:visible}
+    table{table-layout:fixed;width:100%;font-size:12.5px;line-height:1.45}
+    caption{padding:12px 12px 2px;font-size:14px}
+    th,td{padding:9px 5px;white-space:normal;overflow-wrap:break-word}
+    th:first-child,td:first-child{min-width:0}
+    thead th{font-size:12px}
+    table.wide th:first-child{width:19%}
+    table.compact th:first-child{width:33%}
+    .lights th:first-child{width:33%}
+    .lights td span{padding:4px 6px;font-size:12px;white-space:normal;overflow-wrap:break-word}
+    .note{font-size:14px}
+  }
+  @media(max-width:420px){
+    table{font-size:11.5px}
+    th,td{padding:8px 3px}
+    thead th{font-size:11px}
+    .lights td span{font-size:11px;padding:3px 5px}
+  }
 </style>
 </head>
 <body>
@@ -148,7 +169,7 @@
     <h2><span class="num">2</span>핵심 지표 한눈에 보기</h2>
 
     <h3>2024년 관측 A(2023-04-28) → B(2024-04-30) · 확정 수치</h3>
-    <div class="scroll"><table>
+    <div class="scroll"><table class="wide">
       <thead>
         <tr><th>지표</th><th>HD A</th><th>HD B</th><th>HD 변화</th><th>LOW A</th><th>LOW B</th><th>LOW 변화</th></tr>
       </thead>
@@ -166,7 +187,7 @@
     <p class="note">LOW 영업이익률 상승은 캐나다 사업 매각과 FY2022 53주 영향으로 왜곡된 수치입니다. HD FCF 급증의 상당 부분은 재고 축소($24,886M → $20,976M)에 따른 회복입니다. 양사 comparable sales 정의는 동일하지 않아(편입 시점·이전·폐점 처리 차이) 방향 비교까지만 유효합니다. 매출·영업이익 절대액의 A→B 확정 수치는 스냅샷에 없어 표시하지 않았습니다.</p>
 
     <h3>2026년 최신 (FY2026 3분기, 2026-11-17~18 발표)</h3>
-    <div class="scroll"><table>
+    <div class="scroll"><table class="compact">
       <thead>
         <tr><th>지표</th><th>홈디포 HD</th><th>로우스 LOW</th></tr>
       </thead>
