@@ -37,7 +37,15 @@ def _cmd_v2_facts(args) -> int:
     edgar_source.identity()  # fail fast: 네트워크 요청 전에 SEC 식별자 확인
     bundle_path = Path(args.bundle)
     bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
-    summary = v2_facts.extract_all(bundle, cache_dir=Path(args.cache), force=args.force)
+    logicals = None
+    if args.logicals:
+        logicals = [s.strip() for s in args.logicals.split(",") if s.strip()]
+        unknown = [s for s in logicals if s not in config.CONCEPTS]
+        if unknown:
+            print(f"알 수 없는 logical: {unknown} (config.CONCEPTS에 없음)", file=sys.stderr)
+            return 2
+    summary = v2_facts.extract_all(bundle, cache_dir=Path(args.cache), force=args.force,
+                                  logicals=logicals)
     for accession, info in summary.items():
         print(f"  {accession} ({info['ticker']}): {info['tags']}")
     if args.no_merge:
@@ -163,6 +171,9 @@ def build_parser() -> argparse.ArgumentParser:
     v2.add_argument("--bundle", default=str(DEFAULT_BUNDLE))
     v2.add_argument("--cache", default=str(DEFAULT_BUNDLE.parent / "raw_filings"))
     v2.add_argument("--force", action="store_true", help="캐시를 무시하고 다시 받는다")
+    v2.add_argument("--logicals", default="",
+                    help=("쉼표로 구분한 logical만 추가 추출한다(예: dividends_paid,share_repurchase). "
+                          "비우면 v2 기본 태그 전체. 이미 있는 캐시 사실은 지우지 않고 덧붙인다"))
     v2.add_argument("--no-merge", action="store_true", help="캐시만 만들고 번들은 쓰지 않는다")
     v2.set_defaults(func=_cmd_v2_facts)
 

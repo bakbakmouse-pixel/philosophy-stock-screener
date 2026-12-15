@@ -1,9 +1,32 @@
 {
-  "schema_version": "mda-observations-1.1.0",
+  "schema_version": "mda-observations-1.2.0",
   "title": "MD&A 관측값 — 기존점 매출·거래건수·객단가 (뮤즈 원문 대조 기록)",
   "source": "research/HD.md §2, research/LOW.md §2 (뮤즈가 10-K MD&A 원문에서 대조한 값)",
   "verified_by_pipeline": false,
   "note": "이 파이프라인은 MD&A 서술 수치를 스스로 검증하지 않는다. 해자 방향·반증 트리거에서 'MD&A 대조 필요' 항목으로만 쓰고, XBRL 계산값과 같은 칸에 섞지 않는다. 원문 재대조 전에는 확정 근거로 쓰지 않는다.",
+  "comparable_sales_definition": {
+    "compared_pair": ["HD", "LOW"],
+    "status": "정의 비동일",
+    "status_en": "not identical",
+    "identical": false,
+    "hd": {
+      "definition": "개점 후 52주를 넘긴 점포의 매출을 포함하고, 이전(relocation) 점포는 이전 전후 매출을 포함하며, 폐점한 점포는 제외한다.",
+      "key_terms": ["52주 초과", "이전(relocation) 포함", "폐점 제외"]
+    },
+    "low": {
+      "definition": "13개월을 넘긴 점포를 대상으로 하고, 이전 점포는 이전 연도 비교에서 제외한 뒤 재편입하며, 폐쇄를 발표한 달부터 제외한다.",
+      "key_terms": ["13개월 초과", "이전 시 제외 후 재편입", "폐쇄 발표 월부터 제외"]
+    },
+    "differences": [
+      "대상 기간: HD 52주 초과 vs LOW 13개월 초과",
+      "이전(relocation) 점포: HD 포함 vs LOW 이전 연도 비교에서 제외 후 재편입",
+      "폐점 처리: HD 폐점 점포 제외 vs LOW 폐쇄 발표 월부터 제외(발표~실제 폐쇄 사이 매출도 빠짐)"
+    ],
+    "allowed_use": "방향 비교만 허용한다. 소수점·%p 단위 우열 비교와 순위 판정에는 쓰지 않는다.",
+    "f1_status": "F1 판정 보류 유지",
+    "f1_note": "F1(가격 인상 국면에서 경쟁사 대비 거래건수 감소)은 두 회사 comparable sales 정의가 동일하지 않으므로 방향 참고로만 읽는다. 정의가 같아지기 전에는 '관측됨/관측 안 됨'으로 확정하지 않고 판정 보류로 둔다.",
+    "source": "HD·LOW FY2023 10-K MD&A comparable sales 정의(뮤즈 원문 대조 기록, 파이프라인 미검증)"
+  },
   "units": {
     "comp_sales_pct": "% (전년 대비)",
     "transactions_pct": "% (전년 대비)",

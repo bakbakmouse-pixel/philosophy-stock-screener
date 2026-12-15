@@ -53,10 +53,11 @@ details { margin: 8px 0; } summary { cursor: pointer; padding: 4px 0; }
 <details open><summary><b>공시 근거</b></summary>
 <table><tr><th>항목</th><th>값</th><th>변화</th><th>통과</th><th>근거 성격</th></tr>
 <tr><td>C1 영업이익률 개선</td><td>14.21%</td><td>-1.07pp</td><td>미통과</td><td>XBRL 검증 가능</td></tr>
-<tr><td>C2 희석주당 FCF 개선</td><td>$17.91</td><td>+6.69</td><td>통과</td><td>XBRL 검증 가능</td></tr>
-<tr><td>C3 3년 누적 FCF &gt; 0</td><td>$43.447B</td><td>—</td><td>통과</td><td>XBRL 검증 가능</td></tr>
+<tr><td>C2 희석주당 FCF 개선</td><td>$17.91/주</td><td>+6.69 $/주</td><td>통과</td><td>XBRL 검증 가능</td></tr>
+<tr><td>C3 3년 누적 FCF &gt; 0</td><td>43.447 B$</td><td>—</td><td>통과</td><td>XBRL 검증 가능</td></tr>
 <tr><td>GP/A(보조)</td><td>66.59%</td><td>-2.45pp</td><td>—</td><td>XBRL 검증 가능</td></tr>
-<tr><td>Owner Earnings 구간(보조)</td><td>$17.925B ~ $17.946B</td><td>—</td><td>—</td><td>XBRL 검증 가능</td></tr>
+<tr><td>Owner Earnings 구간(보조)</td><td>17.925 B$ ~ 17.946 B$</td><td>—</td><td>—</td><td>XBRL 검증 가능</td></tr>
+<tr><td>주주환원율(현금 기준, 보조)</td><td>91.02%</td><td>—</td><td>—</td><td>XBRL 검증 가능</td></tr>
 </table>
 <p class='muted'>(추적 주의) 설비투자 태그가 PaymentsToAcquireProductiveAssets — 현금 유형자산 취득액과 동일 개념인지 원문 대조함(부록 README)</p>
 </details>
@@ -90,10 +91,11 @@ details { margin: 8px 0; } summary { cursor: pointer; padding: 4px 0; }
 <details open><summary><b>공시 근거</b></summary>
 <table><tr><th>항목</th><th>값</th><th>변화</th><th>통과</th><th>근거 성격</th></tr>
 <tr><td>C1 영업이익률 개선</td><td>13.38%</td><td>+2.91pp</td><td>통과</td><td>XBRL 검증 가능</td></tr>
-<tr><td>C2 희석주당 FCF 개선</td><td>$10.58</td><td>-0.14</td><td>미통과</td><td>XBRL 검증 가능</td></tr>
-<tr><td>C3 3년 누적 FCF &gt; 0</td><td>$21.196B</td><td>—</td><td>통과</td><td>XBRL 검증 가능</td></tr>
+<tr><td>C2 희석주당 FCF 개선</td><td>$10.58/주</td><td>-0.14 $/주</td><td>미통과</td><td>XBRL 검증 가능</td></tr>
+<tr><td>C3 3년 누적 FCF &gt; 0</td><td>21.196 B$</td><td>—</td><td>통과</td><td>XBRL 검증 가능</td></tr>
 <tr><td>GP/A(보조)</td><td>69.01%</td><td>-4.79pp</td><td>—</td><td>XBRL 검증 가능</td></tr>
-<tr><td>Owner Earnings 구간(보조)</td><td>$6.176B ~ $6.217B</td><td>—</td><td>—</td><td>XBRL 검증 가능</td></tr>
+<tr><td>Owner Earnings 구간(보조)</td><td>6.176 B$ ~ 6.217 B$</td><td>—</td><td>—</td><td>XBRL 검증 가능</td></tr>
+<tr><td>주주환원율(현금 기준, 보조)</td><td>140.37%</td><td>—</td><td>—</td><td>XBRL 검증 가능</td></tr>
 </table>
 </details>
 <details open><summary><b>반대 근거</b></summary><ul>
@@ -228,11 +230,20 @@ details { margin: 8px 0; } summary { cursor: pointer; padding: 4px 0; }
 <p class='muted'>A→B 가격 변화(배당 조정): +11.96% (2023-04-28 → 2024-04-30) — 서술용 사실</p>
 </div>
 <h2>v2 철학 가설 보조 지표 (GP/A · Owner Earnings 구간 · 해자 방향 · 반증)</h2>
-<p class='muted'>보조 지표 v2-philosophy-supplement-1.0.0 · GP/A와 Owner Earnings는 보조다. 1차 게이트 판정과 decisions.json 지문은 그대로다.</p>
+<p class='muted'>보조 지표 v2-philosophy-supplement-1.1.0 · GP/A와 Owner Earnings는 보조다. 1차 게이트 판정과 decisions.json 지문은 그대로다.</p>
 <table><tr><th>회사</th><th>GP/A</th><th>변화</th><th>동종 대비</th><th>Owner Earnings 하한</th><th>상한</th><th>구간 폭</th><th>해자 방향</th><th>v2 리뷰</th></tr>
 <tr><td>HD</td><td>66.59%</td><td>-2.45pp</td><td>LOW -2.42pp</td><td>$17.925B</td><td>$17.946B</td><td>$21M</td><td>유지~축소</td><td>확정</td></tr>
 <tr><td>LOW</td><td>69.01%</td><td>-4.79pp</td><td>HD +2.42pp</td><td>$6.176B</td><td>$6.217B</td><td>$41M</td><td>축소</td><td>확정</td></tr>
 </table>
+<h3>주주환원율(현금 기준) — 보조 (v2.0.1)</h3>
+<table><tr><th>회사</th><th>배당(현금)</th><th>자사주(현금)</th><th>총환원</th><th>FCF(같은 회계연도)</th><th>총환원/FCF</th><th>시총 기준 수익률</th></tr>
+<tr><td>HD</td><td>$8.383B</td><td>$7.951B</td><td>$16.334B</td><td>$17.946B</td><td>91.0%</td><td>N/A — 보류</td></tr>
+<tr><td>LOW</td><td>$2.531B</td><td>$6.138B</td><td>$8.669B</td><td>$6.176B</td><td>140.4%</td><td>N/A — 보류</td></tr>
+</table>
+<p class='muted'>현금흐름표 기준(Cash basis) — FCF = 영업활동현금흐름(NetCashProvidedByUsedInOperatingActivities) − |설비투자 현금지출(CapEx)|. 투자활동현금흐름 전체는 차감하지 않는다(v1 FCF와 같은 정의). 단일 회계연도 비율만으로 두 회사의 우열을 단정하지 않는다.</p>
+<p class='muted'>단일 회계연도 비율만으로 두 회사의 자본배분 우열을 단정하지 않는다. 100% 초과는 그 해 현금 창출을 넘는 환원이 있었다는 뜻이고, 반복 가능성과 지속성은 3개년 추이(series)와 다음 연차공시로만 판단한다. 이 값은 후보/탈락 판정에 쓰이지 않는다.</p>
+<h3>comparable sales 정의 차이 — 방향 비교만 허용</h3>
+<p><b>정의 비동일</b> — 방향 비교만 허용한다. 소수점·%p 단위 우열 비교와 순위 판정에는 쓰지 않는다.<br>HD: 개점 후 52주를 넘긴 점포의 매출을 포함하고, 이전(relocation) 점포는 이전 전후 매출을 포함하며, 폐점한 점포는 제외한다.<br>LOW: 13개월을 넘긴 점포를 대상으로 하고, 이전 점포는 이전 연도 비교에서 제외한 뒤 재편입하며, 폐쇄를 발표한 달부터 제외한다.<br><b>F1 판정 보류 유지</b> — F1(가격 인상 국면에서 경쟁사 대비 거래건수 감소)은 두 회사 comparable sales 정의가 동일하지 않으므로 방향 참고로만 읽는다. 정의가 같아지기 전에는 &#x27;관측됨/관측 안 됨&#x27;으로 확정하지 않고 판정 보류로 둔다.</p>
 <div class='card'><b>HD</b> — 축소 신호 3개, 확대 신호 0개 → 축소; ROIC 33.40%로 투하자본수익이 남아 있어 &#x27;유지~축소&#x27;로 기록
 <ul>
 <li><b>영업마진 방향</b> <span class='muted'>(XBRL 검증 가능)</span> 축소 쪽 — FY2023 영업이익률 14.21% (-1.07pp, 허용오차 ±0.01pp)</li>

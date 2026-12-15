@@ -406,17 +406,40 @@ def _v2_bits(doc: dict[str, Any] | None) -> dict[str, Any] | None:
     if not doc or not doc.get("v2"):
         return None
     v2 = doc["v2"]
+    sr = v2.get("shareholder_return") or {}
     return {
         "gp_to_assets": (v2.get("gp_to_assets") or {}).get("value"),
         "owner_earnings_range": {
             "low": (v2.get("owner_earnings_range") or {}).get("range_low"),
             "high": (v2.get("owner_earnings_range") or {}).get("range_high"),
         },
+        "shareholder_return_ratio": sr.get("ratio"),
+        "shareholder_return_basis": sr.get("basis"),
         "moat_direction": (v2.get("moat_direction") or {}).get("direction"),
         "falsification_observed": [t["trigger_id"] for t in v2.get("falsification_triggers") or []
                                      if t.get("status") == moat.TRIGGER_OBSERVED],
         "review_status": (v2.get("review") or {}).get("status"),
     }
+
+
+def _sr_block(doc: dict[str, Any]) -> dict[str, Any]:
+    """주주환원율(현금 기준) 블록 — metric 레코드의 부속 블록을 그대로 올린다."""
+    rows = [r for r in doc["metrics"] if r["metric_id"] == "shareholder_return"]
+    rec = rows[-1] if rows else None
+    block = dict((rec or {}).get("shareholder_return") or {})
+    if not block:
+        return {
+            "status": "보류",
+            "basis": config.SHAREHOLDER_RETURN_BASIS,
+            "reason": ("현금흐름표의 배당·자사주 태그가 이 공시 번들에 없다 — "
+                       "`python -m screen.cli v2-facts --logicals dividends_paid,share_repurchase`로 추출한다."),
+            "affects_primary_gate": False,
+        }
+    block["status"] = rec["metric_status"]
+    block["reasons"] = rec.get("reasons")
+    block["limitations"] = rec.get("limitations")
+    block["affects_primary_gate"] = False
+    return block
 
 
 def _attach_v2_review(bundle: dict[str, Any], docs: list[dict[str, Any]],
@@ -450,9 +473,11 @@ def _attach_v2_review(bundle: dict[str, Any], docs: list[dict[str, Any]],
                     "owner_earnings_range": "§6.6",
                     "moat_direction": "§6.4",
                     "falsification_triggers": "§6.7",
+                    "shareholder_return": "§6.10 (v2.0.1 보조)",
                 },
                 "gp_to_assets": _gp_block(doc, peer),
                 "owner_earnings_range": _oe_block(doc, peer),
+                "shareholder_return": _sr_block(doc),
                 "moat_direction": direction,
                 "falsification_triggers": triggers,
                 "review": review,
@@ -469,6 +494,8 @@ def _attach_v2_review(bundle: dict[str, Any], docs: list[dict[str, Any]],
             "verified_by_pipeline": mda_payload.get("verified_by_pipeline", False),
             "note": mda_payload.get("note"),
         },
+        # 비교 가능성 해석: 두 회사의 comparable sales 정의가 동일하지 않다.
+        "comparable_sales_definition": mda_payload.get("comparable_sales_definition"),
         "buffett_book_checklist": _load_book_checklist(checklist_path),
         "principle": ("v2 지표는 보조다. 1차 게이트 판정(C1·C2·C3)과 decisions.json 지문은 "
                       "v2 도입 전후로 동일하다."),

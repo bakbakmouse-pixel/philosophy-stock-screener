@@ -1,7 +1,7 @@
-"""v2 보조 지표 — GP/A 와 Owner Earnings 민감도 구간 (methodology §6.3·§6.6).
+"""v2 보조 지표 — GP/A · Owner Earnings 구간 · 현금 기준 주주환원율 (methodology §6.3·§6.6·§6.10).
 
-두 지표 모두 **보조**다. v1 1차 게이트(C1·C2·C3)의 판정을 만들거나 뒤집지 않고,
-별도 metric_id(`gp_to_assets`, `owner_earnings_range`)로만 병기된다.
+세 지표 모두 **보조**다. v1 1차 게이트(C1·C2·C3)의 판정을 만들거나 뒤집지 않고,
+별도 metric_id(`gp_to_assets`, `owner_earnings_range`, `shareholder_return`)로만 병기된다.
 `decisions.json`(동결 지문)에는 들어가지 않는다(config.V1_GATE_METRIC_IDS).
 """
 from __future__ import annotations
@@ -280,9 +280,218 @@ def compute_v2_metrics(
     as_of: str,
     as_of_label: str,
 ) -> list[dict[str, Any]]:
-    """v2 보조 지표 레코드 전부(GP/A 연도별 + Owner Earnings 구간 1건)."""
+    """v2 보조 지표 레코드 전부(GP/A 연도별 + Owner Earnings 구간 + 주주환원율)."""
     records = gp_to_assets_records(company, entry, years, as_of, as_of_label)
     records.append(owner_earnings_record(company, entry, years, as_of, as_of_label))
+    records.append(shareholder_return_record(company, entry, years, as_of, as_of_label))
     for rec in records:
         rec["v2_supplement_version"] = config.V2_SUPPLEMENT_VERSION
     return records
+
+
+# ---------------------------------------------------------------------------
+# v2.0.1 현금 기준 배당·자사주 주주환원율 (#70·#78·#83)
+#
+# 현금흐름표의 실제 현금 유출 행(PaymentsOfDividendsCommonStock,
+# PaymentsForRepurchaseOfCommonStock)만 쓴다. 발생주의 배당 선언액이나
+# 이익잉여금 처분이 아니므로 문구에 항상 '현금흐름표 기준(Cash basis)'을 붙인다.
+# 보조 지표다. 1차 게이트·decisions.json 지문을 건드리지 않는다.
+# ---------------------------------------------------------------------------
+_SR_LIMITS = [
+    "보조 지표다. 1차 게이트(C1·C2·C3)와 `decisions.json` 지문을 바꾸지 않는다.",
+    "현금 기준(Cash basis)이다. 배당 선언액(발생주의)·주당 배당액×주식수와 다를 수 있고, "
+    "자사주 매입은 실제 현금 지급액이며 취득 주식수와는 다르다.",
+    "분모 FCF는 영업활동현금흐름 − |설비투자|다. 운전자본 변동이 섞인 해에는 FCF가 평소보다 "
+    "커지거나 작아져 비율이 왜곡될 수 있다.",
+    "배당·자사주와 분모 FCF는 같은 회계연도 값으로 맞췄다. 관측일(종가일)과는 다른 기간이며, "
+    "관측일 이후에 지급된 배당·매입은 이 수치에 없다.",
+    "단일 회계연도 비율만으로 두 회사의 자본배분 우열을 단정하지 않는다. 100% 초과는 그 해 "
+    "현금 창출을 넘는 환원이 있었다는 뜻이고, 반복 가능성은 여러 해 추이로만 본다.",
+]
+
+
+def _observation_trading_date(label: str, as_of: str) -> str | None:
+    for obs in (*config.OBSERVATION_DATES, config.FOLLOW_UP_OBSERVATION):
+        if obs.label == label or obs.as_of == as_of:
+            return obs.trading_date
+    return None
+
+
+def _shareholder_return_year(entry: dict[str, Any], year: dict[str, Any]) -> dict[str, Any]:
+    """한 회계연도의 현금 기준 배당·자사주·FCF와 그 비율."""
+    facts = entry.get("facts", {})
+    start, end = year["period_start"], year["period_end"]
+    div_tag, div_row, _ = F.resolve_duration(facts, "dividends_paid", start, end)
+    buy_tag, buy_row, _ = F.resolve_duration(facts, "share_repurchase", start, end)
+    ocf_tag, ocf_row, _ = F.resolve_duration(facts, "operating_cash_flow", start, end)
+    cap_tag, cap_row, _ = F.resolve_duration(facts, "capex", start, end)
+
+    dividends = None if div_row is None else abs(F.fact_value(div_row))
+    buyback = None if buy_row is None else abs(F.fact_value(buy_row))
+    ocf = None if ocf_row is None else F.fact_value(ocf_row)
+    capex = None if cap_row is None else abs(F.fact_value(cap_row))
+    fcf = None if (ocf is None or capex is None) else ocf - capex
+    total = None if (dividends is None or buyback is None) else dividends + buyback
+
+    reasons: list[str] = []
+    status = "완료"
+    ratio = None
+    missing = [n for n, v in (("배당금 지급액", dividends), ("자사주 매입액", buyback),
+                              ("잉여현금흐름(FCF)", fcf)) if v is None]
+    if missing:
+        status = "보류"
+        reasons.append("필수 입력 결측: " + ", ".join(missing)
+                       + " — 주주환원율을 만들 수 없음")
+    elif fcf <= 0:
+        status = "보류"
+        reasons.append(f"분모 FCF가 {_fmt_usd(fcf)}로 0 이하 — 비율을 해석하지 않음")
+    else:
+        ratio = total / fcf
+        reasons.append(
+            f"배당 {_fmt_usd(dividends)} + 자사주 {_fmt_usd(buyback)} = 총환원 {_fmt_usd(total)}"
+        )
+        reasons.append(f"FCF {_fmt_usd(fcf)} 대비 {ratio * 100:.2f}%")
+
+    return {
+        "fiscal_period": year["label"],
+        "period_start": start,
+        "period_end": end,
+        "days": year["days"],
+        "is_53_week": year["is_53_week"],
+        "status": status,
+        "dividends_paid": None if dividends is None else _rnd(dividends),
+        "share_repurchase": None if buyback is None else _rnd(buyback),
+        "total_return": None if total is None else _rnd(total),
+        "fcf": None if fcf is None else _rnd(fcf),
+        "ratio": _rnd(ratio),
+        "ratio_pct": None if ratio is None else _rnd(ratio * 100, 4),
+        "tags": {"dividends_paid": div_tag, "share_repurchase": buy_tag,
+                 "operating_cash_flow": ocf_tag, "capex": cap_tag},
+        "reasons": reasons,
+    }
+
+
+def shareholder_return_record(
+    company: dict[str, Any],
+    entry: dict[str, Any],
+    years: list[dict[str, Any]],
+    as_of: str,
+    as_of_label: str,
+) -> dict[str, Any]:
+    """최신 회계연도 주주환원율(현금 기준)과 3개년 추이."""
+    meta = entry.get("filing", entry)
+    latest = years[0]
+    by_year = {y["period_end"]: _shareholder_return_year(entry, y) for y in years}
+    series = [by_year[y["period_end"]] for y in reversed(years)]   # 오래된 연도 → 최신
+    current = by_year[latest["period_end"]]
+
+    inputs: list[dict[str, Any]] = []
+    facts = entry.get("facts", {})
+    for logical in ("dividends_paid", "share_repurchase", "operating_cash_flow", "capex"):
+        tag, row, _ = F.resolve_duration(facts, logical, latest["period_start"], latest["period_end"])
+        inputs.append(F.input_ref(tag, row, logical, latest))
+
+    status = current["status"]
+    reasons = list(current["reasons"])
+    limits = list(_SR_LIMITS)
+    if latest["is_53_week"]:
+        limits.append(f"{latest['days']}일 회계연도(53주)다 — 52주 연도와 단순 비교하지 않는다.")
+    if current["ratio"] is not None and current["ratio"] > 1.0:
+        limits.append(
+            "이 해 총환원이 FCF를 넘었다(100% 초과). 적자·운전자본 회수·차입·현금 잔액 사용이 "
+            "섞였는지는 재무상태표·주석 대조가 필요하다."
+        )
+
+    observation_date = _observation_trading_date(as_of_label, as_of)
+    period_note = (
+        f"배당·자사주는 {latest['label']} 현금흐름표({latest['period_start']}~{latest['period_end']})의 "
+        f"현금 유출액이고, 관측시점은 {as_of_label}={as_of}"
+        + (f" (정규장 마감 {observation_date})" if observation_date else "")
+        + f"이다. 회계연도 종료({latest['period_end']})와 관측일은 같은 기간이 아니며, "
+        "관측일 이후 집행된 배당·자사주 매입은 이 수치에 포함되지 않는다."
+    )
+
+    rec = _base_record(
+        company=company, filing=meta, as_of=as_of, as_of_label=as_of_label,
+        fiscal=latest, metric_id="shareholder_return",
+        metric_label="주주환원율(현금 기준, 보조)",
+        value=current["ratio"], unit="ratio",
+        formula=("(dividends_paid + share_repurchase) / fcf; "
+                 "fcf = operating_cash_flow - abs(capex), 같은 회계연도"),
+        reasons=reasons, evidence_refs=[i for i in inputs if i.get("tag")],
+        limitations=limits, inputs=inputs, metric_status=status,
+    )
+    rec["formula_version"] = config.FORMULA_VERSION_V2
+    rec["supplementary"] = {
+        "gate": "보조 — 1차 게이트 아님",
+        "gate_changed_by_this_metric": False,
+        "cash_basis": True,
+    }
+    rec["shareholder_return"] = {
+        "basis": config.SHAREHOLDER_RETURN_BASIS,
+        "fcf_definition": config.SHAREHOLDER_RETURN_FCF_DEFINITION,
+        "fiscal_period": latest["label"],
+        "period_alignment": {
+            "cash_flow_fiscal_period": latest["label"],
+            "cash_flow_period_start": latest["period_start"],
+            "cash_flow_period_end": latest["period_end"],
+            "cash_flow_days": latest["days"],
+            "observation_label": as_of_label,
+            "observation_instant": as_of,
+            "observation_trading_date": observation_date,
+            "same_period": False,
+            "note": period_note,
+        },
+        "dividends_paid": {"value": current["dividends_paid"], "unit": "USD",
+                           "tag": current["tags"]["dividends_paid"],
+                           "fiscal_period": latest["label"],
+                           "period_start": latest["period_start"],
+                           "period_end": latest["period_end"]},
+        "share_repurchase": {"value": current["share_repurchase"], "unit": "USD",
+                             "tag": current["tags"]["share_repurchase"],
+                             "fiscal_period": latest["label"],
+                             "period_start": latest["period_start"],
+                             "period_end": latest["period_end"]},
+        "total_return": {"value": current["total_return"], "unit": "USD",
+                         "formula": "dividends_paid + share_repurchase"},
+        "fcf": {"value": current["fcf"], "unit": "USD",
+                "formula": "operating_cash_flow - abs(capex)",
+                "tags": {"operating_cash_flow": current["tags"]["operating_cash_flow"],
+                         "capex": current["tags"]["capex"]}},
+        "ratio": _rnd(current["ratio"]),
+        "ratio_pct": current["ratio_pct"],
+        "series": [
+            {"fiscal_period": row["fiscal_period"], "period_end": row["period_end"],
+             "status": row["status"], "dividends_paid": row["dividends_paid"],
+             "share_repurchase": row["share_repurchase"], "total_return": row["total_return"],
+             "fcf": row["fcf"], "ratio": row["ratio"], "ratio_pct": row["ratio_pct"]}
+            for row in series
+        ],
+        "source_tags": {
+            "dividends_paid": list(config.CONCEPTS["dividends_paid"]),
+            "share_repurchase": list(config.CONCEPTS["share_repurchase"]),
+            "statement": "현금흐름표(Consolidated Statements of Cash Flows) — undimensioned",
+            "filing": {"form": meta.get("form"), "accession": meta.get("accession"),
+                       "accepted_at": meta.get("accepted_at"),
+                       "filing_url": meta.get("filing_url")},
+        },
+        "shareholder_yield_on_market_cap": {
+            "value": None,
+            "unit": "ratio",
+            "status": "보류",
+            "reason": (
+                "시가총액(관측일 종가 × 그 시점 발행주식수) 분모의 주주환원 수익률은 B 시점 "
+                "주식수가 확정되기 전이라 만들지 않는다. 10-K의 가중평균 희석주식수는 연간 평균이라 "
+                "관측일 시점 주식수가 아니므로 분모로 쓰지 않는다."
+            ),
+            "needs": "관측일 기준 발행주식수(자사주 차감 전)와 종가를 같은 날짜로 확정",
+        },
+        "single_year_caution": (
+            "단일 회계연도 비율만으로 두 회사의 자본배분 우열을 단정하지 않는다. "
+            "100% 초과는 그 해 현금 창출을 넘는 환원이 있었다는 뜻이고, 반복 가능성과 지속성은 "
+            "3개년 추이(series)와 다음 연차공시로만 판단한다. 이 값은 후보/탈락 판정에 쓰이지 않는다."
+        ),
+        "supplementary_only": True,
+        "affects_primary_gate": False,
+    }
+    return rec

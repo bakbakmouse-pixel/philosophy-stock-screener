@@ -1,11 +1,87 @@
 {
-  "schema_version": "case-cards-2.0.0",
-  "generated_at": "2026-12-15T06:58:47+00:00",
+  "schema_version": "case-cards-2.0.1",
+  "generated_at": "2026-12-15T08:35:46+00:00",
   "audience": "자비스 팀 · 민준(주 사용자)",
   "focus_observation": "B",
   "rule_version": "screen-rules-v1.0.0",
   "formula_version": "metric-formulas-v1.0.0",
-  "v2_supplement_version": "v2-philosophy-supplement-1.0.0",
+  "v2_supplement_version": "v2-philosophy-supplement-1.1.0",
+  "null_policy": "값이 없는 필드는 카드에서 null로 두고, 모두 `null_fields`에 {path, status, reason}을 남긴다. status는 누락(정의상 값이 없음)·결측(원천 자료나 추적 정보가 없음)·보류(산출 예정이나 확정 조건 미충족) 중 하나다. null과 키 없음은 같은 결측으로 취급하며, 사유 없는 null은 만들지 않는다.",
+  "enums": {
+    "verdict.quant_status_a": [
+      "정량 검토 후보",
+      "혼재",
+      "관찰",
+      "보류"
+    ],
+    "verdict.quant_status_b": [
+      "정량 검토 후보",
+      "혼재",
+      "관찰",
+      "보류"
+    ],
+    "two_questions.q1_business.quant_label": [
+      "정량 검토 후보",
+      "혼재",
+      "관찰",
+      "보류"
+    ],
+    "v2_review.status": [
+      "확정",
+      "미확정"
+    ],
+    "buffett_book_checklist.status": [
+      "pending_user_verification",
+      "book_verified"
+    ],
+    "null_fields[].status": [
+      "누락",
+      "결측",
+      "보류"
+    ]
+  },
+  "enum_notes": {
+    "verdict.quant_status_a": "v1 동결 규칙의 A 시점 정량 라벨",
+    "verdict.quant_status_b": "v1 동결 규칙의 B 시점 정량 라벨(이 카드의 초점)",
+    "two_questions.q1_business.quant_label": "① 질문의 정량 라벨 — verdict.quant_status_b와 같은 값이어야 한다",
+    "v2_review.status": "v2 필드(해자 방향·반증 3종)가 모두 채워졌는지의 판정",
+    "buffett_book_checklist.status": "책 실물 대조 상태 — 확인 전에는 pending_user_verification만 생성",
+    "null_fields[].status": "값이 없는 필드의 사유 구분"
+  },
+  "comparable_sales_definition": {
+    "compared_pair": [
+      "HD",
+      "LOW"
+    ],
+    "status": "정의 비동일",
+    "status_en": "not identical",
+    "identical": false,
+    "hd": {
+      "definition": "개점 후 52주를 넘긴 점포의 매출을 포함하고, 이전(relocation) 점포는 이전 전후 매출을 포함하며, 폐점한 점포는 제외한다.",
+      "key_terms": [
+        "52주 초과",
+        "이전(relocation) 포함",
+        "폐점 제외"
+      ]
+    },
+    "low": {
+      "definition": "13개월을 넘긴 점포를 대상으로 하고, 이전 점포는 이전 연도 비교에서 제외한 뒤 재편입하며, 폐쇄를 발표한 달부터 제외한다.",
+      "key_terms": [
+        "13개월 초과",
+        "이전 시 제외 후 재편입",
+        "폐쇄 발표 월부터 제외"
+      ]
+    },
+    "differences": [
+      "대상 기간: HD 52주 초과 vs LOW 13개월 초과",
+      "이전(relocation) 점포: HD 포함 vs LOW 이전 연도 비교에서 제외 후 재편입",
+      "폐점 처리: HD 폐점 점포 제외 vs LOW 폐쇄 발표 월부터 제외(발표~실제 폐쇄 사이 매출도 빠짐)"
+    ],
+    "allowed_use": "방향 비교만 허용한다. 소수점·%p 단위 우열 비교와 순위 판정에는 쓰지 않는다.",
+    "f1_status": "F1 판정 보류 유지",
+    "f1_note": "F1(가격 인상 국면에서 경쟁사 대비 거래건수 감소)은 두 회사 comparable sales 정의가 동일하지 않으므로 방향 참고로만 읽는다. 정의가 같아지기 전에는 '관측됨/관측 안 됨'으로 확정하지 않고 판정 보류로 둔다.",
+    "source": "HD·LOW FY2023 10-K MD&A comparable sales 정의(뮤즈 원문 대조 기록, 파이프라인 미검증)"
+  },
   "read_flow": {
     "seconds": 120,
     "steps": [
@@ -22,7 +98,10 @@
     "available": true,
     "status": "pending_user_verification",
     "status_label": "직접 확인 예정",
-    "decision": {
+    "decision": "미정",
+    "decision_status": "미정",
+    "decision_note": "책 실물 대조는 사용자가 직접 확인할 예정이라 결정을 확정하지 않는다. `decision`은 '미정'이고, 확인이 끝나면 이 필드에 결정을 적는다.",
+    "decision_source": {
       "decided_at": "2026-12-15",
       "decision": "pending_user_verification",
       "status": "pending_user_verification",
@@ -101,7 +180,7 @@
   },
   "cards": [
     {
-      "schema_version": "case-cards-2.0.0",
+      "schema_version": "case-cards-2.0.1",
       "card_id": "HD-B-2024-04-30",
       "symbol": "HD",
       "company_name": "The Home Depot, Inc.",
@@ -143,14 +222,14 @@
             {
               "check": "C2 희석주당 FCF 개선",
               "passed": true,
-              "value": "$17.91",
+              "value": "$17.91/주",
               "change": "+6.69",
               "text": "희석주당 FCF $17.91 (+6.69)"
             },
             {
               "check": "C3 3년 누적 FCF > 0",
               "passed": true,
-              "value": "$43.447B",
+              "value": "43.447 B$",
               "change": null,
               "text": "3년 누적 FCF $43.447B, 현금전환 89%"
             }
@@ -241,62 +320,150 @@
             "item": "C1 영업이익률 개선",
             "passed": false,
             "value": "14.21%",
+            "unit": "%",
             "change": "-1.07pp",
+            "change_unit": "pp",
             "text": "영업이익률 14.21% (-1.07pp)",
             "evidence_kind": "XBRL 검증 가능",
-            "source": "screen-rules-v1.0.0 · 0000354950-24-000062"
+            "source": "screen-rules-v1.0.0 C1 · 10-K 0000354950-24-000062 · FY2023 (2023-01-30~2024-01-28)",
+            "filing": {
+              "form": "10-K",
+              "accession": "0000354950-24-000062",
+              "accepted_at": "2024-03-13T16:31:59-04:00",
+              "fiscal_period": "FY2023",
+              "period_start": "2023-01-30",
+              "period_end": "2024-01-28",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000062/0000354950-24-000062-index.html"
+            }
           },
           {
             "area": "공시 근거",
             "item": "C2 희석주당 FCF 개선",
             "passed": true,
-            "value": "$17.91",
-            "change": "+6.69",
+            "value": "$17.91/주",
+            "unit": "$/주",
+            "change": "+6.69 $/주",
+            "change_unit": "$/주",
             "text": "희석주당 FCF $17.91 (+6.69)",
             "evidence_kind": "XBRL 검증 가능",
-            "source": "screen-rules-v1.0.0 · 0000354950-24-000062"
+            "source": "screen-rules-v1.0.0 C2 · 10-K 0000354950-24-000062 · FY2023 (2023-01-30~2024-01-28)",
+            "filing": {
+              "form": "10-K",
+              "accession": "0000354950-24-000062",
+              "accepted_at": "2024-03-13T16:31:59-04:00",
+              "fiscal_period": "FY2023",
+              "period_start": "2023-01-30",
+              "period_end": "2024-01-28",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000062/0000354950-24-000062-index.html"
+            }
           },
           {
             "area": "공시 근거",
             "item": "C3 3년 누적 FCF > 0",
             "passed": true,
-            "value": "$43.447B",
+            "value": "43.447 B$",
+            "unit": "B$",
             "change": null,
+            "change_unit": null,
             "text": "3년 누적 FCF $43.447B, 현금전환 89%",
             "evidence_kind": "XBRL 검증 가능",
-            "source": "screen-rules-v1.0.0 · 0000354950-24-000062"
+            "source": "screen-rules-v1.0.0 C3 · 10-K 0000354950-24-000062 · FY2021~FY2023 (2021-02-01~2024-01-28)",
+            "filing": {
+              "form": "10-K",
+              "accession": "0000354950-24-000062",
+              "accepted_at": "2024-03-13T16:31:59-04:00",
+              "fiscal_period": "FY2021~FY2023",
+              "period_start": "2021-02-01",
+              "period_end": "2024-01-28",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000062/0000354950-24-000062-index.html"
+            }
           },
           {
             "area": "공시 근거",
             "item": "GP/A(보조)",
             "passed": null,
             "value": "66.59%",
+            "unit": "%",
             "change": "-2.45pp",
+            "change_unit": "pp",
             "text": "총이익/총자산 66.59% (-2.45pp) · 같은 날 LOW 대비 -2.42pp",
             "evidence_kind": "XBRL 검증 가능",
             "supplementary_only": true,
-            "source": "§6.3"
+            "source": "§6.3 · 10-K 0000354950-24-000062 · FY2023 (2023-01-30~2024-01-28)",
+            "filing": {
+              "form": "10-K",
+              "accession": "0000354950-24-000062",
+              "accepted_at": "2024-03-13T16:31:59-04:00",
+              "fiscal_period": "FY2023",
+              "period_start": "2023-01-30",
+              "period_end": "2024-01-28",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000062/0000354950-24-000062-index.html"
+            }
           },
           {
             "area": "공시 근거",
             "item": "Owner Earnings 구간(보조)",
             "passed": null,
-            "value": "$17.925B ~ $17.946B",
+            "value": "17.925 B$ ~ 17.946 B$",
+            "unit": "B$",
             "change": null,
+            "change_unit": null,
             "text": "총 CapEx 하한 $17.925B ~ D&A 상한 $17.946B (폭 $21M)",
             "evidence_kind": "XBRL 검증 가능",
             "supplementary_only": true,
-            "source": "§6.6"
+            "source": "§6.6 · 10-K 0000354950-24-000062 · FY2023 (2023-01-30~2024-01-28)",
+            "filing": {
+              "form": "10-K",
+              "accession": "0000354950-24-000062",
+              "accepted_at": "2024-03-13T16:31:59-04:00",
+              "fiscal_period": "FY2023",
+              "period_start": "2023-01-30",
+              "period_end": "2024-01-28",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000062/0000354950-24-000062-index.html"
+            }
+          },
+          {
+            "area": "공시 근거",
+            "item": "주주환원율(현금 기준, 보조)",
+            "passed": null,
+            "value": "91.02%",
+            "unit": "%",
+            "change": null,
+            "change_unit": null,
+            "text": "현금흐름표 기준(Cash basis) — 총환원 16,334 M$ ÷ FCF 17,946 M$ = 91.02%",
+            "evidence_kind": "XBRL 검증 가능",
+            "supplementary_only": true,
+            "source": "§6.10 · 10-K 0000354950-24-000062 · FY2023 (2023-01-30~2024-01-28)",
+            "filing": {
+              "form": "10-K",
+              "accession": "0000354950-24-000062",
+              "accepted_at": "2024-03-13T16:31:59-04:00",
+              "fiscal_period": "FY2023",
+              "period_start": "2023-01-30",
+              "period_end": "2024-01-28",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000062/0000354950-24-000062-index.html"
+            }
           },
           {
             "area": "공시 근거 · 추적 주의",
             "item": "정량 · 입력 추적 주의",
             "passed": null,
             "value": null,
+            "unit": null,
             "change": null,
+            "change_unit": null,
             "text": "설비투자 태그가 PaymentsToAcquireProductiveAssets — 현금 유형자산 취득액과 동일 개념인지 원문 대조함(부록 README)",
             "evidence_kind": "XBRL 검증 가능",
-            "source": "0000354950-24-000062 입력 메타"
+            "source": "입력 메타 · 10-K 0000354950-24-000062 · FY2023 (2023-01-30~2024-01-28)",
+            "filing": {
+              "form": "10-K",
+              "accession": "0000354950-24-000062",
+              "accepted_at": "2024-03-13T16:31:59-04:00",
+              "fiscal_period": "FY2023",
+              "period_start": "2023-01-30",
+              "period_end": "2024-01-28",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000062/0000354950-24-000062-index.html"
+            }
           }
         ],
         "counter_evidence": [
@@ -370,19 +537,19 @@
             "check": "가격 인상 국면에서 경쟁사 대비 거래건수(기존점) 감소가 더 크다",
             "threshold": "판정 보류",
             "kind": "v2 반증 · MD&A 대조 필요",
-            "source": "v2-philosophy-supplement-1.0.0 §6.7 (F1_price_hike_volume_loss_vs_peer)"
+            "source": "v2-philosophy-supplement-1.1.0 §6.7 (F1_price_hike_volume_loss_vs_peer)"
           },
           {
             "check": "ROIC가 자본비용보다 낮다",
             "threshold": "적용 불가",
             "kind": "v2 반증 · XBRL 검증 가능",
-            "source": "v2-philosophy-supplement-1.0.0 §6.7 (F2_roic_below_cost_of_capital)"
+            "source": "v2-philosophy-supplement-1.1.0 §6.7 (F2_roic_below_cost_of_capital)"
           },
           {
             "check": "이익 성장이 투하자본 성장보다 느린 상태가 지속된다",
             "threshold": "관측됨",
             "kind": "v2 반증 · XBRL 검증 가능",
-            "source": "v2-philosophy-supplement-1.0.0 §6.7 (F3_earnings_growth_slower_than_capital)"
+            "source": "v2-philosophy-supplement-1.1.0 §6.7 (F3_earnings_growth_slower_than_capital)"
           }
         ]
       },
@@ -890,28 +1057,29 @@
           "check": "가격 인상 국면에서 경쟁사 대비 거래건수(기존점) 감소가 더 크다",
           "threshold": "판정 보류",
           "kind": "v2 반증 · MD&A 대조 필요",
-          "source": "v2-philosophy-supplement-1.0.0 §6.7 (F1_price_hike_volume_loss_vs_peer)"
+          "source": "v2-philosophy-supplement-1.1.0 §6.7 (F1_price_hike_volume_loss_vs_peer)"
         },
         {
           "check": "ROIC가 자본비용보다 낮다",
           "threshold": "적용 불가",
           "kind": "v2 반증 · XBRL 검증 가능",
-          "source": "v2-philosophy-supplement-1.0.0 §6.7 (F2_roic_below_cost_of_capital)"
+          "source": "v2-philosophy-supplement-1.1.0 §6.7 (F2_roic_below_cost_of_capital)"
         },
         {
           "check": "이익 성장이 투하자본 성장보다 느린 상태가 지속된다",
           "threshold": "관측됨",
           "kind": "v2 반증 · XBRL 검증 가능",
-          "source": "v2-philosophy-supplement-1.0.0 §6.7 (F3_earnings_growth_slower_than_capital)"
+          "source": "v2-philosophy-supplement-1.1.0 §6.7 (F3_earnings_growth_slower_than_capital)"
         }
       ],
       "v2_supplementary": {
-        "supplement_version": "v2-philosophy-supplement-1.0.0",
+        "supplement_version": "v2-philosophy-supplement-1.1.0",
         "rule_sections": {
           "gp_to_assets": "§6.3",
           "owner_earnings_range": "§6.6",
           "moat_direction": "§6.4",
-          "falsification_triggers": "§6.7"
+          "falsification_triggers": "§6.7",
+          "shareholder_return": "§6.10 (v2.0.1 보조)"
         },
         "gp_to_assets": {
           "status": "완료",
@@ -996,10 +1164,166 @@
             "margin_of_safety_number": null
           }
         },
+        "shareholder_return": {
+          "basis": "현금흐름표 기준(Cash basis)",
+          "fcf_definition": "FCF = 영업활동현금흐름(NetCashProvidedByUsedInOperatingActivities) − |설비투자 현금지출(CapEx)|. 투자활동현금흐름 전체는 차감하지 않는다(v1 FCF와 같은 정의).",
+          "fiscal_period": "FY2023",
+          "period_alignment": {
+            "cash_flow_fiscal_period": "FY2023",
+            "cash_flow_period_start": "2023-01-30",
+            "cash_flow_period_end": "2024-01-28",
+            "cash_flow_days": 363,
+            "observation_label": "B",
+            "observation_instant": "2024-04-30T16:00:00-04:00",
+            "observation_trading_date": "2024-04-30",
+            "same_period": false,
+            "note": "배당·자사주는 FY2023 현금흐름표(2023-01-30~2024-01-28)의 현금 유출액이고, 관측시점은 B=2024-04-30T16:00:00-04:00 (정규장 마감 2024-04-30)이다. 회계연도 종료(2024-01-28)와 관측일은 같은 기간이 아니며, 관측일 이후 집행된 배당·자사주 매입은 이 수치에 포함되지 않는다."
+          },
+          "dividends_paid": {
+            "value": 8383000000.0,
+            "unit": "USD",
+            "tag": "PaymentsOfDividendsCommonStock",
+            "fiscal_period": "FY2023",
+            "period_start": "2023-01-30",
+            "period_end": "2024-01-28"
+          },
+          "share_repurchase": {
+            "value": 7951000000.0,
+            "unit": "USD",
+            "tag": "PaymentsForRepurchaseOfCommonStock",
+            "fiscal_period": "FY2023",
+            "period_start": "2023-01-30",
+            "period_end": "2024-01-28"
+          },
+          "total_return": {
+            "value": 16334000000.0,
+            "unit": "USD",
+            "formula": "dividends_paid + share_repurchase"
+          },
+          "fcf": {
+            "value": 17946000000.0,
+            "unit": "USD",
+            "formula": "operating_cash_flow - abs(capex)",
+            "tags": {
+              "operating_cash_flow": "NetCashProvidedByUsedInOperatingActivities",
+              "capex": "PaymentsToAcquireProductiveAssets"
+            }
+          },
+          "ratio": 0.9101749694,
+          "ratio_pct": 91.0175,
+          "series": [
+            {
+              "fiscal_period": "FY2021",
+              "period_end": "2022-01-30",
+              "status": "완료",
+              "dividends_paid": 6985000000.0,
+              "share_repurchase": 14809000000.0,
+              "total_return": 21794000000.0,
+              "fcf": 14005000000.0,
+              "ratio": 1.5561585148,
+              "ratio_pct": 155.6159
+            },
+            {
+              "fiscal_period": "FY2022",
+              "period_end": "2023-01-29",
+              "status": "완료",
+              "dividends_paid": 7789000000.0,
+              "share_repurchase": 6696000000.0,
+              "total_return": 14485000000.0,
+              "fcf": 11496000000.0,
+              "ratio": 1.2600034795,
+              "ratio_pct": 126.0003
+            },
+            {
+              "fiscal_period": "FY2023",
+              "period_end": "2024-01-28",
+              "status": "완료",
+              "dividends_paid": 8383000000.0,
+              "share_repurchase": 7951000000.0,
+              "total_return": 16334000000.0,
+              "fcf": 17946000000.0,
+              "ratio": 0.9101749694,
+              "ratio_pct": 91.0175
+            }
+          ],
+          "source_tags": {
+            "dividends_paid": [
+              "PaymentsOfDividendsCommonStock",
+              "PaymentsOfDividends"
+            ],
+            "share_repurchase": [
+              "PaymentsForRepurchaseOfCommonStock",
+              "PaymentsForRepurchaseOfEquity"
+            ],
+            "statement": "현금흐름표(Consolidated Statements of Cash Flows) — undimensioned",
+            "filing": {
+              "form": "10-K",
+              "accession": "0000354950-24-000062",
+              "accepted_at": "2024-03-13T16:31:59-04:00",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000062/0000354950-24-000062-index.html"
+            }
+          },
+          "shareholder_yield_on_market_cap": {
+            "value": null,
+            "unit": "ratio",
+            "status": "보류",
+            "reason": "시가총액(관측일 종가 × 그 시점 발행주식수) 분모의 주주환원 수익률은 B 시점 주식수가 확정되기 전이라 만들지 않는다. 10-K의 가중평균 희석주식수는 연간 평균이라 관측일 시점 주식수가 아니므로 분모로 쓰지 않는다.",
+            "needs": "관측일 기준 발행주식수(자사주 차감 전)와 종가를 같은 날짜로 확정"
+          },
+          "single_year_caution": "단일 회계연도 비율만으로 두 회사의 자본배분 우열을 단정하지 않는다. 100% 초과는 그 해 현금 창출을 넘는 환원이 있었다는 뜻이고, 반복 가능성과 지속성은 3개년 추이(series)와 다음 연차공시로만 판단한다. 이 값은 후보/탈락 판정에 쓰이지 않는다.",
+          "supplementary_only": true,
+          "affects_primary_gate": false,
+          "status": "완료",
+          "reasons": [
+            "배당 $8.383B + 자사주 $7.951B = 총환원 $16.334B",
+            "FCF $17.946B 대비 91.02%"
+          ],
+          "limitations": [
+            "보조 지표다. 1차 게이트(C1·C2·C3)와 `decisions.json` 지문을 바꾸지 않는다.",
+            "현금 기준(Cash basis)이다. 배당 선언액(발생주의)·주당 배당액×주식수와 다를 수 있고, 자사주 매입은 실제 현금 지급액이며 취득 주식수와는 다르다.",
+            "분모 FCF는 영업활동현금흐름 − |설비투자|다. 운전자본 변동이 섞인 해에는 FCF가 평소보다 커지거나 작아져 비율이 왜곡될 수 있다.",
+            "배당·자사주와 분모 FCF는 같은 회계연도 값으로 맞췄다. 관측일(종가일)과는 다른 기간이며, 관측일 이후에 지급된 배당·매입은 이 수치에 없다.",
+            "단일 회계연도 비율만으로 두 회사의 자본배분 우열을 단정하지 않는다. 100% 초과는 그 해 현금 창출을 넘는 환원이 있었다는 뜻이고, 반복 가능성은 여러 해 추이로만 본다."
+          ]
+        },
+        "comparable_sales_definition": {
+          "compared_pair": [
+            "HD",
+            "LOW"
+          ],
+          "status": "정의 비동일",
+          "status_en": "not identical",
+          "identical": false,
+          "hd": {
+            "definition": "개점 후 52주를 넘긴 점포의 매출을 포함하고, 이전(relocation) 점포는 이전 전후 매출을 포함하며, 폐점한 점포는 제외한다.",
+            "key_terms": [
+              "52주 초과",
+              "이전(relocation) 포함",
+              "폐점 제외"
+            ]
+          },
+          "low": {
+            "definition": "13개월을 넘긴 점포를 대상으로 하고, 이전 점포는 이전 연도 비교에서 제외한 뒤 재편입하며, 폐쇄를 발표한 달부터 제외한다.",
+            "key_terms": [
+              "13개월 초과",
+              "이전 시 제외 후 재편입",
+              "폐쇄 발표 월부터 제외"
+            ]
+          },
+          "differences": [
+            "대상 기간: HD 52주 초과 vs LOW 13개월 초과",
+            "이전(relocation) 점포: HD 포함 vs LOW 이전 연도 비교에서 제외 후 재편입",
+            "폐점 처리: HD 폐점 점포 제외 vs LOW 폐쇄 발표 월부터 제외(발표~실제 폐쇄 사이 매출도 빠짐)"
+          ],
+          "allowed_use": "방향 비교만 허용한다. 소수점·%p 단위 우열 비교와 순위 판정에는 쓰지 않는다.",
+          "f1_status": "F1 판정 보류 유지",
+          "f1_note": "F1(가격 인상 국면에서 경쟁사 대비 거래건수 감소)은 두 회사 comparable sales 정의가 동일하지 않으므로 방향 참고로만 읽는다. 정의가 같아지기 전에는 '관측됨/관측 안 됨'으로 확정하지 않고 판정 보류로 둔다.",
+          "source": "HD·LOW FY2023 10-K MD&A comparable sales 정의(뮤즈 원문 대조 기록, 파이프라인 미검증)"
+        },
         "moat_direction": {
           "direction": "유지~축소",
           "label_meaning": "해자 수준이 아니라 '지난 회계연도에 넓어졌는가'의 방향 라벨(팀 규칙)",
-          "rule_version": "v2-philosophy-supplement-1.0.0 §6.4",
+          "rule_version": "v2-philosophy-supplement-1.1.0 §6.4",
           "rule_trace": "축소 신호 3개, 확대 신호 0개 → 축소; ROIC 33.40%로 투하자본수익이 남아 있어 '유지~축소'로 기록",
           "signals": [
             {
@@ -1038,7 +1362,24 @@
             "status": "판정 보류",
             "observed": null,
             "detail": "거래건수 -2.9% (FY2023, MD&A 대조 기록 · 파이프라인 미검증) · 객단가 -0.3% · 객단가가 상승한 국면이 아니라 트리거의 전제(가격 인상)가 성립하지 않음",
-            "needs": "MD&A 원문의 기존점 매출·거래건수·객단가 정의 대조(양사 정의가 동일하지 않음)"
+            "needs": "MD&A 원문의 기존점 매출·거래건수·객단가 정의 대조(양사 정의가 동일하지 않음)",
+            "comparison_limit": {
+              "identical": false,
+              "status": "정의 비동일",
+              "allowed_use": "방향 비교만 허용한다. 소수점·%p 단위 우열 비교와 순위 판정에는 쓰지 않는다.",
+              "f1_status": "F1 판정 보류 유지",
+              "hd": [
+                "52주 초과",
+                "이전(relocation) 포함",
+                "폐점 제외"
+              ],
+              "low": [
+                "13개월 초과",
+                "이전 시 제외 후 재편입",
+                "폐쇄 발표 월부터 제외"
+              ],
+              "note": "F1(가격 인상 국면에서 경쟁사 대비 거래건수 감소)은 두 회사 comparable sales 정의가 동일하지 않으므로 방향 참고로만 읽는다. 정의가 같아지기 전에는 '관측됨/관측 안 됨'으로 확정하지 않고 판정 보류로 둔다."
+            }
           },
           {
             "trigger_id": "F2_roic_below_cost_of_capital",
@@ -1074,7 +1415,10 @@
         "available": true,
         "status": "pending_user_verification",
         "status_label": "직접 확인 예정",
-        "decision": {
+        "decision": "미정",
+        "decision_status": "미정",
+        "decision_note": "책 실물 대조는 사용자가 직접 확인할 예정이라 결정을 확정하지 않는다. `decision`은 '미정'이고, 확인이 끝나면 이 필드에 결정을 적는다.",
+        "decision_source": {
           "decided_at": "2026-12-15",
           "decision": "pending_user_verification",
           "status": "pending_user_verification",
@@ -1215,12 +1559,286 @@
         "두 회사만 비교했다. 업종 순위·매수 확률·목표주가는 산출하지 않는다.",
         "정성 검토(뮤즈)는 숫자 판정을 덮어쓰지 않는다. 두 라벨을 함께 읽어야 한다.",
         "가격 지표는 단순 비율이며, 역산 시나리오·민감도는 범위 밖(보류)이다.",
-        "v2 보조 지표(GP/A·Owner Earnings·해자 방향·반증)는 1차 게이트 판정을 바꾸지 않는다.",
-        "버핏 책 실물 대조는 사용자가 직접 확인할 예정(pending_user_verification)이다. 확인 전에는 '책으로 확인했다'고 쓰지 않는다."
+        "v2 보조 지표(GP/A·Owner Earnings·주주환원율·해자 방향·반증)는 1차 게이트 판정을 바꾸지 않는다.",
+        "버핏 책 실물 대조는 사용자가 직접 확인할 예정(pending_user_verification)이다. 확인 전에는 '책으로 확인했다'고 쓰지 않는다.",
+        "HD·LOW의 comparable sales 정의가 동일하지 않아 방향 비교만 허용한다(F1 판정 보류 유지)."
+      ],
+      "null_policy": "값이 없는 필드는 카드에서 null로 두고, 모두 `null_fields`에 {path, status, reason}을 남긴다. status는 누락(정의상 값이 없음)·결측(원천 자료나 추적 정보가 없음)·보류(산출 예정이나 확정 조건 미충족) 중 하나다. null과 키 없음은 같은 결측으로 취급하며, 사유 없는 null은 만들지 않는다.",
+      "null_fields": [
+        {
+          "path": "two_questions.q1_business.why_this_verdict[2].change",
+          "status": "누락",
+          "reason": "C3(3년 누적)는 변화율 대신 금액만 쓰기로 동결 규칙에 정해져 있다."
+        },
+        {
+          "path": "two_questions.q2_price.owner_earnings.margin_of_safety_number",
+          "status": "누락",
+          "reason": "할인율(자본비용)을 추정하지 않아 Owner Earnings 대비 안전마진 수치를 만들지 않는다(§6.10)."
+        },
+        {
+          "path": "two_questions.q2_price.margin_of_safety.number",
+          "status": "누락",
+          "reason": "할인율(자본비용)·성장률을 추정하지 않았으므로 내재가치·안전마진 수치를 만들지 않는다(§6.10·§6.11)."
+        },
+        {
+          "path": "evidence_sections.filing_basis[2].change",
+          "status": "누락",
+          "reason": "이 항목은 전년 대비 변화량을 표시하지 않는다(해당 공시에 비교 연도가 없거나 단일 시점 값)."
+        },
+        {
+          "path": "evidence_sections.filing_basis[2].change_unit",
+          "status": "누락",
+          "reason": "이 항목은 전년 대비 변화량을 표시하지 않는다(해당 공시에 비교 연도가 없거나 단일 시점 값)."
+        },
+        {
+          "path": "evidence_sections.filing_basis[3].passed",
+          "status": "누락",
+          "reason": "보조 지표·추적 주의 항목은 1차 게이트 통과/미통과 판정 대상이 아니다(§6.1)."
+        },
+        {
+          "path": "evidence_sections.filing_basis[4].passed",
+          "status": "누락",
+          "reason": "보조 지표·추적 주의 항목은 1차 게이트 통과/미통과 판정 대상이 아니다(§6.1)."
+        },
+        {
+          "path": "evidence_sections.filing_basis[4].change",
+          "status": "누락",
+          "reason": "이 항목은 전년 대비 변화량을 표시하지 않는다(해당 공시에 비교 연도가 없거나 단일 시점 값)."
+        },
+        {
+          "path": "evidence_sections.filing_basis[4].change_unit",
+          "status": "누락",
+          "reason": "이 항목은 전년 대비 변화량을 표시하지 않는다(해당 공시에 비교 연도가 없거나 단일 시점 값)."
+        },
+        {
+          "path": "evidence_sections.filing_basis[5].passed",
+          "status": "누락",
+          "reason": "보조 지표·추적 주의 항목은 1차 게이트 통과/미통과 판정 대상이 아니다(§6.1)."
+        },
+        {
+          "path": "evidence_sections.filing_basis[5].change",
+          "status": "누락",
+          "reason": "이 항목은 전년 대비 변화량을 표시하지 않는다(해당 공시에 비교 연도가 없거나 단일 시점 값)."
+        },
+        {
+          "path": "evidence_sections.filing_basis[5].change_unit",
+          "status": "누락",
+          "reason": "이 항목은 전년 대비 변화량을 표시하지 않는다(해당 공시에 비교 연도가 없거나 단일 시점 값)."
+        },
+        {
+          "path": "evidence_sections.filing_basis[6].passed",
+          "status": "누락",
+          "reason": "보조 지표·추적 주의 항목은 1차 게이트 통과/미통과 판정 대상이 아니다(§6.1)."
+        },
+        {
+          "path": "evidence_sections.filing_basis[6].value",
+          "status": "누락",
+          "reason": "추적 주의 항목은 서술 주석이라 수치를 두지 않는다(내용은 text에 있다)."
+        },
+        {
+          "path": "evidence_sections.filing_basis[6].unit",
+          "status": "누락",
+          "reason": "추적 주의·주석 항목은 수치가 아니므로 단위가 없다."
+        },
+        {
+          "path": "evidence_sections.filing_basis[6].change",
+          "status": "누락",
+          "reason": "이 항목은 전년 대비 변화량을 표시하지 않는다(해당 공시에 비교 연도가 없거나 단일 시점 값)."
+        },
+        {
+          "path": "evidence_sections.filing_basis[6].change_unit",
+          "status": "누락",
+          "reason": "이 항목은 전년 대비 변화량을 표시하지 않는다(해당 공시에 비교 연도가 없거나 단일 시점 값)."
+        },
+        {
+          "path": "evidence_metrics[1].change_vs_prior",
+          "status": "누락",
+          "reason": "변화 라벨(개선/악화/동률)은 영업이익률·희석주당 FCF에만 붙인다(나머지는 change_detail의 금액만 둔다)."
+        },
+        {
+          "path": "evidence_metrics[3].change_vs_prior",
+          "status": "누락",
+          "reason": "변화 라벨(개선/악화/동률)은 영업이익률·희석주당 FCF에만 붙인다(나머지는 change_detail의 금액만 둔다)."
+        },
+        {
+          "path": "evidence_metrics[3].change_detail",
+          "status": "누락",
+          "reason": "직전 회계연도 비교값이 없거나(첫 연도·잔액 지표) 변화 상세를 만들지 않는다."
+        },
+        {
+          "path": "evidence_metrics[3].trace.accession",
+          "status": "누락",
+          "reason": "3개년 누적·잔액 지표는 여러 공시·시점의 사실을 합치므로 하나의 접수번호로 표기하지 않는다."
+        },
+        {
+          "path": "evidence_metrics[3].trace.filing_url",
+          "status": "누락",
+          "reason": "위와 같은 이유로 단일 공시 URL을 대표값으로 쓰지 않는다(개별 입력의 trace에 태그·fact_id가 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].change_vs_prior",
+          "status": "누락",
+          "reason": "변화 라벨(개선/악화/동률)은 영업이익률·희석주당 FCF에만 붙인다(나머지는 change_detail의 금액만 둔다)."
+        },
+        {
+          "path": "evidence_metrics[4].change_detail",
+          "status": "누락",
+          "reason": "직전 회계연도 비교값이 없거나(첫 연도·잔액 지표) 변화 상세를 만들지 않는다."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[3].fact_id",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력은 태그·값만 남기고 fact_id를 기록하지 않았다(원공시 태그는 tag에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[3].context_ref",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 context_ref를 남기지 않았다(태그·값은 inputs에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[3].statement",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 statement 표기를 남기지 않았다."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[4].fact_id",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력은 태그·값만 남기고 fact_id를 기록하지 않았다(원공시 태그는 tag에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[4].context_ref",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 context_ref를 남기지 않았다(태그·값은 inputs에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[4].statement",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 statement 표기를 남기지 않았다."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[5].fact_id",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력은 태그·값만 남기고 fact_id를 기록하지 않았다(원공시 태그는 tag에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[5].context_ref",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 context_ref를 남기지 않았다(태그·값은 inputs에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[5].statement",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 statement 표기를 남기지 않았다."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[6].fact_id",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력은 태그·값만 남기고 fact_id를 기록하지 않았다(원공시 태그는 tag에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[6].context_ref",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 context_ref를 남기지 않았다(태그·값은 inputs에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[6].statement",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 statement 표기를 남기지 않았다."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[7].fact_id",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력은 태그·값만 남기고 fact_id를 기록하지 않았다(원공시 태그는 tag에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[7].context_ref",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 context_ref를 남기지 않았다(태그·값은 inputs에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[7].statement",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 statement 표기를 남기지 않았다."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[8].fact_id",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력은 태그·값만 남기고 fact_id를 기록하지 않았다(원공시 태그는 tag에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[8].context_ref",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 context_ref를 남기지 않았다(태그·값은 inputs에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[8].statement",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 statement 표기를 남기지 않았다."
+        },
+        {
+          "path": "price_context.A.price.note",
+          "status": "보류",
+          "reason": "해당 시점 가격 컨텍스트가 이 실행에 없다(`prices` 미실행 또는 그 시점 종가 미확보)."
+        },
+        {
+          "path": "price_context.A.price_return",
+          "status": "보류",
+          "reason": "해당 시점 가격 컨텍스트가 이 실행에 없다(`prices` 미실행 또는 그 시점 종가 미확보)."
+        },
+        {
+          "path": "price_context.A.annual_yields[0].price",
+          "status": "보류",
+          "reason": "해당 시점 가격 컨텍스트가 이 실행에 없다(`prices` 미실행 또는 그 시점 종가 미확보)."
+        },
+        {
+          "path": "price_context.A.annual_yields[0].fcf_yield",
+          "status": "보류",
+          "reason": "해당 시점 가격 컨텍스트가 이 실행에 없다(`prices` 미실행 또는 그 시점 종가 미확보)."
+        },
+        {
+          "path": "price_context.B.price.note",
+          "status": "보류",
+          "reason": "해당 시점 가격 컨텍스트가 이 실행에 없다(`prices` 미실행 또는 그 시점 종가 미확보)."
+        },
+        {
+          "path": "v2_supplementary.gp_to_assets.series[0].value",
+          "status": "결측",
+          "reason": "그 회계연도 말 총자산이 이 10-K 재무상태표에 없다(재무상태표는 2개년만 제시)."
+        },
+        {
+          "path": "v2_supplementary.gp_to_assets.series[0].change_pp",
+          "status": "결측",
+          "reason": "직전 회계연도 값이 없어 변화(%p)를 계산하지 못했다."
+        },
+        {
+          "path": "v2_supplementary.gp_to_assets.series[1].change_pp",
+          "status": "결측",
+          "reason": "직전 회계연도 값이 없어 변화(%p)를 계산하지 못했다."
+        },
+        {
+          "path": "v2_supplementary.owner_earnings_range.price_context.margin_of_safety_number",
+          "status": "보류",
+          "reason": "해당 시점 가격 컨텍스트가 이 실행에 없다(`prices` 미실행 또는 그 시점 종가 미확보)."
+        },
+        {
+          "path": "v2_supplementary.shareholder_return.shareholder_yield_on_market_cap.value",
+          "status": "보류",
+          "reason": "시가총액(관측일 종가 × 그 시점 발행주식수) 분모 주주환원 수익률은 B 시점 주식수가 확정되기 전이라 보류다."
+        },
+        {
+          "path": "v2_supplementary.falsification_triggers[0].observed",
+          "status": "누락",
+          "reason": "판정 보류·적용 불가 트리거는 관측 여부(True/False)를 확정하지 않는다."
+        },
+        {
+          "path": "v2_supplementary.falsification_triggers[1].observed",
+          "status": "누락",
+          "reason": "판정 보류·적용 불가 트리거는 관측 여부(True/False)를 확정하지 않는다."
+        }
       ]
     },
     {
-      "schema_version": "case-cards-2.0.0",
+      "schema_version": "case-cards-2.0.1",
       "card_id": "LOW-B-2024-04-30",
       "symbol": "LOW",
       "company_name": "Lowe's Companies, Inc.",
@@ -1262,14 +1880,14 @@
             {
               "check": "C2 희석주당 FCF 개선",
               "passed": false,
-              "value": "$10.58",
+              "value": "$10.58/주",
               "change": "-0.14",
               "text": "희석주당 FCF $10.58 (-0.14)"
             },
             {
               "check": "C3 3년 누적 FCF > 0",
               "passed": true,
-              "value": "$21.196B",
+              "value": "21.196 B$",
               "change": null,
               "text": "3년 누적 FCF $21.196B, 현금전환 94%"
             }
@@ -1345,52 +1963,129 @@
             "item": "C1 영업이익률 개선",
             "passed": true,
             "value": "13.38%",
+            "unit": "%",
             "change": "+2.91pp",
+            "change_unit": "pp",
             "text": "영업이익률 13.38% (+2.91pp)",
             "evidence_kind": "XBRL 검증 가능",
-            "source": "screen-rules-v1.0.0 · 0000060667-24-000033"
+            "source": "screen-rules-v1.0.0 C1 · 10-K 0000060667-24-000033 · FY2023 (2023-02-04~2024-02-02)",
+            "filing": {
+              "form": "10-K",
+              "accession": "0000060667-24-000033",
+              "accepted_at": "2024-03-25T16:18:34-04:00",
+              "fiscal_period": "FY2023",
+              "period_start": "2023-02-04",
+              "period_end": "2024-02-02",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066724000033/0000060667-24-000033-index.html"
+            }
           },
           {
             "area": "공시 근거",
             "item": "C2 희석주당 FCF 개선",
             "passed": false,
-            "value": "$10.58",
-            "change": "-0.14",
+            "value": "$10.58/주",
+            "unit": "$/주",
+            "change": "-0.14 $/주",
+            "change_unit": "$/주",
             "text": "희석주당 FCF $10.58 (-0.14)",
             "evidence_kind": "XBRL 검증 가능",
-            "source": "screen-rules-v1.0.0 · 0000060667-24-000033"
+            "source": "screen-rules-v1.0.0 C2 · 10-K 0000060667-24-000033 · FY2023 (2023-02-04~2024-02-02)",
+            "filing": {
+              "form": "10-K",
+              "accession": "0000060667-24-000033",
+              "accepted_at": "2024-03-25T16:18:34-04:00",
+              "fiscal_period": "FY2023",
+              "period_start": "2023-02-04",
+              "period_end": "2024-02-02",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066724000033/0000060667-24-000033-index.html"
+            }
           },
           {
             "area": "공시 근거",
             "item": "C3 3년 누적 FCF > 0",
             "passed": true,
-            "value": "$21.196B",
+            "value": "21.196 B$",
+            "unit": "B$",
             "change": null,
+            "change_unit": null,
             "text": "3년 누적 FCF $21.196B, 현금전환 94%",
             "evidence_kind": "XBRL 검증 가능",
-            "source": "screen-rules-v1.0.0 · 0000060667-24-000033"
+            "source": "screen-rules-v1.0.0 C3 · 10-K 0000060667-24-000033 · FY2021~FY2023 (2021-01-30~2024-02-02)",
+            "filing": {
+              "form": "10-K",
+              "accession": "0000060667-24-000033",
+              "accepted_at": "2024-03-25T16:18:34-04:00",
+              "fiscal_period": "FY2021~FY2023",
+              "period_start": "2021-01-30",
+              "period_end": "2024-02-02",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066724000033/0000060667-24-000033-index.html"
+            }
           },
           {
             "area": "공시 근거",
             "item": "GP/A(보조)",
             "passed": null,
             "value": "69.01%",
+            "unit": "%",
             "change": "-4.79pp",
+            "change_unit": "pp",
             "text": "총이익/총자산 69.01% (-4.79pp) · 같은 날 HD 대비 +2.42pp",
             "evidence_kind": "XBRL 검증 가능",
             "supplementary_only": true,
-            "source": "§6.3"
+            "source": "§6.3 · 10-K 0000060667-24-000033 · FY2023 (2023-02-04~2024-02-02)",
+            "filing": {
+              "form": "10-K",
+              "accession": "0000060667-24-000033",
+              "accepted_at": "2024-03-25T16:18:34-04:00",
+              "fiscal_period": "FY2023",
+              "period_start": "2023-02-04",
+              "period_end": "2024-02-02",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066724000033/0000060667-24-000033-index.html"
+            }
           },
           {
             "area": "공시 근거",
             "item": "Owner Earnings 구간(보조)",
             "passed": null,
-            "value": "$6.176B ~ $6.217B",
+            "value": "6.176 B$ ~ 6.217 B$",
+            "unit": "B$",
             "change": null,
+            "change_unit": null,
             "text": "총 CapEx 하한 $6.176B ~ D&A 상한 $6.217B (폭 $41M)",
             "evidence_kind": "XBRL 검증 가능",
             "supplementary_only": true,
-            "source": "§6.6"
+            "source": "§6.6 · 10-K 0000060667-24-000033 · FY2023 (2023-02-04~2024-02-02)",
+            "filing": {
+              "form": "10-K",
+              "accession": "0000060667-24-000033",
+              "accepted_at": "2024-03-25T16:18:34-04:00",
+              "fiscal_period": "FY2023",
+              "period_start": "2023-02-04",
+              "period_end": "2024-02-02",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066724000033/0000060667-24-000033-index.html"
+            }
+          },
+          {
+            "area": "공시 근거",
+            "item": "주주환원율(현금 기준, 보조)",
+            "passed": null,
+            "value": "140.37%",
+            "unit": "%",
+            "change": null,
+            "change_unit": null,
+            "text": "현금흐름표 기준(Cash basis) — 총환원 8,669 M$ ÷ FCF 6,176 M$ = 140.37%",
+            "evidence_kind": "XBRL 검증 가능",
+            "supplementary_only": true,
+            "source": "§6.10 · 10-K 0000060667-24-000033 · FY2023 (2023-02-04~2024-02-02)",
+            "filing": {
+              "form": "10-K",
+              "accession": "0000060667-24-000033",
+              "accepted_at": "2024-03-25T16:18:34-04:00",
+              "fiscal_period": "FY2023",
+              "period_start": "2023-02-04",
+              "period_end": "2024-02-02",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066724000033/0000060667-24-000033-index.html"
+            }
           }
         ],
         "counter_evidence": [
@@ -1454,19 +2149,19 @@
             "check": "가격 인상 국면에서 경쟁사 대비 거래건수(기존점) 감소가 더 크다",
             "threshold": "판정 보류",
             "kind": "v2 반증 · MD&A 대조 필요",
-            "source": "v2-philosophy-supplement-1.0.0 §6.7 (F1_price_hike_volume_loss_vs_peer)"
+            "source": "v2-philosophy-supplement-1.1.0 §6.7 (F1_price_hike_volume_loss_vs_peer)"
           },
           {
             "check": "ROIC가 자본비용보다 낮다",
             "threshold": "적용 불가",
             "kind": "v2 반증 · XBRL 검증 가능",
-            "source": "v2-philosophy-supplement-1.0.0 §6.7 (F2_roic_below_cost_of_capital)"
+            "source": "v2-philosophy-supplement-1.1.0 §6.7 (F2_roic_below_cost_of_capital)"
           },
           {
             "check": "이익 성장이 투하자본 성장보다 느린 상태가 지속된다",
             "threshold": "관측 안 됨",
             "kind": "v2 반증 · XBRL 검증 가능",
-            "source": "v2-philosophy-supplement-1.0.0 §6.7 (F3_earnings_growth_slower_than_capital)"
+            "source": "v2-philosophy-supplement-1.1.0 §6.7 (F3_earnings_growth_slower_than_capital)"
           }
         ]
       },
@@ -1982,28 +2677,29 @@
           "check": "가격 인상 국면에서 경쟁사 대비 거래건수(기존점) 감소가 더 크다",
           "threshold": "판정 보류",
           "kind": "v2 반증 · MD&A 대조 필요",
-          "source": "v2-philosophy-supplement-1.0.0 §6.7 (F1_price_hike_volume_loss_vs_peer)"
+          "source": "v2-philosophy-supplement-1.1.0 §6.7 (F1_price_hike_volume_loss_vs_peer)"
         },
         {
           "check": "ROIC가 자본비용보다 낮다",
           "threshold": "적용 불가",
           "kind": "v2 반증 · XBRL 검증 가능",
-          "source": "v2-philosophy-supplement-1.0.0 §6.7 (F2_roic_below_cost_of_capital)"
+          "source": "v2-philosophy-supplement-1.1.0 §6.7 (F2_roic_below_cost_of_capital)"
         },
         {
           "check": "이익 성장이 투하자본 성장보다 느린 상태가 지속된다",
           "threshold": "관측 안 됨",
           "kind": "v2 반증 · XBRL 검증 가능",
-          "source": "v2-philosophy-supplement-1.0.0 §6.7 (F3_earnings_growth_slower_than_capital)"
+          "source": "v2-philosophy-supplement-1.1.0 §6.7 (F3_earnings_growth_slower_than_capital)"
         }
       ],
       "v2_supplementary": {
-        "supplement_version": "v2-philosophy-supplement-1.0.0",
+        "supplement_version": "v2-philosophy-supplement-1.1.0",
         "rule_sections": {
           "gp_to_assets": "§6.3",
           "owner_earnings_range": "§6.6",
           "moat_direction": "§6.4",
-          "falsification_triggers": "§6.7"
+          "falsification_triggers": "§6.7",
+          "shareholder_return": "§6.10 (v2.0.1 보조)"
         },
         "gp_to_assets": {
           "status": "완료",
@@ -2088,10 +2784,167 @@
             "margin_of_safety_number": null
           }
         },
+        "shareholder_return": {
+          "basis": "현금흐름표 기준(Cash basis)",
+          "fcf_definition": "FCF = 영업활동현금흐름(NetCashProvidedByUsedInOperatingActivities) − |설비투자 현금지출(CapEx)|. 투자활동현금흐름 전체는 차감하지 않는다(v1 FCF와 같은 정의).",
+          "fiscal_period": "FY2023",
+          "period_alignment": {
+            "cash_flow_fiscal_period": "FY2023",
+            "cash_flow_period_start": "2023-02-04",
+            "cash_flow_period_end": "2024-02-02",
+            "cash_flow_days": 363,
+            "observation_label": "B",
+            "observation_instant": "2024-04-30T16:00:00-04:00",
+            "observation_trading_date": "2024-04-30",
+            "same_period": false,
+            "note": "배당·자사주는 FY2023 현금흐름표(2023-02-04~2024-02-02)의 현금 유출액이고, 관측시점은 B=2024-04-30T16:00:00-04:00 (정규장 마감 2024-04-30)이다. 회계연도 종료(2024-02-02)와 관측일은 같은 기간이 아니며, 관측일 이후 집행된 배당·자사주 매입은 이 수치에 포함되지 않는다."
+          },
+          "dividends_paid": {
+            "value": 2531000000.0,
+            "unit": "USD",
+            "tag": "PaymentsOfDividendsCommonStock",
+            "fiscal_period": "FY2023",
+            "period_start": "2023-02-04",
+            "period_end": "2024-02-02"
+          },
+          "share_repurchase": {
+            "value": 6138000000.0,
+            "unit": "USD",
+            "tag": "PaymentsForRepurchaseOfCommonStock",
+            "fiscal_period": "FY2023",
+            "period_start": "2023-02-04",
+            "period_end": "2024-02-02"
+          },
+          "total_return": {
+            "value": 8669000000.0,
+            "unit": "USD",
+            "formula": "dividends_paid + share_repurchase"
+          },
+          "fcf": {
+            "value": 6176000000.0,
+            "unit": "USD",
+            "formula": "operating_cash_flow - abs(capex)",
+            "tags": {
+              "operating_cash_flow": "NetCashProvidedByUsedInOperatingActivities",
+              "capex": "PaymentsToAcquirePropertyPlantAndEquipment"
+            }
+          },
+          "ratio": 1.4036593264,
+          "ratio_pct": 140.3659,
+          "series": [
+            {
+              "fiscal_period": "FY2021",
+              "period_end": "2022-01-28",
+              "status": "완료",
+              "dividends_paid": 1984000000.0,
+              "share_repurchase": 13012000000.0,
+              "total_return": 14996000000.0,
+              "fcf": 8260000000.0,
+              "ratio": 1.815496368,
+              "ratio_pct": 181.5496
+            },
+            {
+              "fiscal_period": "FY2022",
+              "period_end": "2023-02-03",
+              "status": "완료",
+              "dividends_paid": 2370000000.0,
+              "share_repurchase": 14124000000.0,
+              "total_return": 16494000000.0,
+              "fcf": 6760000000.0,
+              "ratio": 2.4399408284,
+              "ratio_pct": 243.9941
+            },
+            {
+              "fiscal_period": "FY2023",
+              "period_end": "2024-02-02",
+              "status": "완료",
+              "dividends_paid": 2531000000.0,
+              "share_repurchase": 6138000000.0,
+              "total_return": 8669000000.0,
+              "fcf": 6176000000.0,
+              "ratio": 1.4036593264,
+              "ratio_pct": 140.3659
+            }
+          ],
+          "source_tags": {
+            "dividends_paid": [
+              "PaymentsOfDividendsCommonStock",
+              "PaymentsOfDividends"
+            ],
+            "share_repurchase": [
+              "PaymentsForRepurchaseOfCommonStock",
+              "PaymentsForRepurchaseOfEquity"
+            ],
+            "statement": "현금흐름표(Consolidated Statements of Cash Flows) — undimensioned",
+            "filing": {
+              "form": "10-K",
+              "accession": "0000060667-24-000033",
+              "accepted_at": "2024-03-25T16:18:34-04:00",
+              "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066724000033/0000060667-24-000033-index.html"
+            }
+          },
+          "shareholder_yield_on_market_cap": {
+            "value": null,
+            "unit": "ratio",
+            "status": "보류",
+            "reason": "시가총액(관측일 종가 × 그 시점 발행주식수) 분모의 주주환원 수익률은 B 시점 주식수가 확정되기 전이라 만들지 않는다. 10-K의 가중평균 희석주식수는 연간 평균이라 관측일 시점 주식수가 아니므로 분모로 쓰지 않는다.",
+            "needs": "관측일 기준 발행주식수(자사주 차감 전)와 종가를 같은 날짜로 확정"
+          },
+          "single_year_caution": "단일 회계연도 비율만으로 두 회사의 자본배분 우열을 단정하지 않는다. 100% 초과는 그 해 현금 창출을 넘는 환원이 있었다는 뜻이고, 반복 가능성과 지속성은 3개년 추이(series)와 다음 연차공시로만 판단한다. 이 값은 후보/탈락 판정에 쓰이지 않는다.",
+          "supplementary_only": true,
+          "affects_primary_gate": false,
+          "status": "완료",
+          "reasons": [
+            "배당 $2.531B + 자사주 $6.138B = 총환원 $8.669B",
+            "FCF $6.176B 대비 140.37%"
+          ],
+          "limitations": [
+            "보조 지표다. 1차 게이트(C1·C2·C3)와 `decisions.json` 지문을 바꾸지 않는다.",
+            "현금 기준(Cash basis)이다. 배당 선언액(발생주의)·주당 배당액×주식수와 다를 수 있고, 자사주 매입은 실제 현금 지급액이며 취득 주식수와는 다르다.",
+            "분모 FCF는 영업활동현금흐름 − |설비투자|다. 운전자본 변동이 섞인 해에는 FCF가 평소보다 커지거나 작아져 비율이 왜곡될 수 있다.",
+            "배당·자사주와 분모 FCF는 같은 회계연도 값으로 맞췄다. 관측일(종가일)과는 다른 기간이며, 관측일 이후에 지급된 배당·매입은 이 수치에 없다.",
+            "단일 회계연도 비율만으로 두 회사의 자본배분 우열을 단정하지 않는다. 100% 초과는 그 해 현금 창출을 넘는 환원이 있었다는 뜻이고, 반복 가능성은 여러 해 추이로만 본다.",
+            "이 해 총환원이 FCF를 넘었다(100% 초과). 적자·운전자본 회수·차입·현금 잔액 사용이 섞였는지는 재무상태표·주석 대조가 필요하다."
+          ]
+        },
+        "comparable_sales_definition": {
+          "compared_pair": [
+            "HD",
+            "LOW"
+          ],
+          "status": "정의 비동일",
+          "status_en": "not identical",
+          "identical": false,
+          "hd": {
+            "definition": "개점 후 52주를 넘긴 점포의 매출을 포함하고, 이전(relocation) 점포는 이전 전후 매출을 포함하며, 폐점한 점포는 제외한다.",
+            "key_terms": [
+              "52주 초과",
+              "이전(relocation) 포함",
+              "폐점 제외"
+            ]
+          },
+          "low": {
+            "definition": "13개월을 넘긴 점포를 대상으로 하고, 이전 점포는 이전 연도 비교에서 제외한 뒤 재편입하며, 폐쇄를 발표한 달부터 제외한다.",
+            "key_terms": [
+              "13개월 초과",
+              "이전 시 제외 후 재편입",
+              "폐쇄 발표 월부터 제외"
+            ]
+          },
+          "differences": [
+            "대상 기간: HD 52주 초과 vs LOW 13개월 초과",
+            "이전(relocation) 점포: HD 포함 vs LOW 이전 연도 비교에서 제외 후 재편입",
+            "폐점 처리: HD 폐점 점포 제외 vs LOW 폐쇄 발표 월부터 제외(발표~실제 폐쇄 사이 매출도 빠짐)"
+          ],
+          "allowed_use": "방향 비교만 허용한다. 소수점·%p 단위 우열 비교와 순위 판정에는 쓰지 않는다.",
+          "f1_status": "F1 판정 보류 유지",
+          "f1_note": "F1(가격 인상 국면에서 경쟁사 대비 거래건수 감소)은 두 회사 comparable sales 정의가 동일하지 않으므로 방향 참고로만 읽는다. 정의가 같아지기 전에는 '관측됨/관측 안 됨'으로 확정하지 않고 판정 보류로 둔다.",
+          "source": "HD·LOW FY2023 10-K MD&A comparable sales 정의(뮤즈 원문 대조 기록, 파이프라인 미검증)"
+        },
         "moat_direction": {
           "direction": "축소",
           "label_meaning": "해자 수준이 아니라 '지난 회계연도에 넓어졌는가'의 방향 라벨(팀 규칙)",
-          "rule_version": "v2-philosophy-supplement-1.0.0 §6.4",
+          "rule_version": "v2-philosophy-supplement-1.1.0 §6.4",
           "rule_trace": "축소 신호 2개, 확대 신호 0개 → 축소",
           "signals": [
             {
@@ -2132,7 +2985,24 @@
             "status": "판정 보류",
             "observed": null,
             "detail": "거래건수 -4.6% (FY2023, MD&A 대조 기록 · 파이프라인 미검증) · 객단가 -0.1% · 객단가가 상승한 국면이 아니라 트리거의 전제(가격 인상)가 성립하지 않음",
-            "needs": "MD&A 원문의 기존점 매출·거래건수·객단가 정의 대조(양사 정의가 동일하지 않음)"
+            "needs": "MD&A 원문의 기존점 매출·거래건수·객단가 정의 대조(양사 정의가 동일하지 않음)",
+            "comparison_limit": {
+              "identical": false,
+              "status": "정의 비동일",
+              "allowed_use": "방향 비교만 허용한다. 소수점·%p 단위 우열 비교와 순위 판정에는 쓰지 않는다.",
+              "f1_status": "F1 판정 보류 유지",
+              "hd": [
+                "52주 초과",
+                "이전(relocation) 포함",
+                "폐점 제외"
+              ],
+              "low": [
+                "13개월 초과",
+                "이전 시 제외 후 재편입",
+                "폐쇄 발표 월부터 제외"
+              ],
+              "note": "F1(가격 인상 국면에서 경쟁사 대비 거래건수 감소)은 두 회사 comparable sales 정의가 동일하지 않으므로 방향 참고로만 읽는다. 정의가 같아지기 전에는 '관측됨/관측 안 됨'으로 확정하지 않고 판정 보류로 둔다."
+            }
           },
           {
             "trigger_id": "F2_roic_below_cost_of_capital",
@@ -2168,7 +3038,10 @@
         "available": true,
         "status": "pending_user_verification",
         "status_label": "직접 확인 예정",
-        "decision": {
+        "decision": "미정",
+        "decision_status": "미정",
+        "decision_note": "책 실물 대조는 사용자가 직접 확인할 예정이라 결정을 확정하지 않는다. `decision`은 '미정'이고, 확인이 끝나면 이 필드에 결정을 적는다.",
+        "decision_source": {
           "decided_at": "2026-12-15",
           "decision": "pending_user_verification",
           "status": "pending_user_verification",
@@ -2308,22 +3181,314 @@
         "두 회사만 비교했다. 업종 순위·매수 확률·목표주가는 산출하지 않는다.",
         "정성 검토(뮤즈)는 숫자 판정을 덮어쓰지 않는다. 두 라벨을 함께 읽어야 한다.",
         "가격 지표는 단순 비율이며, 역산 시나리오·민감도는 범위 밖(보류)이다.",
-        "v2 보조 지표(GP/A·Owner Earnings·해자 방향·반증)는 1차 게이트 판정을 바꾸지 않는다.",
-        "버핏 책 실물 대조는 사용자가 직접 확인할 예정(pending_user_verification)이다. 확인 전에는 '책으로 확인했다'고 쓰지 않는다."
+        "v2 보조 지표(GP/A·Owner Earnings·주주환원율·해자 방향·반증)는 1차 게이트 판정을 바꾸지 않는다.",
+        "버핏 책 실물 대조는 사용자가 직접 확인할 예정(pending_user_verification)이다. 확인 전에는 '책으로 확인했다'고 쓰지 않는다.",
+        "HD·LOW의 comparable sales 정의가 동일하지 않아 방향 비교만 허용한다(F1 판정 보류 유지)."
+      ],
+      "null_policy": "값이 없는 필드는 카드에서 null로 두고, 모두 `null_fields`에 {path, status, reason}을 남긴다. status는 누락(정의상 값이 없음)·결측(원천 자료나 추적 정보가 없음)·보류(산출 예정이나 확정 조건 미충족) 중 하나다. null과 키 없음은 같은 결측으로 취급하며, 사유 없는 null은 만들지 않는다.",
+      "null_fields": [
+        {
+          "path": "two_questions.q1_business.why_this_verdict[2].change",
+          "status": "누락",
+          "reason": "C3(3년 누적)는 변화율 대신 금액만 쓰기로 동결 규칙에 정해져 있다."
+        },
+        {
+          "path": "two_questions.q2_price.owner_earnings.margin_of_safety_number",
+          "status": "누락",
+          "reason": "할인율(자본비용)을 추정하지 않아 Owner Earnings 대비 안전마진 수치를 만들지 않는다(§6.10)."
+        },
+        {
+          "path": "two_questions.q2_price.margin_of_safety.number",
+          "status": "누락",
+          "reason": "할인율(자본비용)·성장률을 추정하지 않았으므로 내재가치·안전마진 수치를 만들지 않는다(§6.10·§6.11)."
+        },
+        {
+          "path": "evidence_sections.filing_basis[2].change",
+          "status": "누락",
+          "reason": "이 항목은 전년 대비 변화량을 표시하지 않는다(해당 공시에 비교 연도가 없거나 단일 시점 값)."
+        },
+        {
+          "path": "evidence_sections.filing_basis[2].change_unit",
+          "status": "누락",
+          "reason": "이 항목은 전년 대비 변화량을 표시하지 않는다(해당 공시에 비교 연도가 없거나 단일 시점 값)."
+        },
+        {
+          "path": "evidence_sections.filing_basis[3].passed",
+          "status": "누락",
+          "reason": "보조 지표·추적 주의 항목은 1차 게이트 통과/미통과 판정 대상이 아니다(§6.1)."
+        },
+        {
+          "path": "evidence_sections.filing_basis[4].passed",
+          "status": "누락",
+          "reason": "보조 지표·추적 주의 항목은 1차 게이트 통과/미통과 판정 대상이 아니다(§6.1)."
+        },
+        {
+          "path": "evidence_sections.filing_basis[4].change",
+          "status": "누락",
+          "reason": "이 항목은 전년 대비 변화량을 표시하지 않는다(해당 공시에 비교 연도가 없거나 단일 시점 값)."
+        },
+        {
+          "path": "evidence_sections.filing_basis[4].change_unit",
+          "status": "누락",
+          "reason": "이 항목은 전년 대비 변화량을 표시하지 않는다(해당 공시에 비교 연도가 없거나 단일 시점 값)."
+        },
+        {
+          "path": "evidence_sections.filing_basis[5].passed",
+          "status": "누락",
+          "reason": "보조 지표·추적 주의 항목은 1차 게이트 통과/미통과 판정 대상이 아니다(§6.1)."
+        },
+        {
+          "path": "evidence_sections.filing_basis[5].change",
+          "status": "누락",
+          "reason": "이 항목은 전년 대비 변화량을 표시하지 않는다(해당 공시에 비교 연도가 없거나 단일 시점 값)."
+        },
+        {
+          "path": "evidence_sections.filing_basis[5].change_unit",
+          "status": "누락",
+          "reason": "이 항목은 전년 대비 변화량을 표시하지 않는다(해당 공시에 비교 연도가 없거나 단일 시점 값)."
+        },
+        {
+          "path": "evidence_metrics[1].change_vs_prior",
+          "status": "누락",
+          "reason": "변화 라벨(개선/악화/동률)은 영업이익률·희석주당 FCF에만 붙인다(나머지는 change_detail의 금액만 둔다)."
+        },
+        {
+          "path": "evidence_metrics[3].change_vs_prior",
+          "status": "누락",
+          "reason": "변화 라벨(개선/악화/동률)은 영업이익률·희석주당 FCF에만 붙인다(나머지는 change_detail의 금액만 둔다)."
+        },
+        {
+          "path": "evidence_metrics[3].change_detail",
+          "status": "누락",
+          "reason": "직전 회계연도 비교값이 없거나(첫 연도·잔액 지표) 변화 상세를 만들지 않는다."
+        },
+        {
+          "path": "evidence_metrics[3].trace.accession",
+          "status": "누락",
+          "reason": "3개년 누적·잔액 지표는 여러 공시·시점의 사실을 합치므로 하나의 접수번호로 표기하지 않는다."
+        },
+        {
+          "path": "evidence_metrics[3].trace.filing_url",
+          "status": "누락",
+          "reason": "위와 같은 이유로 단일 공시 URL을 대표값으로 쓰지 않는다(개별 입력의 trace에 태그·fact_id가 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].value",
+          "status": "결측",
+          "reason": "이 지표가 계산되지 않았다(음의 자기자본 등 불안정한 입력). 사유는 해당 지표 레코드의 status·reasons에 있다."
+        },
+        {
+          "path": "evidence_metrics[4].change_vs_prior",
+          "status": "누락",
+          "reason": "변화 라벨(개선/악화/동률)은 영업이익률·희석주당 FCF에만 붙인다(나머지는 change_detail의 금액만 둔다)."
+        },
+        {
+          "path": "evidence_metrics[4].change_detail",
+          "status": "누락",
+          "reason": "직전 회계연도 비교값이 없거나(첫 연도·잔액 지표) 변화 상세를 만들지 않는다."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[3].fact_id",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력은 태그·값만 남기고 fact_id를 기록하지 않았다(원공시 태그는 tag에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[3].context_ref",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 context_ref를 남기지 않았다(태그·값은 inputs에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[3].statement",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 statement 표기를 남기지 않았다."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[4].fact_id",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력은 태그·값만 남기고 fact_id를 기록하지 않았다(원공시 태그는 tag에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[4].context_ref",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 context_ref를 남기지 않았다(태그·값은 inputs에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[4].statement",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 statement 표기를 남기지 않았다."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[5].fact_id",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력은 태그·값만 남기고 fact_id를 기록하지 않았다(원공시 태그는 tag에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[5].context_ref",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 context_ref를 남기지 않았다(태그·값은 inputs에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[5].statement",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 statement 표기를 남기지 않았다."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[6].fact_id",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력은 태그·값만 남기고 fact_id를 기록하지 않았다(원공시 태그는 tag에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[6].context_ref",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 context_ref를 남기지 않았다(태그·값은 inputs에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[6].statement",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 statement 표기를 남기지 않았다."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[7].fact_id",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력은 태그·값만 남기고 fact_id를 기록하지 않았다(원공시 태그는 tag에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[7].context_ref",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 context_ref를 남기지 않았다(태그·값은 inputs에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[7].statement",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 statement 표기를 남기지 않았다."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[8].fact_id",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력은 태그·값만 남기고 fact_id를 기록하지 않았다(원공시 태그는 tag에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[8].context_ref",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 context_ref를 남기지 않았다(태그·값은 inputs에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[8].statement",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 statement 표기를 남기지 않았다."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[9].fact_id",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력은 태그·값만 남기고 fact_id를 기록하지 않았다(원공시 태그는 tag에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[9].context_ref",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 context_ref를 남기지 않았다(태그·값은 inputs에 있다)."
+        },
+        {
+          "path": "evidence_metrics[4].trace.inputs[9].statement",
+          "status": "누락",
+          "reason": "재무상태표 잔액(instant) 입력에는 statement 표기를 남기지 않았다."
+        },
+        {
+          "path": "price_context.A.price.note",
+          "status": "보류",
+          "reason": "해당 시점 가격 컨텍스트가 이 실행에 없다(`prices` 미실행 또는 그 시점 종가 미확보)."
+        },
+        {
+          "path": "price_context.A.price_return",
+          "status": "보류",
+          "reason": "해당 시점 가격 컨텍스트가 이 실행에 없다(`prices` 미실행 또는 그 시점 종가 미확보)."
+        },
+        {
+          "path": "price_context.A.annual_yields[0].price",
+          "status": "보류",
+          "reason": "해당 시점 가격 컨텍스트가 이 실행에 없다(`prices` 미실행 또는 그 시점 종가 미확보)."
+        },
+        {
+          "path": "price_context.A.annual_yields[0].fcf_yield",
+          "status": "보류",
+          "reason": "해당 시점 가격 컨텍스트가 이 실행에 없다(`prices` 미실행 또는 그 시점 종가 미확보)."
+        },
+        {
+          "path": "price_context.B.price.note",
+          "status": "보류",
+          "reason": "해당 시점 가격 컨텍스트가 이 실행에 없다(`prices` 미실행 또는 그 시점 종가 미확보)."
+        },
+        {
+          "path": "v2_supplementary.gp_to_assets.series[0].value",
+          "status": "결측",
+          "reason": "그 회계연도 말 총자산이 이 10-K 재무상태표에 없다(재무상태표는 2개년만 제시)."
+        },
+        {
+          "path": "v2_supplementary.gp_to_assets.series[0].change_pp",
+          "status": "결측",
+          "reason": "직전 회계연도 값이 없어 변화(%p)를 계산하지 못했다."
+        },
+        {
+          "path": "v2_supplementary.gp_to_assets.series[1].change_pp",
+          "status": "결측",
+          "reason": "직전 회계연도 값이 없어 변화(%p)를 계산하지 못했다."
+        },
+        {
+          "path": "v2_supplementary.owner_earnings_range.ordering_note",
+          "status": "누락",
+          "reason": "두 끝값이 교차하지 않으면(총 CapEx ≥ D&A) 순서 주석을 만들지 않는다."
+        },
+        {
+          "path": "v2_supplementary.owner_earnings_range.price_context.margin_of_safety_number",
+          "status": "보류",
+          "reason": "해당 시점 가격 컨텍스트가 이 실행에 없다(`prices` 미실행 또는 그 시점 종가 미확보)."
+        },
+        {
+          "path": "v2_supplementary.shareholder_return.shareholder_yield_on_market_cap.value",
+          "status": "보류",
+          "reason": "시가총액(관측일 종가 × 그 시점 발행주식수) 분모 주주환원 수익률은 B 시점 주식수가 확정되기 전이라 보류다."
+        },
+        {
+          "path": "v2_supplementary.moat_direction.signals[0].direction",
+          "status": "누락",
+          "reason": "53주·사업매각으로 비교가 왜곡된 해의 마진 신호는 방향을 비우고 unresolved에 따로 남긴다(§6.4)."
+        },
+        {
+          "path": "v2_supplementary.moat_direction.roic.value",
+          "status": "결측",
+          "reason": "ROIC가 N/A(보류)다 — 음의 자기자본 등으로 투하자본수익률을 계산하지 않았다."
+        },
+        {
+          "path": "v2_supplementary.falsification_triggers[0].observed",
+          "status": "누락",
+          "reason": "판정 보류·적용 불가 트리거는 관측 여부(True/False)를 확정하지 않는다."
+        },
+        {
+          "path": "v2_supplementary.falsification_triggers[1].observed",
+          "status": "누락",
+          "reason": "판정 보류·적용 불가 트리거는 관측 여부(True/False)를 확정하지 않는다."
+        },
+        {
+          "path": "outcome.observed_metrics.roic",
+          "status": "누락",
+          "reason": "이 실행에서 값이 만들어지지 않았다 — 상위 블록의 status·reasons를 함께 읽는다."
+        }
       ]
     }
   ],
   "field_guide": {
     "two_questions.q1_business": "① 사업이 좋아졌나? — 동결 규칙의 판정과 그 근거, 다르게 볼 근거",
     "two_questions.q2_price": "② 주가에 이미 반영됐나? — 종가·FCF 수익률·Owner Earnings 구간·배수, 안전마진 수치는 만들지 않음",
-    "evidence_sections.filing_basis": "공시 근거 — XBRL로 검증되는 수치만",
+    "evidence_sections.filing_basis": "공시 근거 — XBRL로 검증되는 수치만. source에 10-K 접수번호·회계기간, value에 단위를 병기",
     "evidence_sections.counter_evidence": "반대 근거 — 정량 반대편·MD&A·미확정 반증",
     "evidence_sections.next_quarter_checks": "다음 분기 확인 — 동결 규칙 C1~C3 + v2 반증 3종",
     "verdict": "v1 동결 규칙의 판정(덮어쓰지 않는다)",
     "evidence_metrics": "근거 수치 4개(영업이익률·FCF·희석주당 FCF·3년 현금전환) + ROIC 보조",
-    "v2_supplementary": "GP/A·Owner Earnings 구간·moat_direction·falsification_triggers (보조)",
+    "v2_supplementary": "GP/A·Owner Earnings 구간·주주환원율(현금 기준)·comparable sales 정의·moat_direction·falsification_triggers (보조)",
+    "v2_supplementary.shareholder_return": "현금 기준 배당·자사주 ÷ 같은 회계연도 FCF. 시총 기준 수익률은 주식수 미확정으로 보류",
     "v2_review": "v2 필드가 모두 채워졌는지의 검증 결과(확정/미확정)",
-    "buffett_book_checklist": "책 실물 대조 상태 — pending_user_verification(직접 확인 예정)",
-    "outcome": "B 판정 고정 후 사후 평가(분리 필드, 판정에 미반영)"
+    "buffett_book_checklist": "책 실물 대조 상태 — pending_user_verification(직접 확인 예정), decision은 '미정'",
+    "outcome": "B 판정 고정 후 사후 평가(분리 필드, 판정에 미반영)",
+    "null_fields": "값이 없는 필드는 카드에서 null로 두고, 모두 `null_fields`에 {path, status, reason}을 남긴다. status는 누락(정의상 값이 없음)·결측(원천 자료나 추적 정보가 없음)·보류(산출 예정이나 확정 조건 미충족) 중 하나다. null과 키 없음은 같은 결측으로 취급하며, 사유 없는 null은 만들지 않는다.",
+    "enums": "verdict.quant_status_*·q1.quant_label·v2_review.status·buffett_book_checklist.status의 허용값"
   }
 }

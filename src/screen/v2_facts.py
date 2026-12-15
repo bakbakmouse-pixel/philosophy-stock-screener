@@ -37,6 +37,13 @@ V2_LOGICAL: tuple[str, ...] = (
     "depreciation_amortization",
 )
 
+# v2.0.1 현금 기준 주주환원(배당·자사주)용 logical. 기존 캐시·번들에는 없던 태그라
+# `v2-facts --logicals dividends_paid,share_repurchase`로 따로 채운다.
+V2_CASH_RETURN_LOGICAL: tuple[str, ...] = (
+    "dividends_paid",
+    "share_repurchase",
+)
+
 SUPPLEMENT_API = "Filing.xbrl().facts.get_facts_by_concept (exact concept match)"
 SUPPLEMENT_SOURCE = "SEC EDGAR 원공시 XBRL 인스턴스 (edgartools 6.6.0, undimensioned)"
 
@@ -51,58 +58,98 @@ def _exact(df, tag: str):
     return df[df["concept"].astype(str).str.replace("us-gaap:", "", regex=False) == tag]
 
 
-def extract_supplement(meta: dict[str, Any], cache_dir: Path | None = None,
-                       force: bool = False) -> dict[str, Any]:
-    """한 공시에서 v2 태그만 추출한다(캐시가 있으면 그대로 쓴다)."""
-    accession = meta["accession"]
-    if cache_dir is not None and not force:
-        cached = cache_dir / f"{accession}.v2.json"
-        if cached.exists():
-            return json.loads(cached.read_text(encoding="utf-8"))
-
+def _fetch_tags(meta: dict[str, Any], tags: list[str]) -> dict[str, list[dict[str, Any]]]:
+    """지정한 태그만 원공시 XBRL 인스턴스에서 뗀다(네트워크)."""
     from edgar import Company, set_identity
 
     set_identity(edgar_source.identity())
     company = Company(str(meta["cik"]))
     filing = company.get_filings(form=meta.get("form") or config.PRIMARY_FORM,
-                                 accession_number=accession).latest()
+                                 accession_number=meta["accession"]).latest()
     if filing is None:
-        raise edgar_source.FilingFetchError(f"accession {accession} not found")
+        raise edgar_source.FilingFetchError(f"accession {meta['accession']} not found")
     xb = filing.xbrl()
     if xb is None:
-        raise edgar_source.FilingFetchError(f"no XBRL for {accession}")
+        raise edgar_source.FilingFetchError(f"no XBRL for {meta['accession']}")
 
     facts: dict[str, list[dict[str, Any]]] = {}
-    requested: list[str] = []
-    for logical in V2_LOGICAL:
-        for tag in config.CONCEPTS[logical]:
-            requested.append(tag)
-            try:
-                df = xb.facts.get_facts_by_concept(f"us-gaap:{tag}")
-            except Exception:
-                continue
-            if df is None or len(df) == 0:
-                continue
-            df = _exact(df, tag)
-            if df is None or len(df) == 0:
-                continue
-            rows = edgar_source._fact_rows(df, tag)
-            if rows:
-                facts[tag] = rows
+    for tag in tags:
+        try:
+            df = xb.facts.get_facts_by_concept(f"us-gaap:{tag}")
+        except Exception:
+            continue
+        if df is None or len(df) == 0:
+            continue
+        df = _exact(df, tag)
+        if df is None or len(df) == 0:
+            continue
+        rows = edgar_source._fact_rows(df, tag)
+        if rows:
+            facts[tag] = rows
+    return facts
 
-    payload = {
-        "filing": meta,
-        "facts": facts,
-        "v2_supplement": {
-            "version": config.V2_SUPPLEMENT_VERSION,
-            "extracted_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-            "source": SUPPLEMENT_SOURCE,
-            "api": SUPPLEMENT_API,
-            "requested_tags": requested,
-            "found_tags": sorted(facts),
-            "dimensioned_facts_excluded": True,
-        },
-    }
+
+def _logical_tags(logicals: Iterable[str]) -> list[str]:
+    tags: list[str] = []
+    for logical in logicals:
+        for tag in config.CONCEPTS[logical]:
+            if tag not in tags:
+                tags.append(tag)
+    return tags
+
+
+def extract_supplement(meta: dict[str, Any], cache_dir: Path | None = None,
+                       force: bool = False,
+                       logicals: Iterable[str] | None = None) -> dict[str, Any]:
+    """한 공시에서 v2 태그만 추출한다(캐시가 있으면 그대로 쓴다).
+
+    ``logicals``를 주면 그 logical의 태그만 받고, 이미 있는 캐시 사실은 덮어쓰지 않고
+    **덧붙인다**(v2.0.1 주주환원 태그처럼 나중에 추가된 항목용).
+    """
+    accession = meta["accession"]
+    logicals = tuple(logicals) if logicals is not None else V2_LOGICAL
+    requested = _logical_tags(logicals)
+    cached_payload: dict[str, Any] | None = None
+    if cache_dir is not None and not force:
+        cached = cache_dir / f"{accession}.v2.json"
+        if cached.exists():
+            cached_payload = json.loads(cached.read_text(encoding="utf-8"))
+            if _logicals_satisfied(cached_payload.get("facts", {}), logicals):
+                return cached_payload
+
+    facts = _fetch_tags(meta, requested)
+
+    if cached_payload is not None:
+        # 추가 추출: 기존 사실·메타는 그대로 두고 새 태그만 덧붙인다.
+        payload = cached_payload
+        new_tags = sorted(t for t in facts if t not in payload.setdefault("facts", {}))
+        for tag in new_tags:
+            payload["facts"][tag] = facts[tag]
+        info = payload.setdefault("v2_supplement", {})
+        if new_tags:
+            info["version"] = config.V2_SUPPLEMENT_VERSION
+            info["extracted_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+            info["found_tags"] = sorted(payload.get("facts", {}))
+            info["requested_tags"] = list(dict.fromkeys((info.get("requested_tags") or []) + requested))
+            info["additions"] = _dedupe_additions((info.get("additions") or []) + [{
+                "logicals": list(logicals),
+                "tags": new_tags,
+                "extracted_at": info["extracted_at"],
+            }])
+    else:
+        payload = {
+            "filing": meta,
+            "facts": facts,
+            "v2_supplement": {
+                "version": config.V2_SUPPLEMENT_VERSION,
+                "extracted_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+                "source": SUPPLEMENT_SOURCE,
+                "api": SUPPLEMENT_API,
+                "requested_tags": requested,
+                "found_tags": sorted(facts),
+                "dimensioned_facts_excluded": True,
+            },
+        }
     if cache_dir is not None:
         cache_dir.mkdir(parents=True, exist_ok=True)
         (cache_dir / f"{accession}.v2.json").write_text(
@@ -112,19 +159,44 @@ def extract_supplement(meta: dict[str, Any], cache_dir: Path | None = None,
 
 
 def extract_all(bundle: dict[str, Any], cache_dir: Path | None = None,
-                force: bool = False, log=print) -> dict[str, Any]:
+                force: bool = False, log=print,
+                logicals: Iterable[str] | None = None) -> dict[str, Any]:
     """번들에 들어 있는 모든 공시의 v2 보조 사실을 캐시에 채운다."""
     summary: dict[str, Any] = {}
     for ticker, company in bundle.get("companies", {}).items():
         for entry in company.get("filings", []):
             meta = entry.get("filing", entry)
-            payload = extract_supplement(meta, cache_dir=cache_dir, force=force)
+            payload = extract_supplement(meta, cache_dir=cache_dir, force=force,
+                                         logicals=logicals)
             summary[meta["accession"]] = {
                 "ticker": ticker,
                 "tags": sorted(payload["facts"]),
             }
             log(f"[v2-facts] {ticker} {meta['accession']}: {sorted(payload['facts'])}")
     return summary
+
+
+def _logicals_satisfied(facts: dict[str, list[dict[str, Any]]],
+                        logicals: Iterable[str]) -> bool:
+    """logical마다 대체 태그 중 하나라도 캐시에 있으면 충족으로 본다.
+
+    대체 태그 전체를 요구하면 실제 공시에 없는 2순위 태그 때문에 캐시를 매번
+    무시하고 다시 받게 된다.
+    """
+    return all(any(tag in facts for tag in config.CONCEPTS[logical]) for logical in logicals)
+
+
+def _dedupe_additions(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """같은 logical·태그 조합의 추가 기록은 처음 것만 남긴다."""
+    seen: set[tuple] = set()
+    out: list[dict[str, Any]] = []
+    for item in items:
+        key = (tuple(item.get("logicals") or []), tuple(item.get("tags") or []))
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(item)
+    return out
 
 
 def merge_into_bundle(bundle: dict[str, Any], cache_dir: Path,
@@ -147,12 +219,21 @@ def merge_into_bundle(bundle: dict[str, Any], cache_dir: Path,
                 facts[tag] = rows
                 added.setdefault(meta["accession"], []).append(tag)
             meta_info = payload.get("v2_supplement", {})
+            previous = (entry.get("v2_supplement") or {}).get("tags_added") or []
+            previous_additions = (entry.get("v2_supplement") or {}).get("additions") or []
             entry["v2_supplement"] = {
                 "version": meta_info.get("version", config.V2_SUPPLEMENT_VERSION),
                 "extracted_at": meta_info.get("extracted_at"),
                 "source": meta_info.get("source", SUPPLEMENT_SOURCE),
                 "api": meta_info.get("api", SUPPLEMENT_API),
-                "tags_added": sorted(t for t in added.get(meta["accession"], [])),
+                # 이전에 붙인 태그 기록을 지우지 않는다(v2.0.1 추가 추출분 누적).
+                "tags_added": sorted(set(previous) | set(added.get(meta["accession"], []))),
+                # 어떤 logical을 언제 추가했는지 남긴다(태그별 출처 추적).
+                "additions": _dedupe_additions(previous_additions + [
+                    {"logicals": a.get("logicals"), "tags": a.get("tags"),
+                     "extracted_at": a.get("extracted_at")}
+                    for a in meta_info.get("additions") or []
+                ]),
             }
             log(f"[v2-facts] {ticker} {meta['accession']}: +{entry['v2_supplement']['tags_added']}")
     return added

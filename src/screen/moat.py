@@ -46,6 +46,8 @@ def load_mda_observations(path: Path, symbol: str | None = None) -> dict[str, An
         "verified_by_pipeline": payload.get("verified_by_pipeline", False),
         "periods": (payload.get("companies") or {}).get(symbol, {}),
         "note": payload.get("note"),
+        # v2.0.1: 양사 comparable sales 정의가 동일하지 않다는 기록(방향 비교만 허용).
+        "comparable_sales_definition": payload.get("comparable_sales_definition"),
     }
 
 
@@ -267,6 +269,25 @@ def _op_income_growth(entry: dict[str, Any], years: list[dict[str, Any]]) -> dic
             "tags": [tag, ptag], "fiscal_periods": [latest["label"], prior["label"]]}
 
 
+def _comparison_limit(mda: dict[str, Any] | None) -> dict[str, Any]:
+    """comparable sales 정의 차이 — 방향 비교만 허용, F1은 판정 보류로 둔다."""
+    definition = (mda or {}).get("comparable_sales_definition") or {}
+    if not definition:
+        return {"identical": None, "status": "정의 기록 없음",
+                "allowed_use": "방향 비교만 허용(정의 기록이 없어 동일성 확인 불가)",
+                "f1_status": "판정 보류",
+                "note": "MD&A 관측 파일에 comparable sales 정의 기록이 없다."}
+    return {
+        "identical": definition.get("identical"),
+        "status": definition.get("status"),
+        "allowed_use": definition.get("allowed_use"),
+        "f1_status": definition.get("f1_status") or TRIGGER_UNDECIDED,
+        "hd": (definition.get("hd") or {}).get("key_terms"),
+        "low": (definition.get("low") or {}).get("key_terms"),
+        "note": definition.get("f1_note"),
+    }
+
+
 def falsification_triggers(
     metrics: list[dict[str, Any]],
     entry: dict[str, Any],
@@ -312,6 +333,13 @@ def falsification_triggers(
             observed = txn < peer_txn
             status = TRIGGER_OBSERVED if observed else TRIGGER_NOT_OBSERVED
             note_bits.append(f"경쟁사({peer.get('symbol')}) 거래건수 {peer_txn:+.1f}%와 비교")
+    # comparable sales 정의가 다르면 방향 비교만 허용하고 F1은 판정 보류로 둔다(v2.0.1 #70).
+    limit = _comparison_limit(mda)
+    if limit.get("identical") is False and status in (TRIGGER_OBSERVED, TRIGGER_NOT_OBSERVED):
+        observed = None
+        status = TRIGGER_UNDECIDED
+        note_bits.append("양사 comparable sales 정의가 동일하지 않아 확정 판정을 보류한다 — "
+                         "방향 비교만 허용")
     triggers.append({
         "trigger_id": "F1_price_hike_volume_loss_vs_peer",
         "statement": "가격 인상 국면에서 경쟁사 대비 거래건수(기존점) 감소가 더 크다",
@@ -320,6 +348,7 @@ def falsification_triggers(
         "observed": observed,
         "detail": " · ".join(note_bits),
         "needs": "MD&A 원문의 기존점 매출·거래건수·객단가 정의 대조(양사 정의가 동일하지 않음)",
+        "comparison_limit": _comparison_limit(mda),
     })
 
     # ---- ② ROIC < 자본비용 ---------------------------------------------------

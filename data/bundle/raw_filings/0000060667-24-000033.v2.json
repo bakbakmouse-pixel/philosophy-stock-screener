@@ -174,11 +174,99 @@
     "statement": "ConsolidatedStatementsofCashFlows",
     "label": "Depreciation and amortization"
    }
+  ],
+  "PaymentsOfDividendsCommonStock": [
+   {
+    "tag": "PaymentsOfDividendsCommonStock",
+    "start": "2023-02-04",
+    "end": "2024-02-02",
+    "instant": "nan",
+    "value": 2531000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "c-1",
+    "fact_id": "f-371",
+    "statement": "ConsolidatedStatementsofCashFlows",
+    "label": "Cash dividend payments"
+   },
+   {
+    "tag": "PaymentsOfDividendsCommonStock",
+    "start": "2022-01-29",
+    "end": "2023-02-03",
+    "instant": "nan",
+    "value": 2370000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "c-4",
+    "fact_id": "f-372",
+    "statement": "ConsolidatedStatementsofCashFlows",
+    "label": "Cash dividend payments"
+   },
+   {
+    "tag": "PaymentsOfDividendsCommonStock",
+    "start": "2021-01-30",
+    "end": "2022-01-28",
+    "instant": "nan",
+    "value": 1984000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "c-5",
+    "fact_id": "f-373",
+    "statement": "ConsolidatedStatementsofCashFlows",
+    "label": "Cash dividend payments"
+   }
+  ],
+  "PaymentsForRepurchaseOfCommonStock": [
+   {
+    "tag": "PaymentsForRepurchaseOfCommonStock",
+    "start": "2023-02-04",
+    "end": "2024-02-02",
+    "instant": "nan",
+    "value": 6138000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "c-1",
+    "fact_id": "f-374",
+    "statement": "ConsolidatedStatementsofCashFlows",
+    "label": "Repurchases of common stock"
+   },
+   {
+    "tag": "PaymentsForRepurchaseOfCommonStock",
+    "start": "2022-01-29",
+    "end": "2023-02-03",
+    "instant": "nan",
+    "value": 14124000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "c-4",
+    "fact_id": "f-375",
+    "statement": "ConsolidatedStatementsofCashFlows",
+    "label": "Repurchases of common stock"
+   },
+   {
+    "tag": "PaymentsForRepurchaseOfCommonStock",
+    "start": "2021-01-30",
+    "end": "2022-01-28",
+    "instant": "nan",
+    "value": 13012000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "c-5",
+    "fact_id": "f-376",
+    "statement": "ConsolidatedStatementsofCashFlows",
+    "label": "Repurchases of common stock"
+   }
   ]
  },
  "v2_supplement": {
-  "version": "v2-philosophy-supplement-1.0.0",
-  "extracted_at": "2026-12-15T06:46:27+00:00",
+  "version": "v2-philosophy-supplement-1.1.0",
+  "extracted_at": "2026-12-15T08:23:38+00:00",
   "source": "SEC EDGAR 원공시 XBRL 인스턴스 (edgartools 6.6.0, undimensioned)",
   "api": "Filing.xbrl().facts.get_facts_by_concept (exact concept match)",
   "requested_tags": [
@@ -189,14 +277,33 @@
    "Assets",
    "DepreciationDepletionAndAmortization",
    "DepreciationAmortizationAndAccretionNet",
-   "Depreciation"
+   "Depreciation",
+   "PaymentsOfDividendsCommonStock",
+   "PaymentsOfDividends",
+   "PaymentsForRepurchaseOfCommonStock",
+   "PaymentsForRepurchaseOfEquity"
   ],
   "found_tags": [
    "Assets",
    "CostOfGoodsAndServicesSold",
    "DepreciationDepletionAndAmortization",
-   "GrossProfit"
+   "GrossProfit",
+   "PaymentsForRepurchaseOfCommonStock",
+   "PaymentsOfDividendsCommonStock"
   ],
-  "dimensioned_facts_excluded": true
+  "dimensioned_facts_excluded": true,
+  "additions": [
+   {
+    "logicals": [
+     "dividends_paid",
+     "share_repurchase"
+    ],
+    "tags": [
+     "PaymentsForRepurchaseOfCommonStock",
+     "PaymentsOfDividendsCommonStock"
+    ],
+    "extracted_at": "2026-12-15T08:23:07+00:00"
+   }
+  ]
  }
 }

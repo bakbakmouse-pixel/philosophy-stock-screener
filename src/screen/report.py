@@ -831,6 +831,9 @@ def _markdown_two_questions(result: dict[str, Any]) -> str:
                      f"{'통과' if item.get('passed') else ('미통과' if item.get('passed') is False else '—')} | "
                      f"{item.get('evidence_kind') or '—'} |")
         L.append("")
+        L.append("> 각 항목의 공시 종류·회계기간·접수번호는 `out/case_cards.json`의 "
+                 "`filing_basis[].source`와 `filing_basis[].filing`에 있다.")
+        L.append("")
         for caveat in caveat_rows:
             L.append(f"> (추적 주의) {caveat['text']}")
         if caveat_rows:
@@ -883,6 +886,8 @@ def _markdown_v2(result: dict[str, Any]) -> str:
              "**상한 = 영업현금 − 감가상각비(D&A)** 로 계산한다. 단일 점추정으로 쓰지 않고, "
              "할인율을 추정하지 않았으므로 내재가치·안전마진 수치도 만들지 않는다(methodology §6.6·§6.10).")
     L.append("")
+    L.append(_markdown_shareholder_return(cards))
+    L.append(_markdown_comparable_sales(result))
     for symbol, card in cards.items():
         v2 = card.get("v2_supplementary") or {}
         gp = v2.get("gp_to_assets") or {}
@@ -919,6 +924,77 @@ def _markdown_v2(result: dict[str, Any]) -> str:
         for warning in review.get("warnings") or []:
             L.append(f"  - (주의) {warning}")
         L.append("")
+    return "\n".join(L)
+
+
+def _markdown_shareholder_return(cards: dict[str, Any]) -> str:
+    L: list[str] = ["### 주주환원율(현금 기준) — 보조 (v2.0.1)", ""]
+    L.append("| 회사 | 배당(현금) | 자사주(현금) | 총환원 | FCF(같은 회계연도) | 총환원/FCF | 시총 기준 수익률 |")
+    L.append("|---|---|---|---|---|---|---|")
+    any_ratio = False
+    for symbol, card in cards.items():
+        sr = (card.get("v2_supplementary") or {}).get("shareholder_return") or {}
+        total = (sr.get("total_return") or {}).get("value")
+        fcf = (sr.get("fcf") or {}).get("value")
+        dividends = (sr.get("dividends_paid") or {}).get("value")
+        buyback = (sr.get("share_repurchase") or {}).get("value")
+        ratio = sr.get("ratio_pct")
+        yield_block = (sr.get("shareholder_yield_on_market_cap") or {})
+        yield_txt = ("N/A — " + (yield_block.get("status") or "보류") if yield_block.get("value") is None
+                     else f"{yield_block['value'] * 100:,.2f}%")
+        if ratio is not None:
+            any_ratio = True
+        L.append(
+            f"| {symbol} | {_usd_b(dividends)} | {_usd_b(buyback)} | {_usd_b(total)} | {_usd_b(fcf)} | "
+            f"{('N/A' if ratio is None else f'{ratio:,.1f}%')} | {yield_txt} |"
+        )
+    L.append("")
+    if any_ratio:
+        L.append(f"- **기준:** {config.SHAREHOLDER_RETURN_BASIS}")
+        L.append(f"- **FCF 정의:** {config.SHAREHOLDER_RETURN_FCF_DEFINITION}")
+        L.append(f"- **원천 태그:** 배당 `{'`, `'.join(config.CONCEPTS['dividends_paid'])}` · "
+                 f"자사주 `{'`, `'.join(config.CONCEPTS['share_repurchase'])}` "
+                 "(10-K 현금흐름표, undimensioned)")
+    for symbol, card in cards.items():
+        sr = (card.get("v2_supplementary") or {}).get("shareholder_return") or {}
+        alignment = sr.get("period_alignment") or {}
+        if alignment.get("note"):
+            L.append(f"- **{symbol} 기간 구분:** {alignment['note']}")
+        series = sr.get("series") or []
+        if series:
+            L.append(f"- {symbol} 3개년 추이: " + " · ".join(
+                f"{row['fiscal_period']} " + ("N/A" if row.get("ratio_pct") is None
+                                              else f"{row['ratio_pct']:,.1f}%")
+                for row in series))
+        if sr.get("single_year_caution"):
+            L.append(f"- **단일 연도 주의:** {sr['single_year_caution']}")
+        break
+    yield_note = next((((c.get("v2_supplementary") or {}).get("shareholder_return") or {})
+                       .get("shareholder_yield_on_market_cap") or {}).get("reason")
+                      for c in cards.values()
+                      if (((c.get("v2_supplementary") or {}).get("shareholder_return") or {})
+                          .get("shareholder_yield_on_market_cap")))
+    if yield_note:
+        L.append(f"- **시총 기준 수익률 보류 사유:** {yield_note}")
+    L.append("")
+    return "\n".join(L)
+
+
+def _markdown_comparable_sales(result: dict[str, Any]) -> str:
+    block = (result.get("v2") or {}).get("comparable_sales_definition") or {}
+    L: list[str] = ["### comparable sales 정의 차이 — 방향 비교만 허용", ""]
+    if not block:
+        L.append("- comparable sales 정의 기록이 없다(`data/v2/mda_observations.json`).")
+        L.append("")
+        return "\n".join(L)
+    L.append(f"- 상태: **{block.get('status')}** (`identical={block.get('identical')}`) — "
+             f"{block.get('allowed_use')}")
+    L.append(f"- HD: {block.get('hd', {}).get('definition')}")
+    L.append(f"- LOW: {block.get('low', {}).get('definition')}")
+    for diff in block.get("differences") or []:
+        L.append(f"  - 차이: {diff}")
+    L.append(f"- **F1:** {block.get('f1_status')} — {block.get('f1_note')}")
+    L.append("")
     return "\n".join(L)
 
 
@@ -1033,6 +1109,40 @@ def _html_v2(result: dict[str, Any]) -> str:
             f"<td>{e(str(review.get('status') or 'N/A'))}</td></tr>"
         )
     L.append("</table>")
+    L.append("<h3>주주환원율(현금 기준) — 보조 (v2.0.1)</h3>")
+    L.append("<table><tr><th>회사</th><th>배당(현금)</th><th>자사주(현금)</th><th>총환원</th>"
+             "<th>FCF(같은 회계연도)</th><th>총환원/FCF</th><th>시총 기준 수익률</th></tr>")
+    for symbol, card in cards.items():
+        sr = (card.get("v2_supplementary") or {}).get("shareholder_return") or {}
+        total = (sr.get("total_return") or {}).get("value")
+        fcf = (sr.get("fcf") or {}).get("value")
+        dividends = (sr.get("dividends_paid") or {}).get("value")
+        buyback = (sr.get("share_repurchase") or {}).get("value")
+        ratio = sr.get("ratio_pct")
+        yield_block = (sr.get("shareholder_yield_on_market_cap") or {})
+        yield_txt = ("N/A — " + e(str(yield_block.get("status") or "보류"))
+                     if yield_block.get("value") is None else f"{yield_block['value'] * 100:,.2f}%")
+        L.append(
+            f"<tr><td>{e(symbol)}</td><td>{e(_usd_b(dividends))}</td><td>{e(_usd_b(buyback))}</td>"
+            f"<td>{e(_usd_b(total))}</td><td>{e(_usd_b(fcf))}</td>"
+            f"<td>{'N/A' if ratio is None else f'{ratio:,.1f}%'}</td><td>{yield_txt}</td></tr>"
+        )
+    L.append("</table>")
+    L.append(f"<p class='muted'>{e(config.SHAREHOLDER_RETURN_BASIS)} — "
+             f"{e(config.SHAREHOLDER_RETURN_FCF_DEFINITION)} "
+             "단일 회계연도 비율만으로 두 회사의 우열을 단정하지 않는다.</p>")
+    for symbol, card in cards.items():
+        sr = (card.get("v2_supplementary") or {}).get("shareholder_return") or {}
+        if sr.get("single_year_caution"):
+            L.append(f"<p class='muted'>{e(str(sr['single_year_caution']))}</p>")
+            break
+    definition = (result.get("v2") or {}).get("comparable_sales_definition") or {}
+    if definition:
+        L.append("<h3>comparable sales 정의 차이 — 방향 비교만 허용</h3>")
+        L.append(f"<p><b>{e(str(definition.get('status')))}</b> — {e(str(definition.get('allowed_use')))}<br>"
+                 f"HD: {e(str((definition.get('hd') or {}).get('definition')))}<br>"
+                 f"LOW: {e(str((definition.get('low') or {}).get('definition')))}<br>"
+                 f"<b>{e(str(definition.get('f1_status')))}</b> — {e(str(definition.get('f1_note')))}</p>")
     for symbol, card in cards.items():
         v2 = card.get("v2_supplementary") or {}
         moat = v2.get("moat_direction") or {}

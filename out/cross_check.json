@@ -1,10 +1,10 @@
 {
-  "checked_unique_inputs": 131,
-  "matched": 131,
+  "checked_unique_inputs": 139,
+  "matched": 139,
   "mismatched": 0,
   "not_found": 0,
-  "annual_duration_inputs_checked": 96,
-  "annual_duration_inputs_matched": 96,
+  "annual_duration_inputs_checked": 104,
+  "annual_duration_inputs_matched": 104,
   "matched_by_tag": {
     "Assets": 8,
     "CashAndCashEquivalentsAtCarryingValue": 4,
@@ -20,6 +20,8 @@
     "OperatingIncomeLoss": 12,
     "OperatingLeaseLiabilityCurrent": 4,
     "OperatingLeaseLiabilityNoncurrent": 4,
+    "PaymentsForRepurchaseOfCommonStock": 4,
+    "PaymentsOfDividendsCommonStock": 4,
     "PaymentsToAcquireProductiveAssets": 6,
     "PaymentsToAcquirePropertyPlantAndEquipment": 6,
     "RevenueFromContractWithCustomerExcludingAssessedTax": 12,
@@ -361,6 +363,26 @@
       "status": "matched"
     },
     {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "PaymentsOfDividendsCommonStock",
+      "period_start": "2022-01-31",
+      "period_end": "2023-01-29",
+      "value_used": 7789000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "PaymentsForRepurchaseOfCommonStock",
+      "period_start": "2022-01-31",
+      "period_end": "2023-01-29",
+      "value_used": 6696000000.0,
+      "status": "matched"
+    },
+    {
       "ticker": "LOW",
       "as_of_label": "A",
       "accession": "0000060667-23-000034",
@@ -691,6 +713,26 @@
       "status": "matched"
     },
     {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "PaymentsOfDividendsCommonStock",
+      "period_start": "2022-01-29",
+      "period_end": "2023-02-03",
+      "value_used": 2370000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "PaymentsForRepurchaseOfCommonStock",
+      "period_start": "2022-01-29",
+      "period_end": "2023-02-03",
+      "value_used": 14124000000.0,
+      "status": "matched"
+    },
+    {
       "ticker": "HD",
       "as_of_label": "B",
       "accession": "0000354950-24-000062",
@@ -1008,6 +1050,26 @@
       "period_start": "2023-01-30",
       "period_end": "2024-01-28",
       "value_used": 3247000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "PaymentsOfDividendsCommonStock",
+      "period_start": "2023-01-30",
+      "period_end": "2024-01-28",
+      "value_used": 8383000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "PaymentsForRepurchaseOfCommonStock",
+      "period_start": "2023-01-30",
+      "period_end": "2024-01-28",
+      "value_used": 7951000000.0,
       "status": "matched"
     },
     {
@@ -1338,6 +1400,26 @@
       "period_start": "2023-02-04",
       "period_end": "2024-02-02",
       "value_used": 1923000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "PaymentsOfDividendsCommonStock",
+      "period_start": "2023-02-04",
+      "period_end": "2024-02-02",
+      "value_used": 2531000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "PaymentsForRepurchaseOfCommonStock",
+      "period_start": "2023-02-04",
+      "period_end": "2024-02-02",
+      "value_used": 6138000000.0,
       "status": "matched"
     }
   ]

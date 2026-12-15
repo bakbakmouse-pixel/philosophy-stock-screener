@@ -128,7 +128,8 @@
         "gp_to_assets",
         "gp_to_assets",
         "gp_to_assets",
-        "owner_earnings_range"
+        "owner_earnings_range",
+        "shareholder_return"
       ]
     }
   ],
@@ -1336,7 +1337,7 @@
       "value": null,
       "unit": "ratio",
       "formula": "gross_profit / total_assets; gross_profit = GrossProfit 태그 또는 (매출 − 매출원가), total_assets = 기말 Assets",
-      "formula_version": "metric-formulas-v2.0.0",
+      "formula_version": "metric-formulas-v2.0.1",
       "metric_status": "보류",
       "change_vs_prior": null,
       "change_detail": null,
@@ -1397,7 +1398,7 @@
         "team_metric_equivalent": false,
         "gross_profit_path": "gross_profit"
       },
-      "v2_supplement_version": "v2-philosophy-supplement-1.0.0"
+      "v2_supplement_version": "v2-philosophy-supplement-1.1.0"
     },
     {
       "schema_version": "1.0.0",
@@ -1420,7 +1421,7 @@
       "value": 0.6901303984,
       "unit": "ratio",
       "formula": "gross_profit / total_assets; gross_profit = GrossProfit 태그 또는 (매출 − 매출원가), total_assets = 기말 Assets",
-      "formula_version": "metric-formulas-v2.0.0",
+      "formula_version": "metric-formulas-v2.0.1",
       "metric_status": "완료",
       "change_vs_prior": null,
       "change_detail": null,
@@ -1503,7 +1504,7 @@
         "team_metric_equivalent": false,
         "gross_profit_path": "gross_profit"
       },
-      "v2_supplement_version": "v2-philosophy-supplement-1.0.0"
+      "v2_supplement_version": "v2-philosophy-supplement-1.1.0"
     },
     {
       "schema_version": "1.0.0",
@@ -1526,7 +1527,7 @@
       "value": 0.6467681314,
       "unit": "ratio",
       "formula": "gross_profit / total_assets; gross_profit = GrossProfit 태그 또는 (매출 − 매출원가), total_assets = 기말 Assets",
-      "formula_version": "metric-formulas-v2.0.0",
+      "formula_version": "metric-formulas-v2.0.1",
       "metric_status": "완료",
       "change_vs_prior": "악화",
       "change_detail": {
@@ -1614,7 +1615,7 @@
         "team_metric_equivalent": false,
         "gross_profit_path": "gross_profit"
       },
-      "v2_supplement_version": "v2-philosophy-supplement-1.0.0"
+      "v2_supplement_version": "v2-philosophy-supplement-1.1.0"
     },
     {
       "schema_version": "1.0.0",
@@ -1637,7 +1638,7 @@
       "value": 7698000000.0,
       "unit": "USD",
       "formula": "lower = operating_cash_flow - abs(capex) (현행 FCF); upper = operating_cash_flow - depreciation_and_amortization (유지 설비투자 ≈ D&A 근사)",
-      "formula_version": "metric-formulas-v2.0.0",
+      "formula_version": "metric-formulas-v2.0.1",
       "metric_status": "완료",
       "change_vs_prior": null,
       "change_detail": null,
@@ -1814,7 +1815,286 @@
         "not_a_single_value": "Owner Earnings는 단일 숫자로 쓰지 않는다. 이 구간의 한 점을 골라 가격 판단의 분모로 삼지 않는다.",
         "capital_cost_note": "할인율(자본비용)은 이번 범위에서 추정하지 않았다. 내재가치 계산 아님."
       },
-      "v2_supplement_version": "v2-philosophy-supplement-1.0.0"
+      "v2_supplement_version": "v2-philosophy-supplement-1.1.0"
+    },
+    {
+      "schema_version": "1.0.0",
+      "symbol": "LOW",
+      "company_name": "Lowe's Companies, Inc.",
+      "as_of": "2025-04-01T16:00:00-04:00",
+      "as_of_label": "C_FY2024",
+      "fiscal_period": {
+        "label": "FY2024",
+        "period_start": "2024-02-03",
+        "period_end": "2025-01-31",
+        "days": 363,
+        "is_53_week": false
+      },
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066725000049/0000060667-25-000049-index.html",
+      "accession": "0000060667-25-000049",
+      "accepted_at": "2025-03-24T16:33:13-04:00",
+      "metric_id": "shareholder_return",
+      "metric_label": "주주환원율(현금 기준, 보조)",
+      "value": 0.859833723,
+      "unit": "ratio",
+      "formula": "(dividends_paid + share_repurchase) / fcf; fcf = operating_cash_flow - abs(capex), 같은 회계연도",
+      "formula_version": "metric-formulas-v2.0.1",
+      "metric_status": "완료",
+      "change_vs_prior": null,
+      "change_detail": null,
+      "boundary_note": null,
+      "screen_status": "혼재",
+      "reasons": [
+        "배당 $2.566B + 자사주 $4.053B = 총환원 $6.619B",
+        "FCF $7.698B 대비 85.98%"
+      ],
+      "evidence_refs": [
+        {
+          "input_id": "dividends_paid",
+          "tag": "PaymentsOfDividendsCommonStock",
+          "value": 2566000000.0,
+          "value_as_reported": 2566000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-379",
+          "statement": "ConsolidatedStatementsofCashFlows",
+          "label": "Cash dividend payments",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        },
+        {
+          "input_id": "share_repurchase",
+          "tag": "PaymentsForRepurchaseOfCommonStock",
+          "value": 4053000000.0,
+          "value_as_reported": 4053000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-382",
+          "statement": "ConsolidatedStatementsofCashFlows",
+          "label": "Repurchases of common stock",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        },
+        {
+          "input_id": "operating_cash_flow",
+          "tag": "NetCashProvidedByUsedInOperatingActivities",
+          "value": 9625000000.0,
+          "value_as_reported": 9625000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-343",
+          "statement": "ConsolidatedStatementsofCashFlows",
+          "label": "Net cash provided by operating activities",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        },
+        {
+          "input_id": "capex",
+          "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+          "value": 1927000000.0,
+          "value_as_reported": 1927000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-352",
+          "statement": "ConsolidatedStatementsofCashFlows",
+          "label": "Capital expenditures",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        }
+      ],
+      "limitations": [
+        "보조 지표다. 1차 게이트(C1·C2·C3)와 `decisions.json` 지문을 바꾸지 않는다.",
+        "현금 기준(Cash basis)이다. 배당 선언액(발생주의)·주당 배당액×주식수와 다를 수 있고, 자사주 매입은 실제 현금 지급액이며 취득 주식수와는 다르다.",
+        "분모 FCF는 영업활동현금흐름 − |설비투자|다. 운전자본 변동이 섞인 해에는 FCF가 평소보다 커지거나 작아져 비율이 왜곡될 수 있다.",
+        "배당·자사주와 분모 FCF는 같은 회계연도 값으로 맞췄다. 관측일(종가일)과는 다른 기간이며, 관측일 이후에 지급된 배당·매입은 이 수치에 없다.",
+        "단일 회계연도 비율만으로 두 회사의 자본배분 우열을 단정하지 않는다. 100% 초과는 그 해 현금 창출을 넘는 환원이 있었다는 뜻이고, 반복 가능성은 여러 해 추이로만 본다."
+      ],
+      "inputs": [
+        {
+          "input_id": "dividends_paid",
+          "tag": "PaymentsOfDividendsCommonStock",
+          "value": 2566000000.0,
+          "value_as_reported": 2566000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-379",
+          "statement": "ConsolidatedStatementsofCashFlows",
+          "label": "Cash dividend payments",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        },
+        {
+          "input_id": "share_repurchase",
+          "tag": "PaymentsForRepurchaseOfCommonStock",
+          "value": 4053000000.0,
+          "value_as_reported": 4053000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-382",
+          "statement": "ConsolidatedStatementsofCashFlows",
+          "label": "Repurchases of common stock",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        },
+        {
+          "input_id": "operating_cash_flow",
+          "tag": "NetCashProvidedByUsedInOperatingActivities",
+          "value": 9625000000.0,
+          "value_as_reported": 9625000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-343",
+          "statement": "ConsolidatedStatementsofCashFlows",
+          "label": "Net cash provided by operating activities",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        },
+        {
+          "input_id": "capex",
+          "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+          "value": 1927000000.0,
+          "value_as_reported": 1927000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-352",
+          "statement": "ConsolidatedStatementsofCashFlows",
+          "label": "Capital expenditures",
+          "decimals": "-6",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        }
+      ],
+      "supplementary": {
+        "gate": "보조 — 1차 게이트 아님",
+        "gate_changed_by_this_metric": false,
+        "cash_basis": true
+      },
+      "shareholder_return": {
+        "basis": "현금흐름표 기준(Cash basis)",
+        "fcf_definition": "FCF = 영업활동현금흐름(NetCashProvidedByUsedInOperatingActivities) − |설비투자 현금지출(CapEx)|. 투자활동현금흐름 전체는 차감하지 않는다(v1 FCF와 같은 정의).",
+        "fiscal_period": "FY2024",
+        "period_alignment": {
+          "cash_flow_fiscal_period": "FY2024",
+          "cash_flow_period_start": "2024-02-03",
+          "cash_flow_period_end": "2025-01-31",
+          "cash_flow_days": 363,
+          "observation_label": "C_FY2024",
+          "observation_instant": "2025-04-01T16:00:00-04:00",
+          "observation_trading_date": "2025-04-01",
+          "same_period": false,
+          "note": "배당·자사주는 FY2024 현금흐름표(2024-02-03~2025-01-31)의 현금 유출액이고, 관측시점은 C_FY2024=2025-04-01T16:00:00-04:00 (정규장 마감 2025-04-01)이다. 회계연도 종료(2025-01-31)와 관측일은 같은 기간이 아니며, 관측일 이후 집행된 배당·자사주 매입은 이 수치에 포함되지 않는다."
+        },
+        "dividends_paid": {
+          "value": 2566000000.0,
+          "unit": "USD",
+          "tag": "PaymentsOfDividendsCommonStock",
+          "fiscal_period": "FY2024",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        },
+        "share_repurchase": {
+          "value": 4053000000.0,
+          "unit": "USD",
+          "tag": "PaymentsForRepurchaseOfCommonStock",
+          "fiscal_period": "FY2024",
+          "period_start": "2024-02-03",
+          "period_end": "2025-01-31"
+        },
+        "total_return": {
+          "value": 6619000000.0,
+          "unit": "USD",
+          "formula": "dividends_paid + share_repurchase"
+        },
+        "fcf": {
+          "value": 7698000000.0,
+          "unit": "USD",
+          "formula": "operating_cash_flow - abs(capex)",
+          "tags": {
+            "operating_cash_flow": "NetCashProvidedByUsedInOperatingActivities",
+            "capex": "PaymentsToAcquirePropertyPlantAndEquipment"
+          }
+        },
+        "ratio": 0.859833723,
+        "ratio_pct": 85.9834,
+        "series": [
+          {
+            "fiscal_period": "FY2022",
+            "period_end": "2023-02-03",
+            "status": "완료",
+            "dividends_paid": 2370000000.0,
+            "share_repurchase": 14124000000.0,
+            "total_return": 16494000000.0,
+            "fcf": 6760000000.0,
+            "ratio": 2.4399408284,
+            "ratio_pct": 243.9941
+          },
+          {
+            "fiscal_period": "FY2023",
+            "period_end": "2024-02-02",
+            "status": "완료",
+            "dividends_paid": 2531000000.0,
+            "share_repurchase": 6138000000.0,
+            "total_return": 8669000000.0,
+            "fcf": 6176000000.0,
+            "ratio": 1.4036593264,
+            "ratio_pct": 140.3659
+          },
+          {
+            "fiscal_period": "FY2024",
+            "period_end": "2025-01-31",
+            "status": "완료",
+            "dividends_paid": 2566000000.0,
+            "share_repurchase": 4053000000.0,
+            "total_return": 6619000000.0,
+            "fcf": 7698000000.0,
+            "ratio": 0.859833723,
+            "ratio_pct": 85.9834
+          }
+        ],
+        "source_tags": {
+          "dividends_paid": [
+            "PaymentsOfDividendsCommonStock",
+            "PaymentsOfDividends"
+          ],
+          "share_repurchase": [
+            "PaymentsForRepurchaseOfCommonStock",
+            "PaymentsForRepurchaseOfEquity"
+          ],
+          "statement": "현금흐름표(Consolidated Statements of Cash Flows) — undimensioned",
+          "filing": {
+            "form": "10-K",
+            "accession": "0000060667-25-000049",
+            "accepted_at": "2025-03-24T16:33:13-04:00",
+            "filing_url": "https://www.sec.gov/Archives/edgar/data/60667/000006066725000049/0000060667-25-000049-index.html"
+          }
+        },
+        "shareholder_yield_on_market_cap": {
+          "value": null,
+          "unit": "ratio",
+          "status": "보류",
+          "reason": "시가총액(관측일 종가 × 그 시점 발행주식수) 분모의 주주환원 수익률은 B 시점 주식수가 확정되기 전이라 만들지 않는다. 10-K의 가중평균 희석주식수는 연간 평균이라 관측일 시점 주식수가 아니므로 분모로 쓰지 않는다.",
+          "needs": "관측일 기준 발행주식수(자사주 차감 전)와 종가를 같은 날짜로 확정"
+        },
+        "single_year_caution": "단일 회계연도 비율만으로 두 회사의 자본배분 우열을 단정하지 않는다. 100% 초과는 그 해 현금 창출을 넘는 환원이 있었다는 뜻이고, 반복 가능성과 지속성은 3개년 추이(series)와 다음 연차공시로만 판단한다. 이 값은 후보/탈락 판정에 쓰이지 않는다.",
+        "supplementary_only": true,
+        "affects_primary_gate": false
+      },
+      "v2_supplement_version": "v2-philosophy-supplement-1.1.0"
     }
   ],
   "v2": null,

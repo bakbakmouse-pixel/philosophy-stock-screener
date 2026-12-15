@@ -148,6 +148,16 @@ CONCEPTS: dict[str, tuple[str, ...]] = {
         "DepreciationAmortizationAndAccretionNet",
         "Depreciation",
     ),
+    # --- v2.0.1 현금 기준 주주환원 (#70·#78·#83 합의) ---
+    # 현금흐름표의 실제 현금 유출 행만 쓴다. 발생주의 배당 선언액·이익잉여금 처분이 아니다.
+    "dividends_paid": (
+        "PaymentsOfDividendsCommonStock",
+        "PaymentsOfDividends",
+    ),
+    "share_repurchase": (
+        "PaymentsForRepurchaseOfCommonStock",
+        "PaymentsForRepurchaseOfEquity",
+    ),
 }
 
 # Concepts that must be fetched from a filing for the engine to run at all.
@@ -185,8 +195,8 @@ MIN_HISTORY_YEARS = 3
 # decisions.json(동결 지문)에 들어간다. 이 목록에 v2 지표를 넣으면 B 판정 동결이
 # 깨지므로 테스트(test_v2_philosophy.py)가 막는다.
 # ---------------------------------------------------------------------------
-V2_SUPPLEMENT_VERSION = "v2-philosophy-supplement-1.0.0"
-FORMULA_VERSION_V2 = "metric-formulas-v2.0.0"
+V2_SUPPLEMENT_VERSION = "v2-philosophy-supplement-1.1.0"
+FORMULA_VERSION_V2 = "metric-formulas-v2.0.1"
 
 V1_GATE_METRIC_IDS: tuple[str, ...] = (
     "operating_margin",
@@ -195,7 +205,15 @@ V1_GATE_METRIC_IDS: tuple[str, ...] = (
     "cash_conversion_3y",
     "roic",
 )
-V2_METRIC_IDS: tuple[str, ...] = ("gp_to_assets", "owner_earnings_range")
+V2_METRIC_IDS: tuple[str, ...] = ("gp_to_assets", "owner_earnings_range", "shareholder_return")
+
+# v2.0.1 현금 기준 배당·자사주 주주환원율의 고정 문구.
+# 계산 정의가 바뀌면 V2_SUPPLEMENT_VERSION·FORMULA_VERSION_V2도 함께 올린다.
+SHAREHOLDER_RETURN_BASIS = "현금흐름표 기준(Cash basis)"
+SHAREHOLDER_RETURN_FCF_DEFINITION = (
+    "FCF = 영업활동현금흐름(NetCashProvidedByUsedInOperatingActivities) "
+    "− |설비투자 현금지출(CapEx)|. 투자활동현금흐름 전체는 차감하지 않는다(v1 FCF와 같은 정의)."
+)
 
 # §6.4 해자 방향 라벨
 MOAT_WIDENING = "확대"
@@ -209,6 +227,13 @@ EVIDENCE_XBRL = "XBRL 검증 가능"
 EVIDENCE_MDA = "MD&A 대조 필요"
 
 STATUS_CANDIDATE = "정량 검토 후보"
+# 사례 카드 enum에 쓰는 정량 라벨 허용값(§7.2). 값이 늘면 ENUMS와 스키마 문서를 함께 고친다.
+QUANT_STATUS_VALUES: tuple[str, ...] = (
+    "정량 검토 후보",
+    "혼재",
+    "관찰",
+    "보류",
+)
 STATUS_MIXED = "혼재"
 STATUS_WATCH = "관찰"
 STATUS_HOLD = "보류"
