@@ -61,32 +61,43 @@ def test_api_root_moved_to_api_info(client):
 
 
 # ---------------------------------------------------------------------------
-# 2. CORS — 기본값은 와일드카드(자격증명 없음), 지정 시 허용 목록
+# 2. CORS — 기본값은 로컬 개발 주소만(자격증명 없음), 지정 시 허용 목록
+#    (v3.3.1 보안 보강: 기본 `*` 를 로컬 origin 으로 바꿨다)
 # ---------------------------------------------------------------------------
-def test_cors_default_allows_any_origin_without_credentials(client):
-    response = client.options(
+def test_cors_default_allows_local_origin_only(client):
+    local = client.options(
         "/api/analyze/HD",
         headers={
-            "Origin": "https://muse.example",
+            "Origin": "http://127.0.0.1:8000",
             "Access-Control-Request-Method": "GET",
             "Access-Control-Request-Headers": "content-type",
         },
     )
-    assert response.status_code == 200
-    assert response.headers["access-control-allow-origin"] == "*"
-    assert "access-control-allow-credentials" not in response.headers
-    allow_methods = response.headers["access-control-allow-methods"]
+    assert local.status_code == 200
+    assert local.headers["access-control-allow-origin"] == "http://127.0.0.1:8000"
+    assert "access-control-allow-credentials" not in local.headers
+    allow_methods = local.headers["access-control-allow-methods"]
     for method in ("GET", "POST", "OPTIONS"):
         assert method in allow_methods
-    assert "content-type" in response.headers["access-control-allow-headers"].lower()
+    assert "content-type" in local.headers["access-control-allow-headers"].lower()
+
+    # 외부 origin 은 기본값에서 허용되지 않는다(프리플라이트 400)
+    external = client.options(
+        "/api/analyze/HD",
+        headers={"Origin": "https://muse.example", "Access-Control-Request-Method": "GET"},
+    )
+    assert external.status_code == 400
+    assert "access-control-allow-origin" not in external.headers
 
 
 def test_cors_simple_request_gets_headers(client):
-    response = client.get("/api/universe", headers={"Origin": "https://muse.example"})
+    response = client.get("/api/universe", headers={"Origin": "http://localhost:8000"})
     assert response.status_code == 200
-    assert response.headers["access-control-allow-origin"] == "*"
+    assert response.headers["access-control-allow-origin"] == "http://localhost:8000"
+    assert response.headers["vary"] == "Origin"
 
 
+# ---------------------------------------------------------------------------
 def test_cors_explicit_origin_list_from_env(monkeypatch):
     monkeypatch.setenv(config.CORS_ORIGINS_ENV, "https://muse.example, https://app.example")
     restricted = TestClient(create_app())
@@ -103,11 +114,14 @@ def test_cors_explicit_origin_list_from_env(monkeypatch):
 
 def test_cors_settings_helper(monkeypatch):
     monkeypatch.delenv(config.CORS_ORIGINS_ENV, raising=False)
-    wildcard = config.cors_settings()
-    assert wildcard["allow_origins"] == ["*"]
-    assert wildcard["allow_credentials"] is False
-    assert list(wildcard["allow_methods"]) == ["GET", "POST", "OPTIONS"]
-    assert "Content-Type" in wildcard["allow_headers"]
+    monkeypatch.delenv(config.PORT_ENV, raising=False)
+    local = config.cors_settings()
+    assert local["allow_origins"] == ["http://127.0.0.1:8000", "http://localhost:8000"]
+    assert local["allow_origins"] == config.local_cors_origins()
+    assert "*" not in local["allow_origins"]
+    assert local["allow_credentials"] is False
+    assert list(local["allow_methods"]) == ["GET", "POST", "OPTIONS"]
+    assert "Content-Type" in local["allow_headers"]
 
     monkeypatch.setenv(config.CORS_ORIGINS_ENV, " https://muse.example ,, https://a.example ")
     listed = config.cors_settings()
@@ -115,7 +129,7 @@ def test_cors_settings_helper(monkeypatch):
     assert listed["allow_credentials"] is False
 
     monkeypatch.setenv(config.CORS_ORIGINS_ENV, "   ")
-    assert config.cors_settings()["allow_origins"] == ["*"]
+    assert config.cors_settings()["allow_origins"] == config.local_cors_origins()
 
 
 # ---------------------------------------------------------------------------
@@ -156,26 +170,29 @@ def test_deploy_doc_covers_four_questions():
 
 
 def test_deploy_doc_explains_cors_default_and_restriction():
-    """뮤즈 #155: 기본값 `*` 의 이유와 공개 배포 전 제한 방법이 문서에 있어야 한다."""
+    """뮤즈 #155 · v3.3.1: CORS 기본값이 로컬 주소인 이유와 공개 배포 전 제한 방법이 문서에 있어야 한다."""
     doc = (Path(config.ROOT) / "docs" / "deploy_v3.md").read_text(encoding="utf-8")
-    # 4-1: 기본값 * 를 쓰는 이유(개발·로컬·스페이스 호출 편의, 인증 없음)
-    assert "### 4-1. 왜 기본값이 `*` 인가" in doc
-    assert "개발·로컬·스페이스" in doc
-    assert "인증" in doc and "쿠키" in doc
+    # 4-1: 기본값이 로컬 주소인 이유
+    assert "### 4-1. 왜 기본값이 로컬 주소인가" in doc
+    assert "http://127.0.0.1:" in doc and "http://localhost:" in doc
+    assert config.DEFAULT_CORS_ORIGINS in doc or "http://127.0.0.1:<PORT>" in doc
+    assert "브라우저" in doc and "쿠키" in doc
     # 4-2: 운영 환경 제한 방법
     assert "### 4-2. 공개 배포 전 운영 환경에서의 제한 방법" in doc
     assert 'SCREENER_CORS_ORIGINS="https://muse.example,https://screener.example"' in doc
-    assert "인증 계층이 없다" in doc
+    assert config.WRITE_TOKEN_ENV in doc
+    assert "읽기 전용" in doc
     assert "재기동" in doc
 
 
 def test_deploy_doc_lists_env_required_and_unset_behavior():
-    """뮤즈 #156-1: 환경변수별 필수/선택 여부와 미설정 시 동작이 적혀 있어야 한다."""
+    """뮤즈 #156-1 · v3.3.1: 환경변수별 필수/선택 여부와 미설정 시 동작이 적혀 있어야 한다."""
     doc = (Path(config.ROOT) / "docs" / "deploy_v3.md").read_text(encoding="utf-8")
     assert "미설정 시 동작" in doc
     assert "필수 항목은 없다" in doc
     for name in ("PYTHONPATH", "EDGAR_IDENTITY", "SCREENER_JOURNAL_PATH",
-                 "SCREENER_CACHE_DIR", "SCREENER_CORS_ORIGINS", "PORT"):
+                 "SCREENER_CACHE_DIR", "SCREENER_CORS_ORIGINS", "PORT", "HOST",
+                 config.WRITE_TOKEN_ENV):
         assert name in doc, name
     # 실패 동작이 명시된 곳
     assert "ModuleNotFoundError" in doc                 # PYTHONPATH 미설정 → 기동 실패
@@ -196,12 +213,13 @@ def test_deploy_doc_has_ui_api_verification_order():
 
 
 @pytest.mark.parametrize("env_name, expected", [
-    (config.CORS_ORIGINS_ENV, ["*"]),
+    (config.CORS_ORIGINS_ENV, ["http://127.0.0.1:8000", "http://localhost:8000"]),
     (config.CACHE_DIR_ENV, None),
 ])
 def test_documented_defaults_match_code(monkeypatch, env_name, expected):
     """문서에 적은 기본값이 코드 기본값과 어긋나지 않는지(문서-코드 동기)."""
     monkeypatch.delenv(env_name, raising=False)
+    monkeypatch.delenv(config.PORT_ENV, raising=False)
     if env_name == config.CORS_ORIGINS_ENV:
         assert config.cors_origins() == expected
     else:

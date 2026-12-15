@@ -21,7 +21,10 @@ from pathlib import Path
 # ---------------------------------------------------------------------------
 # 3.2.0 — Source 원문 인용(/api/sources, 분석 응답의 sources_summary), /api/watch(조건 발화 워치) 추가
 # 3.3.0 — 배포 패키징(CORS 환경변수·GET / 대시보드 UI·Docker)·환경변수 기본값 명세
-SCHEMA_VERSION = "3.3.0"
+# 3.3.1 — 공개 배포 전 보안 보강: 로컬 바인딩(127.0.0.1)·CORS 기본값(로컬 origin)·쓰기 토큰
+#          (SCREENER_WRITE_TOKEN, 미설정 시 읽기 전용)·EDGAR_IDENTITY 상태 표기·Journal 오류 UI.
+#          계산·판정·기존 응답 필드는 그대로이고 health/api 에 보안 상태 필드만 더했다.
+SCHEMA_VERSION = "3.3.1"
 # 1.1.0 — ① 같은 최신 시점이면 개념 우선순위(영업이익 > 세전이익)가 이기도록 태그 선택 교정
 #          ② 재무상태표 항목(EV·부채상환연수·자기자본)을 최신 10-Q 스냅샷 기준으로 계산
 #  (evidence·as_of 는 계산식을 바꾸지 않으므로 1.1.0 유지 — as_of 는 데이터 입력을 자른다)
@@ -38,10 +41,17 @@ ROOT = Path(__file__).resolve().parents[2]
 # 배포 환경변수 (v3.3) — 이름·기본값·필수 여부는 docs/deploy_v3.md 에 명세
 # ---------------------------------------------------------------------------
 CACHE_DIR_ENV = "SCREENER_CACHE_DIR"     # 선택, 기본 data/v3/cache (공시·분석·스캔 캐시 루트)
-CORS_ORIGINS_ENV = "SCREENER_CORS_ORIGINS"  # 선택, 기본 "*" (쉼표 구분 origin 목록)
+CORS_ORIGINS_ENV = "SCREENER_CORS_ORIGINS"  # 선택, 기본 로컬 개발 origin (쉼표 구분 origin 목록)
 PORT_ENV = "PORT"                         # 선택, 기본 8000 (uvicorn 바인딩 포트)
+HOST_ENV = "HOST"                         # 선택, 기본 127.0.0.1 (외부 노출은 명시적으로만)
+WRITE_TOKEN_ENV = "SCREENER_WRITE_TOKEN"  # 선택, 미설정 = 읽기 전용(POST /api/journal 403)
 DEFAULT_PORT = 8000
-DEFAULT_CORS_ORIGINS = "*"
+# 기본 바인딩은 루프백. 외부(0.0.0.0 등)로 열려면 HOST 를 명시해야 한다.
+DEFAULT_HOST = "127.0.0.1"
+# 기본 CORS 는 와일드카드가 아니라 로컬 개발 주소만. 외부 origin 은 SCREENER_CORS_ORIGINS 로 명시.
+LOCAL_CORS_HOSTS: tuple[str, ...] = ("http://127.0.0.1", "http://localhost")
+DEFAULT_CORS_ORIGINS = "http://127.0.0.1:8000,http://localhost:8000"  # 기본 포트 기준 표기(문서·로그용)
+WILDCARD_ORIGIN = "*"
 # CORS 허용 메서드·헤더(브라우저 프리플라이트 표준 헤더 + 우리가 실제로 쓰는 것만)
 CORS_ALLOW_METHODS: tuple[str, ...] = ("GET", "POST", "OPTIONS")
 CORS_ALLOW_HEADERS: tuple[str, ...] = (
@@ -342,17 +352,133 @@ def sec_identity() -> str:
     return value or DEFAULT_SEC_IDENTITY
 
 
-def cors_origins() -> list[str]:
-    """``SCREENER_CORS_ORIGINS`` 를 쉼표로 나눈 origin 목록(기본 ``["*"]``).
+# 실제 연락처가 아님이 뻔한 값들(기본값·예시 주소·자리표시자). 배포 전 교체 대상.
+DUMMY_IDENTITY_MARKERS: tuple[str, ...] = (
+    "example.com", "example.org", "example.net", "your-email", "your email",
+    "you@", "someone@", "test@", "changeme", "placeholder", "dummy",
+)
 
-    빈 문자열·공백만 있는 항목은 버리고, 전부 비면 기본값 ``*`` 로 돌아간다.
+
+def _identity_is_dummy(value: str) -> bool:
+    lowered = value.strip().lower()
+    if not lowered or lowered == DEFAULT_SEC_IDENTITY.strip().lower():
+        return True
+    if "<" in lowered or ">" in lowered:          # "<이름> <이메일>" 같은 자리표시자
+        return True
+    if "@" not in lowered:                        # SEC 는 이메일이 있어야 식별된다
+        return True
+    return any(marker in lowered for marker in DUMMY_IDENTITY_MARKERS)
+
+
+def sec_identity_status() -> dict[str, object]:
+    """EDGAR_IDENTITY 가 실제 연락처인지 상태로 알려준다(기동 로그·``/api/health`` 표기용).
+
+    status: ``configured`` (실제 값) · ``default`` (미설정 → 저장소 기본 식별자)
+    · ``dummy`` (예시·자리표시자 값). 뒤의 두 경우는 SEC 가 요청을 거부할 수 있고
+    저장소 기본값은 배포 주체의 연락처가 아니므로 경고를 붙인다.
+    """
+    raw = os.environ.get(SEC_UA_ENV, "").strip()
+    identity = sec_identity()
+    if not raw:
+        status = "default"
+    elif _identity_is_dummy(raw):
+        status = "dummy"
+    else:
+        status = "configured"
+    warnings = {
+        "default": (f"{SEC_UA_ENV} 미설정 — 저장소 기본 식별자({DEFAULT_SEC_IDENTITY})로 요청합니다. "
+                    "SEC 정책상 실제 연락 가능한 '이름 이메일'을 설정하세요."),
+        "dummy": (f"{SEC_UA_ENV} 가 예시·자리표시자 값으로 보입니다: {identity!r}. "
+                  "SEC 가 요청을 거부할 수 있으니 실제 연락처로 바꾸세요."),
+    }
+    return {
+        "env": SEC_UA_ENV,
+        "status": status,
+        "configured": status == "configured",
+        "using_default": status == "default",
+        "identity": identity,
+        "contact_required": True,
+        "warning": warnings.get(status),
+    }
+
+
+def write_token() -> str | None:
+    """``SCREENER_WRITE_TOKEN`` 값. 미설정·공백이면 ``None`` (= 읽기 전용 모드)."""
+    value = os.environ.get(WRITE_TOKEN_ENV, "").strip()
+    return value or None
+
+
+def write_protection() -> dict[str, object]:
+    """쓰기 보호 상태. ``/api/health``·``/api`` 와 UI 가 이 값으로 모드를 표시한다.
+
+    토큰이 없으면 서버는 **읽기 전용**이다: 상태를 바꾸는 ``POST /api/journal`` 은
+    ``403 WRITE_READ_ONLY`` 로 거부된다(읽기 API 는 그대로 동작). 토큰이 있으면
+    ``Authorization: Bearer <token>`` 또는 ``X-Screener-Write-Token: <token>`` 이
+    일치할 때만 허용하고, 없거나 틀리면 ``401 WRITE_AUTH_REQUIRED`` 다.
+    """
+    configured = write_token() is not None
+    return {
+        "mode": "token" if configured else "read_only",
+        "token_configured": configured,
+        "env": WRITE_TOKEN_ENV,
+        "protected_endpoints": ["POST /api/journal"],
+        "accepted_headers": ["Authorization: Bearer <token>", "X-Screener-Write-Token: <token>"],
+        "note": ("쓰기 토큰이 설정되어 있습니다." if configured else
+                 f"{WRITE_TOKEN_ENV} 미설정 — 읽기 전용 모드입니다. Journal 저장은 403 WRITE_READ_ONLY 로 거부됩니다."),
+    }
+
+
+def security_warnings() -> list[str]:
+    """기동 시 운영자에게 보여줄 보안 경고 목록(빈 목록이면 특이사항 없음)."""
+    warnings: list[str] = []
+    identity = sec_identity_status()
+    if identity.get("warning"):
+        warnings.append(str(identity["warning"]))
+    if write_token() is None:
+        warnings.append(f"{WRITE_TOKEN_ENV} 미설정 — 읽기 전용 모드(쓰기 API 403). "
+                        "Journal 저장이 필요하면 토큰을 설정하세요.")
+    raw_cors = os.environ.get(CORS_ORIGINS_ENV, "").strip()
+    if raw_cors == WILDCARD_ORIGIN or WILDCARD_ORIGIN in [p.strip() for p in raw_cors.split(",")]:
+        warnings.append(f"{CORS_ORIGINS_ENV}={WILDCARD_ORIGIN} — 모든 사이트의 브라우저 요청을 허용합니다. "
+                        "공개 배포에서는 화면 origin 목록으로 좁히세요.")
+    host = server_host()
+    if host not in (DEFAULT_HOST, "localhost"):
+        warnings.append(f"{HOST_ENV}={host} — 루프백 밖으로 바인딩되었습니다. "
+                        f"쓰기 API 인증({WRITE_TOKEN_ENV})과 방화벽·리버스 프록시 접근 제한을 함께 확인하세요.")
+    return warnings
+
+
+def server_host(default: str = DEFAULT_HOST) -> str:
+    """``HOST`` 환경변수(없거나 공백이면 ``default`` = ``127.0.0.1``).
+
+    기본값이 루프백인 이유: 이 서버는 인증 없는 읽기 API 와 Journal 파일 쓰기를 함께
+    제공하므로, 같은 기기의 브라우저에서만 열리도록 두는 것이 안전하다. 외부에 열려면
+    ``HOST=0.0.0.0`` 처럼 **명시적으로** 지정한다(그때는 쓰기 토큰·방화벽을 함께 본다).
+    """
+    raw = os.environ.get(HOST_ENV, "").strip()
+    return raw or default
+
+
+def local_cors_origins(port: int | None = None) -> list[str]:
+    """기본 허용 origin — 이 서버가 실제로 바인딩하는 포트의 로컬 주소만."""
+    resolved = port if port is not None else server_port()
+    return [f"{host}:{resolved}" for host in LOCAL_CORS_HOSTS]
+
+
+def cors_origins() -> list[str]:
+    """``SCREENER_CORS_ORIGINS`` 를 쉼표로 나눈 origin 목록.
+
+    미설정·공백이면 기본값은 **로컬 개발 주소**(``http://127.0.0.1:<PORT>``,
+    ``http://localhost:<PORT>``)다. 다른 origin(외부 화면·다른 포트의 개발 서버)은
+    ``SCREENER_CORS_ORIGINS`` 로 **명시적으로** 지정할 때만 허용한다. 와일드카드가
+    정말 필요하면 ``SCREENER_CORS_ORIGINS="*"`` 로 직접 적는다(공개 배포에는 비권장).
     예: ``SCREENER_CORS_ORIGINS="https://muse.example, https://app.example"``
     """
     raw = os.environ.get(CORS_ORIGINS_ENV, "").strip()
     if not raw:
-        return [DEFAULT_CORS_ORIGINS]
+        return local_cors_origins()
     origins = [part.strip() for part in raw.split(",") if part.strip()]
-    return origins or [DEFAULT_CORS_ORIGINS]
+    return origins or local_cors_origins()
 
 
 def cors_settings() -> dict[str, object]:
@@ -363,9 +489,9 @@ def cors_settings() -> dict[str, object]:
     자격증명을 동시에 켜면 브라우저가 응답을 거부하므로 어느 쪽이든 False 가 안전하다.
     """
     origins = cors_origins()
-    wildcard = DEFAULT_CORS_ORIGINS in origins
+    wildcard = WILDCARD_ORIGIN in origins
     return {
-        "allow_origins": [DEFAULT_CORS_ORIGINS] if wildcard else origins,
+        "allow_origins": [WILDCARD_ORIGIN] if wildcard else origins,
         "allow_credentials": False,
         "allow_methods": list(CORS_ALLOW_METHODS),
         "allow_headers": list(CORS_ALLOW_HEADERS),

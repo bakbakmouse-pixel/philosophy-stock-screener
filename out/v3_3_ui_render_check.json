@@ -5,7 +5,7 @@
    "GET /api/universe",
    "GET /api/screen?limit=50&sort=score"
   ],
-  "health_line": "API <span class=\"ok\">ok</span> · 유니버스 50종목 · Journal 0건 · 서버시각 2026. 12. 15. 19시 42분 46초 KST · 관측 2026. 12. 15. 19시 42분 46초 KST",
+  "health_line": "API <span class=\"ok\">ok</span> · 유니버스 50종목 · Journal 0건 · 쓰기 N/A · 서버시각 2026. 12. 15. 19시 42분 46초 KST · 관측 2026. 12. 15. 19시 42분 46초 KST",
   "version_label": "schema 3.3.0 · v3-math-1.1.0",
   "universe_datalist_options": 50,
   "screen_rows": 50,
@@ -50,6 +50,26 @@
    "DRIFT_STATUS_CHANGE"
   ],
   "watch_meta": "생성 2026. 12. 15. 19시 42분 46초 KST · 임계치 ±5.00% · drift forced",
+  "write_mode_read_only": {
+   "html": "쓰기 모드: 읽기 전용 — 서버에 SCREENER_WRITE_TOKEN 가 없어 Journal 저장이 403 WRITE_READ_ONLY 로 거부됩니다. 저장하려면 서버를 SCREENER_WRITE_TOKEN=&lt;토큰&gt; 으로 다시 띄우고 그 토큰을 아래에 넣으세요. 서버 보안 경고 1건 — SCREENER_WRITE_TOKEN 미설정 — 읽기 전용 모드(쓰기 API 403).",
+   "shows_read_only": true,
+   "shows_403_code": true,
+   "shows_warning": true
+  },
+  "write_mode_token": {
+   "shows_token_required": true,
+   "mentions_bearer": true
+  },
+  "write_error_guidance": [
+   true,
+   true,
+   true
+  ],
+  "write_error_texts": {
+   "auth": true,
+   "read_only": true,
+   "server": true
+  },
   "null_case_na_count": 2,
   "null_case_summary_na": {
    "total_score": true,

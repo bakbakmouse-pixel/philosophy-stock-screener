@@ -12,7 +12,10 @@ from fastapi.testclient import TestClient
 import v3_factories as F
 from api_v3.app import app
 from screener_v3 import cache as cache_module
-from screener_v3 import data, journal, math_engine, service
+from screener_v3 import config, data, journal, math_engine, service
+
+# 쓰기 API 는 토큰이 필요하다(v3.3.1). 테스트는 토큰을 설정하고 헤더로 보낸다.
+WRITE_TOKEN = "test-write-token-0123456789"
 
 
 # ---------------------------------------------------------------------------
@@ -40,6 +43,7 @@ class _MemoryCache:
 def journal_file(tmp_path, monkeypatch):
     path = tmp_path / "journal.json"
     monkeypatch.setenv("SCREENER_JOURNAL_PATH", str(path))
+    monkeypatch.setenv(config.WRITE_TOKEN_ENV, WRITE_TOKEN)
     return path
 
 
@@ -66,7 +70,7 @@ def _client(monkeypatch, bundle):
                                                        {"api_status": "cached"}))
     monkeypatch.setattr(service.data, "build_company_data",
                         lambda ticker, refresh=False, **kwargs: bundle)
-    return TestClient(app)
+    return TestClient(app, headers={"Authorization": f"Bearer {WRITE_TOKEN}"})
 
 
 # ---------------------------------------------------------------------------

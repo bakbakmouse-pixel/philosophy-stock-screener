@@ -3,6 +3,8 @@
 #
 #   bash scripts/run_v3_3_live_check.sh
 #
+# * v3.3.1(보안 보강) 기준으로 갱신: 기본 CORS 는 로컬 주소만이고 쓰기 API 는 토큰이 필요하다.
+#   보안 전용 검증은 scripts/run_v3_3_1_sec_check.sh 를 쓴다.
 # * 기본 포트 8812(제한 CORS 서버는 8813), 임시 Journal 사용 — 실제 data/v3/journal.json 은 건드리지 않는다.
 # * UI 렌더 검증(scripts/run_v3_3_ui_render_check.js)이 먹을 원본 응답도 out/v3_3_*.json 으로 저장한다.
 set -uo pipefail
@@ -18,9 +20,12 @@ OUT="${OUT:-out/v3_3_live_check.json}"
 TMPDIR_V="$(mktemp -d)"
 export PYTHONPATH="$ROOT/src"
 export SCREENER_JOURNAL_PATH="$TMPDIR_V/journal.json"
+# 쓰기 API(POST /api/journal)는 토큰이 있어야 저장된다(v3.3.1)
+WRITE_TOKEN="${SCREENER_WRITE_TOKEN:-v33-live-check-token-rotate-me}"
+export SCREENER_WRITE_TOKEN="$WRITE_TOKEN"
 
 echo "[live] uvicorn 기동 (port ${PORT}, journal ${SCREENER_JOURNAL_PATH})"
-PORT="$PORT" bash scripts/start_server.sh > "$TMPDIR_V/server.log" 2>&1 &
+PORT="$PORT" SCREENER_WRITE_TOKEN="$WRITE_TOKEN" bash scripts/start_server.sh > "$TMPDIR_V/server.log" 2>&1 &
 PID1=$!
 # 제한 CORS 서버 (SCREENER_CORS_ORIGINS 지정)
 echo "[live] uvicorn 기동 (port ${PORT2}, CORS 목록 지정)"
@@ -39,10 +44,10 @@ for _ in $(seq 1 40); do
   sleep 1
 done
 
-python3 - "$BASE" "$BASE2" "$OUT" <<'PY'
+python3 - "$BASE" "$BASE2" "$OUT" "$WRITE_TOKEN" <<'PY'
 import json, subprocess, sys, time
 
-base, base2, out_path = sys.argv[1], sys.argv[2], sys.argv[3]
+base, base2, out_path, write_token = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 results = {}
 
 
@@ -95,12 +100,17 @@ record("get_root", status=status, content_type=ctype,
                                     "/api/journal", "/api/watch/check") if p in text}),
        bytes=len(text), stderr=err.strip())
 
-# 2. CORS 프리플라이트 — 기본 * 서버
+# 2. CORS 프리플라이트 — 기본(로컬 주소만) 서버: 로컬 origin 허용 / 외부 origin 차단
 raw, _ = curl(["-i", "-X", "OPTIONS", base + "/api/analyze/HD",
-               "-H", "Origin: https://muse.example",
+               "-H", f"Origin: {base}",
                "-H", "Access-Control-Request-Method: GET",
                "-H", "Access-Control-Request-Headers: content-type"], timeout="30")
-record("cors_default_preflight", status_line=raw.splitlines()[0] if raw else "",
+record("cors_default_preflight_local", status_line=raw.splitlines()[0] if raw else "",
+       headers=cors_headers(raw))
+raw, _ = curl(["-i", "-X", "OPTIONS", base + "/api/analyze/HD",
+               "-H", "Origin: https://muse.example",
+               "-H", "Access-Control-Request-Method: GET"], timeout="30")
+record("cors_default_preflight_external", status_line=raw.splitlines()[0] if raw else "",
        headers=cors_headers(raw))
 
 # 3. CORS — 목록 지정 서버 (허용/차단)
@@ -183,6 +193,7 @@ posted = []
 for ticker in ("HD", "LOW"):
     body, err = curl(["-X", "POST", base + "/api/journal",
                       "-H", "Content-Type: application/json",
+                      "-H", f"Authorization: Bearer {write_token}",
                       "-d", json.dumps({"ticker": ticker,
                                         "note": f"v3.3 배포 검증용 저장({ticker}, 임시 Journal)",
                                         "custom_disproof": ["검증용 조건: 배포 후 삭제"]},

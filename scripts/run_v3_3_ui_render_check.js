@@ -124,7 +124,7 @@ if (!scriptMatch) {
   process.exit(2);
 }
 const source = scriptMatch[1] +
-  "\n;globalThis.__ui = { renderScreen, renderAnalysis, renderSources, renderJournal, renderWatch, state: state };\n";
+  "\n;globalThis.__ui = { renderScreen, renderAnalysis, renderSources, renderJournal, renderWatch, renderWriteMode, writeErrorText, state: state };\n";
 
 const sandbox = {
   document: document,
@@ -258,6 +258,59 @@ function run() {
     });
   });
   check("watch_meta", function () { return elementFor("watch-meta").textContent; });
+
+  /* ② 쓰기 보호 모드 · Journal 오류 안내 (v3.3.1) */
+  check("write_mode_read_only", function () {
+    ui.state.health = {
+      security: {
+        write_protection: { mode: "read_only", token_configured: false, env: "SCREENER_WRITE_TOKEN" },
+        warnings: ["SCREENER_WRITE_TOKEN 미설정 — 읽기 전용 모드(쓰기 API 403)."]
+      }
+    };
+    ui.renderWriteMode();
+    const html = elementFor("journal-write-mode").innerHTML;
+    return {
+      html: html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(),
+      shows_read_only: html.indexOf("읽기 전용") >= 0,
+      shows_403_code: html.indexOf("WRITE_READ_ONLY") >= 0,
+      shows_warning: html.indexOf("보안 경고 1건") >= 0
+    };
+  });
+  check("write_mode_token", function () {
+    ui.state.health = {
+      security: {
+        write_protection: { mode: "token", token_configured: true, env: "SCREENER_WRITE_TOKEN" },
+        warnings: []
+      }
+    };
+    ui.renderWriteMode();
+    const html = elementFor("journal-write-mode").innerHTML;
+    return {
+      shows_token_required: html.indexOf("토큰 필요") >= 0,
+      mentions_bearer: html.indexOf("Authorization: Bearer") >= 0
+    };
+  });
+  check("write_error_guidance", function () {
+    const cases = [
+      { status: 401, code: "WRITE_AUTH_REQUIRED", message: "인증 필요", detail: {} },
+      { status: 403, code: "WRITE_READ_ONLY", message: "읽기 전용", detail: {} },
+      { status: 500, code: "INTERNAL_ERROR", message: "boom", detail: {} }
+    ];
+    return cases.map(function (item) {
+      const text = ui.writeErrorText(item);
+      return text.indexOf("HTTP " + item.status) >= 0 || text.indexOf(item.code) >= 0;
+    });
+  });
+  check("write_error_texts", function () {
+    return {
+      auth: ui.writeErrorText({ status: 401, code: "WRITE_AUTH_REQUIRED", message: "m", detail: {} })
+        .indexOf("인증 필요") >= 0,
+      read_only: ui.writeErrorText({ status: 403, code: "WRITE_READ_ONLY", message: "m", detail: {} })
+        .indexOf("읽기 전용") >= 0,
+      server: ui.writeErrorText({ status: 500, code: "INTERNAL_ERROR", message: "m", detail: {} })
+        .indexOf("서버 오류") >= 0
+    };
+  });
 
   /* null → N/A · 이스케이프 */
   const nullCase = JSON.parse(JSON.stringify(analysis));

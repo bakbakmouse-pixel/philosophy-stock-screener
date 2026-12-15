@@ -490,10 +490,11 @@ pip install -r requirements.txt          # fastapi·uvicorn·httpx 추가됨
 export PYTHONPATH=src
 export EDGAR_IDENTITY="<이름> <실제 이메일>"   # SEC 정책: 요청자 식별용 (없으면 저장소 기본값)
 
-# ① API 서버 (+ 통합 웹 UI: http://localhost:8000/ )
-uvicorn api_v3.app:app --host 0.0.0.0 --port 8000
+# ① API 서버 (+ 통합 웹 UI: http://127.0.0.1:8000/ ) — 기본은 이 기기에서만
+uvicorn api_v3.app:app --host 127.0.0.1 --port 8000     # 외부 노출은 --host 0.0.0.0 을 명시
 #    또는 환경변수 기본값·디렉터리 준비까지:  bash scripts/start_server.sh   (PORT=8766 으로 포트 변경)
-#    또는 컨테이너:  docker build -t investment-screen:v3.3 . && docker run -p 8000:8000 investment-screen:v3.3
+#    Journal 저장까지 쓰려면:  SCREENER_WRITE_TOKEN=<토큰> bash scripts/start_server.sh
+#    또는 컨테이너:  docker build -t investment-screen:v3.3.1 . && docker run -p 127.0.0.1:8000:8000 investment-screen:v3.3.1
 # ② 유니버스 배치 스캔 (캐시 생성 + CLI 표 + JSON) — 배포 파일은 50종목 전수로 남긴다
 python scripts/run_batch_screen.py --limit 50 --out out/v3_screen.json
 # ③ 테스트
@@ -554,10 +555,41 @@ python scripts/check_watch_triggers.py --json out/v3_2_watch.json
 | 기능 | 내용 | 문서 |
 |---|---|---|
 | 통합 웹 UI `GET /` | `src/api_v3/static/index.html` **단일 파일** 대시보드. ① 실시간 스크리닝(50종목 `PASS`/`WATCH`/`FAIL` 필터) ② 종목 분석(3대 가설·점수 breakdown·evidence 9배지·DCF·SEC 원문 인용·Journal 저장) ③ Journal(drift 배지)·조건 발화 워치. 외부 CDN·빌드 없음, 모든 값은 `/api/*` 실응답 | [docs/deploy_v3.md](docs/deploy_v3.md) §5 |
-| CORS 환경변수 | `SCREENER_CORS_ORIGINS`(쉼표 구분, 기본 `*` → `allow_credentials=False`, 목록 지정 시 그 origin 만). 메서드 `GET`·`POST`·`OPTIONS` | §4 |
+| CORS 환경변수 | `SCREENER_CORS_ORIGINS`(쉼표 구분) — v3.3.1 에서 기본값이 **로컬 개발 주소**로 바뀌었다(외부 origin 은 명시 지정). `allow_credentials=False` 고정, 메서드 `GET`·`POST`·`OPTIONS` | §4 |
 | 배포 파일 | `Dockerfile`(python:3.12-slim, 비루트, `/api/health` 헬스체크)·`.dockerignore`·`scripts/start_server.sh` | §2 |
 | 환경변수 명세 | `EDGAR_IDENTITY`(선택·권장) · `SCREENER_JOURNAL_PATH`(선택) · `SCREENER_CACHE_DIR`(선택) · `SCREENER_CORS_ORIGINS`(선택) · `PORT`(선택) — 각각의 기본값과 **미설정 시 동작** | §3 |
 | `GET /api` | v3.2 까지 `GET /` 가 주던 서비스 정보 JSON 을 이 경로로 옮겼다(버전·엔드포인트·적용된 CORS 범위) | §5 |
+
+### v3.3.1 추가 (공개 배포 전 보안 보강 — 뮤즈 #163·#164)
+
+| # | 보강 | 기본 동작 |
+|---|---|---|
+| 1 | 로컬 바인딩 | `HOST` 기본값 **`127.0.0.1`**(이 기기에서만). 외부 노출은 `HOST=0.0.0.0` 을 명시할 때만, 기동 로그·`/api/health` 에 경고 |
+| 2 | CORS 기본값 | `*` → **로컬 개발 주소**(`http://127.0.0.1:<PORT>`, `http://localhost:<PORT>`). 외부 origin 은 `SCREENER_CORS_ORIGINS` 로 명시, `*` 는 직접 적을 때만 |
+| 3 | 쓰기 API 인증 | `POST /api/journal` 이 `SCREENER_WRITE_TOKEN` 필요. 미설정이면 **읽기 전용**(`403 WRITE_READ_ONLY`), 헤더 없음·불일치 `401 WRITE_AUTH_REQUIRED`, `Authorization: Bearer <토큰>`/`X-Screener-Write-Token` 일치 때만 `201` |
+| 4 | `EDGAR_IDENTITY` 상태 | 미설정·예시값이면 기동 로그 경고 + `GET /api/health` 의 `security.edgar_identity.status`(`default`/`dummy`)·`security.warnings` 표기 |
+| 5 | Journal 오류 UI | `GET /` 에서 저장 실패(401/403/500/400)를 원인별 문구로 표시하고, 선택 쓰기 토큰 입력란(`Authorization: Bearer`)을 제공 — 토큰은 브라우저 저장소에 남기지 않는다 |
+
+계산·판정·기존 응답 필드는 그대로다(`formula_version` `v3-math-1.1.0`, `rule_version` `v3-rules-1.0.0`). 상세·실측: [docs/deploy_v3.md](docs/deploy_v3.md) §4-3·§8-2, 계약: [docs/api_v3_contract.md](docs/api_v3_contract.md) §0-5.
+
+```bash
+# 쓰기 토큰 만들기 → 서버 기동
+python -c "import secrets; print(secrets.token_urlsafe(32))"   # 16자 이상 난수 권장
+SCREENER_WRITE_TOKEN="<토큰>" bash scripts/start_server.sh        # 127.0.0.1:8000, 읽기가 기본
+
+# 실동작 검증 ①-2: 보안 전용 (읽기 전용 403 · 토큰 401/201 · 로컬 CORS · health security)
+bash scripts/run_v3_3_1_sec_check.sh        # → out/v3_3_1_sec_check.json
+```
+
+**2026-12-16 실측**: 기본 바인딩 `127.0.0.1` · 무인증 `POST /api/journal` **403 `WRITE_READ_ONLY`** ·
+토큰 서버에서 헤더 없음/오타 **401 `WRITE_AUTH_REQUIRED`**, `Authorization: Bearer` **201**(`jrn_...HD`,
+`WATCH`, 반증 조건 10건, `drift_check: intact`) · 기본 CORS 로컬 origin 프리플라이트 200, 외부 origin 400
+· `GET /` 200 HTML(66,607 bytes) · `GET /api/health` 200(`schema_version: 3.3.1`, `security.warnings` 2건).
+기존 API 회귀: `GET /api/screen?limit=50` 50종목·실패 0(**PASS 3 / WATCH 28 / FAIL 19**), `/api/analyze/HD`
+WATCH·evidence 9/9 `verified`·DCF `ok`, `/api/sources/HD` 6건 전부 `verified`, Journal 저장 2건·`intact 2`,
+`/api/watch/check` 2종목/발화 0 — `out/v3_3_1_live_check.json`·`out/v3_3_1_sec_check.json`.
+`pytest` **254건 전부 통과**(기존 237 + 보안 17). **검증하지 못한 것**: Docker 이미지 빌드·실제 브라우저
+클릭은 이 환경에 docker/Chromium 이 없어 `N/A`.
 
 ```bash
 # 실동작 검증 ①: HTTP — 기본/목록 CORS 두 서버를 띄워 GET / · CORS · 전 엔드포인트 · 오류 envelope
@@ -594,7 +626,8 @@ pytest **237건 전부 통과**(기존 220 + v3.3 17건).
 | `src/api_v3/static/index.html` | v3.3 통합 웹 UI — 단일 파일, 실제 `/api/*` 만 호출 |
 | `Dockerfile` · `.dockerignore` | v3.3 배포 이미지(python:3.12-slim, 비루트, 헬스체크) |
 | `scripts/start_server.sh` | 환경변수 기본값·캐시/Journal 디렉터리 준비 후 기동 |
-| `scripts/run_v3_3_live_check.sh` | v3.3 HTTP 실호출 검증(2개 서버: 기본/목록 CORS) |
+| `scripts/run_v3_3_live_check.sh` | v3.3 HTTP 실호출 검증(2개 서버: 기본/목록 CORS) — v3.3.1 기본값으로 갱신 |
+| `scripts/run_v3_3_1_sec_check.sh` | v3.3.1 보안 검증(읽기 전용 403 · 토큰 401/201 · 로컬 CORS · health security) |
 | `scripts/run_v3_3_ui_render_check.js` | v3.3 UI 렌더 검증(실제 응답 JSON + DOM 스텁) |
 | `scripts/run_batch_screen.py` | 배치 스캔 CLI |
 | `scripts/run_v3_1_smoke.py` | v3.1 실동작 검증 (as_of 재현 → Journal 저장 → 목록/대조) |

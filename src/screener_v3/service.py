@@ -469,4 +469,13 @@ def health() -> dict[str, Any]:
             "analyze_ttl_seconds": config.TTL_ANALYZE,
             "screen_ttl_seconds": config.TTL_SCREEN,
         },
+        # v3.3.1 보안 상태 — UI·운영자가 health 응답만 보고 보호 모드와 경고를 알 수 있다.
+        "security": {
+            "bind": {"env": config.HOST_ENV, "default": config.DEFAULT_HOST,
+                     "applied": config.server_host()},
+            "cors_allow_origins": config.cors_settings()["allow_origins"],
+            "write_protection": config.write_protection(),
+            "edgar_identity": config.sec_identity_status(),
+            "warnings": config.security_warnings(),
+        },
     }

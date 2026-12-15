@@ -1,0 +1,89 @@
+{
+ "a_get_root": {
+  "status": "HTTP/1.1 200 OK",
+  "content_type": "text/html; charset=utf-8",
+  "banner": 1,
+  "has_token_field": true,
+  "has_write_mode": true,
+  "bytes": 66607
+ },
+ "a_health": {
+  "status": "HTTP/1.1 200 OK",
+  "health_status": "ok",
+  "schema_version": "3.3.1",
+  "bind": {
+   "env": "HOST",
+   "default": "127.0.0.1",
+   "applied": "127.0.0.1"
+  },
+  "cors": [
+   "http://127.0.0.1:8814",
+   "http://localhost:8814"
+  ],
+  "write_mode": "read_only",
+  "edgar": "default",
+  "warnings": 2
+ },
+ "a_journal_post_no_token": {
+  "status": "HTTP/1.1 403 Forbidden",
+  "code": "WRITE_READ_ONLY",
+  "message": "이 서버는 읽기 전용입니다: SCREENER_WRITE_TOKEN 가 설정되지 않아 상태를 바꾸는 요청(Journal 저장)을 거부합니다."
+ },
+ "a_cors_local_preflight": {
+  "status_line": "HTTP/1.1 200 OK",
+  "allow_origin": [
+   "access-control-allow-origin: http://127.0.0.1:8814"
+  ]
+ },
+ "a_cors_external_preflight": {
+  "status_line": "HTTP/1.1 400 Bad Request",
+  "allow_origin": []
+ },
+ "a_journal_list_readonly_ok": {
+  "status": "HTTP/1.1 200 OK",
+  "count": 0
+ },
+ "b_journal_post_missing_header": {
+  "status": "HTTP/1.1 401 Unauthorized",
+  "code": "WRITE_AUTH_REQUIRED",
+  "www_authenticate": "Bearer"
+ },
+ "b_journal_post_wrong_token": {
+  "status": "HTTP/1.1 401 Unauthorized",
+  "code": "WRITE_AUTH_REQUIRED"
+ },
+ "b_journal_post_valid_token": {
+  "status": "HTTP/1.1 201 Created",
+  "elapsed_s": 0.0,
+  "entry_id": "jrn_20261215T190852_HD_717ffb",
+  "label": "WATCH",
+  "total_score": 64.29,
+  "conditions": 10,
+  "drift": "intact",
+  "error": null
+ },
+ "b_journal_list": {
+  "status": "HTTP/1.1 200 OK",
+  "count": 1,
+  "entries": [
+   [
+    "HD",
+    "intact"
+   ]
+  ]
+ },
+ "b_journal_post_x_header": {
+  "status": "HTTP/1.1 201 Created",
+  "entry_id": "jrn_20261215T190852_HD_fc8537"
+ },
+ "b_api_info": {
+  "status": "HTTP/1.1 200 OK",
+  "cors": [
+   "http://127.0.0.1:8815",
+   "http://localhost:8815"
+  ],
+  "write_mode": "token",
+  "bind": "127.0.0.1",
+  "edgar": "default"
+ }
+}

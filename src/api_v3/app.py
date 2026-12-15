@@ -3,9 +3,16 @@
 실행
 ----
     export PYTHONPATH=src
-    uvicorn api_v3.app:app --host 0.0.0.0 --port 8000
+    uvicorn api_v3.app:app --host 127.0.0.1 --port 8000   # 기본은 로컬 전용
     # 또는 (환경변수·포트 기본값 자동 적용)
     bash scripts/start_server.sh
+
+보안 기본값
+----------
+* 바인딩 기본값은 ``127.0.0.1`` — 외부 노출은 ``HOST`` 를 명시했을 때만.
+* CORS 기본 허용 origin 은 로컬 개발 주소뿐 — 외부 origin 은 ``SCREENER_CORS_ORIGINS`` 명시.
+* 쓰기 API(``POST /api/journal``)는 ``SCREENER_WRITE_TOKEN`` 토큰이 일치할 때만 동작하고,
+  미설정이면 서버는 읽기 전용(``403 WRITE_READ_ONLY``)이다.
 
 엔드포인트
 ----------
@@ -21,17 +28,19 @@
 * ``GET /api/sources/{ticker}``             SEC 공시 원문(10-K/10-Q) 발췌 인용 (``?as_of=`` 지원)
 * ``GET /api/watch/check``                  Journal 종목(또는 요청 티커) 조건 발화 확인(경량)
 
-CORS 는 ``SCREENER_CORS_ORIGINS``(쉼표 구분, 기본 ``*``)로 제어한다. 계약은
+CORS 는 ``SCREENER_CORS_ORIGINS``(쉼표 구분, 미설정 시 로컬 개발 주소)로 제어한다. 계약은
 ``docs/api_v3_contract.md``, 배포·환경변수 명세는 ``docs/deploy_v3.md`` 참고.
 모든 비율은 소수(0.15 = 15%), 결측은 ``null``.
 """
 from __future__ import annotations
 
+import hmac
+import logging
 import sys
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, Query, Request
+from fastapi import Depends, FastAPI, Header, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
@@ -44,6 +53,21 @@ from screener_v3 import config, service  # noqa: E402
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 INDEX_FILE = STATIC_DIR / "index.html"
+
+logger = logging.getLogger("api_v3")
+
+
+def log_security_settings() -> list[str]:
+    """기동 로그에 보안 기본값·경고를 남긴다(운영자가 로그만 보고도 알 수 있게)."""
+    bind = config.server_host()
+    cors = config.cors_settings()["allow_origins"]
+    protection = config.write_protection()
+    logger.info("[security] bind=%s (기본 %s, HOST 로 변경) cors_allow_origins=%s write_mode=%s",
+                bind, config.DEFAULT_HOST, cors, protection["mode"])
+    warnings = config.security_warnings()
+    for warning in warnings:
+        logger.warning("[security] %s", warning)
+    return warnings
 
 
 class JournalCreateRequest(BaseModel):
@@ -72,12 +96,46 @@ def create_app() -> FastAPI:
         ),
     )
 
-    # CORS: SCREENER_CORS_ORIGINS (쉼표 구분, 기본 *) — * 일 때 allow_credentials=False
+    # CORS: SCREENER_CORS_ORIGINS (쉼표 구분, 기본 로컬 개발 주소) — * 일 때 allow_credentials=False
     application.add_middleware(CORSMiddleware, **config.cors_settings())
+    log_security_settings()
+
+    def require_write_access(
+        request: Request,
+        authorization: str | None = Header(None, description="Bearer <SCREENER_WRITE_TOKEN>"),
+        x_screener_write_token: str | None = Header(None, description="SCREENER_WRITE_TOKEN 값"),
+    ) -> None:
+        """쓰기 API 보호 — 토큰 미설정이면 읽기 전용(403), 불일치·누락이면 401."""
+        expected = config.write_token()
+        if expected is None:
+            raise service.ServiceError(
+                "WRITE_READ_ONLY", 403,
+                (f"이 서버는 읽기 전용입니다: {config.WRITE_TOKEN_ENV} 가 설정되지 않아 "
+                 "상태를 바꾸는 요청(Journal 저장)을 거부합니다."),
+                {"env": config.WRITE_TOKEN_ENV, "mode": "read_only",
+                 "protected_endpoints": ["POST /api/journal"],
+                 "how_to_enable": f"서버 기동 전에 {config.WRITE_TOKEN_ENV}=<토큰> 을 설정하고 "
+                                   "Authorization: Bearer <토큰> 헤더로 요청하세요."},
+            )
+        supplied = ""
+        header = (authorization or "").strip()
+        if header.lower().startswith("bearer "):
+            supplied = header[7:].strip()
+        if not supplied:
+            supplied = (x_screener_write_token or "").strip()
+        if not supplied or not hmac.compare_digest(supplied, expected):
+            raise service.ServiceError(
+                "WRITE_AUTH_REQUIRED", 401,
+                "쓰기 권한 인증이 필요합니다: Authorization: Bearer <토큰> 헤더가 없거나 토큰이 일치하지 않습니다.",
+                {"env": config.WRITE_TOKEN_ENV, "accepted_headers": ["Authorization: Bearer <token>",
+                                                                      "X-Screener-Write-Token: <token>"],
+                 "method": request.method, "path": request.url.path},
+            )
 
     @application.exception_handler(service.ServiceError)
     async def _service_error_handler(_: Request, exc: service.ServiceError) -> JSONResponse:
-        return JSONResponse(status_code=exc.http_status, content=exc.as_body())
+        headers = {"WWW-Authenticate": "Bearer"} if exc.http_status == 401 else None
+        return JSONResponse(status_code=exc.http_status, content=exc.as_body(), headers=headers)
 
     @application.exception_handler(RequestValidationError)
     async def _validation_handler(_: Request, exc: RequestValidationError) -> JSONResponse:
@@ -113,7 +171,15 @@ def create_app() -> FastAPI:
             "cors": {"env": config.CORS_ORIGINS_ENV,
                      "allow_origins": config.cors_settings()["allow_origins"],
                      "allow_credentials": False,
-                     "allow_methods": list(config.CORS_ALLOW_METHODS)},
+                     "allow_methods": list(config.CORS_ALLOW_METHODS),
+                     "default_origins": config.local_cors_origins()},
+            "security": {
+                "bind": {"env": config.HOST_ENV, "default": config.DEFAULT_HOST,
+                         "applied": config.server_host()},
+                "write_protection": config.write_protection(),
+                "edgar_identity": config.sec_identity_status(),
+                "warnings": config.security_warnings(),
+            },
         }
 
     @application.get("/api/health")
@@ -149,9 +215,13 @@ def create_app() -> FastAPI:
         """프리셋 유니버스를 스캔·점수화해 Top N 반환."""
         return service.screen_universe(limit=limit, sort=sort, refresh=refresh)
 
-    @application.post("/api/journal", status_code=201)
+    @application.post("/api/journal", status_code=201, dependencies=[Depends(require_write_access)])
     def api_journal_create(payload: JournalCreateRequest) -> dict[str, Any]:
-        """현재(또는 as_of 시점) 판정 스냅샷과 반증 조건을 Journal 에 고정 저장한다."""
+        """현재(또는 as_of 시점) 판정 스냅샷과 반증 조건을 Journal 에 고정 저장한다.
+
+        쓰기 보호: ``SCREENER_WRITE_TOKEN`` 미설정이면 403 ``WRITE_READ_ONLY``,
+        토큰이 있는데 헤더가 없거나 다르면 401 ``WRITE_AUTH_REQUIRED``.
+        """
         return service.create_journal_entry(
             payload.ticker, note=payload.note, custom_disproof=payload.custom_disproof,
             refresh=payload.refresh, as_of=payload.as_of)
@@ -204,7 +274,7 @@ app = create_app()
 def main() -> None:  # pragma: no cover - 실행 편의
     import uvicorn
 
-    uvicorn.run("api_v3.app:app", host="0.0.0.0", port=config.server_port(), reload=False)
+    uvicorn.run("api_v3.app:app", host=config.server_host(), port=config.server_port(), reload=False)
 
 
 if __name__ == "__main__":  # pragma: no cover

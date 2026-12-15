@@ -42,6 +42,8 @@
   .status { font-family: var(--mono); font-size: 12px; color: var(--muted); }
   .status .ok { color: var(--pass); }
   .status .bad { color: var(--fail); }
+  .ok { color: var(--pass); }
+  .bad { color: var(--fail); }
   nav.tabs { display: flex; gap: 6px; padding: 10px 16px 0; background: var(--panel); flex-wrap: wrap; }
   .tab {
     background: var(--panel-2); color: var(--muted); border: 1px solid var(--line);
@@ -56,7 +58,7 @@
   .card h3 { margin: 0 0 8px; font-size: 13px; color: var(--muted); font-weight: 600; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
   .toolbar label { color: var(--muted); font-size: 12px; display: inline-flex; gap: 6px; align-items: center; }
-  input[type=text], input[type=date], input[type=number], select, textarea {
+  input[type=text], input[type=date], input[type=number], input[type=password], select, textarea {
     background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
     border-radius: 6px; padding: 6px 8px; font-size: 13px; font-family: inherit;
   }
@@ -290,7 +292,10 @@ const state = {
   sourcesFor: null,
   journal: null,
   watch: null,
-  universe: []
+  universe: [],
+  health: null,
+  // 쓰기 토큰(SCREENER_WRITE_TOKEN)은 메모리에만 둔다 — 브라우저 저장소에 남기지 않는다.
+  writeToken: ""
 };
 
 function esc(value) {
@@ -373,8 +378,32 @@ function errorText(err) {
   return code + ": " + message + detail;
 }
 
+// 쓰기(Journal 저장) 실패를 원인별로 풀어서 보여준다 — 조용히 넘기지 않는다.
+function writeErrorText(err) {
+  const status = err && err.status ? err.status : 0;
+  const code = (err && err.code) || "HTTP_" + status;
+  let cause;
+  if (status === 401 || code === "WRITE_AUTH_REQUIRED") {
+    cause = "인증 필요 — 이 서버는 쓰기 토큰(SCREENER_WRITE_TOKEN)이 설정되어 있습니다. " +
+      "아래 토큰 입력란에 서버 토큰을 넣거나, Authorization: Bearer <토큰> 헤더로 호출하세요.";
+  } else if (status === 403 || code === "WRITE_READ_ONLY") {
+    cause = "읽기 전용 — 서버에 SCREENER_WRITE_TOKEN 이 설정되지 않아 Journal 쓰기를 막았습니다. " +
+      "서버를 SCREENER_WRITE_TOKEN=<토큰> 으로 다시 띄운 뒤 그 토큰을 입력하세요. (읽기 API는 정상)";
+  } else if (status === 500 || code === "INTERNAL_ERROR") {
+    cause = "서버 오류 — 저장에 실패했습니다. 서버 로그와 Journal 경로(SCREENER_JOURNAL_PATH) 쓰기 권한을 확인하세요.";
+  } else if (status === 400 || status === 422) {
+    cause = "요청 거부 — 본문(티커·as_of·메모)이 규격에 맞지 않습니다. 값을 확인하세요.";
+  } else if (status === 0) {
+    cause = "서버에 연결하지 못했습니다 — 서버가 떠 있는지, 주소가 맞는지 확인하세요.";
+  } else {
+    cause = "저장 실패(HTTP " + status + ") — 아래 서버 응답을 확인하세요.";
+  }
+  return esc(cause) + '<div class="meta">' + esc(errorText(err)) + "</div>";
+}
+
 async function api(path, options) {
   const init = Object.assign({ headers: { "Accept": "application/json" } }, options || {});
+  init.headers = Object.assign({ "Accept": "application/json" }, (options && options.headers) || {});
   if (init.body && !init.headers["Content-Type"]) {
     init.headers = Object.assign({}, init.headers, { "Content-Type": "application/json" });
   }
@@ -431,12 +460,18 @@ async function loadHealth() {
     document.getElementById("version-label").textContent =
       "schema " + (health.schema_version || NA) + " · " + (health.formula_version || NA);
     const journalCount = health.journal && health.journal.entries != null ? health.journal.entries : NA;
+    const protection = (health.security || {}).write_protection || null;
+    const writeLabel = protection
+      ? (protection.mode === "token" ? "쓰기 토큰 필요" : "읽기 전용")
+      : NA;
     node.innerHTML =
       "API " + '<span class="' + (health.status === "ok" ? "ok" : "bad") + '">' + esc(health.status) + "</span>" +
       " · 유니버스 " + esc(health.universe_preset_size) + "종목" +
       " · Journal " + esc(journalCount) + "건" +
+      " · 쓰기 " + esc(writeLabel) +
       " · 서버시각 " + esc(fmtDateTime(health.server_time)) +
       " · 관측 " + esc(fmtDateTime(health.server_time));
+    renderWriteMode();
   } catch (error) {
     node.innerHTML = '<span class="bad">서버 상태 조회 실패</span> ' + esc(errorText(error));
   }
@@ -937,8 +972,10 @@ function renderAnalysis(analysis) {
     '<div class="card">' +
       '<div class="section-title"><h2>Journal 저장</h2>' +
         '<span class="meta">POST /api/journal — 판정 스냅샷·반증 조건 고정</span></div>' +
+      '<div class="note" id="journal-write-mode">쓰기 모드 확인 중… (/api/health)</div>' +
       '<div class="toolbar">' +
         '<label style="flex:1 1 320px">메모 <input type="text" id="journal-note" placeholder="판정 사유 메모(선택)" style="width:100%"></label>' +
+        '<label>쓰기 토큰 <input type="password" id="journal-token" placeholder="SCREENER_WRITE_TOKEN (선택)" size="22" autocomplete="off"></label>' +
         '<button class="primary" id="journal-save">이 판정을 Journal 에 저장</button>' +
         '<span class="meta" id="journal-save-meta"></span>' +
       "</div>" +
@@ -954,6 +991,36 @@ function renderAnalysis(analysis) {
   if (sourcesButton) sourcesButton.addEventListener("click", loadSources);
   const saveButton = document.getElementById("journal-save");
   if (saveButton) saveButton.addEventListener("click", saveJournal);
+  const tokenInput = document.getElementById("journal-token");
+  if (tokenInput) {
+    tokenInput.value = state.writeToken || "";
+    tokenInput.addEventListener("input", function () { state.writeToken = tokenInput.value.trim(); });
+  }
+  renderWriteMode();
+}
+
+// 서버의 쓰기 보호 모드(health.security.write_protection)를 화면에 그대로 표시한다.
+function renderWriteMode() {
+  const node = document.getElementById("journal-write-mode");
+  if (!node) return;
+  const security = (state.health || {}).security || null;
+  const protection = security ? security.write_protection : null;
+  if (!protection) {
+    node.innerHTML = '<span class="warn">쓰기 모드: 확인 안 됨</span> — /api/health 에 보안 정보가 없습니다(구버전 서버). 저장 실패 시 서버 응답을 확인하세요.';
+    return;
+  }
+  if (protection.mode === "token") {
+    node.innerHTML = '<span class="ok">쓰기 모드: 토큰 필요</span> — 서버에 ' + esc(protection.env) +
+      ' 가 설정되어 있습니다. 아래 쓰기 토큰을 넣으면 POST /api/journal 이 <b>Authorization: Bearer &lt;토큰&gt;</b> 으로 전송됩니다.';
+  } else {
+    node.innerHTML = '<span class="warn">쓰기 모드: 읽기 전용</span> — 서버에 ' + esc(protection.env) +
+      ' 가 없어 Journal 저장이 <b>403 WRITE_READ_ONLY</b> 로 거부됩니다. 저장하려면 서버를 ' +
+      esc(protection.env) + '=&lt;토큰&gt; 으로 다시 띄우고 그 토큰을 아래에 넣으세요.';
+  }
+  const warnings = (security && security.warnings) || [];
+  if (warnings.length) {
+    node.innerHTML += '<div class="warn">서버 보안 경고 ' + esc(warnings.length) + '건 — ' + esc(warnings.join(" / ")) + "</div>";
+  }
 }
 
 async function loadSources() {
@@ -1029,10 +1096,14 @@ async function saveJournal() {
   if (asOf) payload.as_of = asOf;
   if (custom.length) payload.custom_disproof = custom;
   const button = document.getElementById("journal-save");
+  const tokenInput = document.getElementById("journal-token");
+  if (tokenInput) state.writeToken = tokenInput.value.trim();
   loading("journal-save-status", "POST /api/journal — 판정 스냅샷 저장 중…");
-  button.disabled = true;
+  if (button) button.disabled = true;
   try {
-    const entry = await api("/api/journal", { method: "POST", body: JSON.stringify(payload) });
+    const headers = {};
+    if (state.writeToken) headers["Authorization"] = "Bearer " + state.writeToken;
+    const entry = await api("/api/journal", { method: "POST", body: JSON.stringify(payload), headers: headers });
     const drift = entry.drift_check || {};
     document.getElementById("journal-save-meta").textContent = entry.entry_id || "";
     setStatus("journal-save-status", "note",
@@ -1042,9 +1113,14 @@ async function saveJournal() {
       (drift.status === "disproved" ? '<div class="err">주의: 저장 직후 대조에서 반증 조건이 성립했습니다 — 상세는 Journal 탭.</div>' : ""));
     state.journal = null;
   } catch (error) {
-    setStatus("journal-save-status", "error", errorText(error));
+    // 401(토큰 필요·불일치)·403(읽기 전용)·500(저장 실패)을 원인과 함께 표시한다.
+    setStatus("journal-save-status", "error", writeErrorText(error));
+    if (error && (error.status === 401 || error.code === "WRITE_AUTH_REQUIRED") && tokenInput) {
+      tokenInput.focus();
+    }
+    loadHealth();
   } finally {
-    button.disabled = false;
+    if (button) button.disabled = false;
   }
 }
 

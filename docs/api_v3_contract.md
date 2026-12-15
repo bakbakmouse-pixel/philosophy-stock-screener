@@ -2,23 +2,35 @@
 
 | 항목 | 값 |
 |---|---|
-| 스키마 버전 | `3.3.0` (`schema_version`) |
+| 스키마 버전 | `3.3.1` (`schema_version`) — v3.3.0 + 보안 보강(필드 추가만) |
 | 수식 버전 | `v3-math-1.1.0` (`formula_version`) |
 | 규칙 버전 | `v3-rules-1.0.0` (`rule_version`) |
 | 데이터 버전 | `v3-data-1.3.0` (`data_version`) — 1.3.0 은 SEC 공시 원문 인용·조건 발화 워치 |
 | Journal 스키마 | `journal-1.0.0` (`journal_schema`) |
 | 인용 추출기 버전 | `sources-extract-1.3.0` (`extract_version`) — 섹션 탐색·발췌 규칙. 바뀌면 인용 캐시 무효화 |
 | 기준 저장소 | `bakbakmouse-pixel/philosophy-stock-screener` 브랜치 `v3-realtime-engine` |
-| 합의 근거 | 셋톡 #107 (뮤즈 요구 8항목) · #119 검산 지적 3건 · #131 뮤즈 보완 6건 · Loupist 클린룸 ADR §2 (3·5번) · #153 배포 문서 요구 · #155·#156 CORS·환경변수·UI 검증 요구 |
+| 합의 근거 | 셋톡 #107 (뮤즈 요구 8항목) · #119 검산 지적 3건 · #131 뮤즈 보완 6건 · Loupist 클린룸 ADR §2 (3·5번) · #153 배포 문서 요구 · #155·#156 CORS·환경변수·UI 검증 요구 · #163·#164 뮤즈 독립검토(공개 배포 전 4대 보안 보강) |
 
 이 문서는 화면·분석 로직을 붙이는 쪽이 **숫자의 단위, 결측 표기, 사유 코드, 에러 규격, 어느 시점의 재무제표인지**를 다시 해석하지 않아도 되게 고정한 계약이다. 계약을 바꾸면 위 버전 중 하나를 올린다.
+
+### 0-5. v3.3.1 변경 요약 (보안 보강 — 공개 배포 전)
+
+| # | 보강 | 계약에 미치는 영향 |
+|---|---|---|
+| 1 | 기본 바인딩 `127.0.0.1` | `HOST` 미설정 시 외부에서 접속할 수 없다(의도). 응답 스키마 변경 없음 |
+| 2 | CORS 기본값 변경 | `SCREENER_CORS_ORIGINS` 미설정 시 `allow_origins` 가 **로컬 개발 주소**다. 외부 origin 은 명시 지정(§18) |
+| 3 | 쓰기 API 인증 | `POST /api/journal` 이 토큰을 요구한다. `SCREENER_WRITE_TOKEN` 미설정 → **403 `WRITE_READ_ONLY`**, 불일치·누락 → **401 `WRITE_AUTH_REQUIRED`**(+`WWW-Authenticate: Bearer`), 일치 → 기존과 같은 **201**(§14-1) |
+| 4 | EDGAR_IDENTITY 상태 | `GET /api/health`·`GET /api` 에 `security` 불록 추가(`bind`·`cors_allow_origins`·`write_protection`·`edgar_identity`·`warnings`). 기존 필드 유지 |
+| 5 | Journal 오류 UI | `GET /` 가 저장 실패 원인을 표시하고 선택 쓰기 토큰 입력란을 제공(API 계약 아닌 UI 동작) |
+
+> 계산식·판정·기존 응답 필드는 그대로다(`formula_version` = `v3-math-1.1.0`, `rule_version` = `v3-rules-1.0.0`, `data_version` = `v3-data-1.3.0`).
 
 ### 0-4. v3.3.0 변경 요약 (배포 패키징 · CORS 환경변수 · 통합 UI)
 
 | # | 변경 | 내용 |
 |---|---|---|
 | 1 | `GET /` 통합 웹 UI | 응답이 **JSON → HTML 대시보드**로 바뀌었다(단일 파일 `src/api_v3/static/index.html`). 3탭(스크리닝·분석·Journal/워치)이 같은 서버의 `/api/*` 만 호출한다. 이전의 서비스 정보 JSON 은 **`GET /api`** 로 옮겼다 |
-| 2 | CORS 환경변수 | `SCREENER_CORS_ORIGINS`(쉼표 구분, 기본 `*`)로 허용 origin 을 제어한다. `*` 일 때 `allow_credentials=False`, 목록 지정 시 그 origin 만 허용. 허용 메서드는 `GET`·`POST`·`OPTIONS`, 허용 헤더는 고정 목록(§18) |
+| 2 | CORS 환경변수 | `SCREENER_CORS_ORIGINS`(쉼표 구분)로 허용 origin 을 제어한다. **v3.3.0 기본값은 `*`** 이었고 **v3.3.1 에서 로컬 주소로 바뀌였다**(§0-5·§18). `allow_credentials=False` 고정, 목록 지정 시 그 origin 만 허용. 허용 메서드는 `GET`·`POST`·`OPTIONS`, 허용 헤더는 고정 목록(§18) |
 | 3 | 환경변수 명세 | `EDGAR_IDENTITY`·`SCREENER_JOURNAL_PATH`·`SCREENER_CACHE_DIR`·`SCREENER_CORS_ORIGINS`·`PORT`(·`PYTHONPATH`)의 기본값·미설정 시 동작을 `docs/deploy_v3.md` §3 에 고정 |
 | 4 | 배포 파일 | `Dockerfile`(python:3.12-slim, 비루트, `/api/health` 헬스체크)·`.dockerignore`·`scripts/start_server.sh` |
 
@@ -569,6 +581,8 @@ CORS 는 `SCREENER_CORS_ORIGINS` 로 제어한다(기본 `*` → 모든 origin �
 | HTTP | `error.code` | 발생 조건 | `detail` 예 |
 |---|---|---|---|
 | 400 | `INVALID_PARAMETER` | 쿼리·경로 파라미터 형식/범위 오류 (`limit=0`, 지원하지 않는 `sort`) | `{"errors": [...], "allowed": [...]}` |
+| 401 | `WRITE_AUTH_REQUIRED` | 쓰기 API 에 토큰이 필요한데 `Authorization: Bearer`/`X-Screener-Write-Token` 헤더가 없거나 불일치 (v3.3.1, `WWW-Authenticate: Bearer`) | `{"env": "SCREENER_WRITE_TOKEN", "accepted_headers": [...], "method": "POST", "path": "/api/journal"}` |
+| 403 | `WRITE_READ_ONLY` | 서버에 `SCREENER_WRITE_TOKEN` 이 없어 쓰기 API 를 거부(기본 모드, v3.3.1) | `{"env": "SCREENER_WRITE_TOKEN", "mode": "read_only", "protected_endpoints": ["POST /api/journal"], "how_to_enable": "..."}` |
 | 404 | `TICKER_NOT_FOUND` | SEC `company_tickers.json` 에 없는 티커 | `{"ticker": "ZZZZ"}` |
 | 404 | `JOURNAL_ENTRY_NOT_FOUND` | `GET /api/journal/{entry_id}` 에 없는 `entry_id` | `{"entry_id": "jrn_...", "journal_path": "..."}` |
 | 422 | `INSUFFICIENT_DATA` | 티커는 존재하나 10-K 시계열이 3개년 미만이거나 핵심 항목 결측 | `{"ticker": "X", "annual_years": 2, "null_fields": [...]}` |
@@ -760,6 +774,16 @@ CORS 는 `SCREENER_CORS_ORIGINS` 로 제어한다(기본 `*` → 모든 origin �
 | `refresh` | | `true` 면 TTL 캐시를 무시하고 원천 재조회 |
 
 응답 `201` — 저장된 항목 전체(§14-3 구조) + `drift_check`. `as_of 없이` 저장하면 방금 쓴 분석과 대조하므로 대개 `intact` 이고, **`as_of` 로 과거 스냅샷을 고정하면 최신 분석과 대조한 결과**가 온다(그때 이후 새 공시·지표 변화가 바로 보인다). 오류는 §8 규격(`404 TICKER_NOT_FOUND`, `422 INSUFFICIENT_DATA`, `400 INVALID_PARAMETER`).
+
+**쓰기 인증 (v3.3.1)** — 이 엔드포인트만 토큰을 요구한다.
+
+| 서버 | 요청 헤더 | 결과 |
+|---|---|---|
+| `SCREENER_WRITE_TOKEN` 미설정 | — | `403 WRITE_READ_ONLY` (읽기 API 는 정상) |
+| 설정 | `Authorization: Bearer <토큰>` 또는 `X-Screener-Write-Token: <토큰>` 일치 | `201` (기존 응답 그대로) |
+| 설정 | 헤더 없음 / 불일치 | `401 WRITE_AUTH_REQUIRED` + `WWW-Authenticate: Bearer` |
+
+인증을 통과해도 본문 규격 검사(`400 INVALID_PARAMETER`·`422 INSUFFICIENT_DATA`)는 그대로다.
 
 ### 14-2. `GET /api/journal` · `GET /api/journal/{entry_id}`
 
@@ -1216,21 +1240,25 @@ python scripts/check_watch_triggers.py --json out/v3_2_watch.json
 
 ---
 
-## 18. CORS·배포 환경 (v3.3.0)
+## 18. CORS·배포 환경 (v3.3.1)
 
 허용 범위는 `SCREENER_CORS_ORIGINS` 하나로 정한다(쉼표 구분, 앞뒤 공백 무시, 빈 항목 무시).
 
 | `SCREENER_CORS_ORIGINS` | `Access-Control-Allow-Origin` | `allow_credentials` | 비고 |
 |---|---|---|---|
-| 미설정 / 공백 | `*` | `false` | 와일드카드와 자격증명은 함께 쓸 수 없다(브라우저 표준) |
+| 미설정 / 공백 (v3.3.1 기본) | `http://127.0.0.1:<PORT>`, `http://localhost:<PORT>` 중 요청 origin | `false` | 로컬 개발 주소만. 외부 origin 은 프리플라이트 **400** |
+| `*` (명시했을 때만) | `*` | `false` | 와일드카드와 자격증명은 함께 쓸 수 없다(브라우저 표준). 공개 배포 비권장 |
 | `https://muse.example` | `https://muse.example` (+ `Vary: Origin`) | `false` | 목록 밖 origin 은 응답에 헤더를 붙이지 않고, 프리플라이트는 **400** |
 | `https://a.example,https://b.example` | 요청 origin 이 목록에 있으면 그 값 | `false` | 복수 허용 |
 
 고정값: `allow_methods = GET, POST, OPTIONS`, `allow_headers = Accept, Accept-Language, Authorization, Content-Type, Origin, User-Agent, X-Requested-With`(Starlette 기본 `Content-Language` 추가), `expose_headers` 없음. 이 API 는 쿠키·세션 인증을 쓰지 않으므로 `allow_credentials` 는 항상 `false` 다.
 
-`POST /api/journal` 은 Journal 파일을 쓰는 엔드포인트이고 인증 계층이 없다. 인터넷에 노출할 때는 `*` 대신 실제 화면 origin 목록을 지정하는 것이 권장된다 — 이유와 절차는 [docs/deploy_v3.md](deploy_v3.md) §4-2.
+`POST /api/journal` 은 Journal 파일을 쓰는 엔드포인트다. v3.3.1 부터 **`SCREENER_WRITE_TOKEN` 토큰이 없으면 읽기 전용**(403 `WRITE_READ_ONLY`)이고, 토큰을 설정하면 일치할 때만 저장된다(401/201, §14-1). 바인딩 기본값도 `127.0.0.1` 이다 — 외부 노출은 `HOST` 명시 + `SCREENER_CORS_ORIGINS` 목록으로만. 적용된 CORS·바인딩·쓰기 모드는 `GET /api`·`GET /api/health` 의 `security` 에서 확인한다. 절차는 [docs/deploy_v3.md](deploy_v3.md) §4-2·§4-3.
 
 ### 18-1. 실측 (2026-12-15, `scripts/run_v3_3_live_check.sh` → `out/v3_3_live_check.json`)
+
+> 아래 표는 **v3.3.0 기본값(`*`) 시점의 기록**이다. v3.3.1 의 기본값(로컬 주소)·쓰기 토큰 실측은
+> `scripts/run_v3_3_1_sec_check.sh` → `out/v3_3_1_sec_check.json` 및 [docs/deploy_v3.md](deploy_v3.md) §8-2.
 
 | 확인 | 요청 | 결과 |
 |---|---|---|
