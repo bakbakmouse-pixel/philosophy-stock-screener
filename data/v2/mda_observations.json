@@ -1,0 +1,47 @@
+{
+  "schema_version": "mda-observations-1.1.0",
+  "title": "MD&A 관측값 — 기존점 매출·거래건수·객단가 (뮤즈 원문 대조 기록)",
+  "source": "research/HD.md §2, research/LOW.md §2 (뮤즈가 10-K MD&A 원문에서 대조한 값)",
+  "verified_by_pipeline": false,
+  "note": "이 파이프라인은 MD&A 서술 수치를 스스로 검증하지 않는다. 해자 방향·반증 트리거에서 'MD&A 대조 필요' 항목으로만 쓰고, XBRL 계산값과 같은 칸에 섞지 않는다. 원문 재대조 전에는 확정 근거로 쓰지 않는다.",
+  "units": {
+    "comp_sales_pct": "% (전년 대비)",
+    "transactions_pct": "% (전년 대비)",
+    "ticket_pct": "% (전년 대비)"
+  },
+  "margin_signal_note_field": "margin_signal_usable=false는 그 해 영업마진 비교가 회계기간(53주)이나 사업 매각으로 왜곡돼 해자 방향 신호로 쓰지 않는다는 뜻이다(§6.4).",
+  "companies": {
+    "HD": {
+      "FY2022": {
+        "comp_sales_pct": 3.1,
+        "transactions_pct": -5.4,
+        "ticket_pct": 8.8,
+        "margin_signal_usable": true,
+        "margin_signal_note": "FY2021·FY2022 모두 52주 — 마진 비교 사용 가능"
+      },
+      "FY2023": {
+        "comp_sales_pct": -3.2,
+        "transactions_pct": -2.9,
+        "ticket_pct": -0.3,
+        "margin_signal_usable": true,
+        "margin_signal_note": "FY2023 52주 — 마진 비교 사용 가능"
+      }
+    },
+    "LOW": {
+      "FY2022": {
+        "comp_sales_pct": -0.9,
+        "transactions_pct": -7.6,
+        "ticket_pct": 6.7,
+        "margin_signal_usable": false,
+        "margin_signal_note": "FY2022가 53주(370일) — 전년과 기간 길이가 달라 마진 비교 왜곡"
+      },
+      "FY2023": {
+        "comp_sales_pct": -4.7,
+        "transactions_pct": -4.6,
+        "ticket_pct": -0.1,
+        "margin_signal_usable": false,
+        "margin_signal_note": "FY2022 53주 기저 + FY2022 4분기 캐나다 소매 매각으로 마진 비교 왜곡"
+      }
+    }
+  }
+}

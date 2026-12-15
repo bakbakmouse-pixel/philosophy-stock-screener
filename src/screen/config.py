@@ -137,6 +137,17 @@ CONCEPTS: dict[str, tuple[str, ...]] = {
     "lease_liability_finance": ("FinanceLeaseLiability",),
     "lease_liability_finance_current": ("FinanceLeaseLiabilityCurrent",),
     "lease_liability_finance_noncurrent": ("FinanceLeaseLiabilityNoncurrent",),
+    # --- v2 보조 지표 (research/methodology.md §6.3 GP/A · §6.6 Owner Earnings) ---
+    # v1 판정에는 쓰이지 않는다. 값은 별도 metric_id(gp_to_assets,
+    # owner_earnings_range)로만 병기되고 동결 지문(decisions.json)에 들어가지 않는다.
+    "gross_profit": ("GrossProfit",),
+    "cost_of_revenue": ("CostOfGoodsAndServicesSold", "CostOfRevenue", "CostOfGoodsSold"),
+    "total_assets": ("Assets",),
+    "depreciation_amortization": (
+        "DepreciationDepletionAndAmortization",
+        "DepreciationAmortizationAndAccretionNet",
+        "Depreciation",
+    ),
 }
 
 # Concepts that must be fetched from a filing for the engine to run at all.
@@ -165,6 +176,37 @@ TOLERANCE_DILUTED_FCF_USD = 0.01     # $/share is displayed to $0.01
 
 STATUTORY_TAX_RATE = 0.21
 MIN_HISTORY_YEARS = 3
+
+# ---------------------------------------------------------------------------
+# v2 철학 가설 규칙 (research/methodology.md §6, 2026-12-15 피클·뮤즈 합의)
+#
+# 동결 원칙: v1 1차 게이트(C1·C2·C3)와 그 판정은 소급 변경하지 않는다. v2 값은
+# 모두 보조 필드·별도 metric_id로 병기되며, 아래 V1_GATE_METRIC_IDS만이
+# decisions.json(동결 지문)에 들어간다. 이 목록에 v2 지표를 넣으면 B 판정 동결이
+# 깨지므로 테스트(test_v2_philosophy.py)가 막는다.
+# ---------------------------------------------------------------------------
+V2_SUPPLEMENT_VERSION = "v2-philosophy-supplement-1.0.0"
+FORMULA_VERSION_V2 = "metric-formulas-v2.0.0"
+
+V1_GATE_METRIC_IDS: tuple[str, ...] = (
+    "operating_margin",
+    "free_cash_flow",
+    "diluted_fcf_per_share",
+    "cash_conversion_3y",
+    "roic",
+)
+V2_METRIC_IDS: tuple[str, ...] = ("gp_to_assets", "owner_earnings_range")
+
+# §6.4 해자 방향 라벨
+MOAT_WIDENING = "확대"
+MOAT_STABLE = "유지"
+MOAT_NARROWING = "축소"
+MOAT_HOLD = "보류"
+
+# §6.3·§6.7 근거의 성격 구분 — XBRL로 직접 검증되는 항목과 MD&A 원문 대조가
+# 필요한 항목을 같은 칸에 섞지 않는다.
+EVIDENCE_XBRL = "XBRL 검증 가능"
+EVIDENCE_MDA = "MD&A 대조 필요"
 
 STATUS_CANDIDATE = "정량 검토 후보"
 STATUS_MIXED = "혼재"

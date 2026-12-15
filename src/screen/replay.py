@@ -6,9 +6,13 @@ import json
 from pathlib import Path
 from typing import Any
 
-from . import config, facts as F, metrics as M, rules
+from . import config, facts as F, metrics as M, moat, rules, v2_metrics as V2
 from .outcome import load_outcomes
 from .prices import load_price_book
+
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_MDA_PATH = ROOT / "data" / "v2" / "mda_observations.json"
+DEFAULT_BOOK_CHECKLIST_PATH = ROOT / "data" / "v2" / "buffett_book_checklist.json"
 
 
 def _company_doc(
@@ -27,6 +31,10 @@ def _company_doc(
         raise LookupError(f"{ticker}: no fiscal year found in {filing.get('accession')}")
 
     records = M.compute_company_metrics(company, entry, years, obs.as_of, obs.label)
+    # v2 보조 지표(§6.3 GP/A · §6.6 Owner Earnings 구간)는 v1 레코드 **뒤에** 붙는다.
+    # judge()는 v1 metric_id만 보므로 판정에는 어떤 영향도 주지 않는다.
+    v2_records = V2.compute_v2_metrics(company, entry, years, obs.as_of, obs.label)
+    records.extend(v2_records)
     verdict = rules.judge(records)
     for rec in records:
         rec["screen_status"] = verdict["screen_status"]
@@ -106,6 +114,7 @@ def _company_doc(
             "기업 연결(consolidated) 수치만 사용했고 사업부 수치와 섞지 않았다.",
         ],
         "metrics": clean_records,
+        "v2": None,                                   # filled in _attach_v2_review
         "excluded_filings": excluded,
         "outcome": None,
     }
@@ -138,6 +147,8 @@ def _key_metrics(doc: dict[str, Any]) -> dict[str, Any]:
 
     margin, fcf, dcf = last("operating_margin"), last("free_cash_flow"), last("diluted_fcf_per_share")
     conv, roic = last("cash_conversion_3y"), last("roic")
+    gp = last("gp_to_assets")
+    oe = last("owner_earnings_range")
     return {
         "fiscal_label": doc["fiscal_period"]["latest_label"],
         "operating_margin": margin["value"] if margin else None,
@@ -150,6 +161,10 @@ def _key_metrics(doc: dict[str, Any]) -> dict[str, Any]:
         "cash_conversion_3y": conv["value"] if conv else None,
         "roic": roic["value"] if roic else None,
         "roic_status": roic["metric_status"] if roic else None,
+        "gp_to_assets": gp["value"] if gp else None,
+        "owner_earnings_range": (oe or {}).get("owner_earnings_range", {}).get("range_low"),
+        "owner_earnings_upper": (oe or {}).get("owner_earnings_range", {}).get("range_high"),
+        "v2_supplementary_only": True,
     }
 
 
@@ -163,7 +178,9 @@ def _targets(bundle: dict[str, Any]) -> list[str]:
 def build(bundle: dict[str, Any], with_outcomes: bool = False,
           outcome_dir: Path | None = None, with_prices: bool = False,
           price_book_path: Path | None = None, with_qualitative: bool = True,
-          with_follow_up: bool = False, log=print) -> dict[str, Any]:
+          with_follow_up: bool = False, log=print,
+          with_v2: bool = True, mda_path: Path | None = None,
+          book_checklist_path: Path | None = None) -> dict[str, Any]:
     outcomes = load_outcomes(outcome_dir) if with_outcomes else {}
     docs: list[dict[str, Any]] = []
     for obs in config.OBSERVATION_DATES:
@@ -171,12 +188,18 @@ def build(bundle: dict[str, Any], with_outcomes: bool = False,
             log(f"[replay] {ticker} @ {obs.label} ({obs.as_of})")
             docs.append(_company_doc(bundle, ticker, obs, outcomes, qualitative=with_qualitative))
 
+    v2_meta = None
+
     price_book = load_price_book(price_book_path) if with_prices else None
     if with_prices and price_book is None:
         log("[replay] 가격 파일이 없어 price_context는 null로 둡니다"
             "(python -m screen.cli prices 로 생성)")
     if price_book:
         _attach_price_context(docs, price_book)
+
+    if with_v2:
+        v2_meta = _attach_v2_review(bundle, docs, mda_path or DEFAULT_MDA_PATH,
+                                    book_checklist_path or DEFAULT_BOOK_CHECKLIST_PATH)
 
     follow_up = None
     if with_follow_up:
@@ -215,6 +238,8 @@ def build(bundle: dict[str, Any], with_outcomes: bool = False,
                 "price_b": _price_bits(b),
                 "price_a": _price_bits(a),
                 "outcome_b": _outcome_bits(follow_up, ticker),
+                "v2_b": _v2_bits(b),
+                "v2_a": _v2_bits(a),
                 **rules.transition(status_a, status_b),
                 "a": _key_metrics(a) if a else None,
                 "b": _key_metrics(b) if b else None,
@@ -234,10 +259,12 @@ def build(bundle: dict[str, Any], with_outcomes: bool = False,
             "rule_version": config.RULE_VERSION,
             "formula_version": config.FORMULA_VERSION,
             "schema_version": config.SCHEMA_VERSION,
+            "v2_supplement_version": config.V2_SUPPLEMENT_VERSION if with_v2 else None,
         },
         "documents": docs,
         "comparison": comparison,
         "follow_up": follow_up,
+        "v2": v2_meta,
         "limitations": list(config.LIMITATION_STANDING),
     }
 
@@ -274,6 +301,187 @@ def _outcome_bits(follow_up: dict[str, Any] | None, ticker: str) -> dict[str, An
         "changed": (record.get("verdict") or {}).get("changed"),
         "hypothesis_result": (record.get("hypothesis") or {}).get("result_code"),
     }
+
+
+# ---------------------------------------------------------------------------
+# v2 보조 필드 (methodology §6.3~§6.7)
+# ---------------------------------------------------------------------------
+def _peer_view(doc: dict[str, Any] | None) -> dict[str, Any] | None:
+    """같은 관측일의 경쟁사 비교에 쓰는 값만 뽑는다."""
+    if not doc:
+        return None
+
+    def last(metric_id):
+        rows = [r for r in doc["metrics"] if r["metric_id"] == metric_id]
+        return rows[-1] if rows else None
+
+    margin, gp = last("operating_margin"), last("gp_to_assets")
+    mda = doc.get("_mda") or {}
+    period = (margin or {}).get("fiscal_period", {}).get("label")
+    row = ((mda.get("periods") or {}).get(period) or {}) if period else {}
+    return {
+        "symbol": doc["symbol"],
+        "as_of_label": doc["as_of_label"],
+        "fiscal_period": period,
+        "margin_delta_pp": (margin or {}).get("change_detail", {}).get("delta_pp") if margin and margin.get("change_detail") else None,
+        "margin_usable": row.get("margin_signal_usable", True),
+        "gp_to_assets": gp["value"] if gp else None,
+        "transactions_pct": row.get("transactions_pct"),
+        "comp_sales_pct": row.get("comp_sales_pct"),
+        "ticket_pct": row.get("ticket_pct"),
+        "mda_verified_by_pipeline": False,
+    }
+
+
+def _gp_block(doc: dict[str, Any], peer: dict[str, Any] | None) -> dict[str, Any]:
+    rows = [r for r in doc["metrics"] if r["metric_id"] == "gp_to_assets"]
+    latest = rows[-1] if rows else None
+    peer_value = (peer or {}).get("gp_to_assets")
+    gap = None
+    if latest and latest["value"] is not None and peer_value is not None:
+        gap = round((latest["value"] - peer_value) * 100, 4)
+    return {
+        "status": latest["metric_status"] if latest else "N/A",
+        "fiscal_period": latest["fiscal_period"]["label"] if latest else None,
+        "value": latest["value"] if latest else None,
+        "change_pp": (latest.get("change_detail") or {}).get("delta_pp") if latest else None,
+        "change_vs_prior": latest.get("change_vs_prior") if latest else None,
+        "series": [
+            {"fiscal_period": r["fiscal_period"]["label"], "value": r["value"],
+             "status": r["metric_status"],
+             "change_pp": (r.get("change_detail") or {}).get("delta_pp")}
+            for r in rows
+        ],
+        "peer": {
+            "symbol": (peer or {}).get("symbol"),
+            "value": peer_value,
+            "gap_pp": gap,
+        },
+        "supplementary_only": True,
+        "affects_primary_gate": False,
+        "novy_marx_2013": {
+            "same_variable": "총이익/총자산",
+            "different_scope": "논문은 수천 개 기업 횡단면의 수익률 정렬, 이 값은 같은 업종 2개 기업 사례",
+            "premium_applied_to_company": False,
+        },
+        "note": "보조 지표 — 후보/탈락을 만들거나 1차 게이트 판정을 덮어쓰지 않는다(§6.3)",
+    }
+
+
+def _oe_block(doc: dict[str, Any], peer: dict[str, Any] | None) -> dict[str, Any]:
+    rows = [r for r in doc["metrics"] if r["metric_id"] == "owner_earnings_range"]
+    rec = rows[-1] if rows else None
+    block = dict((rec or {}).get("owner_earnings_range") or {})
+    if not block:
+        return {"status": "N/A", "reason": "Owner Earnings 레코드가 이 실행에 없다",
+                "affects_primary_gate": False}
+    block["status"] = rec["metric_status"]
+    block["affects_primary_gate"] = False
+
+    price = (((doc.get("price_context") or {}).get("price") or {}).get("value"))
+    per_share = block.get("per_share") or {}
+    if price and per_share.get("low") is not None and per_share.get("high") is not None:
+        block["price_context"] = {
+            "close": price,
+            "owner_earnings_yield_low": round(per_share["low"] / price, 6),
+            "owner_earnings_yield_high": round(per_share["high"] / price, 6),
+            "price_to_owner_earnings_low": round(price / per_share["high"], 4),
+            "price_to_owner_earnings_high": round(price / per_share["low"], 4),
+            "how_to_read": ("주가 ÷ 주당 Owner Earnings 는 배수 '구간'이다. 할인율을 추정하지 않았으므로 "
+                            "내재가치나 안전마진 수치는 만들지 않고, 구간의 양 끝만 적는다."),
+            "discount_rate_estimated": False,
+            "margin_of_safety_number": None,
+        }
+    else:
+        block["price_context"] = {
+            "close": price,
+            "reason": "가격 또는 주당 구간이 없어 배수를 만들지 않았다",
+            "discount_rate_estimated": False,
+            "margin_of_safety_number": None,
+        }
+    return block
+
+
+def _v2_bits(doc: dict[str, Any] | None) -> dict[str, Any] | None:
+    if not doc or not doc.get("v2"):
+        return None
+    v2 = doc["v2"]
+    return {
+        "gp_to_assets": (v2.get("gp_to_assets") or {}).get("value"),
+        "owner_earnings_range": {
+            "low": (v2.get("owner_earnings_range") or {}).get("range_low"),
+            "high": (v2.get("owner_earnings_range") or {}).get("range_high"),
+        },
+        "moat_direction": (v2.get("moat_direction") or {}).get("direction"),
+        "falsification_observed": [t["trigger_id"] for t in v2.get("falsification_triggers") or []
+                                     if t.get("status") == moat.TRIGGER_OBSERVED],
+        "review_status": (v2.get("review") or {}).get("status"),
+    }
+
+
+def _attach_v2_review(bundle: dict[str, Any], docs: list[dict[str, Any]],
+                      mda_path: Path, checklist_path: Path) -> dict[str, Any]:
+    """해자 방향·반증 트리거·v2 리뷰 검증을 붙인다(정량 라벨 불변)."""
+    mda_payload = json.loads(mda_path.read_text(encoding="utf-8")) if mda_path.exists() else {}
+    by_label: dict[str, list[dict[str, Any]]] = {}
+    for doc in docs:
+        doc["_mda"] = moat.load_mda_observations(mda_path, doc["symbol"])
+        by_label.setdefault(doc["as_of_label"], []).append(doc)
+
+    for label, group in by_label.items():
+        views = {d["symbol"]: _peer_view(d) for d in group}
+        for doc in group:
+            peers = [v for s, v in views.items() if s != doc["symbol"]]
+            peer = peers[0] if peers else None
+            company = F.company_entry(bundle, doc["symbol"])
+            entry = F.select_filing(company, F.parse_instant(doc["as_of"]))
+            years = F.latest_years(F.fiscal_years(entry), config.MIN_HISTORY_YEARS)
+            mda = doc.get("_mda") or {}
+
+            direction = moat.moat_direction(doc["metrics"], symbol=doc["symbol"],
+                                            mda=mda, peer=peer)
+            triggers = moat.falsification_triggers(doc["metrics"], entry, years,
+                                                   symbol=doc["symbol"], mda=mda, peer=peer)
+            review = moat.validate_v2_review(direction, triggers)
+            doc["v2"] = {
+                "supplement_version": config.V2_SUPPLEMENT_VERSION,
+                "rule_sections": {
+                    "gp_to_assets": "§6.3",
+                    "owner_earnings_range": "§6.6",
+                    "moat_direction": "§6.4",
+                    "falsification_triggers": "§6.7",
+                },
+                "gp_to_assets": _gp_block(doc, peer),
+                "owner_earnings_range": _oe_block(doc, peer),
+                "moat_direction": direction,
+                "falsification_triggers": triggers,
+                "review": review,
+                "quant_label_untouched": doc["screen_status"],
+            }
+            doc.pop("_mda", None)
+
+    return {
+        "supplement_version": config.V2_SUPPLEMENT_VERSION,
+        "formula_version": config.FORMULA_VERSION_V2,
+        "mda_source": {
+            "path": str(mda_path),
+            "source": mda_payload.get("source"),
+            "verified_by_pipeline": mda_payload.get("verified_by_pipeline", False),
+            "note": mda_payload.get("note"),
+        },
+        "buffett_book_checklist": _load_book_checklist(checklist_path),
+        "principle": ("v2 지표는 보조다. 1차 게이트 판정(C1·C2·C3)과 decisions.json 지문은 "
+                      "v2 도입 전후로 동일하다."),
+    }
+
+
+def _load_book_checklist(path: Path) -> dict[str, Any]:
+    if not path.exists():
+        return {"available": False, "reason": f"{path} 없음"}
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    payload["available"] = True
+    return payload
+
 
 
 def _attach_price_context(docs: list[dict[str, Any]], book: dict[str, Any]) -> None:
@@ -385,7 +593,12 @@ def _strip_internal(obj):
 
 
 def _decision_fingerprint(result: dict[str, Any]) -> dict[str, Any]:
-    """Only the judgement-relevant fields, for equality checks across runs."""
+    """Only the judgement-relevant fields, for equality checks across runs.
+
+    v1 판정 동결: 여기에는 v1 지표(config.V1_GATE_METRIC_IDS)만 들어간다.
+    v2 보조 지표(GP/A·Owner Earnings 구간)를 여기에 넣으면 B 시점
+    decisions.json 지문이 바뀌므로, 목록을 상수로 고정하고 테스트가 막는다.
+    """
     out = {}
     for doc in result["documents"]:
         key = f"{doc['symbol']}@{doc['as_of_label']}"
@@ -397,6 +610,7 @@ def _decision_fingerprint(result: dict[str, Any]) -> dict[str, Any]:
             "metrics": {
                 f"{r['metric_id']}@{r['fiscal_period']['label']}": r["value"]
                 for r in doc["metrics"]
+                if r["metric_id"] in config.V1_GATE_METRIC_IDS
             },
             "checks": {c["check_id"]: c["passed"] for c in doc["screen"]["checks"]},
         }

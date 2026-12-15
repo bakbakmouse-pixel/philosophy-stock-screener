@@ -124,7 +124,11 @@
         "diluted_fcf_per_share",
         "diluted_fcf_per_share",
         "cash_conversion_3y",
-        "roic"
+        "roic",
+        "gp_to_assets",
+        "gp_to_assets",
+        "gp_to_assets",
+        "owner_earnings_range"
       ]
     }
   ],
@@ -1335,8 +1339,509 @@
           "instant": "2025-02-02"
         }
       ]
+    },
+    {
+      "schema_version": "1.0.0",
+      "symbol": "HD",
+      "company_name": "The Home Depot, Inc.",
+      "as_of": "2025-04-01T16:00:00-04:00",
+      "as_of_label": "C_FY2024",
+      "fiscal_period": {
+        "label": "FY2022",
+        "period_start": "2022-01-31",
+        "period_end": "2023-01-29",
+        "days": 363,
+        "is_53_week": false
+      },
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495025000085/0000354950-25-000085-index.html",
+      "accession": "0000354950-25-000085",
+      "accepted_at": "2025-03-20T18:36:42-04:00",
+      "metric_id": "gp_to_assets",
+      "metric_label": "GP/A(보조)",
+      "value": null,
+      "unit": "ratio",
+      "formula": "gross_profit / total_assets; gross_profit = GrossProfit 태그 또는 (매출 − 매출원가), total_assets = 기말 Assets",
+      "formula_version": "metric-formulas-v2.0.0",
+      "metric_status": "보류",
+      "change_vs_prior": null,
+      "change_detail": null,
+      "boundary_note": null,
+      "screen_status": "관찰",
+      "reasons": [
+        "총자산(Assets) 결측 — 해당 회계연도 말 재무상태표 값이 원공시에 없음"
+      ],
+      "evidence_refs": [
+        {
+          "input_id": "gross_profit",
+          "tag": "GrossProfit",
+          "value": 52778000000.0,
+          "value_as_reported": 52778000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-7",
+          "fact_id": "f-137",
+          "statement": "CONSOLIDATEDSTATEMENTSOFEARNINGS",
+          "label": "Gross profit",
+          "decimals": "-6",
+          "period_start": "2022-01-31",
+          "period_end": "2023-01-29"
+        }
+      ],
+      "limitations": [
+        "보조 지표다. 1차 정량 게이트(영업이익률·희석주당 FCF·현금전환)를 대체하지 않고 판정을 덮어쓰지도 않는다(methodology §6.1·§6.3).",
+        "Novy-Marx(2013)의 설명변수와 분자(GP)·분모(A)가 같지만, 논문은 수천 개 기업의 횡단면 수익률 정렬이고 이 값은 같은 업종 2개 기업의 사례다. 논문의 수익성 프리미엄 수치를 개별 기업에 적용하지 않는다(팀 지표 영업마진·주당 FCF와도 분자·분모가 다르다).",
+        "같은 업종 안의 비교와 마진·매출회전 분해 참고용으로만 쓴다. 업종 횡단면 순위가 아니다."
+      ],
+      "inputs": [
+        {
+          "input_id": "gross_profit",
+          "tag": "GrossProfit",
+          "value": 52778000000.0,
+          "value_as_reported": 52778000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-7",
+          "fact_id": "f-137",
+          "statement": "CONSOLIDATEDSTATEMENTSOFEARNINGS",
+          "label": "Gross profit",
+          "decimals": "-6",
+          "period_start": "2022-01-31",
+          "period_end": "2023-01-29"
+        },
+        {
+          "input_id": "total_assets",
+          "tag": null,
+          "value": null,
+          "reason": "해당 기간의 사실을 찾지 못함"
+        }
+      ],
+      "supplementary": {
+        "gate": "보조 — 1차 게이트 아님",
+        "gate_changed_by_this_metric": false,
+        "novy_marx_2013_variable": true,
+        "team_metric_equivalent": false,
+        "gross_profit_path": "gross_profit"
+      },
+      "v2_supplement_version": "v2-philosophy-supplement-1.0.0"
+    },
+    {
+      "schema_version": "1.0.0",
+      "symbol": "HD",
+      "company_name": "The Home Depot, Inc.",
+      "as_of": "2025-04-01T16:00:00-04:00",
+      "as_of_label": "C_FY2024",
+      "fiscal_period": {
+        "label": "FY2023",
+        "period_start": "2023-01-30",
+        "period_end": "2024-01-28",
+        "days": 363,
+        "is_53_week": false
+      },
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495025000085/0000354950-25-000085-index.html",
+      "accession": "0000354950-25-000085",
+      "accepted_at": "2025-03-20T18:36:42-04:00",
+      "metric_id": "gp_to_assets",
+      "metric_label": "GP/A(보조)",
+      "value": 0.6658826604,
+      "unit": "ratio",
+      "formula": "gross_profit / total_assets; gross_profit = GrossProfit 태그 또는 (매출 − 매출원가), total_assets = 기말 Assets",
+      "formula_version": "metric-formulas-v2.0.0",
+      "metric_status": "완료",
+      "change_vs_prior": null,
+      "change_detail": null,
+      "boundary_note": null,
+      "screen_status": "관찰",
+      "reasons": [
+        "총이익 $50.960B ÷ 총자산 $76.530B = 66.59%"
+      ],
+      "evidence_refs": [
+        {
+          "input_id": "gross_profit",
+          "tag": "GrossProfit",
+          "value": 50960000000.0,
+          "value_as_reported": 50960000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-6",
+          "fact_id": "f-136",
+          "statement": "CONSOLIDATEDSTATEMENTSOFEARNINGS",
+          "label": "Gross profit",
+          "decimals": "-6",
+          "period_start": "2023-01-30",
+          "period_end": "2024-01-28"
+        },
+        {
+          "input_id": "total_assets",
+          "tag": "Assets",
+          "value": 76530000000.0,
+          "value_as_reported": 76530000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-5",
+          "fact_id": "f-72",
+          "statement": "CONSOLIDATEDBALANCESHEETS",
+          "label": "Total assets",
+          "decimals": "-6",
+          "instant": "2024-01-28"
+        }
+      ],
+      "limitations": [
+        "보조 지표다. 1차 정량 게이트(영업이익률·희석주당 FCF·현금전환)를 대체하지 않고 판정을 덮어쓰지도 않는다(methodology §6.1·§6.3).",
+        "Novy-Marx(2013)의 설명변수와 분자(GP)·분모(A)가 같지만, 논문은 수천 개 기업의 횡단면 수익률 정렬이고 이 값은 같은 업종 2개 기업의 사례다. 논문의 수익성 프리미엄 수치를 개별 기업에 적용하지 않는다(팀 지표 영업마진·주당 FCF와도 분자·분모가 다르다).",
+        "같은 업종 안의 비교와 마진·매출회전 분해 참고용으로만 쓴다. 업종 횡단면 순위가 아니다."
+      ],
+      "inputs": [
+        {
+          "input_id": "gross_profit",
+          "tag": "GrossProfit",
+          "value": 50960000000.0,
+          "value_as_reported": 50960000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-6",
+          "fact_id": "f-136",
+          "statement": "CONSOLIDATEDSTATEMENTSOFEARNINGS",
+          "label": "Gross profit",
+          "decimals": "-6",
+          "period_start": "2023-01-30",
+          "period_end": "2024-01-28"
+        },
+        {
+          "input_id": "total_assets",
+          "tag": "Assets",
+          "value": 76530000000.0,
+          "value_as_reported": 76530000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-5",
+          "fact_id": "f-72",
+          "statement": "CONSOLIDATEDBALANCESHEETS",
+          "label": "Total assets",
+          "decimals": "-6",
+          "instant": "2024-01-28"
+        }
+      ],
+      "supplementary": {
+        "gate": "보조 — 1차 게이트 아님",
+        "gate_changed_by_this_metric": false,
+        "novy_marx_2013_variable": true,
+        "team_metric_equivalent": false,
+        "gross_profit_path": "gross_profit"
+      },
+      "v2_supplement_version": "v2-philosophy-supplement-1.0.0"
+    },
+    {
+      "schema_version": "1.0.0",
+      "symbol": "HD",
+      "company_name": "The Home Depot, Inc.",
+      "as_of": "2025-04-01T16:00:00-04:00",
+      "as_of_label": "C_FY2024",
+      "fiscal_period": {
+        "label": "FY2024",
+        "period_start": "2024-01-29",
+        "period_end": "2025-02-02",
+        "days": 370,
+        "is_53_week": true
+      },
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495025000085/0000354950-25-000085-index.html",
+      "accession": "0000354950-25-000085",
+      "accepted_at": "2025-03-20T18:36:42-04:00",
+      "metric_id": "gp_to_assets",
+      "metric_label": "GP/A(보조)",
+      "value": 0.5546041886,
+      "unit": "ratio",
+      "formula": "gross_profit / total_assets; gross_profit = GrossProfit 태그 또는 (매출 − 매출원가), total_assets = 기말 Assets",
+      "formula_version": "metric-formulas-v2.0.0",
+      "metric_status": "완료",
+      "change_vs_prior": "악화",
+      "change_detail": {
+        "delta_pp": -11.127847,
+        "prior_value": 0.6658826604,
+        "this_value": 0.5546041886,
+        "prior_fiscal_period": "FY2023"
+      },
+      "boundary_note": null,
+      "screen_status": "관찰",
+      "reasons": [
+        "총이익 $53.308B ÷ 총자산 $96.119B = 55.46%"
+      ],
+      "evidence_refs": [
+        {
+          "input_id": "gross_profit",
+          "tag": "GrossProfit",
+          "value": 53308000000.0,
+          "value_as_reported": 53308000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-135",
+          "statement": "CONSOLIDATEDSTATEMENTSOFEARNINGS",
+          "label": "Gross profit",
+          "decimals": "-6",
+          "period_start": "2024-01-29",
+          "period_end": "2025-02-02"
+        },
+        {
+          "input_id": "total_assets",
+          "tag": "Assets",
+          "value": 96119000000.0,
+          "value_as_reported": 96119000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-4",
+          "fact_id": "f-71",
+          "statement": "CONSOLIDATEDBALANCESHEETS",
+          "label": "Total assets",
+          "decimals": "-6",
+          "instant": "2025-02-02"
+        }
+      ],
+      "limitations": [
+        "보조 지표다. 1차 정량 게이트(영업이익률·희석주당 FCF·현금전환)를 대체하지 않고 판정을 덮어쓰지도 않는다(methodology §6.1·§6.3).",
+        "Novy-Marx(2013)의 설명변수와 분자(GP)·분모(A)가 같지만, 논문은 수천 개 기업의 횡단면 수익률 정렬이고 이 값은 같은 업종 2개 기업의 사례다. 논문의 수익성 프리미엄 수치를 개별 기업에 적용하지 않는다(팀 지표 영업마진·주당 FCF와도 분자·분모가 다르다).",
+        "같은 업종 안의 비교와 마진·매출회전 분해 참고용으로만 쓴다. 업종 횡단면 순위가 아니다."
+      ],
+      "inputs": [
+        {
+          "input_id": "gross_profit",
+          "tag": "GrossProfit",
+          "value": 53308000000.0,
+          "value_as_reported": 53308000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-135",
+          "statement": "CONSOLIDATEDSTATEMENTSOFEARNINGS",
+          "label": "Gross profit",
+          "decimals": "-6",
+          "period_start": "2024-01-29",
+          "period_end": "2025-02-02"
+        },
+        {
+          "input_id": "total_assets",
+          "tag": "Assets",
+          "value": 96119000000.0,
+          "value_as_reported": 96119000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-4",
+          "fact_id": "f-71",
+          "statement": "CONSOLIDATEDBALANCESHEETS",
+          "label": "Total assets",
+          "decimals": "-6",
+          "instant": "2025-02-02"
+        }
+      ],
+      "supplementary": {
+        "gate": "보조 — 1차 게이트 아님",
+        "gate_changed_by_this_metric": false,
+        "novy_marx_2013_variable": true,
+        "team_metric_equivalent": false,
+        "gross_profit_path": "gross_profit"
+      },
+      "v2_supplement_version": "v2-philosophy-supplement-1.0.0"
+    },
+    {
+      "schema_version": "1.0.0",
+      "symbol": "HD",
+      "company_name": "The Home Depot, Inc.",
+      "as_of": "2025-04-01T16:00:00-04:00",
+      "as_of_label": "C_FY2024",
+      "fiscal_period": {
+        "label": "FY2024",
+        "period_start": "2024-01-29",
+        "period_end": "2025-02-02",
+        "days": 370,
+        "is_53_week": true
+      },
+      "filing_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495025000085/0000354950-25-000085-index.html",
+      "accession": "0000354950-25-000085",
+      "accepted_at": "2025-03-20T18:36:42-04:00",
+      "metric_id": "owner_earnings_range",
+      "metric_label": "Owner Earnings 구간(보조)",
+      "value": 16325000000.0,
+      "unit": "USD",
+      "formula": "lower = operating_cash_flow - abs(capex) (현행 FCF); upper = operating_cash_flow - depreciation_and_amortization (유지 설비투자 ≈ D&A 근사)",
+      "formula_version": "metric-formulas-v2.0.0",
+      "metric_status": "완료",
+      "change_vs_prior": null,
+      "change_detail": null,
+      "boundary_note": null,
+      "screen_status": "관찰",
+      "reasons": [
+        "하한 = 영업현금 $19.810B − 총 CapEx $3.485B = $16.325B",
+        "상한 = 영업현금 $19.810B − D&A $3.336B = $16.474B"
+      ],
+      "evidence_refs": [
+        {
+          "input_id": "operating_cash_flow",
+          "tag": "NetCashProvidedByUsedInOperatingActivities",
+          "value": 19810000000.0,
+          "value_as_reported": 19810000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-294",
+          "statement": "CONSOLIDATEDSTATEMENTSOFCASHFLOWS",
+          "label": "Net cash provided by operating activities",
+          "decimals": "-6",
+          "period_start": "2024-01-29",
+          "period_end": "2025-02-02"
+        },
+        {
+          "input_id": "capex",
+          "tag": "PaymentsToAcquireProductiveAssets",
+          "value": 3485000000.0,
+          "value_as_reported": 3485000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-297",
+          "statement": "CONSOLIDATEDSTATEMENTSOFCASHFLOWS",
+          "label": "Capital expenditures",
+          "decimals": "-6",
+          "period_start": "2024-01-29",
+          "period_end": "2025-02-02"
+        },
+        {
+          "input_id": "depreciation_amortization",
+          "tag": "DepreciationDepletionAndAmortization",
+          "value": 3336000000.0,
+          "value_as_reported": 3336000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-261",
+          "statement": "CONSOLIDATEDSTATEMENTSOFCASHFLOWS",
+          "label": "Depreciation and amortization, excluding amortization of intangible assets",
+          "decimals": "-6",
+          "period_start": "2024-01-29",
+          "period_end": "2025-02-02"
+        },
+        {
+          "input_id": "diluted_shares",
+          "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+          "value": 993000000.0,
+          "value_as_reported": 993000000.0,
+          "unit": "shares",
+          "unit_ref_raw": "shares",
+          "context_ref": "c-1",
+          "fact_id": "f-174",
+          "statement": "CONSOLIDATEDSTATEMENTSOFEARNINGS",
+          "label": "Diluted weighted average common shares (in shares)",
+          "decimals": "-6",
+          "period_start": "2024-01-29",
+          "period_end": "2025-02-02"
+        }
+      ],
+      "limitations": [
+        "Owner Earnings는 버핏이 '유지 설비투자는 추정'이라고 인정한 값이다(methodology §6.6). 단일 점추정으로 쓰지 않고 하한·상한 두 끝값의 구간으로만 읽는다.",
+        "하한 = 현행 FCF(총 CapEx 전액 차감), 상한 = OCF − D&A(유지투자 ≈ 감가상각비). 유지·성장 투자를 공시 근거 없이 나누지 않았으므로 두 끝값 사이의 한 점을 골라 쓰지 않는다.",
+        "운전자본 증감은 별도 항으로 빼지 않는다. OCF 안에 이미 반영되어 있고, 그 크기는 재고·매입채무 변동에 따라 해마다 달라진다.",
+        "구간 폭이 0에 가깝거나 두 끝값의 순서가 뒤집히면(총 CapEx < D&A) 그 사실을 `ordering_note`에 적는다. 폭 자체를 임의 문턱으로 잘라 판정하지 않는다."
+      ],
+      "inputs": [
+        {
+          "input_id": "operating_cash_flow",
+          "tag": "NetCashProvidedByUsedInOperatingActivities",
+          "value": 19810000000.0,
+          "value_as_reported": 19810000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-294",
+          "statement": "CONSOLIDATEDSTATEMENTSOFCASHFLOWS",
+          "label": "Net cash provided by operating activities",
+          "decimals": "-6",
+          "period_start": "2024-01-29",
+          "period_end": "2025-02-02"
+        },
+        {
+          "input_id": "capex",
+          "tag": "PaymentsToAcquireProductiveAssets",
+          "value": 3485000000.0,
+          "value_as_reported": 3485000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-297",
+          "statement": "CONSOLIDATEDSTATEMENTSOFCASHFLOWS",
+          "label": "Capital expenditures",
+          "decimals": "-6",
+          "period_start": "2024-01-29",
+          "period_end": "2025-02-02"
+        },
+        {
+          "input_id": "depreciation_amortization",
+          "tag": "DepreciationDepletionAndAmortization",
+          "value": 3336000000.0,
+          "value_as_reported": 3336000000.0,
+          "unit": "USD",
+          "unit_ref_raw": "usd",
+          "context_ref": "c-1",
+          "fact_id": "f-261",
+          "statement": "CONSOLIDATEDSTATEMENTSOFCASHFLOWS",
+          "label": "Depreciation and amortization, excluding amortization of intangible assets",
+          "decimals": "-6",
+          "period_start": "2024-01-29",
+          "period_end": "2025-02-02"
+        },
+        {
+          "input_id": "diluted_shares",
+          "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+          "value": 993000000.0,
+          "value_as_reported": 993000000.0,
+          "unit": "shares",
+          "unit_ref_raw": "shares",
+          "context_ref": "c-1",
+          "fact_id": "f-174",
+          "statement": "CONSOLIDATEDSTATEMENTSOFEARNINGS",
+          "label": "Diluted weighted average common shares (in shares)",
+          "decimals": "-6",
+          "period_start": "2024-01-29",
+          "period_end": "2025-02-02"
+        }
+      ],
+      "supplementary": {
+        "gate": "보조 — 1차 게이트 아님",
+        "gate_changed_by_this_metric": false,
+        "point_estimate_used": false
+      },
+      "owner_earnings_range": {
+        "definition": "methodology §6.6 Owner Earnings 민감도 구간",
+        "fiscal_period": "FY2024",
+        "conservative_lower": {
+          "value": 16325000000.0,
+          "formula": "operating_cash_flow - abs(capex)",
+          "note": "총 CapEx 전액을 유지투자로 보는 보수적 끝값(=현행 FCF)"
+        },
+        "approximation_upper": {
+          "value": 16474000000.0,
+          "formula": "operating_cash_flow - depreciation_and_amortization",
+          "note": "유지 설비투자를 D&A로 근사한 상한 근사"
+        },
+        "range_low": 16325000000.0,
+        "range_high": 16474000000.0,
+        "width": 149000000.0,
+        "width_ratio_of_lower": 0.0091271057,
+        "ordering_inverted": false,
+        "ordering_note": null,
+        "per_share": {
+          "diluted_shares": 993000000.0,
+          "lower": 16.4400805639,
+          "upper": 16.5901309164,
+          "low": 16.4400805639,
+          "high": 16.5901309164
+        },
+        "assumption_sensitive": false,
+        "sensitivity_rule": "하한과 상한의 부호가 갈려(0을 포함) 현금 창출 판정이 뒤집힐 때만 '가정에 민감'으로 표기한다(사전 규칙). 폭 자체는 사실값으로만 적는다.",
+        "not_a_single_value": "Owner Earnings는 단일 숫자로 쓰지 않는다. 이 구간의 한 점을 골라 가격 판단의 분모로 삼지 않는다.",
+        "capital_cost_note": "할인율(자본비용)은 이번 범위에서 추정하지 않았다. 내재가치 계산 아님."
+      },
+      "v2_supplement_version": "v2-philosophy-supplement-1.0.0"
     }
   ],
+  "v2": null,
   "excluded_filings": [],
   "outcome": null
 }
