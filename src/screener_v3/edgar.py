@@ -299,6 +299,55 @@ def _unit_entries(gaap: dict[str, Any], tag: str, unit: str) -> list[dict[str, A
     return None
 
 
+def _freshness_cutoff(latest: str, tolerance_days: int) -> str:
+    return (dt.date.fromisoformat(latest) - dt.timedelta(days=tolerance_days)).isoformat()
+
+
+def _is_continuous(series: list[dict[str, Any]], max_gap_days: int = 800) -> bool:
+    """최근 구간에 **두 해 이상 빈 구간(> 800일)** 이 없는 시계열인지.
+
+    같은 태그를 중간에 끊었다 다시 쓰는 기업(예: CAT ``NetIncomeLoss`` — 2010 년 뒤 2021 년에 재등장)
+    이 있다. 이런 시계열은 최신성은 갖추었지만 다년 평균·추세의 기저가 비어 있어,
+    개념 우선순위만으로 선택하면 10년 창이 2007~2010 + 2021~2025 처럼 뒤섞인다.
+    한 해 결번(최대 731일)은 허용하고, 두 해 이상 빠지면 교체된 태그로 본다.
+    """
+    rows = series[-config.MAX_YEARS:]
+    for prev, cur in zip(rows, rows[1:]):
+        try:
+            gap = _days_between(prev["period_end"], cur["period_end"])
+        except ValueError:
+            return False
+        if gap > max_gap_days:
+            return False
+    return True
+
+
+def _choose_candidate(candidates: list[dict[str, Any]], min_points: int,
+                      tolerance_days: int, *, prefer: str = "preference") -> dict[str, Any]:
+    """① 최신 시점이 가장 앞선 태그군(신선도) → ② 연속 시계열 → ③ 개념 우선순위/기간 수 → ④ 점수.
+
+    개념 우선순위가 최신성보다 뒤에 서면, 더 이상 쓰지 않는 광범위 태그(예: 세전이익)가
+    연차 점수가 많다는 이유만으로 우선 개념(영업이익)을 덮어쓴다. 반대로 후보 순서만 쓰면
+    태그 교체 뒤 끊긴 옛 태그가 선택된다. 그래서 **최신 시점이 같은(±tolerance) 태그 중에서만**
+    개념 우선순위를 적용하고, 그 전에 중간에 두 해 이상 빠진 시계열은 후보에서 밀어낸다.
+
+    ``prefer`` 는 신선도가 같은 후보들 사이의 순서다.
+    * ``"preference"`` — ``select_series(kind="flow")`` 용. 개념이 다르면 값의 의미가 달라지므로
+      (영업이익 vs 세전이익) 선언된 후보 순서를 우선한다.
+    * ``"coverage"`` — 잔액(``kind="instant"``) 용. 개념 차이는 작고(자기자본 vs 지배주주지분),
+      **몇 년치가 있는지**가 다년 정렬에 더 중요하므로 기간 수가 많은 쪽을 먼저 본다.
+    """
+    latest_max = max(c["latest"] for c in candidates)
+    cutoff = _freshness_cutoff(latest_max, tolerance_days)
+    fresh = [c for c in candidates if c["latest"] >= cutoff]
+    rich = [c for c in fresh if c["points"] >= min_points] or fresh
+    continuous = [c for c in rich if c.get("continuous", True)]
+    pool = continuous or rich
+    if prefer == "coverage":
+        return max(pool, key=lambda c: (c["points"], c["preference"], c["latest"]))
+    return max(pool, key=lambda c: (c["preference"], c["points"], c["latest"]))
+
+
 def select_series(
     gaap: dict[str, Any],
     tags: Iterable[str],
@@ -307,16 +356,24 @@ def select_series(
     *,
     min_points: int = 3,
     limit: int | None = config.MAX_YEARS,
+    freshness_tolerance_days: int | None = None,
 ) -> dict[str, Any]:
-    """태그 후보 중 **가장 최근 연차까지 이어지는** 시계열을 고른다.
+    """태그 후보 중 **가장 최근 연차까지 이어지면서 개념 우선순위가 앞선** 시계열을 고른다.
 
     기업은 XBRL 태그를 바꾸기도 한다(예: 매출 태그 교체). 후보를 순서대로 첫 번째로
     만족하는 태그를 쓰면 옛 태그에서 시계열이 끊긴 채 남는다. 그래서
-    ① 최근 회계연도가 가장 최신인 태그 → ② 연차 점수가 많은 태그 → ③ 후보 순서
-    로 고른다. 선택 이유는 ``tag_attempts`` 에 남긴다.
+    ① 최신 회계연도가 가장 최신인 태그군만 남기고(±``CONCEPT_FRESHNESS_TOLERANCE_DAYS``),
+    ② 그 안에서 후보 순서(개념 우선순위) → ③ 연차 점수 순으로 고른다.
+
+    이 순서가 중요한 이유: ``OperatingIncomeLoss`` 와 세전이익 태그가 **같은 최신 연도**까지
+    있을 때 연차 점수가 많다는 이유로 세전이익이 선택되면 영업이익·OPM·EV/EBIT 가 전부
+    세전이익 기준으로 계산된다(예: LOW). 신선도가 같은 후보에서는 선언된 개념 순서가 이긴다.
+    선택 이유는 ``tag_attempts`` 에 남긴다.
     """
     attempts: list[str] = []
     candidates: list[dict[str, Any]] = []
+    tolerance = (config.CONCEPT_FRESHNESS_TOLERANCE_DAYS
+                 if freshness_tolerance_days is None else freshness_tolerance_days)
     for index, tag in enumerate(tags):
         entries = _unit_entries(gaap, tag, unit)
         if not entries:
@@ -334,6 +391,7 @@ def select_series(
             "latest": series[-1]["period_end"],
             "points": len(series),
             "preference": -index,
+            "continuous": _is_continuous(series),
             "status": "ok",
         })
 
@@ -341,10 +399,9 @@ def select_series(
         return {"tag": None, "unit": unit, "annual": [], "tag_attempts": attempts,
                 "status": "unavailable"}
 
-    rich = [c for c in candidates if c["points"] >= min_points] or candidates
-    chosen = max(rich, key=lambda c: (c["latest"], c["points"], c["preference"]))
+    chosen = _choose_candidate(candidates, min_points, tolerance,
+                               prefer="coverage" if kind == "instant" else "preference")
     return {k: chosen[k] for k in ("tag", "unit", "annual", "status")} | {"tag_attempts": attempts}
-
 
 # ---------------------------------------------------------------------------
 # TTM (최신 10-Q 기반) — 가능할 때만
@@ -492,6 +549,37 @@ def compute_ttm(gaap: dict[str, Any], tag: str | None, unit: str,
             "prior_ytd_period_end": prior["end"],
         },
     }
+
+
+def latest_instant_series(gaap: dict[str, Any], tags: Iterable[str], unit: str = "USD",
+                          *, freshness_tolerance_days: int | None = None) -> dict[str, Any]:
+    """개념 우선순위를 지키면서 **가장 최근 공시된 잔액 한 점**을 고른다.
+
+    ``select_series(kind="instant")`` 는 시계열 전체를 돌려주지만, 재무상태표 스냅샷은
+    태그·기간·제출서식까지 함께 남겨야 화면에서 "이 숫자가 10-Q 인지 10-K 인지" 를 밝힐 수 있다.
+    """
+    tolerance = (config.CONCEPT_FRESHNESS_TOLERANCE_DAYS
+                 if freshness_tolerance_days is None else freshness_tolerance_days)
+    candidates: list[dict[str, Any]] = []
+    for index, tag in enumerate(tags):
+        entries = _unit_entries(gaap, tag, unit)
+        if not entries:
+            continue
+        series = _annual_instant(entries)
+        if not series:
+            continue
+        candidates.append({"tag": tag, "unit": unit, "series": series, "annual": series,
+                           "latest": series[-1]["period_end"], "points": len(series),
+                           "preference": -index, "continuous": _is_continuous(series),
+                           "status": "ok"})
+    if not candidates:
+        return {"status": "unavailable", "value": None, "tag": None,
+                "period_end": None, "form": None, "filed": None, "unit": unit}
+    chosen = _choose_candidate(candidates, 1, tolerance, prefer="coverage")
+    last = chosen["series"][-1]
+    return {"status": "ok", "value": float(last["value"]), "tag": chosen["tag"],
+            "unit": unit, "period_end": last["period_end"], "form": last.get("form"),
+            "filed": last.get("filed"), "points": chosen["points"]}
 
 
 def latest_instant(gaap: dict[str, Any], tags: Iterable[str], unit: str) -> dict[str, Any]:

@@ -60,6 +60,99 @@ def _instant_block(gaap: dict[str, Any], name: str, unit: str = "USD") -> dict[s
     }
 
 
+# 재무상태표(시점 잔액) 항목 — 최신 분기 스냅샷을 구성하는 대상
+INSTANT_FIELDS: tuple[str, ...] = (
+    "total_assets", "equity", "cash",
+    "long_term_debt_noncurrent", "long_term_debt_current", "short_term_debt",
+)
+
+BS_FORM_PRIORITY = {"10-Q": 3, "10-Q/A": 3, "10-K": 2, "10-K/A": 2}
+
+
+def _debt_totals(noncurrent: float | None, current: float | None,
+                 short_term: float | None) -> tuple[float | None, float | None]:
+    """(장기부채 = 비유동 + 유동, 총부채 = 장기부채 + 단기차입)."""
+    long_term = (None if noncurrent is None and current is None
+                 else (noncurrent or 0.0) + (current or 0.0))
+    total = (None if long_term is None and short_term is None
+             else (long_term or 0.0) + (short_term or 0.0))
+    return long_term, total
+
+
+def build_latest_balance_sheet(gaap: dict[str, Any]) -> dict[str, Any]:
+    """최신 공시 시점의 재무상태표 스냅샷(10-Q 우선, 최신 10-K 가 더 최신이면 그것).
+
+    다년 시계열(``years``)은 회계연도 말 값으로 일관성을 유지하지만, EV·부채상환연수·
+    자기자본 음수 판정은 **가장 최근 분기 잔액**을 써야 한다. 항목마다 기간이 다를 수 있으므로
+    필드별 ``period_end``·``form``·``filed`` 를 그대로 남긴다.
+
+    최산 기준일보다 ``BS_COMPONENT_MAX_AGE_DAYS`` 보다 오래된 항목은 스냅샷에서 **제외**한다
+    (예: TMO 단기차입은 2018년, ORCL 장기부채는 2022년에만 공시됨). 오래된 값을 섞어 부채를
+    만들면 "부채 0" 처럼 사실과 다른 숫자가 나오므로, 그런 항목은 N/A 로 두고 사유를 남긴다.
+    """
+    fields: dict[str, dict[str, Any]] = {}
+    for name in INSTANT_FIELDS:
+        fields[name] = edgar.latest_instant_series(gaap, config.INSTANT_TAGS[name], "USD")
+
+    anchor_fields = ("total_assets", "equity", "cash", "long_term_debt_noncurrent",
+                     "long_term_debt_current", "short_term_debt")
+    dated = [(fields[name].get("period_end"), name) for name in anchor_fields
+             if (fields.get(name) or {}).get("period_end")]
+    as_of = max(d for d, _ in dated) if dated else None
+    as_of_date = dt.date.fromisoformat(as_of) if as_of else None
+
+    excluded: list[dict[str, Any]] = []
+    for name, block in fields.items():
+        if block.get("status") != "ok" or not block.get("period_end") or as_of_date is None:
+            continue
+        age_days = (as_of_date - dt.date.fromisoformat(block["period_end"])).days
+        if age_days > config.BS_COMPONENT_MAX_AGE_DAYS:
+            block["snapshot_status"] = "stale"
+            block["snapshot_note"] = (f"{block['period_end']} 잔액이 최신 기준일 {as_of}보다 "
+                                      f"{age_days}일 이전 — 오래된 값을 섞지 않도록 제외")
+            excluded.append({"field": name, "tag": block.get("tag"),
+                             "period_end": block.get("period_end"), "form": block.get("form"),
+                             "value": block.get("value"), "age_days": age_days})
+
+    def value(name: str) -> float | None:
+        block = fields.get(name) or {}
+        if block.get("status") != "ok" or block.get("snapshot_status") == "stale":
+            return None
+        return block.get("value")
+
+    long_term, total_debt = _debt_totals(value("long_term_debt_noncurrent"),
+                                         value("long_term_debt_current"),
+                                         value("short_term_debt"))
+
+    fresh_dated = [(fields[name].get("period_end"), name) for name in anchor_fields
+                   if value(name) is not None]
+    anchor_period = max((d for d, _ in fresh_dated), default=None)
+    anchor_name = next((name for period, name in fresh_dated if period == anchor_period), None)
+    anchor = fields.get(anchor_name or "", {}) or {}
+
+    snapshot = {
+        "status": "ok" if anchor_period or as_of else "unavailable",
+        "as_of": as_of,
+        "as_of_basis": (f"최신 공시 잔액 ({anchor.get('form') or 'unknown'}, "
+                        f"{anchor_name})" if as_of else "잔액 공시 없음"),
+        "form": anchor.get("form"),
+        "filed": anchor.get("filed"),
+        "source": "SEC EDGAR XBRL companyfacts (us-gaap) — 최신 분기(10-Q)/연도(10-K) 잔액",
+        "total_assets": value("total_assets"),
+        "equity": value("equity"),
+        "cash": value("cash"),
+        "long_term_debt": long_term,
+        "short_term_debt": value("short_term_debt"),
+        "total_debt": total_debt,
+        "fields": {name: block for name, block in fields.items()},
+        "excluded_stale_fields": excluded,
+    }
+    mixed = {block.get("period_end") for block in fields.values()
+             if block.get("status") == "ok" and block.get("snapshot_status") != "stale"}
+    snapshot["period_mix"] = sorted(p for p in mixed if p)
+    return snapshot
+
+
 def extract_financials(payload: dict[str, Any]) -> dict[str, Any]:
     """companyfacts 원본(dict)에서 연차 시계열·TTM·최신 잔액을 뽑는다 (순수 함수)."""
     gaap = (payload.get("facts") or {}).get("us-gaap") or {}
@@ -75,6 +168,7 @@ def extract_financials(payload: dict[str, Any]) -> dict[str, Any]:
         "long_term_debt_current": _instant_block(gaap, "long_term_debt_current"),
         "short_term_debt": _instant_block(gaap, "short_term_debt"),
     }
+    latest_bs = build_latest_balance_sheet(gaap)
 
     # 회계연도 달력: 순이익 연차 시계열을 기준으로 삼는다(모든 기업이 공시).
     calendar_block = flows["net_income"] if flows["net_income"]["annual"] else flows["revenue"]
@@ -146,6 +240,7 @@ def extract_financials(payload: dict[str, Any]) -> dict[str, Any]:
         "years": years,
         "flows": flows,
         "instants": instants,
+        "latest_bs": latest_bs,
         "ttm": ttm,
         "shares": {
             "diluted_latest": latest_shares,
@@ -287,9 +382,11 @@ def build_company_data(
                 "market_price": {"api_status": "skipped", "observed_at": observed_at},
                 "risk_free_10y": {"api_status": "skipped", "observed_at": observed_at},
             },
-            "financials": {"years": [], "flows": {}, "instants": {}, "ttm": {}, "shares": {}},
+            "financials": {"years": [], "flows": {}, "instants": {}, "ttm": {}, "shares": {},
+                           "latest_bs": {"status": "unavailable", "as_of": None}},
             "market": {},
-            "null_fields": ["financials.years", "market.price", "market.risk_free_10y"],
+            "null_fields": ["financials.years", "financials.latest_bs", "market.price",
+                            "market.risk_free_10y"],
             "error": sec_status.get("error") or "companyfacts unavailable",
         }
 
@@ -321,6 +418,8 @@ def build_company_data(
                  "diluted_shares"):
         if not any(y.get(name) is not None for y in fin["years"]):
             null_fields.append(f"financials.{name}")
+    if (fin.get("latest_bs") or {}).get("status") != "ok":
+        null_fields.append("financials.latest_bs")
     if price.get("price") is None:
         null_fields.append("market.price")
     if cap.get("value") is None:

@@ -1,6 +1,6 @@
 {
   "schema_version": "3.0.0",
-  "formula_version": "v3-math-1.0.0",
+  "formula_version": "v3-math-1.1.0",
   "rule_version": "v3-rules-1.0.0",
   "units": {
     "money": "USD",
@@ -11,11 +11,15 @@
   "ticker": "MSFT",
   "company_name": "MICROSOFT CORP",
   "cik": 789019,
-  "generated_at": "2026-12-15T09:33:58+00:00",
+  "generated_at": "2026-12-15T09:48:59+00:00",
   "meta": {
     "as_of": "2026-06-30",
+    "as_of_basis": "손익·현금흐름·다년 비율의 기준 = 최근 회계연도 말(10-K 시계열 마지막 연도)",
+    "balance_sheet_as_of": "2026-09-30",
+    "balance_sheet_form": "10-Q",
+    "balance_sheet_basis": "최신 공시 잔액 (10-Q, total_assets)",
     "source": "SEC EDGAR XBRL companyfacts (data.sec.gov) + Yahoo Finance + US Treasury",
-    "observed_at": "2026-12-15T09:33:57+00:00",
+    "observed_at": "2026-12-15T09:48:58+00:00",
     "is_delayed": true,
     "api_status": "ok",
     "sources": {
@@ -23,26 +27,28 @@
         "source": "SEC EDGAR XBRL companyfacts (10-K/10-Q)",
         "source_url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
         "as_of": "2026-06-30",
-        "observed_at": "2026-12-15T09:33:57+00:00",
+        "balance_sheet_as_of": "2026-09-30",
+        "balance_sheet_form": "10-Q",
+        "observed_at": "2026-12-15T09:48:58+00:00",
         "is_delayed": false,
-        "api_status": "ok",
+        "api_status": "cached",
         "error": null
       },
       "price": {
         "source": "Yahoo Finance chart API v8 (query1.finance.yahoo.com)",
         "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?range=5d&interval=1d&events=div%2Csplits",
         "as_of": "2026-12-14T21:00:01+00:00",
-        "observed_at": "2026-12-15T09:33:58+00:00",
+        "observed_at": "2026-12-15T09:48:58+00:00",
         "is_delayed": true,
         "api_status": "ok",
-        "note": "마지막 체결 12.6시간 전 — 실시간 호가 아님",
+        "note": "마지막 체결 12.8시간 전 — 실시간 호가 아님",
         "error": null
       },
       "risk_free": {
         "source": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
         "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/^TNX?range=5d&interval=1d&events=div%2Csplits",
         "as_of": "2026-12-14T19:59:52+00:00",
-        "observed_at": "2026-12-15T09:33:58+00:00",
+        "observed_at": "2026-12-15T09:48:58+00:00",
         "is_delayed": true,
         "api_status": "ok",
         "cross_check": {
@@ -964,6 +970,113 @@
         }
       }
     },
+    "latest_bs": {
+      "status": "ok",
+      "as_of": "2026-09-30",
+      "as_of_basis": "최신 공시 잔액 (10-Q, total_assets)",
+      "form": "10-Q",
+      "filed": "2026-10-28",
+      "source": "SEC EDGAR XBRL companyfacts (us-gaap) — 최신 분기(10-Q)/연도(10-K) 잔액",
+      "total_assets": 779403000000.0,
+      "equity": 470509000000.0,
+      "cash": 20281000000.0,
+      "long_term_debt": 35481000000.0,
+      "short_term_debt": null,
+      "total_debt": 35481000000.0,
+      "fields": {
+        "total_assets": {
+          "status": "ok",
+          "value": 779403000000.0,
+          "tag": "Assets",
+          "unit": "USD",
+          "period_end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-10-28",
+          "points": 70
+        },
+        "equity": {
+          "status": "ok",
+          "value": 470509000000.0,
+          "tag": "StockholdersEquity",
+          "unit": "USD",
+          "period_end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-10-28",
+          "points": 74
+        },
+        "cash": {
+          "status": "ok",
+          "value": 20281000000.0,
+          "tag": "CashAndCashEquivalentsAtCarryingValue",
+          "unit": "USD",
+          "period_end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-10-28",
+          "points": 75
+        },
+        "long_term_debt_noncurrent": {
+          "status": "ok",
+          "value": 31090000000.0,
+          "tag": "LongTermDebtNoncurrent",
+          "unit": "USD",
+          "period_end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-10-28",
+          "points": 70
+        },
+        "long_term_debt_current": {
+          "status": "ok",
+          "value": 4391000000.0,
+          "tag": "LongTermDebtCurrent",
+          "unit": "USD",
+          "period_end": "2026-09-30",
+          "form": "10-Q",
+          "filed": "2026-10-28",
+          "points": 57
+        },
+        "short_term_debt": {
+          "status": "ok",
+          "value": 0.0,
+          "tag": "CommercialPaper",
+          "unit": "USD",
+          "period_end": "2025-06-30",
+          "form": "10-K",
+          "filed": "2025-07-30",
+          "points": 38,
+          "snapshot_status": "stale",
+          "snapshot_note": "2025-06-30 잔액이 최신 기준일 2026-09-30보다 457일 이전 — 오래된 값을 섞지 않도록 제외"
+        }
+      },
+      "excluded_stale_fields": [
+        {
+          "field": "short_term_debt",
+          "tag": "CommercialPaper",
+          "period_end": "2025-06-30",
+          "form": "10-K",
+          "value": 0.0,
+          "age_days": 457
+        }
+      ],
+      "period_mix": [
+        "2026-09-30"
+      ]
+    },
+    "balance_sheet": {
+      "as_of": "2026-09-30",
+      "form": "10-Q",
+      "basis": "latest_balance_sheet_snapshot",
+      "basis_note": "최신 공시 분기(10-Q) 잔액 — 최신 10-K 가 더 최신이면 그것",
+      "equity": 470509000000.0,
+      "total_debt": 35481000000.0,
+      "cash": 20281000000.0,
+      "total_assets": 779403000000.0,
+      "used_for": [
+        "gate.NEGATIVE_EQUITY",
+        "gate.NET_DEBT_OVER_5X_NI",
+        "moat.balance_sheet",
+        "valuation.enterprise_value"
+      ]
+    },
     "shares_basis": {
       "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
       "source": "SEC EDGAR XBRL companyfacts (us-gaap / dei)",
@@ -1139,10 +1252,10 @@
         "code": "NET_DEBT_OVER_5X_NI",
         "label": "장기부채 상환연수",
         "status": "PASS",
-        "value": 0.373419,
+        "value": 0.328815,
         "threshold": 5.0,
-        "formula": "장기부채 / 최근 3개 회계연도 평균 순이익 (없으면 TTM)",
-        "detail": "장기부채 40.3B / 순이익 107.9B (3y_average)"
+        "formula": "장기부채(최신 10-Q 잔액) / 최근 3개 회계연도 평균 순이익 (없으면 TTM)",
+        "detail": "장기부채 35.5B (2026-09-30 10-Q) / 순이익 107.9B (3y_average)"
       },
       {
         "code": "SHARE_DILUTION",
@@ -1157,16 +1270,22 @@
         "code": "NEGATIVE_EQUITY",
         "label": "음수 자기자본",
         "status": "PASS",
-        "value": 442387000000.0,
+        "value": 470509000000.0,
         "threshold": 0.0,
-        "formula": "최근 회계연도 말 자기자본 < 0",
-        "detail": "자기자본 442.4B"
+        "formula": "최신 분기(10-Q, 없으면 10-K) 말 자기자본 < 0",
+        "detail": "자기자본 470.5B (2026-09-30 10-Q, latest_balance_sheet_snapshot)"
       }
     ],
     "fail_codes": [],
     "warnings": [],
     "years_used": 10,
-    "share_cagr": -0.005496
+    "share_cagr": -0.005496,
+    "balance_sheet_basis": {
+      "as_of": "2026-09-30",
+      "form": "10-Q",
+      "basis": "latest_balance_sheet_snapshot",
+      "basis_note": "최신 공시 분기(10-Q) 잔액 — 최신 10-K 가 더 최신이면 그것"
+    }
   },
   "moat": {
     "total_score": 92.64,
@@ -1257,11 +1376,14 @@
         "max_score": 10,
         "weight": 0.1,
         "raw_value": {
-          "total_debt": 40294000000.0,
-          "cash": 20935000000.0,
-          "debt_over_net_income": 0.282505
+          "total_debt": 35481000000.0,
+          "cash": 20281000000.0,
+          "debt_over_net_income": 0.248761,
+          "as_of": "2026-09-30",
+          "form": "10-Q",
+          "basis": "latest_balance_sheet_snapshot"
         },
-        "formula": "장기부채/순이익 구간점수(6) + 현금/장기부채 비율(4)",
+        "formula": "장기부채/순이익 구간점수(6) + 현금/장기부채 비율(4); 부채·현금은 최신 10-Q 잔액",
         "thresholds": "부채/이익 1배 이하 만점, 5배 0.25; 현금이 부채 이상이면 만점"
       }
     },
@@ -1294,9 +1416,17 @@
     "owner_earnings_yield": 0.018805,
     "risk_free_10y": 0.04859,
     "owner_earnings_spread": -0.029785,
-    "enterprise_value": 3207661740000.0,
+    "enterprise_value": 3203502740000.0,
     "ebit_ttm": 163191000000.0,
-    "ev_over_ebit": 19.66,
+    "ev_over_ebit": 19.63,
+    "balance_sheet_basis": {
+      "basis": "latest_balance_sheet_snapshot",
+      "as_of": "2026-09-30",
+      "form": "10-Q",
+      "total_debt": 35481000000.0,
+      "cash": 20281000000.0,
+      "note": "EV = 시총 + 장기부채 − 현금 (부채·현금 = 최신 공시 분기(10-Q) 잔액 — 최신 10-K 가 더 최신이면 그것 · 2026-09-30 10-Q)"
+    },
     "dcf": {
       "status": "ok",
       "reason": null,
@@ -1375,7 +1505,7 @@
     "owner_earnings_ttm": 59957000000.0,
     "owner_earnings_yield": 0.018805,
     "owner_earnings_spread": -0.029785,
-    "ev_over_ebit": 19.66,
+    "ev_over_ebit": 19.63,
     "safety_margin": -1.8942
   },
   "verdict": {

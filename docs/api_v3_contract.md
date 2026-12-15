@@ -3,12 +3,20 @@
 | 항목 | 값 |
 |---|---|
 | 스키마 버전 | `3.0.0` (`schema_version`) |
-| 수식 버전 | `v3-math-1.0.0` (`formula_version`) |
+| 수식 버전 | `v3-math-1.1.0` (`formula_version`) |
 | 규칙 버전 | `v3-rules-1.0.0` (`rule_version`) |
 | 기준 저장소 | `bakbakmouse-pixel/philosophy-stock-screener` 브랜치 `v3-realtime-engine` |
-| 합의 근거 | 셋톡 #107 (뮤즈 요구 8항목) |
+| 합의 근거 | 셋톡 #107 (뮤즈 요구 8항목) · #119 검산 지적 3건 반영 |
 
-이 문서는 화면·분석 로직을 붙이는 쪽이 **숫자의 단위, 결측 표기, 사유 코드, 에러 규격**을 다시 해석하지 않아도 되게 고정한 계약이다. 계약을 바꾸면 위 세 버전 중 하나를 올린다.
+이 문서는 화면·분석 로직을 붙이는 쪽이 **숫자의 단위, 결측 표기, 사유 코드, 에러 규격, 어느 시점의 재무제표인지**를 다시 해석하지 않아도 되게 고정한 계약이다. 계약을 바꾸면 위 세 버전 중 하나를 올린다.
+
+### 0-1. v1.1.0 변경 요약 (검산 지적 3건)
+
+| # | 지적 | 수정 |
+|---|---|---|
+| 1 | LOW 영업이익이 세전이익 태그로 폴백되어 TTM $8,850M | 태그 선택에 **신선도 → 개념 우선순위**를 적용. `OperatingIncomeLoss` 가 최신 연도/분기까지 있으면 세전이익으로 내려가지 않는다 → TTM **$10,386M** |
+| 2 | 재무상태표가 회계연도 말(10-K) 값에 머물러 자기자본·부채·현금이 낡음 | `financials.latest_bs` 추가 — **최신 분기(10-Q) 잔액**을 EV·부채상환연수·자기자본 판정에 사용. 다년 손익 시계열은 10-K 그대로 |
+| 3 | 스캔 JSON 에 상위 20개만 저장 | `limit=50` 으로 50종목 전체(`rows` = `items` = 50) |
 
 ---
 
@@ -81,7 +89,7 @@ CORS 는 GET 전체 허용(`allow_origins=["*"]`)이다.
   "status": "ok",
   "server_time": "2026-12-15T09:32:02+00:00",
   "schema_version": "3.0.0",
-  "formula_version": "v3-math-1.0.0",
+  "formula_version": "v3-math-1.1.0",
   "rule_version": "v3-rules-1.0.0",
   "universe_preset_size": 50,
   "universe_index_size": 10348,
@@ -113,7 +121,7 @@ CORS 는 GET 전체 허용(`allow_origins=["*"]`)이다.
 ```json
 {
   "schema_version": "3.0.0",
-  "formula_version": "v3-math-1.0.0",
+  "formula_version": "v3-math-1.1.0",
   "rule_version": "v3-rules-1.0.0",
   "units": {"money": "USD", "ratio": "decimal", "shares": "count", "dates": "ISO-8601"},
   "ticker": "AAPL",
@@ -124,6 +132,10 @@ CORS 는 GET 전체 허용(`allow_origins=["*"]`)이다.
 
   "meta": {
     "as_of": "2026-09-26",
+    "as_of_basis": "손익·현금흐름·다년 비율의 기준 = 최근 회계연도 말(10-K 시계열 마지막 연도)",
+    "balance_sheet_as_of": "2026-09-26",
+    "balance_sheet_form": "10-K",
+    "balance_sheet_basis": "최신 공시 잔액 (10-K, total_assets)",
     "source": "SEC EDGAR XBRL companyfacts (data.sec.gov) + Yahoo Finance + US Treasury",
     "observed_at": "2026-12-15T09:31:45+00:00",
     "is_delayed": true,
@@ -285,25 +297,29 @@ CORS 는 GET 전체 허용(`allow_origins=["*"]`)이다.
 ```json
 {
   "generated_at": "2026-12-15T09:32:02+00:00",
-  "formula_version": "v3-math-1.0.0",
+  "formula_version": "v3-math-1.1.0",
   "universe": ["AAPL", "MSFT", "..."],
   "scanned": 50,
   "failed": [{"ticker": "ZZZ", "code": "TICKER_NOT_FOUND", "message": "...", "detail": {}}],
-  "as_of_note": "재무 수치는 각 기업 최근 회계연도 말 기준, 가격은 조회 시점의 마지막 체결가 · 모든 비율은 소수(0.15 = 15%)",
+  "as_of_note": "손익·현금흐름·다년 비율은 각 기업 최근 회계연도 말(10-K) 기준, 재무상태표(EV·부채·자기자본)는 최신 분기(10-Q) 잔액 기준, 가격은 조회 시점의 마지막 체결가 · 모든 비율은 소수(0.15 = 15%)",
   "disclaimer": "이 목록은 발굴 후보가 아니라 버핏 철학 3개 가설을 통과한 종목 목록입니다. DCF 내재가치·안전마진은 백테스트 전 미검증 가설입니다. 투자 판단의 근거로 단독 사용하지 마세요.",
   "cached": false,
   "rows": [{"ticker": "ADBE", "company_name": "ADOBE INC.", "label": "PASS",
-            "total_score": 97.63, "quality_score": 96.62, "valuation_score": 99.45,
+            "total_score": 97.63, "quality_score": 96.61, "valuation_score": 100.0,
             "safety_margin": 0.654, "roic_mean": 0.329, "roe_mean": 0.61,
             "opm_mean": 0.322, "gpa_mean": 0.52, "owner_earnings_yield": 0.1283,
-            "ev_over_ebit": 6.9, "price": 204.93, "market_cap": 8.2e10,
-            "as_of": "2026-11-28", "api_status": "ok",
+            "ev_over_ebit": 9.04, "price": 204.93, "market_cap": 8.2566e10,
+            "as_of": "2025-11-28", "balance_sheet_as_of": "2026-08-28",
+            "balance_sheet_form": "10-Q", "api_status": "ok",
             "reason_codes": ["UNDERVALUED_QUALITY"], "warnings": []}],
   "items": [{"...": "rows 정렬 후 상위 limit 개"}]
 }
 ```
 
 `rows` 는 전체 스캔 결과(캐시 원본), `items` 는 요청한 정렬·개수를 적용한 결과다. 스캔 중 실패한 종목은 `failed` 로 분리되고 나머지 결과는 그대로 유효하다.
+
+> 배치 파일(`out/v3_screen_YYYYMMDD.json`)은 **50종목 전수**를 남긴다(`scripts/run_batch_screen.py --limit 50`). 이때 `rows` 와 `items` 가 모두 50건이므로 `WATCH`/`FAIL` 전체를 파일로 대조할 수 있다.
+> 각 행의 `balance_sheet_as_of`·`balance_sheet_form` 이 그 종목 잔액의 기준일·서식이다(예: 2026-12-15 스캔에서 43종목 `10-Q`, 7종목 `10-K`).
 
 ### 2-4. `GET /api/universe`
 
@@ -320,11 +336,17 @@ CORS 는 GET 전체 허용(`allow_origins=["*"]`)이다.
 
 | 필드 | 의미 | 결측 시 |
 |---|---|---|
-| `meta.as_of` | 재무 기준일 = 최근 회계연도 말 | 재무가 없으면 `null` |
+| `meta.as_of` | **손익·현금흐름·다년 비율**의 기준일 = 최근 회계연도 말(`10-K` 시계열 마지막 연도) | 재무가 없으면 `null` |
+| `meta.as_of_basis` | 위 기준일이 무엇인지 문장으로 밝힌 설명 | — |
+| `meta.balance_sheet_as_of` | **재무상태표** 기준일 = 최신 공시 잔액의 기간 종료일(대개 최신 10-Q 분기 말) | 잔액이 없으면 `null` |
+| `meta.balance_sheet_form` | 그 잔액의 공시서식 (`10-Q` / `10-K`) | `null` |
+| `meta.balance_sheet_basis` | 어떤 항목을 기준일로 잡았는지(예: 최신 공시 잔액 (10-Q, total_assets)) | `null` |
 | `meta.source` | 사용한 원천 요약 | `null` |
 | `meta.observed_at` | 이 응답을 만들며 원천을 조회한 시각(UTC) | `null` |
 | `meta.is_delayed` | 시세·금리가 지연/종가인지 | `null` |
 | `meta.api_status` | 전체 상태 `ok`/`partial`/`error` | — |
+
+> 두 기준일을 **구분한다**. 예: HD 는 `meta.as_of = 2026-02-01` (FY2025 손익 기준), `meta.balance_sheet_as_of = 2026-11-01` (`10-Q` Q3 잔액). 화면에 “재무 기준일” 하나만 쓸 때는 두 날짜를 같이 보여 주거나, 잔액(자기자본·부채·현금)을 보여주는 자리에 `balance_sheet_as_of` 를 쓴다.
 
 원천별 상세는 `meta.sources.{financials,price,risk_free}` 에 같은 5개 + `source_url`·`error` 로 들어간다. 시세는 `meta.sources.price`, 금리는 `meta.sources.risk_free` 를 보면 되고, 화면의 "기준일/조회시각/지연" 배지는 이 값을 그대로 쓰면 된다.
 
@@ -348,6 +370,10 @@ CORS 는 GET 전체 허용(`allow_origins=["*"]`)이다.
 
 `method` enum: `"fy_plus_ytd_minus_prior_ytd"` · `"ytd_annual"` · `"latest_fiscal_year"`.
 전년 동기 누적치가 없으면 **TTM 을 만들지 않고** `status: "unavailable"`, `reason: "no_prior_year_ytd"` 로 남긴다(추정 금지).
+
+**개념(태그) 선택 규칙 (v1.1.0)**: 후보 태그는 ① 최신 시점이 가장 앞선 태그군(±45일)만 남기고 ② 그 안에서 중간에 두 해 이상 빠진 시계열을 뺀 뒤 ③ **선언된 개념 순서**를 우선한다. 그래서 `OperatingIncomeLoss`(영업이익)가 최신 연도·분기까지 있으면 세전이익 태그로 폴백하지 않는다(이전에는 세전이익의 연차 점수가 많다는 이유로 뒤집혔다). 폴백은 영업이익 태그가 실제로 끊겼을 때만 일어나며, 실제 쓴 태그는 `financials.tag_usage.{지표}.tag` 에 남는다.
+
+예(LOW, `out/v3_analyze_LOW.json`): `operating_income` 태그 = `OperatingIncomeLoss`, TTM = **$10,386M**(FY2025 $10,153M + 9개월 YTD $8,678M − 전년 동기 $8,445M). 이전 구현은 세전이익 TTM $8,850M 를 썼다.
 
 실제 예(`AAPL`, 10-K FY2026 이 최신):
 ```json
@@ -387,6 +413,39 @@ CORS 는 GET 전체 허용(`allow_origins=["*"]`)이다.
 
 ---
 
+## 5-1. 재무상태표 최신 분기 반영 (`financials.latest_bs`, 검산 #119-2)
+
+다년 시계열(`financials.years`)은 **회계연도 말(10-K) 값**을 유지한다(ROIC·ROE·GP/A·마진의 다년 일관성). 반면 단일 시점을 쓰는 판정은 **최신 공시 잔액**으로 계산한다.
+
+```json
+"latest_bs": {
+  "status": "ok",
+  "as_of": "2026-11-01",
+  "as_of_basis": "최신 공시 잔액 (10-Q, total_assets)",
+  "form": "10-Q", "filed": "2026-11-20",
+  "source": "SEC EDGAR XBRL companyfacts (us-gaap) — 최신 분기(10-Q)/연도(10-K) 잔액",
+  "total_assets": 110102000000.0, "equity": 18134000000.0, "cash": 1968000000.0,
+  "long_term_debt": 46874000000.0, "short_term_debt": 5609000000.0, "total_debt": 52483000000.0,
+  "fields": {"equity": {"status": "ok", "value": 18134000000.0, "tag": "StockholdersEquity",
+                       "period_end": "2026-11-01", "form": "10-Q", "filed": "2026-11-20"},
+             "...": "..."},
+  "excluded_stale_fields": [],
+  "period_mix": ["2026-11-01"]
+}
+```
+
+| 규칙 | 내용 |
+|---|---|
+| 우선순위 | 항목별로 가장 최근 잔액. 최신 `10-K` 가 `10-Q` 보다 최신이면 그 `10-K` 를 쓴다 |
+| 오래된 값 배제 | 최신 기준일보다 `BS_COMPONENT_MAX_AGE_DAYS`(400일) 넘게 오래된 항목은 스냅샷에서 빼고 `excluded_stale_fields` 에 기록한다(예: 2018년 단기차입, 2022년 장기부채를 2026년 부채에 더하지 않음) |
+| 부채 합계 | `long_term_debt` = 비유동 + 유동, `total_debt` = `long_term_debt` + 단기차입. 구성 항목이 N/A 면 해당 항목을 뺀 값 |
+| 쓰는 곳 | `gate.NEGATIVE_EQUITY`(자기자본), `gate.NET_DEBT_OVER_5X_NI`(분자 부채), `moat.components.balance_sheet`(부채·현금), `valuation.enterprise_value`(EV = 시총 + 부채 − 현금). 각 블록에 `balance_sheet_basis`/`as_of` 로 근거가 같이 나온다 |
+| 스냅샷이 없을 때 | 가장 마지막 회계연도 말 값으로 물러나고 `basis: "latest_fiscal_year_end"` 로 표시한다(숨기지 않음) |
+
+예: HD 자기자본은 FY2025 말 $12,813M 이 아니라 **`2026-11-01` 10-Q $18,134M** 로 판정되고, LOW 는 FY2025 −$9,917M → **`2026-10-30` −$6,408M** 로 갱신된다(둘 다 부호는 그대로, 금액만 최신).
+
+---
+
 ## 6. 판정·사유 코드 Enum (뮤즈 #107-6)
 
 `verdict.reason_codes`·`gate.fail_codes`·`gate.warnings`·`moat.notes` 는 **아래 표의 코드만** 쓴다(자유 텍스트 금지). 사람이 읽는 문장은 `verdict.reasons` 에 코드 순서대로 함께 온다.
@@ -398,7 +457,7 @@ CORS 는 GET 전체 허용(`allow_origins=["*"]`)이다.
 | `FREQUENT_LOSSES` | 적자 회계연도 수 / 전체 회계연도 수 > 0.20 (최소 5개 연도 필요) | `GATE_LOSS_RATIO_MAX = 0.20` |
 | `NET_DEBT_OVER_5X_NI` | 장기부채 / 최근 3개년 평균 순이익 > 5 (평균이 0 이하면 즉시 탈락) | `GATE_DEBT_PAYBACK_MAX = 5.0` |
 | `SHARE_DILUTION` | 희석주식수 CAGR > +0.02 | `GATE_SHARE_CAGR_MAX = 0.02` |
-| `NEGATIVE_EQUITY` | 최근 회계연도 말 자기자본 < 0 | 0 |
+| `NEGATIVE_EQUITY` | 최신 분기(10-Q, 없으면 10-K) 말 자기자본 < 0 | 0 |
 
 ### 6-2. 데이터 부족·경고 (`severity: warning` / `error`)
 
@@ -551,3 +610,5 @@ CORS 는 GET 전체 허용(`allow_origins=["*"]`)이다.
 4. **DCF 는 모델 가정을 포함한다** — ERP 0.045, 영구성장 0.025, 할인율 하한 0.08, 성장 haircut 0.6. 가정은 `valuation.dcf.assumptions` 에 전부 노출된다. 가정을 바꾸면 `formula_version` 을 올린다.
 5. **시세는 실시간 호가가 아니다** — 장 마감 후에는 마지막 체결가이며 `is_delayed: true`, `note` 에 경과 시간이 적힌다.
 6. 화면에서 `null` 을 `"N/A"` 로 바꾸는 것은 프론트 몫이며, 그때도 "값 없음"과 "0"을 구분해야 한다.
+7. **재무상태표와 손익의 기준일이 다르다** — 손익은 최근 회계연도 말, 잔액은 최신 분기다. 기간이 다른 손익과 잔액을 산술로 섞는 새 지표를 만들 때는 양쪽 기준일을 응답에 함께 남겨야 한다(예: ROIC·ROE 는 다년 시계열만 사용해 이 문제를 피한다).
+8. **부채 태그가 없거나 오래 정지된 기업은 부채가 `null` 이다** — 예로 2026-12-15 스캔에서 `ORCL`(장기부채 태그가 2022 년 이후 미공시)·`DE`·`GIS` 는 `latest_bs.total_debt` 가 `null` 이므로 `EV/EBIT` 가 N/A 이고 부채상환연수·재무건전성 항목은 분모에서 빠진다(부채 0 으로 간주하지 않는다). XBRL 태그 매핑을 늘리면 해소된다.

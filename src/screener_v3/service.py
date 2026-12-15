@@ -120,6 +120,8 @@ def _row_from_analysis(analysis: dict[str, Any]) -> dict[str, Any]:
         "price": metrics.get("price"),
         "market_cap": metrics.get("market_cap"),
         "as_of": meta.get("as_of"),
+        "balance_sheet_as_of": meta.get("balance_sheet_as_of"),
+        "balance_sheet_form": meta.get("balance_sheet_form"),
         "api_status": meta.get("api_status"),
         "reason_codes": verdict.get("reason_codes", []),
         "warnings": verdict.get("warnings", []),
@@ -193,8 +195,9 @@ def screen_universe(
         "scanned": len(rows),
         "failed": failures,
         "rows": rows,
-        "as_of_note": ("재무 수치는 각 기업 최근 회계연도 말 기준, 가격은 조회 시점의 마지막 체결가 · "
-                       "모든 비율은 소수(0.15 = 15%)"),
+        "as_of_note": ("손익·현금흐름·다년 비율은 각 기업 최근 회계연도 말(10-K) 기준, "
+                       "재무상태표(EV·부채·자기자본)는 최신 분기(10-Q) 잔액 기준, "
+                       "가격은 조회 시점의 마지막 체결가 · 모든 비율은 소수(0.15 = 15%)"),
         "disclaimer": config.SCREEN_DISCLAIMER,
     }
     cache.screen_cache.set(cache_key, payload)

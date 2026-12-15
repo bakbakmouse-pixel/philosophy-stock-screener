@@ -79,6 +79,7 @@ def company_bundle(
     risk_free: float | None = 0.045,
     ttm_override: dict[str, Any] | None = None,
     flows_status: dict[str, str] | None = None,
+    latest_bs: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """math_engine.analyze() 에 바로 넣을 수 있는 회사 번들."""
     years_list = years_list if years_list is not None else years(10)
@@ -145,6 +146,7 @@ def company_bundle(
             "years": years_list,
             "flows": flows,
             "instants": {},
+            "latest_bs": latest_bs or {"status": "unavailable", "as_of": None},
             "ttm": ttm,
             "shares": {
                 "diluted_latest": {"status": "ok", "value": last["diluted_shares"],
@@ -196,6 +198,19 @@ def _fact(start: str, end: str, val: float, *, form="10-K", filed="2026-01-01",
 def _instant(end: str, val: float, *, form="10-K", filed="2026-01-01") -> dict[str, Any]:
     return {"end": end, "val": val, "form": form, "filed": filed, "fp": "FY", "fy": 2026,
             "accn": "0000000000-26-000002"}
+
+
+def instant_snapshot_fixture(*, as_of: str, form: str = "10-Q", equity: float | None = 60e9,
+                             total_assets: float | None = 120e9, cash: float | None = 10e9,
+                             total_debt: float | None = 21e9) -> dict[str, Any]:
+    """math_engine 에 넣을 최신 분기 재무상태표 스냅샷(가상)."""
+    return {
+        "status": "ok", "as_of": as_of, "form": form, "filed": as_of,
+        "as_of_basis": f"최신 공시 잔액 ({form})",
+        "equity": equity, "total_assets": total_assets, "cash": cash,
+        "total_debt": total_debt, "long_term_debt": total_debt, "short_term_debt": None,
+        "period_mix": [as_of],
+    }
 
 
 def companyfacts_payload(

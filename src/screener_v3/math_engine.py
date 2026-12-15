@@ -112,6 +112,51 @@ def _r(value: float | None, digits: int = 6) -> float | None:
 
 
 # ---------------------------------------------------------------------------
+# 재무상태표 스냅샷 — 최신 분기(10-Q) 우선, 다년 손익 시계열은 회계연도 말 유지
+# ---------------------------------------------------------------------------
+def balance_sheet_snapshot(derived: list[dict[str, Any]],
+                           latest_bs: dict[str, Any] | None = None) -> dict[str, Any]:
+    """EV·부채상환연수·자기자본 판정에 쓰는 잔액. 쓴 기준과 시점을 그대로 돌려준다.
+
+    ``latest_bs``(data.build_latest_balance_sheet 결과)가 있으면 최신 10-Q(또는 최신 10-K)
+    잔액을 쓰고, 없으면 마지막 회계연도 말 값으로 물러난다. 다년 비율(ROIC·ROE)은
+    ``derived`` 의 회계연도 말 값만 쓰므로 이 스냅샷과 섞이지 않는다.
+    """
+    latest = derived[-1] if derived else {}
+    snapshot: dict[str, Any] = {
+        "as_of": latest.get("period_end"),
+        "form": "10-K" if latest else None,
+        "basis": "latest_fiscal_year_end",
+        "basis_note": "최근 회계연도 말 잔액(10-K 시계열 마지막 연도)",
+        "equity": _num(latest.get("equity")),
+        "debt": _num(latest.get("total_debt")),
+        "cash": _num(latest.get("cash")),
+        "total_assets": _num(latest.get("total_assets")),
+    }
+    block = latest_bs or {}
+    if block.get("status") == "ok":
+        values = {key: _num(block.get(key)) for key in ("equity", "total_debt", "cash",
+                                                        "total_assets")}
+        if any(v is not None for v in values.values()):
+            for key, value in values.items():
+                if value is not None:
+                    snapshot["debt" if key == "total_debt" else key] = value
+            snapshot.update({
+                "as_of": block.get("as_of") or snapshot["as_of"],
+                "form": block.get("form") or snapshot["form"],
+                "basis": "latest_balance_sheet_snapshot",
+                "basis_note": "최신 공시 분기(10-Q) 잔액 — 최신 10-K 가 더 최신이면 그것",
+                "period_mix": block.get("period_mix"),
+            })
+    return snapshot
+
+
+def _bs_label(bs: dict[str, Any]) -> str:
+    form = bs.get("form") or "공시서식 미확인"
+    return f"{bs.get('as_of') or '기준일 미확인'} {form}"
+
+
+# ---------------------------------------------------------------------------
 # 연차 파생 지표
 # ---------------------------------------------------------------------------
 def derive_years(years: list[dict[str, Any]], flows: dict[str, Any]) -> list[dict[str, Any]]:
@@ -224,10 +269,12 @@ def _check(code: str, status: str, value: Any, threshold: Any,
 
 
 def hard_gate(derived: list[dict[str, Any]], ttm_net_income: float | None,
-              shares_split_adjusted: bool = True) -> dict[str, Any]:
+              shares_split_adjusted: bool = True,
+              latest_bs: dict[str, Any] | None = None) -> dict[str, Any]:
     checks: list[dict[str, Any]] = []
     fail_codes: list[str] = []
     warnings: list[str] = []
+    bs = balance_sheet_snapshot(derived, latest_bs)
 
     window = derived[-config.MAX_YEARS:]
     net_incomes = [_num(y["net_income"]) for y in window]
@@ -255,7 +302,7 @@ def hard_gate(derived: list[dict[str, Any]], ttm_net_income: float | None,
 
     # 2) 장기부채 상환연수
     latest = derived[-1] if derived else None
-    debt = _num(latest.get("total_debt")) if latest else None
+    debt = bs["debt"]
     # 일회성 손실(구조조정·상각)로 상환연수가 왜곡되지 않도록 최근 3개 회계연도 평균을 쓴다.
     recent_ni = [v for v in (_num(y["net_income"]) for y in derived[-3:]) if v is not None]
     ni_for_debt = _mean(recent_ni)
@@ -278,8 +325,8 @@ def hard_gate(derived: list[dict[str, Any]], ttm_net_income: float | None,
         status = "FAIL" if payback > config.GATE_DEBT_PAYBACK_MAX else "PASS"
         checks.append(_check(
             "NET_DEBT_OVER_5X_NI", status, _r(payback), config.GATE_DEBT_PAYBACK_MAX,
-            "장기부채 / 최근 3개 회계연도 평균 순이익 (없으면 TTM)",
-            f"장기부채 {debt / 1e9:,.1f}B / 순이익 {ni_for_debt / 1e9:,.1f}B ({ni_basis})"))
+            "장기부채(최신 10-Q 잔액) / 최근 3개 회계연도 평균 순이익 (없으면 TTM)",
+            f"장기부채 {debt / 1e9:,.1f}B ({_bs_label(bs)}) / 순이익 {ni_for_debt / 1e9:,.1f}B ({ni_basis})"))
         if status == "FAIL":
             fail_codes.append("NET_DEBT_OVER_5X_NI")
 
@@ -315,15 +362,16 @@ def hard_gate(derived: list[dict[str, Any]], ttm_net_income: float | None,
             "SHARE_DILUTION", "UNAVAILABLE", None, config.GATE_SHARE_CAGR_MAX,
             "(최근 희석주식수/최초 희석주식수)^(1/연수) − 1", "희석주식수 시계열 부족"))
 
-    # 4) 음수 자기자본
-    equity = _num(latest.get("equity")) if latest else None
+    # 4) 음수 자기자본 — 최신 공시(10-Q) 잔액 기준
+    equity = bs["equity"]
     if equity is None:
         checks.append(_check("NEGATIVE_EQUITY", "UNAVAILABLE", None, 0.0,
-                             "최근 회계연도 자기자본", "자기자본 데이터 없음"))
+                             "최신 분기(10-Q, 없으면 10-K) 말 자기자본", "자기자본 데이터 없음"))
     else:
         status = "FAIL" if equity < 0 else "PASS"
         checks.append(_check("NEGATIVE_EQUITY", status, _r(equity), 0.0,
-                             "최근 회계연도 말 자기자본 < 0", f"자기자본 {equity / 1e9:,.1f}B"))
+                             "최신 분기(10-Q, 없으면 10-K) 말 자기자본 < 0",
+                             f"자기자본 {equity / 1e9:,.1f}B ({_bs_label(bs)}, {bs['basis']})"))
         if status == "FAIL":
             fail_codes.append("NEGATIVE_EQUITY")
 
@@ -340,7 +388,8 @@ def hard_gate(derived: list[dict[str, Any]], ttm_net_income: float | None,
                 "EQUITY_SHRED_BY_BUYBACKS", "WARN", _r(equity / first_equity),
                 1 - config.EQUITY_SHRINK_FLAG_RATIO,
                 "기간 중 자기자본 감소율 + 누적 자사주매입 vs 누적 순이익",
-                f"자기자본 {first_equity / 1e9:,.1f}B → {equity / 1e9:,.1f}B, "
+                f"자기자본 {first_equity / 1e9:,.1f}B ({window[0]['period_end']}) → "
+                f"{equity / 1e9:,.1f}B ({_bs_label(bs)}), "
                 f"누적 자사주매입 {buyback_sum / 1e9:,.1f}B, 누적 순이익 {ni_sum / 1e9:,.1f}B"))
 
     status = "FAIL" if fail_codes else "PASS"
@@ -351,17 +400,20 @@ def hard_gate(derived: list[dict[str, Any]], ttm_net_income: float | None,
         "warnings": sorted(set(warnings)),
         "years_used": len(window),
         "share_cagr": _r(share_cagr),
+        "balance_sheet_basis": {k: bs.get(k) for k in ("as_of", "form", "basis", "basis_note")},
     }
 
 
 # ---------------------------------------------------------------------------
 # 해자(사업의 질) 점수
 # ---------------------------------------------------------------------------
-def moat_score(derived: list[dict[str, Any]], ttm: dict[str, Any], gate: dict[str, Any]) -> dict[str, Any]:
+def moat_score(derived: list[dict[str, Any]], ttm: dict[str, Any], gate: dict[str, Any],
+               latest_bs: dict[str, Any] | None = None) -> dict[str, Any]:
     window = derived[-config.MAX_YEARS:]
     weights = config.MOAT_WEIGHTS
     components: dict[str, Any] = {}
     notes: list[str] = []
+    bs = balance_sheet_snapshot(derived, latest_bs)
 
     def component(key: str, score: float | None, raw: dict[str, Any],
                   formula: str, thresholds: str) -> None:
@@ -502,10 +554,10 @@ def moat_score(derived: list[dict[str, Any]], ttm: dict[str, Any], gate: dict[st
         "주주환원율 = (배당+자사주매입)/Owner Earnings; 점수 = 6×min(환원율/0.5,1) + 4×주식수 감소",
         "환원율 0.5↑ 만점; 주식수 CAGR −0.01 이하 소각 보너스 만점")
 
-    # --- 재무 건전성 (10) -------------------------------------------------
-    debt = _num(derived[-1].get("total_debt")) if derived else None
+    # --- 재무 건전성 (10) — 최신 공시 잔액(10-Q 우선) ---------------------
+    debt = bs["debt"]
     ni_ttm = _num(ttm.get("net_income"))
-    cash = _num(derived[-1].get("cash")) if derived else None
+    cash = bs["cash"]
     debt_ratio = _div(debt, ni_ttm) if (ni_ttm or 0) > 0 else None
     bs_pts = None
     if debt is not None:
@@ -529,8 +581,9 @@ def moat_score(derived: list[dict[str, Any]], ttm: dict[str, Any], gate: dict[st
         bs_pts = debt_factor * config.BS_DEBT_POINTS + cash_factor * config.BS_CASH_POINTS
     component(
         "balance_sheet", bs_pts,
-        {"total_debt": debt, "cash": cash, "debt_over_net_income": debt_ratio},
-        "장기부채/순이익 구간점수(6) + 현금/장기부채 비율(4)",
+        {"total_debt": debt, "cash": cash, "debt_over_net_income": debt_ratio,
+         "as_of": bs.get("as_of"), "form": bs.get("form"), "basis": bs.get("basis")},
+        "장기부채/순이익 구간점수(6) + 현금/장기부채 비율(4); 부채·현금은 최신 10-Q 잔액",
         "부채/이익 1배 이하 만점, 5배 0.25; 현금이 부채 이상이면 만점")
 
     # --- 가중 평균(데이터 없는 항목은 분모에서 제외) ----------------------
@@ -569,7 +622,8 @@ def dcf_value(owner_earnings: float, growth: float, discount: float,
 
 
 def valuation(derived: list[dict[str, Any]], ttm: dict[str, Any],
-              market_block: dict[str, Any]) -> dict[str, Any]:
+              market_block: dict[str, Any],
+              latest_bs: dict[str, Any] | None = None) -> dict[str, Any]:
     price = _num(market_block.get("price"))
     cap = _num(market_block.get("market_cap"))
     shares = _num(market_block.get("shares_used"))
@@ -577,8 +631,9 @@ def valuation(derived: list[dict[str, Any]], ttm: dict[str, Any],
 
     oe_ttm = _num(ttm.get("owner_earnings"))
     ebit_ttm = _num(ttm.get("operating_income"))
-    debt = _num(derived[-1].get("total_debt")) if derived else None
-    cash = _num(derived[-1].get("cash")) if derived else None
+    bs = balance_sheet_snapshot(derived, latest_bs)
+    debt = bs["debt"]
+    cash = bs["cash"]
 
     oe_yield = _div(oe_ttm, cap) if cap and cap > 0 else None
     spread = (oe_yield - rf) if (oe_yield is not None and rf is not None) else None
@@ -641,6 +696,12 @@ def valuation(derived: list[dict[str, Any]], ttm: dict[str, Any],
         "enterprise_value": _r(ev, 0),
         "ebit_ttm": _r(ebit_ttm, 0),
         "ev_over_ebit": _r(ev_ebit, 2),
+        "balance_sheet_basis": {
+            "basis": bs.get("basis"), "as_of": bs.get("as_of"), "form": bs.get("form"),
+            "total_debt": _r(debt, 0), "cash": _r(cash, 0),
+            "note": (f"EV = 시총 + 장기부채 − 현금 (부채·현금 = {bs.get('basis_note')} "
+                     f"· {_bs_label(bs)})"),
+        },
         "dcf": {
             "status": dcf_status,
             "reason": dcf_reason,
@@ -760,11 +821,13 @@ def verdict(gate: dict[str, Any], moat: dict[str, Any], val: dict[str, Any]) -> 
 # ---------------------------------------------------------------------------
 # 메타데이터 (뮤즈 #107-3: 종목별 as_of·source·observed_at·is_delayed·api_status)
 # ---------------------------------------------------------------------------
-def build_meta(company: dict[str, Any], years: list[dict[str, Any]]) -> dict[str, Any]:
+def build_meta(company: dict[str, Any], years: list[dict[str, Any]],
+               latest_bs: dict[str, Any] | None = None) -> dict[str, Any]:
     status = company.get("status") or {}
     sec = status.get("sec_companyfacts") or {}
     price = status.get("market_price") or {}
     rf = status.get("risk_free_10y") or {}
+    bs = latest_bs or (company.get("financials") or {}).get("latest_bs") or {}
 
     api_statuses = [sec.get("api_status"), price.get("api_status"), rf.get("api_status")]
     if any(s in ("error", None) for s in api_statuses[1:]) and sec.get("api_status") != "ok":
@@ -779,6 +842,10 @@ def build_meta(company: dict[str, Any], years: list[dict[str, Any]]) -> dict[str
     as_of = years[-1]["period_end"] if years else None
     return {
         "as_of": as_of,
+        "as_of_basis": "손익·현금흐름·다년 비율의 기준 = 최근 회계연도 말(10-K 시계열 마지막 연도)",
+        "balance_sheet_as_of": bs.get("as_of"),
+        "balance_sheet_form": bs.get("form"),
+        "balance_sheet_basis": bs.get("as_of_basis") if bs.get("status") == "ok" else None,
         "source": "SEC EDGAR XBRL companyfacts (data.sec.gov) + Yahoo Finance + US Treasury",
         "observed_at": sec.get("observed_at"),
         "is_delayed": bool(rf.get("is_delayed")) if rf.get("is_delayed") is not None else None,
@@ -788,6 +855,8 @@ def build_meta(company: dict[str, Any], years: list[dict[str, Any]]) -> dict[str
                 "source": "SEC EDGAR XBRL companyfacts (10-K/10-Q)",
                 "source_url": sec.get("source_url"),
                 "as_of": as_of,
+                "balance_sheet_as_of": bs.get("as_of"),
+                "balance_sheet_form": bs.get("form"),
                 "observed_at": sec.get("observed_at"),
                 "is_delayed": False,
                 "api_status": sec.get("api_status"),
@@ -843,7 +912,7 @@ def analyze(company: dict[str, Any]) -> dict[str, Any]:
     if not years:
         return {
             **base,
-            "meta": build_meta(company, []),
+            "meta": build_meta(company, [], (financials.get("latest_bs") or {})),
             "periods": {"annual_years": 0, "first": None, "last": None,
                         "covers_5y": False, "covers_10y": False},
             "gate": {"status": "FAIL", "checks": [], "fail_codes": ["INSUFFICIENT_DATA"],
@@ -862,6 +931,8 @@ def analyze(company: dict[str, Any]) -> dict[str, Any]:
         }
 
     derived = derive_years(years, flows)
+    latest_bs = financials.get("latest_bs") or {}
+    bs_snapshot = balance_sheet_snapshot(derived, latest_bs)
 
     def ttm_value(name: str) -> float | None:
         return _num((ttm_raw.get(name) or {}).get("value"))
@@ -899,9 +970,10 @@ def analyze(company: dict[str, Any]) -> dict[str, Any]:
     }
 
     gate = hard_gate(derived, ttm["net_income"],
-                     shares_split_adjusted=bool((financials.get("shares") or {}).get("split_adjusted", True)))
-    moat = moat_score(derived, ttm, gate)
-    val = valuation(derived, ttm, company.get("market") or {})
+                     shares_split_adjusted=bool((financials.get("shares") or {}).get("split_adjusted", True)),
+                     latest_bs=latest_bs)
+    moat = moat_score(derived, ttm, gate, latest_bs=latest_bs)
+    val = valuation(derived, ttm, company.get("market") or {}, latest_bs=latest_bs)
     verd = verdict(gate, moat, val)
 
     null_fields = list(company.get("null_fields") or [])
@@ -951,12 +1023,25 @@ def analyze(company: dict[str, Any]) -> dict[str, Any]:
 
     return {
         **base,
-        "meta": build_meta(company, years),
+        "meta": build_meta(company, years, latest_bs),
         "periods": years_summary,
         "financials": {
             "years": years,
             "derived": derived,
             "ttm": ttm,
+            "latest_bs": latest_bs,
+            "balance_sheet": {
+                "as_of": bs_snapshot.get("as_of"),
+                "form": bs_snapshot.get("form"),
+                "basis": bs_snapshot.get("basis"),
+                "basis_note": bs_snapshot.get("basis_note"),
+                "equity": _r(bs_snapshot.get("equity"), 0),
+                "total_debt": _r(bs_snapshot.get("debt"), 0),
+                "cash": _r(bs_snapshot.get("cash"), 0),
+                "total_assets": _r(bs_snapshot.get("total_assets"), 0),
+                "used_for": ["gate.NEGATIVE_EQUITY", "gate.NET_DEBT_OVER_5X_NI",
+                             "moat.balance_sheet", "valuation.enterprise_value"],
+            },
             "shares_basis": (company.get("market") or {}).get("shares_basis"),
             "shares_diagnostics": financials.get("shares"),
             "tag_usage": {name: {"tag": block.get("tag"), "attempts": block.get("tag_attempts")}

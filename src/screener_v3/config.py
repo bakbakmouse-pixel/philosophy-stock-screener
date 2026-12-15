@@ -20,9 +20,11 @@ from pathlib import Path
 # 버전
 # ---------------------------------------------------------------------------
 SCHEMA_VERSION = "3.0.0"
-FORMULA_VERSION = "v3-math-1.0.0"
+# 1.1.0 — ① 같은 최신 시점이면 개념 우선순위(영업이익 > 세전이익)가 이기도록 태그 선택 교정
+#          ② 재무상태표 항목(EV·부채상환연수·자기자본)을 최신 10-Q 스냅샷 기준으로 계산
+FORMULA_VERSION = "v3-math-1.1.0"
 RULE_VERSION = "v3-rules-1.0.0"
-DATA_VERSION = "v3-data-1.0.0"
+DATA_VERSION = "v3-data-1.1.0"
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -176,6 +178,16 @@ INSTANT_TAGS: dict[str, tuple[str, ...]] = {
 # 재무비율 평균에 쓰는 회계연도 수 (10-K 시계열 상한/하한)
 MAX_YEARS = 10
 MIN_YEARS_FOR_SCORING = 3
+
+# 태그 후보 간 '최신 시점이 같다'고 볼 허용 오차(일).
+#   같은 기간까지 이어지는 복수 태그 중에서는 개념 우선순위가 이긴다(예: 영업이익 > 세전이익).
+#   이보다 오래 끊긴 태그는 새 태그로 교체된 것으로 보고 선택에서 뺀다(다음 후보로 폴백).
+CONCEPT_FRESHNESS_TOLERANCE_DAYS = 45
+
+# 재무상태표 스냅샷에서 항목별 잔액을 받아들이는 최대 경과일(일).
+#   최신 분기(10-Q) 기준일보다 이보다 오래된 잔액(예: 2018년 단기차입, 2022년 장기부채)은
+#   현재 부채·현금에 섞지 않고 N/A 로 둔다(오래된 값을 더해 '부채 0' 같은 오류를 막음).
+BS_COMPONENT_MAX_AGE_DAYS = 400
 ANNUAL_DAYS_MIN = 340      # 52주(364일) 회계연도 허용
 ANNUAL_DAYS_MAX = 385      # 53주(371일) 회계연도 허용
 
@@ -278,7 +290,7 @@ REASON_CODES: dict[str, dict[str, str]] = {
     "SHARE_DILUTION": {"severity": "fail", "label": "희석주식수 연 2% 초과 증가",
                        "detail": "희석주식수 CAGR > +0.02"},
     "NEGATIVE_EQUITY": {"severity": "fail", "label": "자기자본 음수",
-                        "detail": "최근 회계연도 말 자기자본 < 0"},
+                        "detail": "최근 분기(10-Q, 없으면 10-K) 말 자기자본 < 0"},
     # --- 데이터 부족 ---
     "INSUFFICIENT_DATA": {"severity": "error", "label": "분석 가능한 재무 시계열 부족",
                           "detail": "회계연도 5개 미만 또는 필수 항목 결측"},

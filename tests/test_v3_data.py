@@ -65,6 +65,114 @@ def test_prefers_the_tag_that_still_covers_recent_years():
     assert fin["flows"]["revenue"]["tag"] == "Revenues"
 
 
+# ---------------------------------------------------------------------------
+# 개념 우선순위(영업이익 > 세전이익) — LOW 사례 재현
+# ---------------------------------------------------------------------------
+def test_operating_income_beats_pretax_when_both_reach_latest_year():
+    """세전이익 태그가 연차 점수는 더 많아도, 같은 최신 연도까지 있으면 영업이익이 이긴다."""
+    payload = F.companyfacts_payload(fiscal_years=5, start_year=2021, with_10q=True)
+    gaap = payload["facts"]["us-gaap"]
+    pretax_tag = "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest"
+    pretax_rows = gaap[pretax_tag]["units"]["USD"]
+    # 2019·2020 은 세전이익 태그에만 있다 → 연차 점수 7 vs 영업이익 5
+    for y in (2019, 2020):
+        pretax_rows.append({"start": f"{y}-01-01", "end": f"{y}-12-31", "val": 10e9,
+                           "form": "10-K", "filed": f"{y + 1}-02-01", "fp": "FY", "fy": y + 1})
+    # 영업이익 태그도 최신 10-Q 까지 이어진다(직전 연도 동기 YTD 포함).
+    gaap["OperatingIncomeLoss"]["units"]["USD"].extend([
+        {"start": "2025-01-01", "end": "2025-03-31", "val": 4.5e9, "form": "10-Q",
+         "filed": "2025-05-01", "fp": "Q1", "fy": 2025},
+        {"start": "2026-01-01", "end": "2026-03-31", "val": 5.2e9, "form": "10-Q",
+         "filed": "2026-05-01", "fp": "Q1", "fy": 2026},
+    ])
+
+    fin = data.extract_financials(payload)
+    assert fin["flows"]["operating_income"]["tag"] == "OperatingIncomeLoss"
+    ttm = fin["ttm"]["operating_income"]
+    assert ttm["basis_type"] == "TTM_PLUS_10K"
+    assert ttm["value"] == pytest.approx(20e9 * 1.05 ** 4 + 5.2e9 - 4.5e9)
+    # 연차 시계열도 영업이익 기준으로 구성된다(세전이익이 섞이지 않는다).
+    assert fin["years"][-1]["operating_income"] == pytest.approx(20e9 * 1.05 ** 4)
+
+
+def test_pretax_fallback_still_used_when_operating_concept_is_stale():
+    """영업이익 태그가 1년 이상 끊겼다면(개념 미공시) 세전이익으로 물러난다."""
+    payload = F.companyfacts_payload(fiscal_years=5, start_year=2021, with_10q=False)
+    gaap = payload["facts"]["us-gaap"]
+    rows = gaap["OperatingIncomeLoss"]["units"]["USD"]
+    gaap["OperatingIncomeLoss"]["units"]["USD"] = [r for r in rows if r["end"] < "2023-01-01"]
+    fin = data.extract_financials(payload)
+    assert fin["flows"]["operating_income"]["tag"] == (
+        "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest")
+
+
+def test_skips_preferred_tag_whose_series_has_a_multi_year_gap():
+    """우선 개념이라도 시계열이 중간에 두 해 넘게 비면(재등장 태그) 연속 태그를 쓴다.
+
+    CAT 의 ``NetIncomeLoss`` 처럼 2010 년 뒤 2021 년에 다시 나타나는 태그를 그대로 쓰면
+    10년 창이 2007~2010 + 2021~2025 로 뒤섞인다.
+    """
+    payload = F.companyfacts_payload(fiscal_years=8, start_year=2018, with_10q=False)
+    gaap = payload["facts"]["us-gaap"]
+    net_income_rows = gaap["NetIncomeLoss"]["units"]["USD"]
+    # 2018~2020 + 2023~2025 만 남긴다(2021·2022 결번 → 1,096일 공백).
+    gaap["NetIncomeLoss"]["units"]["USD"] = [
+        row for row in net_income_rows if not row["end"].startswith(("2021", "2022"))
+    ]
+    gaap["NetIncomeLossAvailableToCommonStockholdersBasic"] = {
+        "units": {"USD": [
+            {"start": f"{y}-01-01", "end": f"{y}-12-31", "val": 15e9, "form": "10-K",
+             "filed": f"{y + 1}-02-01", "fp": "FY", "fy": y + 1}
+            for y in range(2018, 2026)
+        ]}
+    }
+    fin = data.extract_financials(payload)
+    assert fin["flows"]["net_income"]["tag"] == "NetIncomeLossAvailableToCommonStockholdersBasic"
+    # 결번 해가 섞이지 않고 연속 8개년 창을 쓴다.
+    assert [y["period_end"] for y in fin["years"]] == [f"{y}-12-31" for y in range(2018, 2026)]
+
+
+# ---------------------------------------------------------------------------
+# 재무상태표 최신 분기 스냅샷
+# ---------------------------------------------------------------------------
+def test_latest_balance_sheet_uses_10q_while_annual_years_stay_10k():
+    payload = F.companyfacts_payload(fiscal_years=5, start_year=2021)
+    gaap = payload["facts"]["us-gaap"]
+    q_end = "2026-03-31"
+    gaap["Assets"]["units"]["USD"].append(F._instant(q_end, 500e9, form="10-Q", filed="2026-05-01"))
+    gaap["StockholdersEquity"]["units"]["USD"].append(
+        F._instant(q_end, 70e9, form="10-Q", filed="2026-05-01"))
+    gaap["CashAndCashEquivalentsAtCarryingValue"]["units"]["USD"].append(
+        F._instant(q_end, 12e9, form="10-Q", filed="2026-05-01"))
+    gaap["LongTermDebtNoncurrent"]["units"]["USD"].append(
+        F._instant(q_end, 22e9, form="10-Q", filed="2026-05-01"))
+    gaap["LongTermDebtCurrent"]["units"]["USD"].append(
+        F._instant(q_end, 1e9, form="10-Q", filed="2026-05-01"))
+
+    fin = data.extract_financials(payload)
+    bs = fin["latest_bs"]
+    assert bs["status"] == "ok"
+    assert bs["as_of"] == q_end
+    assert bs["form"] == "10-Q"
+    assert bs["equity"] == pytest.approx(70e9)
+    assert bs["cash"] == pytest.approx(12e9)
+    assert bs["total_debt"] == pytest.approx(23e9)
+    assert bs["total_assets"] == pytest.approx(500e9)
+    assert bs["fields"]["equity"]["form"] == "10-Q"
+    # 다년 시계열은 회계연도 말(10-K) 값 그대로여야 한다.
+    assert fin["years"][-1]["period_end"] == "2025-12-31"
+    assert fin["years"][-1]["equity"] == pytest.approx(60e9 * 1.05 ** 4)
+
+
+def test_latest_balance_sheet_prefers_newer_10k_when_no_10q():
+    payload = F.companyfacts_payload(fiscal_years=5, start_year=2021, with_10q=False)
+    fin = data.extract_financials(payload)
+    bs = fin["latest_bs"]
+    assert bs["as_of"] == "2025-12-31"
+    assert bs["form"] == "10-K"
+    assert bs["equity"] == pytest.approx(60e9 * 1.05 ** 4)
+
+
 def test_split_adjustment_uses_filing_date_anchor():
     fin = {
         "years": [

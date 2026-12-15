@@ -229,6 +229,74 @@ def test_ev_over_ebit_uses_market_cap_plus_debt_minus_cash():
     ev = 100e9 + last["long_term_debt"] - last["cash"]
     assert analysis["valuation"]["enterprise_value"] == pytest.approx(ev)
     assert analysis["valuation"]["ev_over_ebit"] == pytest.approx(ev / last["operating_income"], rel=1e-3)
+    # 최신 분기 스냅샷이 없는 번들은 회계연도 말 잔액으로 물러나고 그 사실을 남긴다
+    assert analysis["valuation"]["balance_sheet_basis"]["basis"] == "latest_fiscal_year_end"
+    assert analysis["financials"]["balance_sheet"]["as_of"] == last["period_end"]
+
+
+# ---------------------------------------------------------------------------
+# 재무상태표 최신 분기(10-Q) 반영 — EV·부채상환연수·자기자본
+# ---------------------------------------------------------------------------
+def test_gate_and_valuation_use_latest_balance_sheet_snapshot():
+    years = F.years(10)
+    last = years[-1]
+    snapshot = F.instant_snapshot_fixture(as_of="2026-09-30", form="10-Q",
+                                          equity=-5e9, cash=40e9, total_debt=10e9,
+                                          total_assets=500e9)
+    bundle = F.company_bundle(years, price=100.0, shares_used=1e9, latest_bs=snapshot)
+    analysis = M.analyze(bundle)
+
+    # 자기자본은 회계연도 말이 아니라 최신 10-Q 잔액으로 판정한다.
+    assert "NEGATIVE_EQUITY" in analysis["gate"]["fail_codes"]
+    equity_check = next(c for c in analysis["gate"]["checks"] if c["code"] == "NEGATIVE_EQUITY")
+    assert equity_check["value"] == pytest.approx(-5e9)
+    assert "2026-09-30" in equity_check["detail"] and "10-Q" in equity_check["detail"]
+
+    # EV 도 최신 10-Q 부채·현금을 쓴다(회계연도 말 21B/10B 가 아니라 10B/40B).
+    assert analysis["valuation"]["enterprise_value"] == pytest.approx(100e9 + 10e9 - 40e9)
+    basis = analysis["valuation"]["balance_sheet_basis"]
+    assert basis["basis"] == "latest_balance_sheet_snapshot"
+    assert basis["as_of"] == "2026-09-30"
+    assert basis["total_debt"] == pytest.approx(10e9)
+
+    # 부채상환연수 분자도 최신 잔액
+    debt_check = next(c for c in analysis["gate"]["checks"] if c["code"] == "NET_DEBT_OVER_5X_NI")
+    assert debt_check["value"] == pytest.approx(10e9 / (15e9 * (1.05 ** 7 + 1.05 ** 8 + 1.05 ** 9) / 3), rel=1e-3)
+
+    # 재무건전성 점수도 최신 잔액(부채 10B/이익 15B → 만점 6, 현금 40B ≥ 부채 → 4)
+    bs_component = analysis["moat"]["components"]["balance_sheet"]
+    assert bs_component["raw_value"]["total_debt"] == pytest.approx(10e9)
+    assert bs_component["raw_value"]["cash"] == pytest.approx(40e9)
+    assert bs_component["raw_value"]["form"] == "10-Q"
+    assert bs_component["score"] == pytest.approx(10.0)
+
+    # meta: 손익 기준일과 재무상태표 기준일을 구분해 남긴다.
+    assert analysis["meta"]["as_of"] == last["period_end"]
+    assert analysis["meta"]["balance_sheet_as_of"] == "2026-09-30"
+    assert analysis["meta"]["balance_sheet_form"] == "10-Q"
+
+
+def test_negative_fiscal_year_equity_passes_when_latest_quarter_is_positive():
+    years = F.years(10)
+    years[-1]["equity"] = -5e9
+    snapshot = F.instant_snapshot_fixture(as_of="2026-09-30", equity=70e9)
+    analysis = M.analyze(F.company_bundle(years, latest_bs=snapshot))
+    equity_check = next(c for c in analysis["gate"]["checks"] if c["code"] == "NEGATIVE_EQUITY")
+    assert equity_check["status"] == "PASS"
+    assert equity_check["value"] == pytest.approx(70e9)
+    assert "NEGATIVE_EQUITY" not in analysis["gate"]["fail_codes"]
+
+
+def test_snapshot_falls_back_per_field_when_partial():
+    """10-Q 스냅샷에 자기자본만 있고 현금이 없으면 현금은 회계연도 말 값으로 매운다."""
+    years = F.years(10)
+    snapshot = F.instant_snapshot_fixture(as_of="2026-09-30", equity=70e9,
+                                          cash=None, total_debt=None)
+    analysis = M.analyze(F.company_bundle(years, latest_bs=snapshot))
+    bs = analysis["financials"]["balance_sheet"]
+    assert bs["equity"] == pytest.approx(70e9)
+    assert bs["cash"] == pytest.approx(years[-1]["cash"])
+    assert bs["total_debt"] == pytest.approx(years[-1]["long_term_debt"])
 
 
 # ---------------------------------------------------------------------------
