@@ -116,22 +116,27 @@
   /* 모바일: 표를 화면 너비에 맞게 축소 (가로 스크롤 없음), 웹은 위 기본 크기 유지 */
   @media(max-width:680px){
     .scroll{overflow-x:visible}
-    table{table-layout:fixed;width:100%;font-size:12.5px;line-height:1.45}
+    table{table-layout:fixed;width:100%;font-size:11px;line-height:1.4;letter-spacing:-.02em}
     caption{padding:12px 12px 2px;font-size:14px}
-    th,td{padding:9px 5px;white-space:normal;overflow-wrap:break-word}
-    th:first-child,td:first-child{min-width:0}
-    thead th{font-size:12px}
-    table.wide th:first-child{width:19%}
+    th,td{padding:8px 2px;overflow-wrap:normal;word-break:keep-all}
+    th{white-space:nowrap}
+    td:not(:first-child):not([colspan]){white-space:nowrap}
+    td[colspan]{white-space:normal}
+    th:first-child,td:first-child{min-width:0;white-space:normal}
+    thead th{font-size:10.5px}
+    table.wide th:first-child{width:17%}
     table.compact th:first-child{width:33%}
     .lights th:first-child{width:33%}
-    .lights td span{padding:4px 6px;font-size:12px;white-space:normal;overflow-wrap:break-word}
+    .lights td span{padding:4px 6px;font-size:11px;white-space:normal;overflow-wrap:normal}
     .note{font-size:14px}
+    h2{font-size:22px}
+    h3{font-size:17px}
   }
   @media(max-width:420px){
-    table{font-size:11.5px}
-    th,td{padding:8px 3px}
-    thead th{font-size:11px}
-    .lights td span{font-size:11px;padding:3px 5px}
+    table{font-size:10.5px}
+    th,td{padding:7px 2px}
+    thead th{font-size:10px}
+    .lights td span{font-size:10.5px;padding:3px 5px}
   }
 </style>
 </head>
@@ -174,7 +179,7 @@
         <tr><th>지표</th><th>HD A</th><th>HD B</th><th>HD 변화</th><th>LOW A</th><th>LOW B</th><th>LOW 변화</th></tr>
       </thead>
       <tbody>
-        <tr><td>영업이익률</td><td>15.27%</td><td>14.21%</td><td class="down">▼ −1.06%p</td><td>10.47%</td><td>13.38%</td><td class="warn">▲ +2.91%p (왜곡)</td></tr>
+        <tr><td>영업이익률</td><td>15.27%</td><td>14.21%</td><td class="down">▼ −1.06%p</td><td>10.47%</td><td>13.38%</td><td class="warn">▲ +2.91%p<br>(왜곡)</td></tr>
         <tr><td>총 FCF</td><td>$11,496M</td><td>$17,946M</td><td class="up">▲ +56.1%</td><td>$6,760M</td><td>$6,176M</td><td class="down">▼ −8.6%</td></tr>
         <tr><td>주당 FCF</td><td>$11.22</td><td>$17.91</td><td class="up">▲ +59.6%</td><td>$10.71</td><td>$10.58</td><td class="down">▼ −1.2%</td></tr>
         <tr><td>비교매출 (B 시점)</td><td colspan="3">−3.2% (거래건수 −2.9%, 티켓 −0.3%)</td><td colspan="3">−4.7% (거래건수 −4.6%)</td></tr>
