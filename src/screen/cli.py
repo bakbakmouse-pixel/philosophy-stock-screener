@@ -30,6 +30,25 @@ def _cmd_bundle(args) -> int:
     return 0
 
 
+def _cmd_v2_facts(args) -> int:
+    """v2 보조 지표(GP/A · Owner Earnings 구간)용 XBRL 사실만 추가 추출한다."""
+    from . import v2_facts
+
+    edgar_source.identity()  # fail fast: 네트워크 요청 전에 SEC 식별자 확인
+    bundle_path = Path(args.bundle)
+    bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
+    summary = v2_facts.extract_all(bundle, cache_dir=Path(args.cache), force=args.force)
+    for accession, info in summary.items():
+        print(f"  {accession} ({info['ticker']}): {info['tags']}")
+    if args.no_merge:
+        print("extracted only (--no-merge): bundle not rewritten")
+        return 0
+    v2_facts.merge_into_bundle(bundle, Path(args.cache))
+    v2_facts.write_bundle(bundle, bundle_path)
+    print(f"bundle updated additively: {bundle_path}")
+    return 0
+
+
 def _cmd_prices(args) -> int:
     from . import prices
 
@@ -136,6 +155,16 @@ def build_parser() -> argparse.ArgumentParser:
     b.add_argument("--since", default="2022-06-01", help="이 날짜 이후 회계기간의 10-K만 수집")
     b.add_argument("--max-filings", type=int, default=3, help="기업당 최근 N개 10-K만 파싱")
     b.set_defaults(func=_cmd_bundle)
+
+    v2 = sub.add_parser(
+        "v2-facts",
+        help="v2 보조 지표용 XBRL 사실(총이익·총자산·감가상각비)만 추가 추출해 번들에 덧붙임 (인터넷 필요)",
+    )
+    v2.add_argument("--bundle", default=str(DEFAULT_BUNDLE))
+    v2.add_argument("--cache", default=str(DEFAULT_BUNDLE.parent / "raw_filings"))
+    v2.add_argument("--force", action="store_true", help="캐시를 무시하고 다시 받는다")
+    v2.add_argument("--no-merge", action="store_true", help="캐시만 만들고 번들은 쓰지 않는다")
+    v2.set_defaults(func=_cmd_v2_facts)
 
     pr = sub.add_parser("prices", help="관측일·회계연도 말 종가를 두 출처에서 받아 교차 검증 (인터넷 필요)")
     pr.add_argument("--bundle", default=str(DEFAULT_BUNDLE))

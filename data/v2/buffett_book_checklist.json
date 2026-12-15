@@ -1,0 +1,80 @@
+{
+  "schema_version": "buffett-book-checklist-1.1.0",
+  "title": "버핏 주장 대조표 — 책 실물은 사용자가 직접 확인 예정 (pending_user_verification)",
+  "decision": {
+    "decided_at": "2026-12-15",
+    "decision": "pending_user_verification",
+    "status": "pending_user_verification",
+    "status_label": "직접 확인 예정",
+    "basis": "인터넷 원문(버크셔 주주서한) 근거는 확보됨. 책 실물 대조는 사용자(민준)가 직접 확인할 예정이며, 확인 전에는 '책으로 확인했다'고 쓰지 않는다.",
+    "decided_by": "민준 지시 · 뮤즈 #52 정정",
+    "scope": "책 제목·판본·페이지는 아직 특정하지 않았다. 확인이 끝나면 제목·판본·페이지를 기록해 대조를 완료한다."
+  },
+  "methodology_note": "research/methodology.md §6.12의 '미검증' 표기는 그대로 둔다. 그 파일은 덮어쓰지 않고, 최신 상태(직접 확인 예정)는 이 JSON 메타와 산출물(out/case_cards.json, out/comparison.md/html)에만 반영한다.",
+  "items": [
+    {
+      "id": 1,
+      "claim": "해자 = 높은 투하자본수익률을 경쟁 공격으로부터 지키는 지속적 구조",
+      "web_source": "2007 주주서한 \"Businesses — The Great, the Good and the Gruesome\" (berkshirehathaway.com/letters/2007ltr.pdf)",
+      "book_check": "책의 해자 정의·예시(저비용 생산자, 브랜드)와 번역 용어",
+      "status": "pending_user_verification",
+      "status_label": "직접 확인 예정"
+    },
+    {
+      "id": 2,
+      "claim": "자본을 같은 속도로 늘리지 않고 이익이 크는 사업이 특별하다 / 자본비용도 못 벌면 피한다",
+      "web_source": "2007 주주서한 같은 절, See's Candies 사례",
+      "book_check": "자본효율·복리 설명과 사례 수치",
+      "status": "pending_user_verification",
+      "status_label": "직접 확인 예정"
+    },
+    {
+      "id": 3,
+      "claim": "가격 결정력은 인상 후 고객·물량 유지로 판정",
+      "web_source": "1991 서한 프랜차이즈 vs 사업 구분, 1990 서한 미디어 프랜차이즈 반성",
+      "book_check": "프랜차이즈 3조건(필요·대체재 없음·가격 규제 없음) 서술",
+      "status": "pending_user_verification",
+      "status_label": "직접 확인 예정"
+    },
+    {
+      "id": 4,
+      "claim": "내재가치 = owner earnings 할인값, 범위로 추정",
+      "web_source": "1992 서한(정의), 1994 서한(장부가치 vs 내재가치)",
+      "book_check": "내재가치·안전마진 설명",
+      "status": "pending_user_verification",
+      "status_label": "직접 확인 예정"
+    },
+    {
+      "id": 5,
+      "claim": "owner earnings = 보고이익 + 비현금비용 − 유지 설비투자 − 운전자본 증가, 유지 투자는 추정",
+      "web_source": "1986 주주서한",
+      "book_check": "공식 각 항목과 '추정' 단서",
+      "status": "pending_user_verification",
+      "status_label": "직접 확인 예정"
+    },
+    {
+      "id": 6,
+      "claim": "경영진 평가 = 이익 개선 + 해자가 넓어졌는지",
+      "web_source": "2007 주주서한",
+      "book_check": "자본배분·경영진 평가 기준",
+      "status": "pending_user_verification",
+      "status_label": "직접 확인 예정"
+    },
+    {
+      "id": 7,
+      "claim": "장기 보유·집중, 단타 지양",
+      "web_source": "서한 전반의 보유 철학(특정 절 미특정)",
+      "book_check": "보유 기간·회전율 관련 발언의 출처",
+      "status": "pending_user_verification",
+      "status_label": "직접 확인 예정"
+    }
+  ],
+  "summary": {
+    "total": 7,
+    "confirmed_by_web_source": 7,
+    "book_verified": 0,
+    "pending_user_verification": 7,
+    "status": "pending_user_verification",
+    "status_label": "직접 확인 예정"
+  }
+}

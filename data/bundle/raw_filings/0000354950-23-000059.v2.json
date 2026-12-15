@@ -1,0 +1,202 @@
+{
+ "filing": {
+  "ticker": "HD",
+  "cik": 354950,
+  "accession": "0000354950-23-000059",
+  "form": "10-K",
+  "filed_date": "2023-03-15",
+  "accepted_at": "2023-03-15T16:22:15-04:00",
+  "period_of_report": "2023-01-29",
+  "filing_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495023000059/0000354950-23-000059-index.html",
+  "primary_document": "hd-20230129.htm",
+  "primary_document_url": "https://www.sec.gov/Archives/edgar/data/354950/000035495023000059/hd-20230129.htm",
+  "source": "SEC EDGAR (edgartools metadata)"
+ },
+ "facts": {
+  "GrossProfit": [
+   {
+    "tag": "GrossProfit",
+    "start": "2022-01-31",
+    "end": "2023-01-29",
+    "instant": "nan",
+    "value": 52778000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i29cb9c993c034daa877134859efc0749_D20220131-20230129",
+    "fact_id": "f-117",
+    "statement": "ConsolidatedStatementsofEarnings",
+    "label": "Gross profit"
+   },
+   {
+    "tag": "GrossProfit",
+    "start": "2021-02-01",
+    "end": "2022-01-30",
+    "instant": "nan",
+    "value": 50832000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i205f71ae2db14d168fb23cca583dd9d4_D20210201-20220130",
+    "fact_id": "f-118",
+    "statement": "ConsolidatedStatementsofEarnings",
+    "label": "Gross profit"
+   },
+   {
+    "tag": "GrossProfit",
+    "start": "2020-02-03",
+    "end": "2021-01-31",
+    "instant": "nan",
+    "value": 44853000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i8ac181bc6750464488d4e0a12bf61018_D20200203-20210131",
+    "fact_id": "f-119",
+    "statement": "ConsolidatedStatementsofEarnings",
+    "label": "Gross profit"
+   }
+  ],
+  "CostOfRevenue": [
+   {
+    "tag": "CostOfRevenue",
+    "start": "2022-01-31",
+    "end": "2023-01-29",
+    "instant": "nan",
+    "value": 104625000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i29cb9c993c034daa877134859efc0749_D20220131-20230129",
+    "fact_id": "f-114",
+    "statement": "ConsolidatedStatementsofEarnings",
+    "label": "Cost of sales"
+   },
+   {
+    "tag": "CostOfRevenue",
+    "start": "2021-02-01",
+    "end": "2022-01-30",
+    "instant": "nan",
+    "value": 100325000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i205f71ae2db14d168fb23cca583dd9d4_D20210201-20220130",
+    "fact_id": "f-115",
+    "statement": "ConsolidatedStatementsofEarnings",
+    "label": "Cost of sales"
+   },
+   {
+    "tag": "CostOfRevenue",
+    "start": "2020-02-03",
+    "end": "2021-01-31",
+    "instant": "nan",
+    "value": 87257000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i8ac181bc6750464488d4e0a12bf61018_D20200203-20210131",
+    "fact_id": "f-116",
+    "statement": "ConsolidatedStatementsofEarnings",
+    "label": "Cost of sales"
+   }
+  ],
+  "Assets": [
+   {
+    "tag": "Assets",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2023-01-29",
+    "value": 76445000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i32452993fc064d3290285276b6e64814_I20230129",
+    "fact_id": "f-53",
+    "statement": "ConsolidatedBalanceSheets",
+    "label": "Total assets"
+   },
+   {
+    "tag": "Assets",
+    "start": "nan",
+    "end": "nan",
+    "instant": "2022-01-30",
+    "value": 71876000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "ib3ba1b6300154599838ab0fde8993ccb_I20220130",
+    "fact_id": "f-54",
+    "statement": "ConsolidatedBalanceSheets",
+    "label": "Total assets"
+   }
+  ],
+  "DepreciationDepletionAndAmortization": [
+   {
+    "tag": "DepreciationDepletionAndAmortization",
+    "start": "2022-01-31",
+    "end": "2023-01-29",
+    "instant": "nan",
+    "value": 2975000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i29cb9c993c034daa877134859efc0749_D20220131-20230129",
+    "fact_id": "f-246",
+    "statement": "ConsolidatedStatementsofCashFlows",
+    "label": "Depreciation and amortization"
+   },
+   {
+    "tag": "DepreciationDepletionAndAmortization",
+    "start": "2021-02-01",
+    "end": "2022-01-30",
+    "instant": "nan",
+    "value": 2862000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i205f71ae2db14d168fb23cca583dd9d4_D20210201-20220130",
+    "fact_id": "f-247",
+    "statement": "ConsolidatedStatementsofCashFlows",
+    "label": "Depreciation and amortization"
+   },
+   {
+    "tag": "DepreciationDepletionAndAmortization",
+    "start": "2020-02-03",
+    "end": "2021-01-31",
+    "instant": "nan",
+    "value": 2519000000.0,
+    "unit": "USD",
+    "unit_ref_raw": "usd",
+    "decimals": "-6",
+    "context_ref": "i8ac181bc6750464488d4e0a12bf61018_D20200203-20210131",
+    "fact_id": "f-248",
+    "statement": "ConsolidatedStatementsofCashFlows",
+    "label": "Depreciation and amortization"
+   }
+  ]
+ },
+ "v2_supplement": {
+  "version": "v2-philosophy-supplement-1.0.0",
+  "extracted_at": "2026-12-15T06:46:25+00:00",
+  "source": "SEC EDGAR 원공시 XBRL 인스턴스 (edgartools 6.6.0, undimensioned)",
+  "api": "Filing.xbrl().facts.get_facts_by_concept (exact concept match)",
+  "requested_tags": [
+   "GrossProfit",
+   "CostOfGoodsAndServicesSold",
+   "CostOfRevenue",
+   "CostOfGoodsSold",
+   "Assets",
+   "DepreciationDepletionAndAmortization",
+   "DepreciationAmortizationAndAccretionNet",
+   "Depreciation"
+  ],
+  "found_tags": [
+   "Assets",
+   "CostOfRevenue",
+   "DepreciationDepletionAndAmortization",
+   "GrossProfit"
+  ],
+  "dimensioned_facts_excluded": true
+ }
+}

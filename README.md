@@ -27,7 +27,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 export PYTHONPATH=src
 
-# A·B 재생 → 비교표(MD/HTML) + 상세 JSON + 사례 카드 + 사후 평가
+# A·B 재생 → 비교표(MD/HTML) + 상세 JSON + 사례 카드 + 사후 평가 (+ v2 보조 지표)
 python -m screen.cli replay --with-outcomes
 ```
 
@@ -35,9 +35,9 @@ python -m screen.cli replay --with-outcomes
 
 | 파일 | 내용 |
 |---|---|
-| `out/case_cards.json` | **자비스 팀·민준용 사례 카드** (기업, A/B, 정량+정성 판단, 근거 4개+ROIC, 가장 강한 반론, 가격 지표, 다음 분기 조건, 분리된 outcome) |
-| `out/comparison.md` | 비교표 + 사례 카드 + **가격 지표** + **뮤즈 정성 검토** + **사후 평가** |
-| `out/comparison.html` | 같은 내용의 정적 HTML (한 줄 결론 → A→B → 주요 수치 → 원문 링크 → 반론 → 다음 조건) |
+| `out/case_cards.json` | **자비스 팀·민준용 사례 카드** — `two_questions`(① 사업이 좋아졌나? ② 주가에 이미 반영됐나?) + `evidence_sections`([공시 근거] [반대 근거] [다음 분기 확인]) + `v2_supplementary`(GP/A·Owner Earnings 구간·해자 방향·반증 3종) + 분리된 outcome |
+| `out/comparison.md` | 비교표 + **2분 리뷰 두 질문** + 사례 카드 + **가격 지표** + **v2 보조 지표** + **버핏 책 상태** + 뮤즈 정성 검토 + 사후 평가 |
+| `out/comparison.html` | 같은 내용의 정적 HTML (두 질문 타일 → 근거 세 영역 → v2 표) |
 | `out/outcomes.json` | B 판정 고정 이후 사후 평가 레코드 (판정과 분리) |
 | `out/screen_result.json` | A·B 전체 결과(비교·문서·가격 컨텍스트·사후 평가·한계) |
 | `out/HD_A.json` … `out/LOW_B.json` | 기업·시점별 상세 레코드 (`price_context`, `qualitative_review`, `outcome` 포함) |
@@ -50,6 +50,7 @@ python -m screen.cli replay --with-outcomes
 ```bash
 export EDGAR_IDENTITY="<이름 또는 팀> <실제 이메일>"   # SEC가 요구하는 식별 정보
 python -m screen.cli bundle --since 2022-06-01 --max-filings 3   # 공시 번들
+python -m screen.cli v2-facts                                    # v2 보조 사실(총이익·총자산·D&A)만 추가 추출
 python -m screen.cli prices                                      # 종가(두 출처 교차 검증)
 python -m screen.cli outcomes                                    # 사후 평가 레코드(인터넷 불필요)
 ```
@@ -189,26 +190,70 @@ A→B 전이는 `비후보→후보` / `유지` / `탈락` / `보류`로 남기�
 }
 ```
 
-### 7.2 사례 카드 (`out/case_cards.json`)
+### 7.2 사례 카드 (`out/case_cards.json`) — 스키마 `case-cards-2.0.0`
+
+화면 구조(자비스 '기업 발굴 노트')를 그대로 따른다. 리뷰어는 ①·② 두 질문만 읽고, 근거가 필요하면
+세 영역을 펼쳐 본다.
 
 ```jsonc
 {
-  "schema_version": "case-cards-1.0.0",
+  "schema_version": "case-cards-2.0.0",
+  "v2_supplement_version": "v2-philosophy-supplement-1.0.0",
+  "read_flow": {"seconds": 120, "steps": ["① 사업이 좋아졌나?", "② 주가에 이미 반영됐나?", "근거 세 영역"]},
+  "buffett_book_checklist": {"status": "pending_user_verification", "status_label": "직접 확인 예정"},
   "cards": [{
     "card_id": "HD-B-2024-04-30", "symbol": "HD", "company_name": "The Home Depot, Inc.",
-    "audience": "자비스 팀(JSON 소비) · 민준(주 사용자, 2분 리뷰)", "focus_observation": "B",
-    "observation_dates": {"A": {...}, "B": {...}},
-    "verdict": {"quant_status_a": "혼재", "quant_status_b": "혼재", "transition": "유지",
-                "qualitative_review": {...}, "combined_label": "혼재(정량) / 관찰(정성)", "one_line": "..."},
-    "evidence_metrics": [ /* 영업이익률·FCF·희석주당 FCF·3년 현금전환 + ROIC, 각 trace 포함 */ ],
-    "strongest_counterargument": {"text": "...", "branch": "margin_down_cash_up", "owner": "팀 1차 분석"},
-    "price_context": {"A": {...}, "B": {...}, "how_to_read": "..."},
-    "next_quarter_checks": [{"check": "...", "threshold": "14.22% 초과", "kind": "정량 · 동결 규칙"}],
-    "outcome": {"separated": true, "hypothesis_result": {...}, "verdict_change": {...}},
-    "filing_links": {"A": {...}, "B": {...}}, "limitations": [...]
+    "two_questions": {
+      "q1_business": {"question": "사업이 좋아졌나?", "answer": "엇갈린다 — 두 지표 중 하나만 개선",
+                      "quant_label": "혼재", "why_this_verdict": [{"check": "C1 영업이익률 개선", "passed": false, ...}],
+                      "counter_view": "..."},
+      "q2_price": {"question": "주가에 이미 반영됐나?", "answer": "...", "close": 334.22,
+                   "fcf_yield": 0.0536, "fcf_multiple": 18.66, "eps_multiple": 22.12,
+                   "owner_earnings": {"owner_earnings_yield_low": 0.0535, "price_to_owner_earnings_low": 18.66, ...},
+                   "margin_of_safety": {"number": null, "reason": "할인율 미추정"}}
+    },
+    "evidence_sections": {"filing_basis": [...], "counter_evidence": [...], "next_quarter_checks": [...]},
+    "verdict": {"quant_status_a": "혼재", "quant_status_b": "혼재", "qualitative_review": {...}},
+    "v2_supplementary": {"gp_to_assets": {...}, "owner_earnings_range": {...},
+                         "moat_direction": {"direction": "유지~축소", "signals": [...]},
+                         "falsification_triggers": [{"trigger_id": "F1_...", "status": "판정 보류", "evidence_kind": "MD&A 대조 필요"}]},
+    "v2_review": {"status": "확정", "missing_fields": [], "affects_quant_label": false},
+    "buffett_book_checklist": {...}, "outcome": {...}, "limitations": [...]
   }]
 }
 ```
+
+기존 필드(`verdict`, `evidence_metrics`, `strongest_counterargument`, `price_context`, `next_quarter_checks`,
+`outcome`)는 그대로 남아 있어 자비스 쪽 소비 코드가 깨지지 않는다.
+
+### 7.4 v2 보조 지표 필드 (기업·시점 문서의 `v2`)
+
+```jsonc
+"v2": {
+  "rule_sections": {"gp_to_assets": "§6.3", "owner_earnings_range": "§6.6",
+                    "moat_direction": "§6.4", "falsification_triggers": "§6.7"},
+  "gp_to_assets": {"value": 0.6658, "change_pp": -2.45, "peer": {"symbol": "LOW", "gap_pp": -2.42},
+                   "supplementary_only": true, "affects_primary_gate": false},
+  "owner_earnings_range": {"conservative_lower": {"value": 17946000000},
+                            "approximation_upper": {"value": 17925000000},
+                            "range_low": 17925000000, "range_high": 17946000000, "width": 21000000,
+                            "ordering_inverted": true, "assumption_sensitive": false,
+                            "per_share": {"lower": 17.91, "upper": 17.89}},
+  "moat_direction": {"direction": "유지~축소", "rule_trace": "...", "signals": [ /* XBRL / MD&A 구분 */ ]},
+  "falsification_triggers": [ /* F1·F2·F3 */ ],
+  "review": {"status": "확정", "missing_fields": []}
+}
+```
+
+- **GP/A** = 총이익(GrossProfit 또는 매출−매출원가) ÷ 기말 총자산. **보조**다. 1차 게이트(C1~C3)를
+  바꾸지 않고 `decisions.json`에도 들어가지 않는다.
+- **Owner Earnings 구간** = [`영업현금 − 총 CapEx`, `영업현금 − D&A`]. 하한은 현행 FCF와 같고 상한은
+  유지투자를 D&A로 근사한 값이다. 단일 점추정으로 쓰지 않는다. 두 끝값이 교차하면(CapEx<D&A)
+  `ordering_inverted`로 표시한다.
+- **해자 방향**은 신호(마진·GP/A·기존점/거래건수·경쟁사 대비)를 모아 확대/유지/축소로 적는다. 53주·사업매각으로
+  왜곡된 마진은 신호에서 빼고 `unresolved`에 남긴다.
+- **반증 3종**은 `관측됨 / 관측 안 됨 / 판정 보류 / 적용 불가`로 채점하고, 근거가 XBRL인지 MD&A인지 구분한다.
+  비어 있으면 `v2_review.status`가 **미확정**이 된다.
 
 ### 7.3 사후 평가 (`out/outcomes.json`)
 
@@ -241,7 +286,7 @@ A→B 전이는 `비후보→후보` / `유지` / `탈락` / `보류`로 남기�
 ## 8. 테스트
 
 ```bash
-PYTHONPATH=src:tests python -m pytest tests -q     # 35 passed
+PYTHONPATH=src:tests python -m pytest tests -q     # 64 passed
 ```
 
 | 구분 | 파일 | 건수 | 내용 |
@@ -249,9 +294,11 @@ PYTHONPATH=src:tests python -m pytest tests -q     # 35 passed
 | **합성 입력** | `tests/test_screen_rules.py` | 11 | ① 미래 공시 무영향 ② 백만 단위 주식수 ③ 설비투자 부호 ④ 중복 공시 멱등 ⑤ 핵심 결측 → 보류 ⑥ outcome 파일 제거 무영향 + 동률·경계·음수 분모·3년 FCF 음수 + 최소 JSON 필드 계약 |
 | **실제 공시 대조** | `tests/test_empirical_replay.py` | 8 | A·B에 쓴 accession 고정, FY2022/FY2023 값 고정, LOW 설비투자 태그, 판정 4건, 음의 자기자본 ROIC 보류, 재실행 결정론 |
 | **2단계** | `tests/test_stage2_prices_outcomes_cards.py` | 16 | 가격 두 출처 일치/불일치/단일 출처/날짜 불일치/null 사유, FCF 수익률 계산, 사후 평가 분리·가설 판정·53주 표시, 사례 카드 필수 필드·정성 미덮어쓰기·결정론, 실제 번들·가격 파일 고정값(HD $300.54/$334.22, LOW $207.83/$227.99), A·B 지문 불변 |
+| **v2 철학 가설 검산** | `tests/test_v2_philosophy.py` | 29 | 뮤즈 검산 6항목(①GP/A 보조 ②Owner Earnings 구간 ③v2 리뷰 결측 검증 ④음수 자본 ROIC 보류 ⑤B 판정 지문 불변 ⑥버핏 책 pending_user_verification) + 두 질문/근거 세 영역 구조 + 결정론 + 실증 GP/A·OE 값 고정 |
 
-**실증 교차 대조** (`python -m screen.cli verify`): 판정에 실제로 쓰인 입력 **107개 전부**가 SEC
-`companyfacts`(accession 단위)와 정확히 일치, 불일치 0, 미발견 0.
+**실증 교차 대조** (`python -m screen.cli verify`): 판정과 v2 보조 지표에 실제로 쓰인 입력 **131개 전부**가
+SEC `companyfacts`(accession 단위)와 정확히 일치, 불일치 0, 미발견 0. v2 태그 중 `GrossProfit` 12건,
+`DepreciationDepletionAndAmortization` 4건, `Assets`(instant) 8건이 포함된다.
 
 ---
 
@@ -305,7 +352,10 @@ PYTHONPATH=src:tests python -m pytest tests -q     # 35 passed
 │  ├─ facts.py         # as_of 필터, 회계연도, 사실 선택(중복·문장 우선순위)
 │  ├─ metrics.py       # 4개 지표 + ROIC 계산·증거·결측 사유
 │  ├─ rules.py         # 판정 규칙과 A→B 전이
-│  ├─ replay.py        # A·B 재생 → JSON·비교표, 가격/정성/사후평가 연결
+│  ├─ v2_metrics.py    # v2 보조 지표: GP/A·Owner Earnings 구간 (§6.3·§6.6)
+│  ├─ moat.py          # 해자 방향·반증 3종·v2 리뷰 검증 (§6.4·§6.7)
+│  ├─ v2_facts.py      # v2 보조 사실만 원공시 XBRL에서 추가 추출(번들에 덧붙임)
+│  ├─ replay.py        # A·B 재생 → JSON·비교표, 가격/정성/사후평가/v2 연결
 │  ├─ report.py        # Markdown / HTML
 │  ├─ prices.py        # 종가 두 출처 교차 검증 + price_context (막스 관점)
 │  ├─ qualitative.py   # 뮤즈 정성 검토(별도 필드, 판정 미개입)
@@ -314,10 +364,53 @@ PYTHONPATH=src:tests python -m pytest tests -q     # 35 passed
 │  ├─ verify.py        # SEC companyfacts 교차 대조
 │  └─ cli.py           # bundle / prices / outcomes / replay / verify
 ├─ tests/              # 합성 11 + 실증 8 + 2단계 16 = 35
-├─ data/bundle/        # hd_low_bundle.json (공시 원자료, 재배포 가능)
+├─ data/bundle/        # hd_low_bundle.json (공시 원자료 + v2 보조 사실, 재배포 가능)
+├─ data/v2/            # mda_observations.json (MD&A 대조 기록) · buffett_book_checklist.json
 ├─ data/prices/        # prices_used.json (인용 종가만) · raw/는 .gitignore
 ├─ data/outcomes/      # <SYMBOL>.json 사후 평가 레코드
 ├─ data/raw/           # SEC companyfacts 원본(대조용)
 ├─ docs/               # philosophy_framework.md (철학→지표 근거·한계)
 └─ out/                # 실행 산출물
 ```
+
+---
+
+## 12. v2 철학 가설 규칙 — 구현과 검산 매핑
+
+`research/methodology.md` §6(2026-12-15 피클·뮤즈 합의)을 코드로 옮긴 결과와, 뮤즈 검산 6항목이
+어디에 반영됐는지의 표다. **v1 1차 게이트 판정과 `out/decisions.json`은 v2 도입 전후로 동일하다.**
+
+| § | 규칙 | 코드 | 산출물 필드 |
+|---|---|---|---|
+| 6.1 | 지표 위계(1차 게이트 / 보조) | `config.V1_GATE_METRIC_IDS`, `config.V2_METRIC_IDS`, `replay._decision_fingerprint` | `v2_supplementary.affects_primary_gate=false` |
+| 6.2 | ROIC 정의 통일(음수 자본은 N/A) | `metrics._roic_record` | `metrics[].roic` (보류 사유) |
+| 6.3 | GP/A 보조 지표 | `v2_metrics.gp_to_assets_records`, `v2_facts` | `v2.gp_to_assets`, `metrics[].gp_to_assets` |
+| 6.4 | 해자 방향 라벨 | `moat.moat_direction` | `v2.moat_direction` |
+| 6.6 | Owner Earnings 민감도 구간 | `v2_metrics.owner_earnings_record` | `v2.owner_earnings_range` |
+| 6.7 | 반증 기준 3종 | `moat.falsification_triggers`, `moat.validate_v2_review` | `v2.falsification_triggers`, `v2.review` |
+| 6.9 | CapEx 태그 규칙 | `config.CONCEPTS["capex"]` | `metrics[].limitations` |
+| 6.11 | 장기 포트폴리오 관점(가격=범위) | `case_cards._price_question` | `two_questions.q2_price.margin_of_safety` |
+| 6.12 | 버핏 책 대조 | `data/v2/buffett_book_checklist.json`, `case_cards._book_checklist` | `buffett_book_checklist` |
+
+### 뮤즈 검산 6항목 → 코드 / 테스트
+
+| # | 검산 기준 | 코드 | 테스트 |
+|---|---|---|---|
+| ① | GP/A는 보조 지표로만 들어가고 1차 게이트 판정을 바꾸지 않음 | `v2_metrics.gp_to_assets_records`(supplementary 플래그), `replay._decision_fingerprint`(V1 목록 필터) | `test_v2_philosophy.py::test_01a~01f` |
+| ② | Owner Earnings가 [총 CapEx 하한, D&A 상한] 구간으로 표시되고 단일값처럼 쓰이지 않음 | `v2_metrics.owner_earnings_record` | `test_02a~02e` |
+| ③ | 해자 방향·반증 3종이 비면 v2 리뷰 판정이 확정되지 않음 | `moat.validate_v2_review` | `test_03a~03f` |
+| ④ | 음수 자본 기업의 ROIC가 N/A(보류) | `metrics._roic_record`(음수 자기자본 분기) | `test_04a~04b`, `test_empirical_replay.py::test_roic_is_held_for_negative_equity_company` |
+| ⑤ | 기존 B 판정(`decisions.json`)이 소급 변경되지 않음 | `replay._decision_fingerprint` | `test_05a~05b`, `test_stage2_...::test_real_ab_verdict_is_identical_with_and_without_stage2_layers` |
+| ⑥ | §6.12 버핏 책 검증은 `pending_user_verification`(직접 확인 예정) | `data/v2/buffett_book_checklist.json`, `case_cards._book_checklist` | `test_06a~06c` |
+
+### v2 보조 사실 추출 (인터넷 1회)
+
+```bash
+export EDGAR_IDENTITY="<이름> <이메일>"
+python -m screen.cli v2-facts      # 6건 공시에서 GrossProfit·CostOfRevenue·Assets·D&A만 추가 추출
+```
+
+- 기존 번들 태그·값은 건드리지 않고 **추가만** 한다(그래서 v1 판정과 `decisions.json`이 그대로다).
+- 추출 결과는 `data/bundle/raw_filings/<accession>.v2.json`에 캐시되므로, 그 뒤 재생은 번들만으로 된다.
+- 한계: FY2021 총자산은 원공시 재무상태표가 2개년만 제시해 **N/A(보류)**로 남는다. GP/A 시계열은
+  FY2022~FY2023 두 해만 값이 있다.

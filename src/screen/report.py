@@ -58,10 +58,12 @@ def _show_value(rec: dict[str, Any]) -> str:
         return _pct(v)
     if rec["metric_id"] == "cash_conversion_3y":
         return "N/A" if v is None else f"{v * 100:,.0f}%"
-    if rec["metric_id"] == "free_cash_flow":
+    if rec["metric_id"] in ("free_cash_flow", "owner_earnings_range"):
         return _usd(v)
     if rec["metric_id"] == "diluted_fcf_per_share":
         return _usd_share(v)
+    if rec["metric_id"] == "gp_to_assets":
+        return "N/A" if v is None else f"{v * 100:,.2f}%"
     return "N/A" if v is None else f"{v:,.4f}"
 
 
@@ -241,6 +243,9 @@ def render_markdown(result: dict[str, Any]) -> str:
     L.append("> 판정이 모두 비후보인 경우의 전이는 상태를 그대로 유지한 것이며, 후보 승격이 아니다.")
     L.append("")
 
+    L.append("## 2분 리뷰 — 두 질문 (자비스 '기업 발굴 노트')")
+    L.append("")
+    L.append(_markdown_two_questions(result))
     L.append("## 사례 카드")
     for doc in result["documents"]:
         card = _case_card(doc)
@@ -280,6 +285,8 @@ def render_markdown(result: dict[str, Any]) -> str:
         L.append("")
 
     L.append(_markdown_prices(result))
+    L.append(_markdown_v2(result))
+    L.append(_markdown_book(result))
     L.append(_markdown_qualitative(result))
     L.append(_markdown_outcome(result))
 
@@ -501,6 +508,13 @@ th { background: #8881; font-weight: 600; }
 .muted { color: #888; font-size: .85rem; }
 ul { padding-left: 1.2rem; }
 code { background: #8881; padding: 1px 4px; border-radius: 4px; }
+.qgrid { display: flex; gap: 12px; flex-wrap: wrap; margin: 10px 0 14px; }
+.qbox { flex: 1 1 320px; border-radius: 10px; padding: 12px 14px; }
+.q1 { background: #28a7451a; border: 1px solid #28a74544; }
+.q2 { background: #f0ad4e1a; border: 1px solid #f0ad4e44; }
+.qtag { font-weight: 700; font-size: .85rem; opacity: .85; }
+.qans { font-size: 1.02rem; font-weight: 600; margin: 4px 0 6px; }
+details { margin: 8px 0; } summary { cursor: pointer; padding: 4px 0; }
 """
 
 
@@ -564,6 +578,8 @@ def render_html(result: dict[str, Any]) -> str:
                  f"<span class='muted'>{e(c['caveat'])}</span></td></tr>")
     L.append("</table>")
 
+    L.append("<h2>2분 리뷰 — 두 질문 (자비스 '기업 발굴 노트')</h2>")
+    L.append(_html_two_questions(result))
     L.append("<h2>사례 카드</h2>")
     for doc in result["documents"]:
         card = _case_card(doc)
@@ -597,6 +613,8 @@ def render_html(result: dict[str, Any]) -> str:
         L.append("</div>")
 
     L.append(_html_prices(result))
+    L.append(_html_v2(result))
+    L.append(_html_book(result))
     L.append(_html_qualitative(result))
     L.append(_html_outcome(result))
 
@@ -713,4 +731,342 @@ def _html_outcome(result: dict[str, Any]) -> str:
         obs = (record.get("observations") or [{}])[0]
         L.append(f"<p><b>{e(symbol)}</b> 반론 시나리오: {e(str(hyp.get('statement')))}<br>"
                  f"결과: {e(str(hyp.get('result')))}</p>")
+    return "\n".join(L)
+
+
+# ---------------------------------------------------------------------------
+# 2분 리뷰 — 두 질문 · 근거 세 영역 · v2 보조 지표 · 버핏 책 상태
+# ---------------------------------------------------------------------------
+def _cards_for(result: dict[str, Any]) -> dict[str, Any]:
+    """사례 카드(JSON과 같은 구조)를 화면용으로 재사용한다."""
+    try:
+        from .case_cards import build_case_cards
+        return {c["symbol"]: c for c in build_case_cards(result)["cards"]}
+    except Exception:
+        return {}
+
+
+def _usd_b(v: float | None) -> str:
+    return "N/A" if v is None else f"${v / 1e9:,.3f}B"
+
+
+def _markdown_two_questions(result: dict[str, Any]) -> str:
+    L: list[str] = []
+    cards = _cards_for(result)
+    if not cards:
+        L.append("- 사례 카드 데이터가 없어 이 섹션을 만들지 못했다.")
+        L.append("")
+        return "\n".join(L)
+
+    L.append("> 읽는 순서: **① 사업이 좋아졌나?** (왜 이 판정인가 / 다르게 볼 근거) → "
+             "**② 주가에 이미 반영됐나?** (실적 대비 가격 / 장기 보유 관점 FCF·Owner Earnings 수익률) "
+             "→ **[공시 근거] [반대 근거] [다음 분기 확인]**")
+    L.append("")
+    L.append("| 회사 | ① 사업이 좋아졌나? | ② 주가에 이미 반영됐나? | 정량 판정 | 해자 방향 | v2 리뷰 |")
+    L.append("|---|---|---|---|---|---|")
+    for symbol, card in cards.items():
+        q1 = card["two_questions"]["q1_business"]
+        q2 = card["two_questions"]["q2_price"]
+        moat = (card.get("v2_supplementary", {}).get("moat_direction") or {}).get("direction") or "N/A"
+        review = (card.get("v2_review") or {}).get("status") or "N/A"
+        L.append(f"| **{symbol}** | {q1['answer']} | {q2['answer']} | {q1['quant_label']} | {moat} | {review} |")
+    L.append("")
+
+    for symbol, card in cards.items():
+        q1 = card["two_questions"]["q1_business"]
+        q2 = card["two_questions"]["q2_price"]
+        ev = card["evidence_sections"]
+        L.append(f"### {symbol} — ① 사업이 좋아졌나?")
+        L.append("")
+        L.append(f"- **답:** {q1['answer']} (동결 규칙 `{card['verdict']['rule_version']}` 정량 판정 **{q1['quant_label']}**)")
+        for item in q1["why_this_verdict"]:
+            mark = "통과" if item["passed"] else "미통과"
+            L.append(f"  - {item['check']}: {mark} — {item['text']}")
+        if q1.get("qualitative_status"):
+            L.append(f"  - 뮤즈 정성 검토(별도 필드): {q1['qualitative_status']}")
+        L.append(f"- **다르게 볼 근거:** {q1['counter_view']}")
+        L.append("")
+
+        L.append(f"### {symbol} — ② 주가에 이미 반영됐나?")
+        L.append("")
+        L.append(f"- **답:** {q2['answer']}")
+        price = q2.get("close")
+        L.append(f"- 종가: {'N/A' if price is None else f'${price:,.2f}'} "
+                 f"({q2.get('price_date') or 'N/A'}, 교차 검증 {'통과' if q2.get('price_verified') else 'N/A'})")
+        if q2.get("fcf_yield") is not None:
+            avg = q2.get("fcf_yield_3y_avg")
+            vs = q2.get("fcf_yield_vs_3y_avg_pp")
+            L.append(f"- FCF 수익률: {q2['fcf_yield'] * 100:,.2f}%"
+                     + (f" (3년 평균 {avg * 100:,.2f}% 대비 {vs:+.2f}pp)" if avg is not None and vs is not None else ""))
+        oe = q2.get("owner_earnings") or {}
+        if oe.get("owner_earnings_yield_low") is not None:
+            L.append(f"- Owner Earnings 수익률(구간): {oe['owner_earnings_yield_low'] * 100:,.2f}% ~ "
+                     f"{oe['owner_earnings_yield_high'] * 100:,.2f}% "
+                     f"(주가/OE {oe['price_to_owner_earnings_low']:,.2f}~{oe['price_to_owner_earnings_high']:,.2f}배)")
+        mult = []
+        if q2.get("eps_multiple") is not None:
+            mult.append(f"파생 EPS {q2['eps_multiple']:,.2f}배")
+        if q2.get("fcf_multiple") is not None:
+            mult.append(f"주당 FCF {q2['fcf_multiple']:,.2f}배")
+        if mult:
+            L.append(f"- 배수: {' · '.join(mult)} — 분모(EPS vs 주당 FCF)에 따라 순서가 바뀔 수 있다")
+        if q2.get("price_vs_fundamentals"):
+            L.append(f"- 실적 대비 가격: {q2['price_vs_fundamentals']}")
+        if q2.get("margin_comparison_note"):
+            L.append(f"- (비교 제외) {q2['margin_comparison_note']}")
+        L.append(f"- 안전마진: 수치 없음 — {q2['margin_of_safety']['reason']}")
+        L.append("")
+
+        L.append(f"### {symbol} — 근거 세 영역")
+        L.append("")
+        L.append("**[공시 근거]**")
+        L.append("")
+        L.append("| 항목 | 값 | 변화 | 통과 | 근거 성격 |")
+        L.append("|---|---|---|---|---|")
+        caveat_rows = [i for i in ev["filing_basis"] if str(i.get("area") or "").endswith("추적 주의")]
+        for item in ev["filing_basis"]:
+            if item in caveat_rows:
+                continue
+            L.append(f"| {item['item']} | {item.get('value') or '—'} | {item.get('change') or '—'} | "
+                     f"{'통과' if item.get('passed') else ('미통과' if item.get('passed') is False else '—')} | "
+                     f"{item.get('evidence_kind') or '—'} |")
+        L.append("")
+        for caveat in caveat_rows:
+            L.append(f"> (추적 주의) {caveat['text']}")
+        if caveat_rows:
+            L.append("")
+        L.append("**[반대 근거]**")
+        L.append("")
+        for item in ev["counter_evidence"]:
+            L.append(f"- ({item.get('evidence_kind') or '성격 미표기'}) {item['text']}")
+        L.append("")
+        L.append("**[다음 분기 확인]**")
+        L.append("")
+        L.append("| 확인 항목 | 기준/현재 상태 | 종류 | 출처 |")
+        L.append("|---|---|---|---|")
+        for item in ev["next_quarter_checks"]:
+            L.append(f"| {item['check']} | {item['threshold']} | {item['kind']} | {item['source']} |")
+        L.append("")
+    return "\n".join(L)
+
+
+def _markdown_v2(result: dict[str, Any]) -> str:
+    L: list[str] = ["## v2 철학 가설 보조 지표 (GP/A · Owner Earnings 구간 · 해자 방향 · 반증)", ""]
+    cards = _cards_for(result)
+    if not cards:
+        L.append("- v2 필드가 이 실행에 포함되지 않았다(`with_v2=False`).")
+        L.append("")
+        return "\n".join(L)
+    L.append(f"- 보조 지표 버전: `{config.V2_SUPPLEMENT_VERSION}` · 수식 버전: `{config.FORMULA_VERSION_V2}`")
+    L.append("- **GP/A와 Owner Earnings는 보조다.** 1차 게이트(C1·C2·C3)와 `out/decisions.json` 지문은 "
+             "v2 도입 전후로 동일하다(테스트로 고정).")
+    L.append("")
+    L.append("| 회사 | GP/A(최신) | GP/A 변화 | 같은 날 동종 대비 | Owner Earnings 하한 | 상한 | 구간 폭 | 가정 민감 |")
+    L.append("|---|---|---|---|---|---|---|---|")
+    for symbol, card in cards.items():
+        v2 = card.get("v2_supplementary") or {}
+        gp = v2.get("gp_to_assets") or {}
+        oe = v2.get("owner_earnings_range") or {}
+        peer = gp.get("peer") or {}
+        L.append("| {sym} | {gp} | {chg} | {peer} | {lo} | {hi} | {w} | {sens} |".format(
+            sym=symbol,
+            gp=("N/A" if gp.get("value") is None else f"{gp['value'] * 100:,.2f}%"),
+            chg=("N/A" if gp.get("change_pp") is None else f"{gp['change_pp']:+.2f}pp"),
+            peer=(f"{peer.get('symbol')} 대비 {peer['gap_pp']:+.2f}pp" if peer.get("gap_pp") is not None else "N/A"),
+            lo=_usd_b(oe.get("range_low")),
+            hi=_usd_b(oe.get("range_high")),
+            w=("N/A" if oe.get("width") is None else f"${oe['width'] / 1e6:,.0f}M"),
+            sens="민감" if oe.get("assumption_sensitive") else "아니오",
+        ))
+    L.append("")
+    L.append("> Owner Earnings 구간은 **하한 = 영업현금 − 총 CapEx(현행 FCF)**, "
+             "**상한 = 영업현금 − 감가상각비(D&A)** 로 계산한다. 단일 점추정으로 쓰지 않고, "
+             "할인율을 추정하지 않았으므로 내재가치·안전마진 수치도 만들지 않는다(methodology §6.6·§6.10).")
+    L.append("")
+    for symbol, card in cards.items():
+        v2 = card.get("v2_supplementary") or {}
+        gp = v2.get("gp_to_assets") or {}
+        moat = v2.get("moat_direction") or {}
+        triggers = v2.get("falsification_triggers") or []
+        review = card.get("v2_review") or {}
+        L.append(f"### {symbol} — 해자 방향과 반증")
+        L.append("")
+        if gp.get("series"):
+            series = " · ".join(
+                f"{s['fiscal_period']} " + ("N/A" if s["value"] is None else f"{s['value'] * 100:,.2f}%")
+                for s in gp["series"])
+            L.append(f"- GP/A 연도별: {series}")
+        if gp.get("note"):
+            L.append(f"- {gp['note']}")
+        L.append(f"- **해자 방향(`moat_direction`)**: **{moat.get('direction') or 'N/A'}** — {moat.get('rule_trace') or '—'}")
+        for signal in moat.get("signals") or []:
+            direction = {"+": "확대 쪽", "-": "축소 쪽", "0": "동률"}.get(signal.get("direction"), "확인 불가")
+            L.append(f"  - {signal['input']} ({signal['evidence_kind']}): {direction} — {signal['detail']}")
+        if moat.get("unresolved"):
+            L.append(f"  - 확인 불가로 남긴 입력: {', '.join(moat['unresolved'])}")
+        roic = moat.get("roic") or {}
+        if roic.get("note"):
+            roic_txt = "N/A" if roic.get("value") is None else f"{roic['value'] * 100:.2f}%"
+            L.append(f"  - ROIC: {roic_txt} — {roic['note']}")
+        L.append("")
+        L.append("| 반증 기준(§6.7) | 근거 성격 | 상태 | 관측 내용 |")
+        L.append("|---|---|---|---|")
+        for t in triggers:
+            L.append(f"| {t['statement']} | {t['evidence_kind']} | **{t['status']}** | {t['detail']} |")
+        L.append("")
+        L.append(f"- **v2 리뷰 판정: {review.get('status') or 'N/A'}**"
+                 + (f" — 미확정 사유: {', '.join(review.get('missing_fields') or [])}" if review.get("missing_fields") else ""))
+        for warning in review.get("warnings") or []:
+            L.append(f"  - (주의) {warning}")
+        L.append("")
+    return "\n".join(L)
+
+
+def _markdown_book(result: dict[str, Any]) -> str:
+    v2 = result.get("v2") or {}
+    book = v2.get("buffett_book_checklist") or {}
+    L: list[str] = ["## 버핏 책 검증 상태 — 직접 확인 예정 (pending_user_verification)", ""]
+    if not book or not book.get("available"):
+        L.append("- 체크리스트 파일이 없다(`data/v2/buffett_book_checklist.json`).")
+        L.append("")
+        return "\n".join(L)
+    decision = book.get("decision") or {}
+    L.append(f"- 상태: **{decision.get('status_label', '직접 확인 예정')}** (`{decision.get('status')}`)")
+    L.append(f"- 근거: {decision.get('basis')}")
+    L.append(f"- 방법론 표기: {book.get('methodology_note')}")
+    L.append("")
+    L.append("| # | 확인할 주장 | 인터넷 원문 근거 | 책에서 확인할 것 | 상태 |")
+    L.append("|---|---|---|---|---|")
+    for item in book.get("items") or []:
+        L.append(f"| {item['id']} | {item['claim']} | {item['web_source']} | {item['book_check']} | "
+                 f"{item.get('status_label', '직접 확인 예정')} |")
+    L.append("")
+    return "\n".join(L)
+
+
+def _html_two_questions(result: dict[str, Any]) -> str:
+    e = html.escape
+    cards = _cards_for(result)
+    if not cards:
+        return "<p>사례 카드 데이터가 없어 이 섹션을 만들지 못했다.</p>"
+    L: list[str] = ["<p class='muted'>① 사업이 좋아졌나? → ② 주가에 이미 반영됐나? → [공시 근거] [반대 근거] [다음 분기 확인]</p>"]
+    for symbol, card in cards.items():
+        q1 = card["two_questions"]["q1_business"]
+        q2 = card["two_questions"]["q2_price"]
+        ev = card["evidence_sections"]
+        moat = (card.get("v2_supplementary", {}).get("moat_direction") or {})
+        review = card.get("v2_review") or {}
+        L.append("<div class='card'>")
+        L.append(f"<h3>{e(symbol)} — {e(card.get('company_name') or '')} · B</h3>")
+        L.append("<div class='qgrid'>")
+        L.append(f"<div class='qbox q1'><div class='qtag'>① 사업이 좋아졌나?</div>"
+                 f"<div class='qans'>{e(q1['answer'])}</div>"
+                 f"<div class='muted'>정량 판정 {e(q1['quant_label'])} · 해자 방향 {e(moat.get('direction') or 'N/A')}"
+                 f" · v2 리뷰 {e(review.get('status') or 'N/A')}</div></div>")
+        close_txt = "N/A" if q2.get("close") is None else f"${q2['close']:,.2f}"
+        yield_txt = "N/A" if q2.get("fcf_yield") is None else f"{q2['fcf_yield'] * 100:,.2f}%"
+        L.append(f"<div class='qbox q2'><div class='qtag'>② 주가에 이미 반영됐나?</div>"
+                 f"<div class='qans'>{e(q2['answer'])}</div>"
+                 f"<div class='muted'>종가 {close_txt} · FCF 수익률 {yield_txt}</div></div>")
+        L.append("</div>")
+
+        L.append("<details open><summary><b>공시 근거</b></summary>")
+        L.append("<table><tr><th>항목</th><th>값</th><th>변화</th><th>통과</th><th>근거 성격</th></tr>")
+        caveat_rows = [i for i in ev["filing_basis"] if str(i.get("area") or "").endswith("추적 주의")]
+        for item in ev["filing_basis"]:
+            if item in caveat_rows:
+                continue
+            L.append(f"<tr><td>{e(str(item['item']))}</td><td>{e(str(item.get('value') or '—'))}</td>"
+                     f"<td>{e(str(item.get('change') or '—'))}</td>"
+                     f"<td>{'통과' if item.get('passed') else ('미통과' if item.get('passed') is False else '—')}</td>"
+                     f"<td>{e(str(item.get('evidence_kind') or '—'))}</td></tr>")
+        L.append("</table>")
+        for caveat in caveat_rows:
+            L.append(f"<p class='muted'>(추적 주의) {e(str(caveat['text']))}</p>")
+        L.append("</details>")
+
+        L.append("<details open><summary><b>반대 근거</b></summary><ul>")
+        for item in ev["counter_evidence"]:
+            L.append(f"<li><span class='muted'>({e(str(item.get('evidence_kind') or '성격 미표기'))})</span> "
+                     f"{e(str(item['text']))}</li>")
+        L.append("</ul></details>")
+
+        L.append("<details open><summary><b>다음 분기 확인</b></summary>")
+        L.append("<table><tr><th>확인 항목</th><th>기준/현재 상태</th><th>종류</th></tr>")
+        for item in ev["next_quarter_checks"]:
+            L.append(f"<tr><td>{e(str(item['check']))}</td><td>{e(str(item['threshold']))}</td>"
+                     f"<td>{e(str(item['kind']))}</td></tr>")
+        L.append("</table></details>")
+        L.append("</div>")
+    return "\n".join(L)
+
+
+def _html_v2(result: dict[str, Any]) -> str:
+    e = html.escape
+    cards = _cards_for(result)
+    if not cards:
+        return "<h2>v2 보조 지표</h2><p>이 실행에 v2 필드가 없다.</p>"
+    L: list[str] = ["<h2>v2 철학 가설 보조 지표 (GP/A · Owner Earnings 구간 · 해자 방향 · 반증)</h2>"]
+    L.append(f"<p class='muted'>보조 지표 {e(config.V2_SUPPLEMENT_VERSION)} · "
+             "GP/A와 Owner Earnings는 보조다. 1차 게이트 판정과 decisions.json 지문은 그대로다.</p>")
+    L.append("<table><tr><th>회사</th><th>GP/A</th><th>변화</th><th>동종 대비</th>"
+             "<th>Owner Earnings 하한</th><th>상한</th><th>구간 폭</th><th>해자 방향</th><th>v2 리뷰</th></tr>")
+    for symbol, card in cards.items():
+        v2 = card.get("v2_supplementary") or {}
+        gp = v2.get("gp_to_assets") or {}
+        oe = v2.get("owner_earnings_range") or {}
+        peer = gp.get("peer") or {}
+        moat = v2.get("moat_direction") or {}
+        review = card.get("v2_review") or {}
+        gp_txt = "N/A" if gp.get("value") is None else f"{gp['value'] * 100:,.2f}%"
+        gp_chg = "N/A" if gp.get("change_pp") is None else f"{gp['change_pp']:+.2f}pp"
+        peer_txt = str(peer.get("symbol") or "N/A")
+        if peer.get("gap_pp") is not None:
+            peer_txt += f" {peer['gap_pp']:+.2f}pp"
+        width_txt = "N/A" if oe.get("width") is None else f"${oe['width'] / 1e6:,.0f}M"
+        L.append(
+            f"<tr><td>{e(symbol)}</td>"
+            f"<td>{gp_txt}</td><td>{gp_chg}</td><td>{peer_txt}</td>"
+            f"<td>{e(_usd_b(oe.get('range_low')))}</td><td>{e(_usd_b(oe.get('range_high')))}</td>"
+            f"<td>{width_txt}</td>"
+            f"<td>{e(str(moat.get('direction') or 'N/A'))}</td>"
+            f"<td>{e(str(review.get('status') or 'N/A'))}</td></tr>"
+        )
+    L.append("</table>")
+    for symbol, card in cards.items():
+        v2 = card.get("v2_supplementary") or {}
+        moat = v2.get("moat_direction") or {}
+        triggers = v2.get("falsification_triggers") or []
+        L.append(f"<div class='card'><b>{e(symbol)}</b> — {e(moat.get('rule_trace') or '')}")
+        L.append("<ul>")
+        for signal in moat.get("signals") or []:
+            mark = {"+": "확대 쪽", "-": "축소 쪽", "0": "동률"}.get(signal.get("direction"), "확인 불가")
+            L.append(f"<li><b>{e(str(signal['input']))}</b> <span class='muted'>({e(str(signal['evidence_kind']))})</span> "
+                     f"{mark} — {e(str(signal['detail']))}</li>")
+        L.append("</ul>")
+        L.append("<table><tr><th>반증 기준(§6.7)</th><th>근거 성격</th><th>상태</th><th>관측 내용</th></tr>")
+        for t in triggers:
+            L.append(f"<tr><td>{e(str(t['statement']))}</td><td>{e(str(t['evidence_kind']))}</td>"
+                     f"<td><b>{e(str(t['status']))}</b></td><td>{e(str(t['detail']))}</td></tr>")
+        L.append("</table></div>")
+    return "\n".join(L)
+
+
+def _html_book(result: dict[str, Any]) -> str:
+    e = html.escape
+    book = (result.get("v2") or {}).get("buffett_book_checklist") or {}
+    L: list[str] = ["<h2>버핏 책 검증 상태 — 직접 확인 예정 (pending_user_verification)</h2>"]
+    if not book or not book.get("available"):
+        L.append("<p>체크리스트 파일이 없다.</p>")
+        return "\n".join(L)
+    decision = book.get("decision") or {}
+    L.append(f"<p><b>{e(str(decision.get('status_label', '직접 확인 예정')))}</b> "
+             f"<span class='muted'>({e(str(decision.get('status')))})</span><br>"
+             f"{e(str(decision.get('basis')))}</p>")
+    L.append(f"<p class='muted'>{e(str(book.get('methodology_note')))}</p>")
+    L.append("<table><tr><th>#</th><th>확인할 주장</th><th>인터넷 원문 근거</th><th>책에서 확인할 것</th><th>상태</th></tr>")
+    for item in book.get("items") or []:
+        L.append(f"<tr><td>{item['id']}</td><td>{e(str(item['claim']))}</td><td>{e(str(item['web_source']))}</td>"
+                 f"<td>{e(str(item['book_check']))}</td><td>{e(str(item.get('status_label')))}</td></tr>")
+    L.append("</table>")
     return "\n".join(L)

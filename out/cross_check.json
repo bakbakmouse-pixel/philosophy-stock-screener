@@ -1,13 +1,16 @@
 {
-  "checked_unique_inputs": 107,
-  "matched": 107,
+  "checked_unique_inputs": 131,
+  "matched": 131,
   "mismatched": 0,
   "not_found": 0,
-  "annual_duration_inputs_checked": 80,
-  "annual_duration_inputs_matched": 80,
+  "annual_duration_inputs_checked": 96,
+  "annual_duration_inputs_matched": 96,
   "matched_by_tag": {
+    "Assets": 8,
     "CashAndCashEquivalentsAtCarryingValue": 4,
     "CommercialPaper": 1,
+    "DepreciationDepletionAndAmortization": 4,
+    "GrossProfit": 12,
     "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest": 4,
     "IncomeTaxExpenseBenefit": 4,
     "LongTermDebtAndCapitalLeaseObligations": 4,
@@ -298,6 +301,66 @@
       "status": "matched"
     },
     {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "GrossProfit",
+      "period_start": "2020-02-03",
+      "period_end": "2021-01-31",
+      "value_used": 44853000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "GrossProfit",
+      "period_start": "2021-02-01",
+      "period_end": "2022-01-30",
+      "value_used": 50832000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "Assets",
+      "period_start": null,
+      "period_end": "2022-01-30",
+      "value_used": 71876000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "GrossProfit",
+      "period_start": "2022-01-31",
+      "period_end": "2023-01-29",
+      "value_used": 52778000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "Assets",
+      "period_start": null,
+      "period_end": "2023-01-29",
+      "value_used": 76445000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "A",
+      "accession": "0000354950-23-000059",
+      "tag": "DepreciationDepletionAndAmortization",
+      "period_start": "2022-01-31",
+      "period_end": "2023-01-29",
+      "value_used": 2975000000.0,
+      "status": "matched"
+    },
+    {
       "ticker": "LOW",
       "as_of_label": "A",
       "accession": "0000060667-23-000034",
@@ -568,6 +631,66 @@
       "status": "matched"
     },
     {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "GrossProfit",
+      "period_start": "2020-02-01",
+      "period_end": "2021-01-29",
+      "value_used": 29572000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "GrossProfit",
+      "period_start": "2021-01-30",
+      "period_end": "2022-01-28",
+      "value_used": 32056000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "Assets",
+      "period_start": null,
+      "period_end": "2022-01-28",
+      "value_used": 44640000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "GrossProfit",
+      "period_start": "2022-01-29",
+      "period_end": "2023-02-03",
+      "value_used": 32257000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "Assets",
+      "period_start": null,
+      "period_end": "2023-02-03",
+      "value_used": 43708000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "A",
+      "accession": "0000060667-23-000034",
+      "tag": "DepreciationDepletionAndAmortization",
+      "period_start": "2022-01-29",
+      "period_end": "2023-02-03",
+      "value_used": 1981000000.0,
+      "status": "matched"
+    },
+    {
       "ticker": "HD",
       "as_of_label": "B",
       "accession": "0000354950-24-000062",
@@ -825,6 +948,66 @@
       "period_start": null,
       "period_end": "2024-01-28",
       "value_used": 7082000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "GrossProfit",
+      "period_start": "2021-02-01",
+      "period_end": "2022-01-30",
+      "value_used": 50832000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "GrossProfit",
+      "period_start": "2022-01-31",
+      "period_end": "2023-01-29",
+      "value_used": 52778000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "Assets",
+      "period_start": null,
+      "period_end": "2023-01-29",
+      "value_used": 76445000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "GrossProfit",
+      "period_start": "2023-01-30",
+      "period_end": "2024-01-28",
+      "value_used": 50960000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "Assets",
+      "period_start": null,
+      "period_end": "2024-01-28",
+      "value_used": 76530000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "HD",
+      "as_of_label": "B",
+      "accession": "0000354950-24-000062",
+      "tag": "DepreciationDepletionAndAmortization",
+      "period_start": "2023-01-30",
+      "period_end": "2024-01-28",
+      "value_used": 3247000000.0,
       "status": "matched"
     },
     {
@@ -1095,6 +1278,66 @@
       "period_start": null,
       "period_end": "2024-02-02",
       "value_used": 3737000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "GrossProfit",
+      "period_start": "2021-01-30",
+      "period_end": "2022-01-28",
+      "value_used": 32056000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "GrossProfit",
+      "period_start": "2022-01-29",
+      "period_end": "2023-02-03",
+      "value_used": 32257000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "Assets",
+      "period_start": null,
+      "period_end": "2023-02-03",
+      "value_used": 43708000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "GrossProfit",
+      "period_start": "2023-02-04",
+      "period_end": "2024-02-02",
+      "value_used": 28844000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "Assets",
+      "period_start": null,
+      "period_end": "2024-02-02",
+      "value_used": 41795000000.0,
+      "status": "matched"
+    },
+    {
+      "ticker": "LOW",
+      "as_of_label": "B",
+      "accession": "0000060667-24-000033",
+      "tag": "DepreciationDepletionAndAmortization",
+      "period_start": "2023-02-04",
+      "period_end": "2024-02-02",
+      "value_used": 1923000000.0,
       "status": "matched"
     }
   ]
