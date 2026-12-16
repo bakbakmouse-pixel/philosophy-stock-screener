@@ -604,6 +604,21 @@ WATCH·evidence 9/9 `verified`·DCF `ok`, `/api/sources/HD` 6건 전부 `verifie
 `formula_version` `v3-math-1.2.0`, `rule_version` `v3-rules-1.0.1`, `data_version` `v3-data-1.4.0`, `schema_version` `3.3.2`.
 상세: [docs/api_v3_contract.md](docs/api_v3_contract.md) §0-6·§13-3.
 
+### v3.3.3 추가 (P0 2건 — 시총·PASS 입력 검증 · `verified` vs `value_present` 분리)
+
+셋톡 #194 뮤즈 P0 지시 반영분. `main` 병합·서버 배포는 보류 상태다.
+
+| # | 변경 | 내용 |
+|---|---|---|
+| 1 | 주식수 age 검사 | `MAX_SHARES_AGE_DAYS = 540`(잠정값, `config.py` 분리 노출). 주식수 기준일(`end`)이 가격 기준일보다 540일 초과 오래되면 그 주식수로 시총을 계산하지 않고 시총·안전마진 `null`(N/A). `edgar.evaluate_shares_age`·`cover_shares_outstanding`·`latest_reported_shares`·`data._market_cap_choice` 경로에 적용 |
+| 2 | 다중 클래스 환산 불가 | 집계 희석주식수 없이 표지 주식수만 쓸 때, 같은 기준일 값이 클래스별로 갈리거나 클래스·차원 표시가 있으면 합계를 추정하지 않고 시총 `null` (`multi_class_unresolved`) |
+| 3 | PASS 차단 사유 코드 | 시총·안전마진 N/A 종목은 `verdict.label` 을 WATCH 상한으로 제한하고 `MARKET_CAP_NA`(+ 오래된 주식수면 `STALE_SHARES`) 부여. `valuation.market_cap_status`·`market_cap_reason`·`market_cap_reason_detail` 노출 |
+| 4 | `verified` 배지 분리 | `evidence.metrics.*.verification_status` 를 `verified` / `value_present` / `mismatch` / `NOT_EVALUABLE` 4단계로 분리. `verified` 는 `checks` 에 실제 통과(`pass`) 검사가 1개 이상 있을 때만(체크 없음·전부 `skipped` → `value_present`). API `evidence.summary.value_present`·`verification_status_enum` 및 UI 배지 문구·색 구분 |
+| 5 | 핵심 입력 결측 PASS 보류 | `config.CORE_INPUT_FIELDS`(roic·gpa·opm·roe·owner_earnings·fcf_conversion, `CORE_INPUT_LABELS` 동반) 중 최근 창에서 값이 없는 필드가 있으면 WATCH 상한 + `MISSING_CORE_INPUT` + `verdict.missing_core_inputs`·`verdict.core_inputs`(충족률) 노출. 결측을 0·평균으로 메우지 않음 |
+
+`formula_version` `v3-math-1.3.0`, `rule_version` `v3-rules-1.0.2`, `data_version` `v3-data-1.4.0`, `schema_version` `3.3.3`.
+상세: [docs/api_v3_contract.md](docs/api_v3_contract.md) §0-7.
+
 ```bash
 # 실동작 검증 ①: HTTP — 기본/목록 CORS 두 서버를 띄워 GET / · CORS · 전 엔드포인트 · 오류 envelope
 bash scripts/run_v3_3_live_check.sh          # → out/v3_3_live_check.json, out/v3_3_*.json

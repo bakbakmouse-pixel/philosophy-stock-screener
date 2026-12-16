@@ -14,9 +14,9 @@
 
 | 항목 | 값 |
 |---|---|
-| 스키마 버전 | `3.3.2` (`schema_version`, v3.3.1 + 결함 2건 수정·`source_lineage` 필드 추가) |
-| 수식 버전 | `v3-math-1.2.0` (ROIC 표준편차 페널티 스케일 0.08 통일 · 커버리지 하한 WATCH 제한) |
-| 규칙 버전 | `v3-rules-1.0.1` (`LOW_COVERAGE` 사유 코드) |
+| 스키마 버전 | `3.3.3` (`schema_version`, v3.3.2 + P0 2건: 시총·PASS 입력 검증, verification_status `value_present` 분리) |
+| 수식 버전 | `v3-math-1.3.0` (주식수 age 540일 잠정 · 다중 클래스 환산 불가 시총 N/A · 핵심 입력 결측 PASS 보류) |
+| 규칙 버전 | `v3-rules-1.0.2` (`STALE_SHARES` · `MARKET_CAP_NA` · `MISSING_CORE_INPUT`) |
 | 데이터 버전 | `v3-data-1.4.0` (`latest_instant_series`·shares 반환에 `accn`) |
 | Journal 스키마 | `journal-1.0.0` |
 | 인용 추출기 | `sources-extract-1.3.0` |
@@ -24,6 +24,8 @@
 | 계산·응답 계약 | [docs/api_v3_contract.md](api_v3_contract.md) |
 
 v3.3 은 **계산을 바꾸지 않았다**. 더한 것은 ① `CORSMiddleware` 를 환경변수로 제어 ② `GET /` 실시간 웹 대시보드(단일 파일 UI) ③ 컨테이너/스크립트 배포 파일과 이 문서다. `GET /` 는 v3.2 까지 JSON(서비스 정보)을 돌려줬고, 그 JSON 은 `GET /api` 로 옮겼다.
+
+**v3.3.3(P0 2건 — 셋톡 #194 뮤즈 지시)** — ① 주식수 기준일이 가격 기준일보다 `MAX_SHARES_AGE_DAYS`(잠정 540일) 초과 오래됐거나 집계 희석주식수 없이 표지 주식수가 일부 클래스만 커버하면 그 주식수로 시총을 계산하지 않고 시총·안전마진을 `null`(N/A)로 둔다. ② 시총 N/A 종목은 WATCH 상한 + `MARKET_CAP_NA`(오래된 주식수면 `STALE_SHARES`). ③ `evidence.metrics.*.verification_status` 를 `verified`/`value_present`/`mismatch`/`NOT_EVALUABLE` 로 분리(`verified` 는 통과 검사 1개 이상일 때만). ④ `CORE_INPUT_FIELDS`(roic·gpa·opm·roe·owner_earnings·fcf_conversion) 결측 시 WATCH 상한 + `MISSING_CORE_INPUT` + 결측 목록·충족률. 상세는 [api_v3_contract.md](api_v3_contract.md) §0-7.
 
 **v3.3.2(결함 2건 수정 · 수치별 출처)** — ① ROIC 표준편차 페널티 스케일을 소수 단위 `0.08` 로 바로잡았다. ② `moat.coverage` 가 잠정 하한 `MIN_MOAT_COVERAGE`(0.60, 확정 기준 아님) 미만이면 점수는 그대로 보이되 `verdict.label` 을 WATCH 이하로 제한하고 `LOW_COVERAGE` 를 붙인다(`verdict.label` 은 PASS/WATCH/FAIL 만 사용, `NOT_EVALUABLE` 쓰지 않음). ③ `edgar.latest_instant_series` 반환에 `accn` 을 더하고 `moat.components.*`·`gate.checks[]`·`valuation.source_lineage`·`evidence.metrics.*`·최상위 `source_lineage` 에 연도별 `tag·accn·form·filed·period_end` 배열을 붙였다. ④ `GET /` UI 가 각 수치 아래에 이 출처를 표시한다.
 

@@ -326,37 +326,92 @@ def apply_split_adjustment(fin: dict[str, Any], splits: list[dict[str, Any]]) ->
     return adjusted
 
 
-def _market_cap_choice(shares: dict[str, Any], price: float | None) -> dict[str, Any]:
-    """시총 = 주가 × 최신 공시 희석주식수 (없으면 표지 발행주식수로 폴백, 근거 명시)."""
+def _price_reference_date(price: dict[str, Any] | None) -> str | None:
+    """가격 기준일(YYYY-MM-DD) — as_of 재현이면 실제 종가 날짜(quote_date), 실시간이면 as_of 날짜."""
+    block = price or {}
+    quote_date = block.get("quote_date")
+    if quote_date:
+        return str(quote_date)[:10]
+    as_of = block.get("as_of")
+    if as_of:
+        return str(as_of)[:10]
+    return None
+
+
+def _market_cap_choice(shares: dict[str, Any], price: float | None,
+                       *, price_date: str | None = None,
+                       max_age_days: int | None = None) -> dict[str, Any]:
+    """시총 = 주가 × 최신 공시 희석주식수 (없으면 표지 발행주식수로 폴백, 근거 명시).
+
+    v3.3.3 P0-1: 주식수 기준일(end)이 가격 기준일보다 ``MAX_SHARES_AGE_DAYS``(잠정 540일)
+    보다 오래됐거나, 같은 기준일 값이 갈리는 등 일부 클래스만 커버하는 것으로 보이면(다중
+    클래스 환산 불가) 그 주식수로 시총을 계산하지 않고 ``None``(N/A)을 돌려준다.
+    """
+    limit = config.MAX_SHARES_AGE_DAYS if max_age_days is None else max_age_days
     if price is None:
         return {"value": None, "basis": None, "shares": None, "status": "unavailable",
-                "reason": "no_price"}
+                "reason": "no_price", "price_date": price_date,
+                "max_shares_age_days": limit, "rejections": []}
     diluted = shares.get("diluted_latest") or {}
     cover = shares.get("cover_outstanding") or {}
-    if diluted.get("status") == "ok" and diluted.get("value"):
+    candidates = (
+        ("latest_reported_diluted_shares", diluted,
+         "주가 × 최근 공시 가중평균 희석주식수"),
+        ("cover_shares_outstanding_fallback", cover,
+         "주가 × 표지 발행주식수(희석주식수 미확인 폴백)"),
+    )
+    rejections: list[dict[str, Any]] = []
+    for basis, block, basis_note in candidates:
+        if block.get("status") != "ok" or not block.get("value"):
+            continue
+        age_info = edgar.evaluate_shares_age(block, price_date, limit)
+        if age_info.get("stale"):
+            rejections.append({
+                "basis": basis, "reason": "stale_shares", "tag": block.get("tag"),
+                "period_end": block.get("period_end"), "price_date": age_info.get("price_date"),
+                "age_days": age_info.get("age_days"), "max_shares_age_days": limit,
+                "note": f"주식수 기준일 {block.get('period_end')} 이 가격 기준일 "
+                        f"{age_info.get('price_date')} 보다 {age_info.get('age_days')}일 오래됨 "
+                        f"(허용 {limit}일 초과) → 시총 N/A",
+            })
+            continue
+        if block.get("multi_class_ambiguous"):
+            rejections.append({
+                "basis": basis, "reason": "multi_class_unresolved", "tag": block.get("tag"),
+                "period_end": block.get("period_end"),
+                "multi_class_ambiguous": bool(block.get("multi_class_ambiguous")),
+                "evidence": block.get("multi_class_evidence"),
+                "note": "집계 희석주식수가 없고 표지 주식수가 일부 클래스만 커버(또는 클래스 값 혼재) "
+                        "→ 환산 근거 없음, 시총 N/A",
+            })
+            continue
         return {
-            "value": price * float(diluted["value"]),
-            "basis": "latest_reported_diluted_shares",
-            "basis_note": "주가 × 최근 공시 가중평균 희석주식수",
-            "shares": float(diluted["value"]),
-            "shares_period_end": diluted.get("period_end"),
-            "shares_tag": diluted.get("tag"),
-            "shares_form": diluted.get("form"),
+            "value": price * float(block["value"]),
+            "basis": basis,
+            "basis_note": basis_note,
+            "shares": float(block["value"]),
+            "shares_period_end": block.get("period_end"),
+            "shares_tag": block.get("tag"),
+            "shares_form": block.get("form"),
             "status": "ok",
+            "price_date": age_info.get("price_date"),
+            "shares_age_days": age_info.get("age_days"),
+            "max_shares_age_days": limit,
+            "rejections": rejections,
         }
-    if cover.get("status") == "ok" and cover.get("value"):
-        return {
-            "value": price * float(cover["value"]),
-            "basis": "cover_shares_outstanding_fallback",
-            "basis_note": "주가 × 표지 발행주식수(희석주식수 미확인 폴백)",
-            "shares": float(cover["value"]),
-            "shares_period_end": cover.get("period_end"),
-            "shares_tag": cover.get("tag"),
-            "shares_form": cover.get("form"),
-            "status": "ok",
-        }
+    if rejections:
+        reasons = [r["reason"] for r in rejections]
+        reason = "stale_shares" if "stale_shares" in reasons else "multi_class_unresolved"
+        primary = next((r for r in rejections if r["reason"] == reason), rejections[0])
+        stale = next((r for r in rejections if r["reason"] == "stale_shares"), None)
+        return {"value": None, "basis": None, "shares": None, "status": "unavailable",
+                "reason": reason, "price_date": price_date, "max_shares_age_days": limit,
+                "shares_period_end": primary.get("period_end"),
+                "shares_age_days": (stale or {}).get("age_days"),
+                "rejections": rejections}
     return {"value": None, "basis": None, "shares": None, "status": "unavailable",
-            "reason": "no_shares"}
+            "reason": "no_shares", "price_date": price_date,
+            "max_shares_age_days": limit, "rejections": []}
 
 
 def build_company_data(
@@ -420,7 +475,13 @@ def build_company_data(
     fin["shares"]["adjusted_year_count"] = adjusted_years
     fin["shares"]["split_events"] = splits_info.get("splits") or []
 
-    cap = _market_cap_choice(fin["shares"], price.get("price"))
+    price_date = _price_reference_date(price)
+    # edgar.py 주식수 블록에도 기준일 경과(age·stale) 판정을 붙여 응답에서 그대로 보이게 한다.
+    for block_key in ("diluted_latest", "cover_outstanding"):
+        block = (fin.get("shares") or {}).get(block_key)
+        if isinstance(block, dict) and block.get("status") == "ok":
+            block.update(edgar.evaluate_shares_age(block, price_date))
+    cap = _market_cap_choice(fin["shares"], price.get("price"), price_date=price_date)
 
     if not fin["years"]:
         null_fields.append("financials.years")
@@ -486,6 +547,13 @@ def build_company_data(
             "market_cap": cap.get("value"),
             "market_cap_basis": cap.get("basis"),
             "market_cap_basis_note": cap.get("basis_note"),
+            # v3.3.3 P0-1: 시총 산출 상태·거부 사유(오래된 주식수·다중 클래스 환산 불가 등)
+            "market_cap_status": cap.get("status"),
+            "market_cap_reason": cap.get("reason"),
+            "market_cap_price_date": cap.get("price_date"),
+            "market_cap_shares_age_days": cap.get("shares_age_days"),
+            "market_cap_max_shares_age_days": cap.get("max_shares_age_days"),
+            "market_cap_rejections": cap.get("rejections") or [],
             "shares_used": cap.get("shares"),
             "shares_period_end": cap.get("shares_period_end"),
             "shares_basis": {
@@ -496,6 +564,9 @@ def build_company_data(
                 "basis": cap.get("basis"),
                 "form": cap.get("shares_form"),
                 "used_for": "market_cap" if cap.get("value") is not None else None,
+                "status": cap.get("status"),
+                "rejected_reason": cap.get("reason"),
+                "rejections": cap.get("rejections") or [],
                 "alternative": {
                     "tag": (fin["shares"].get("cover_outstanding") or {}).get("tag"),
                     "value": (fin["shares"].get("cover_outstanding") or {}).get("value"),

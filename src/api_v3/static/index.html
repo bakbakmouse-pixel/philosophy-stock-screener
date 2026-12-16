@@ -91,6 +91,7 @@
     border: 1px solid transparent; white-space: nowrap;
   }
   .badge.PASS, .badge.verified, .badge.intact, .badge.met { background: rgba(46,160,67,.16); color: #3fb950; border-color: rgba(46,160,67,.5); }
+  .badge.value_present { background: rgba(56,139,253,.16); color: #58a6ff; border-color: rgba(56,139,253,.5); }
   .badge.WATCH, .badge.warning, .badge.partial, .badge.REANALYZE { background: rgba(210,153,34,.16); color: #e3b341; border-color: rgba(210,153,34,.5); }
   .badge.FAIL, .badge.disproved, .badge.not_met, .badge.mismatch { background: rgba(248,81,73,.16); color: #ff7b72; border-color: rgba(248,81,73,.5); }
   .badge.NOT_EVALUABLE, .badge.unknown, .badge.NONE, .badge.UNAVAILABLE, .badge.na {
@@ -367,6 +368,21 @@ function fmtDateTime(iso) {
 function badge(text, extraClass) {
   const cls = (extraClass ? extraClass + " " : "") + String(text || "na").replace(/\s+/g, "_");
   return '<span class="badge ' + esc(cls) + '">' + esc(text || NA) + "</span>";
+}
+
+/* v3.3.3 P0-2: 검증 상태 3단계(+불일치)를 글자와 색으로 구분한다.
+   verified = 실제 통과 검사 있음 · value_present = 값은 있으나 검산 없음/전부 skipped */
+const VERIFICATION_STATUS_LABELS = {
+  verified: "검증됨",
+  value_present: "값 있음·미검증",
+  mismatch: "불일치",
+  NOT_EVALUABLE: "평가 불가"
+};
+
+function verificationBadge(status) {
+  const key = status || "NOT_EVALUABLE";
+  const label = VERIFICATION_STATUS_LABELS[key] || key;
+  return badge(label + " (" + key + ")", key);
 }
 
 /* 수치별 출처 계보(source_lineage): tag · accession(accn) · 기간(period_end) · form · filed.
@@ -749,6 +765,32 @@ async function runAnalysis() {
   }
 }
 
+function coreInputNote(verdict) {
+  const core = verdict.core_inputs || {};
+  const missing = verdict.missing_core_inputs || core.missing || [];
+  if (!missing.length) return "";
+  const required = core.required || [];
+  const present = core.present || [];
+  return '<div class="note"><b>핵심 입력 결측 — PASS 보류</b>: <span class="meta">' + esc(missing.join(", ")) +
+    "</span> · 충족률 " + esc(fmtPct(core.coverage, 0)) + " (" + esc(present.length) + "/" + esc(required.length) + ")" +
+    " · 결측을 0이나 평균으로 메우지 않습니다.</div>";
+}
+
+function marketCapNote(valuation) {
+  if (!valuation || valuation.market_cap != null || !valuation.market_cap_reason) return "";
+  const detail = valuation.market_cap_reason_detail || {};
+  const first = (detail.rejections || [])[0] || {};
+  let extra = "";
+  if (detail.price_date || detail.shares_age_days != null) {
+    extra = " · 주식수 기준일 " + esc(first.period_end || NA) + " vs 가격 기준일 " + esc(detail.price_date || NA) +
+      (detail.shares_age_days != null
+        ? " (경과 " + esc(detail.shares_age_days) + "일, 허용 " + esc(detail.max_shares_age_days) + "일)"
+        : "");
+  }
+  return '<div class="note"><b>시총 N/A — PASS 차단</b>: <code>' + esc(valuation.market_cap_reason) +
+    "</code>" + extra + " → 안전마진 N/A</div>";
+}
+
 function renderAnalysis(analysis) {
   const meta = analysis.meta || {};
   const verdict = analysis.verdict || {};
@@ -809,6 +851,8 @@ function renderAnalysis(analysis) {
       ((analysis.null_fields || []).length
         ? '<div class="note">결측(null) 항목: <span class="meta">' + esc((analysis.null_fields || []).join(", ")) + "</span></div>"
         : "") +
+      coreInputNote(verdict) +
+      marketCapNote(analysis.valuation || {}) +
     "</div>"
   );
 
@@ -933,7 +977,7 @@ function renderAnalysis(analysis) {
         (check.note ? " · " + esc(check.note) : "") + "</div>";
     }).join("");
     return '<div class="ev">' +
-      '<div class="lbl">' + esc(item.label || key) + " " + badge(status) + "</div>" +
+      '<div class="lbl">' + esc(item.label || key) + " " + verificationBadge(status) + "</div>" +
       '<div class="val">' + fmtMetricValue(item.value, item.unit) + "</div>" +
       '<div class="src">' + esc(item.unit || "") + " · " + esc(item.form || NA) + " " + esc(item.period || NA) +
         " · filed " + esc(item.filed || NA) + "</div>" +
@@ -953,11 +997,14 @@ function renderAnalysis(analysis) {
     '<div class="card">' +
       '<div class="section-title"><h2>evidence — 지표 9개 원공시 근거</h2>' +
         '<span class="meta">verified ' + esc(evidenceSummary.verified != null ? evidenceSummary.verified : NA) +
+        " · value_present " + esc(evidenceSummary.value_present != null ? evidenceSummary.value_present : NA) +
         " · mismatch " + esc(evidenceSummary.mismatch != null ? evidenceSummary.mismatch : NA) +
         " · NOT_EVALUABLE " + esc(evidenceSummary.not_evaluable != null ? evidenceSummary.not_evaluable : NA) +
         (evidence.filed_cutoff ? " · filed ≤ " + esc(evidence.filed_cutoff) : "") + "</span></div>" +
-      '<div class="note">배지: ' + badge("verified") + ' 초록 = 원공시 XBRL 태그·기간과 내부 검산 일치 · ' +
-        badge("mismatch") + ' 빨강 = 두 출처/산식이 어긋남 · ' + badge("NOT_EVALUABLE") + " 회색 = 값·검산 불가</div>" +
+      '<div class="note">배지: ' + verificationBadge("verified") + ' 초록 = 통과한 내부 검산(pass)이 1개 이상 · ' +
+        verificationBadge("value_present") + ' 파랑 = 값은 있으나 검산 없음(체크 비어 있음/전부 skipped) · ' +
+        verificationBadge("mismatch") + ' 빨강 = 두 출처/산식이 어긋남 · ' +
+        verificationBadge("NOT_EVALUABLE") + " 회색 = 값·검산 불가</div>" +
       '<div class="grid h3">' + (evidenceCards || '<div class="empty">evidence 가 없습니다.</div>') + "</div>" +
     "</div>"
   );

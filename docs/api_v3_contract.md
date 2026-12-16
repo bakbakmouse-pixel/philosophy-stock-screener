@@ -2,9 +2,9 @@
 
 | 항목 | 값 |
 |---|---|
-| 스키마 버전 | `3.3.2` (`schema_version`) — v3.3.1 + 결함 2건 수정·수치별 `source_lineage`(필드 추가) |
-| 수식 버전 | `v3-math-1.2.0` (`formula_version`) — ROIC 표준편차 페널티 스케일 0.08 통일, 커버리지 하한(WATCH 제한) |
-| 규칙 버전 | `v3-rules-1.0.1` (`rule_version`) — `LOW_COVERAGE` 사유 코드·잠정 커버리지 하한 |
+| 스키마 버전 | `3.3.3` (`schema_version`) — v3.3.2 + P0 2건(시총·PASS 입력 검증, verification_status `value_present` 분리·핵심 입력 결측) |
+| 수식 버전 | `v3-math-1.3.0` (`formula_version`) — 주식수 age(540일 잠정)·다중 클래스 환산 불가 시 시총 N/A, 핵심 입력 결측 PASS 보류 |
+| 규칙 버전 | `v3-rules-1.0.2` (`rule_version`) — `STALE_SHARES`·`MARKET_CAP_NA`·`MISSING_CORE_INPUT` 사유 코드 |
 | 데이터 버전 | `v3-data-1.4.0` (`data_version`) — 1.4.0 은 `latest_instant_series`·shares 반환에 `accn` 추가 |
 | Journal 스키마 | `journal-1.0.0` (`journal_schema`) |
 | 인용 추출기 버전 | `sources-extract-1.3.0` (`extract_version`) — 섹션 탐색·발췌 규칙. 바뀌면 인용 캐시 무효화 |
@@ -12,6 +12,17 @@
 | 합의 근거 | 셋톡 #107 (뮤즈 요구 8항목) · #119 검산 지적 3건 · #131 뮤즈 보완 6건 · Loupist 클린룸 ADR §2 (3·5번) · #153 배포 문서 요구 · #155·#156 CORS·환경변수·UI 검증 요구 · #163·#164 뮤즈 독립검토(공개 배포 전 4대 보안 보강) |
 
 이 문서는 화면·분석 로직을 붙이는 쪽이 **숫자의 단위, 결측 표기, 사유 코드, 에러 규격, 어느 시점의 재무제표인지**를 다시 해석하지 않아도 되게 고정한 계약이다. 계약을 바꾸면 위 버전 중 하나를 올린다.
+
+### 0-7. v3.3.3 변경 요약 (P0 2건 — 셋톡 #194)
+
+| # | 변경 | 내용 |
+|---|---|---|
+| 1 | 주식수 age 검사 | `config.MAX_SHARES_AGE_DAYS = 540`(잠정값, 확정 기준 아님). `age_days = 가격 기준일(quote_date 또는 as_of 날짜) − 주식수 기준일(period_end)` 이 540을 초과하면 그 주식수로 시총을 계산하지 않는다. `edgar.evaluate_shares_age`·`cover_shares_outstanding`·`latest_reported_shares` 와 `data._market_cap_choice` 에 적용 |
+| 2 | 다중 클래스 환산 불가 | 집계 희석주식수(`WeightedAverageNumberOfDilutedSharesOutstanding`/`WeightedAverageNumberOfSharesOutstandingBasic`) 없이 표지(`dei:EntityCommonStockSharesOutstanding`)만 쓸 때, 같은 기준일 값이 갈리거나(`conflicting_values_same_period`) 클래스·차원 표시가 있으면(`class_markers`) 합계를 추정하지 않고 시총 `null`(`market_cap_reason: multi_class_unresolved`) |
+| 3 | 시총 N/A 노출·PASS 차단 | `market.market_cap_status`·`market_cap_reason`·`market_cap_price_date`·`market_cap_shares_age_days`·`market_cap_max_shares_age_days`·`market_cap_rejections` 추가. `valuation.market_cap_status`·`market_cap_reason`·`market_cap_reason_detail` 추가. 시총·안전마진이 `null` 이면 `verdict.label` 을 WATCH 상한으로 제한하고 `MARKET_CAP_NA`(+ `market_cap_reason == "stale_shares"` 면 `STALE_SHARES`)를 부여 |
+| 4 | verification_status 4단계 | `evidence.metrics.*.verification_status` 는 `verified`(통과한 `checks` 가 1개 이상) / `value_present`(값은 있으나 checks 없음·전부 `skipped`) / `mismatch`(fail 있음) / `NOT_EVALUABLE`(값 없음). `evidence.verification_status_enum`·`evidence.summary.value_present` 추가 |
+| 5 | 핵심 입력 결측 | `config.CORE_INPUT_FIELDS`(roic·gpa·opm·roe·owner_earnings·fcf_conversion)·`CORE_INPUT_LABELS` 노출. 최근 창에서 값이 한 번도 없는 필드가 있으면 WATCH 상한 + `MISSING_CORE_INPUT` + `verdict.missing_core_inputs`·`verdict.core_inputs{required,present,missing,coverage}` 노출. 결측을 0·평균으로 메우지 않음 |
+| 6 | 화면 | `GET /` UI 가 배지 4단계(`검증됨(verified)` 초록 / `값 있음·미검증(value_present)` 파랑 / `불일치(mismatch)` 빨강 / `평가 불가(NOT_EVALUABLE)` 회색), 시총 N/A 사유(주식수 기준일·가격 기준일·경과일), 핵심 입력 결측 목록·충족률을 표시 |
 
 ### 0-6. v3.3.2 변경 요약 (결함 2건 수정 · 수치별 `source_lineage`)
 

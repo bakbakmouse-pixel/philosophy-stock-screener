@@ -5,15 +5,15 @@
    "GET /api/universe",
    "GET /api/screen?limit=50&sort=score"
   ],
-  "health_line": "API <span class=\"ok\">ok</span> · 유니버스 50종목 · Journal 0건 · 쓰기 쓰기 토큰 필요 · 서버시각 2026. 12. 16. 16시 19분 43초 KST · 관측 2026. 12. 16. 16시 19분 43초 KST",
-  "version_label": "schema 3.3.2 · v3-math-1.2.0",
+  "health_line": "API <span class=\"ok\">ok</span> · 유니버스 50종목 · Journal 0건 · 쓰기 쓰기 토큰 필요 · 서버시각 2026. 12. 16. 16시 43분 41초 KST · 관측 2026. 12. 16. 16시 43분 41초 KST",
+  "version_label": "schema 3.3.3 · v3-math-1.3.0",
   "universe_datalist_options": 50,
   "screen_rows": 50,
-  "screen_pass_badge": 3,
-  "screen_watch_badge": 25,
+  "screen_pass_badge": 1,
+  "screen_watch_badge": 27,
   "screen_fail_badge": 22,
-  "screen_meta": "생성 2026. 12. 16. 16시 19분 51초 KST · 스캔 50종목 · 실패 0 · 신규 스캔",
-  "screen_na_cells": 3,
+  "screen_meta": "생성 2026. 12. 16. 16시 43분 45초 KST · 스캔 50종목 · 실패 0 · 신규 스캔",
+  "screen_na_cells": 9,
   "screen_lineage_cells": {
    "has_lineage_divs": true,
    "tag_shown": true,
@@ -34,7 +34,7 @@
   },
   "analyze_hypothesis_cards": 3,
   "analyze_evidence_cards": 9,
-  "analyze_evidence_verified_badges": 10,
+  "analyze_evidence_verified_badges": 8,
   "analyze_breakdown_rows": 7,
   "analyze_dcf_unverified_tag": true,
   "analyze_dcf_intrinsic_shown": 235.76,
@@ -65,7 +65,7 @@
   "sources_citation_blocks": 6,
   "sources_blockquotes": 6,
   "sources_verified_badges": 6,
-  "sources_meta": "HD · api_status ok · 인용 6건 · 2026. 12. 16. 16시 19분 51초 KST",
+  "sources_meta": "HD · api_status ok · 인용 6건 · 2026. 12. 16. 16시 43분 46초 KST",
   "journal_rows": 2,
   "journal_drift_badges": [
    "badge intact=2",
@@ -79,7 +79,7 @@
    "PRICE_MOVE",
    "DRIFT_STATUS_CHANGE"
   ],
-  "watch_meta": "생성 2026. 12. 16. 16시 19분 51초 KST · 임계치 ±5.00% · drift forced",
+  "watch_meta": "생성 2026. 12. 16. 16시 43분 46초 KST · 임계치 ±5.00% · drift forced",
   "write_mode_read_only": {
    "html": "쓰기 모드: 읽기 전용 — 서버에 SCREENER_WRITE_TOKEN 가 없어 Journal 저장이 403 WRITE_READ_ONLY 로 거부됩니다. 저장하려면 서버를 SCREENER_WRITE_TOKEN=&lt;토큰&gt; 으로 다시 띄우고 그 토큰을 아래에 넣으세요. 서버 보안 경고 1건 — SCREENER_WRITE_TOKEN 미설정 — 읽기 전용 모드(쓰기 API 403).",
    "shows_read_only": true,

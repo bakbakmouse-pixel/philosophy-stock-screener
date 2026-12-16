@@ -621,10 +621,102 @@ def latest_instant(gaap: dict[str, Any], tags: Iterable[str], unit: str) -> dict
     return best
 
 
+# ---------------------------------------------------------------------------
+# v3.3.3 P0-1: 주식수 기준일 경과(age)·다중 클래스 환산 불가 판정
+# ---------------------------------------------------------------------------
+_CLASS_MARKER_TOKENS = ("class", "member", "dimension", "axis", "segment")
+
+
+def _share_class_markers(rows: Iterable[dict[str, Any]]) -> list[str]:
+    """주식수 사실 행에 클래스·차원 표시가 있으면 그 목록을 돌려준다.
+
+    SEC companyfacts 는 보통 비차원(non-dimensional) 사실만 담지만, 행에 클래스 구분이
+    남아 있으면 그 주식수는 집계 총계가 아니라 일부 클래스(또는 차원별) 값으로 본다.
+    """
+    markers: set[str] = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        for key, value in row.items():
+            lowered = str(key).lower()
+            if any(token in lowered for token in _CLASS_MARKER_TOKENS) and value not in (None, ""):
+                markers.add(f"{key}={value}")
+    return sorted(markers)
+
+
+def _multi_class_ambiguity(rows: list[dict[str, Any]], focus_end: str | None) -> dict[str, Any]:
+    """표지 주식수가 일부 클래스만 커버하는지 판정한다(추정 금지, 근거만 기록).
+
+    신호: ① 같은 기준일(end)에 값이 서로 다른 행이 2개 이상(클래스별 개별 기재),
+          ② 행에 클래스·차원 표시가 있음(그 값은 집계 총계가 아님).
+    """
+    markers = _share_class_markers(rows)
+    same_period = [r for r in rows if r.get("end") == focus_end] if focus_end else []
+    # 같은 기준일·같은 기간(start/end) 안에서 값이 갈리면 클래스별 값이 섞인 것으로 본다.
+    if same_period:
+        by_key: dict[str, set[float]] = {}
+        for row in same_period:
+            key = f"{row.get('start') or ''}~{row.get('end') or ''}"
+            by_key.setdefault(key, set()).add(float(row["val"]))
+        conflicting = {k: sorted(v) for k, v in by_key.items() if len(v) > 1}
+    else:
+        conflicting = {}
+    ambiguous = bool(markers) or bool(conflicting)
+    return {
+        "multi_class_ambiguous": ambiguous,
+        "multi_class_evidence": {
+            "class_markers": markers,
+            "conflicting_values_same_period": conflicting,
+            "basis": ("같은 기준일의 값이 갈리거나 클래스·차원 표시가 있는 표지 주식수는 "
+                      "집계 총계로 볼 수 없음 → 시총 N/A"),
+        },
+    }
+
+
+def evaluate_shares_age(shares_block: dict[str, Any] | None, price_date: Any,
+                        max_age_days: int | None = None) -> dict[str, Any]:
+    """주식수 기준일(end)이 가격 기준일보다 얼마나 오래됐는지 계산한다.
+
+    age_days = 가격 기준일(YYYY-MM-DD) − 주식수 기준일(end). 0보다 크면 주식수가 더 오래됐다.
+    age_days > MAX_SHARES_AGE_DAYS(잠정 540일) 이면 stale 로 표시한다. 값 자체는 건드리지 않는다.
+    """
+    limit = config.MAX_SHARES_AGE_DAYS if max_age_days is None else max_age_days
+    block = shares_block or {}
+    period_end = block.get("period_end")
+    out: dict[str, Any] = {
+        "price_date": str(price_date)[:10] if price_date else None,
+        "shares_period_end": period_end,
+        "age_days": None,
+        "max_shares_age_days": limit,
+        "stale": False,
+        "basis": "age_days = 가격 기준일 − 주식수 기준일(end) (일); 초과 시 시총 N/A",
+    }
+    if not price_date or not period_end:
+        return out
+    try:
+        price_day = dt.date.fromisoformat(str(price_date)[:10])
+        shares_day = dt.date.fromisoformat(str(period_end)[:10])
+    except ValueError:
+        return out
+    age_days = (price_day - shares_day).days
+    out["age_days"] = age_days
+    out["stale"] = age_days > limit
+    if out["stale"]:
+        out["stale_reason"] = "stale_shares"
+    return out
+
+
 def latest_reported_shares(gaap: dict[str, Any], tags: Iterable[str],
-                           unit: str = "shares") -> dict[str, Any]:
-    """가장 최근 공시된 가중평균 희석주식수(분기/누적/연차 중 최신·최장 구간)."""
+                           unit: str = "shares",
+                           *, price_date: Any = None,
+                           max_age_days: int | None = None) -> dict[str, Any]:
+    """가장 최근 공시된 가중평균 희석주식수(분기/누적/연차 중 최신·최장 구간).
+
+    ``price_date`` 를 주면 기준일 경과(age)를 함께 판정하고, 같은 기간 값이 갈리거나
+    클래스 표시가 있으면 다중 클래스 환산 불가로 표시한다(시총 계산에서 거부됨).
+    """
     best: dict[str, Any] | None = None
+    chosen_entries: list[dict[str, Any]] = []
     for tag in tags:
         entries = _unit_entries(gaap, tag, unit)
         for row in entries or []:
@@ -649,14 +741,30 @@ def latest_reported_shares(gaap: dict[str, Any], tags: Iterable[str],
             key = (candidate["period_end"], candidate.get("filed") or "", duration)
             if best is None or key > (best["period_end"], best.get("filed") or "", best["duration_days"]):
                 best = candidate
+                chosen_entries = list(entries or [])
     if best is None:
         return {"status": "unavailable", "value": None, "accn": None}
     best["status"] = "ok"
+    focus_start = best.get("period_start")
+    focus_rows = [r for r in chosen_entries
+                  if r.get("end") == best["period_end"]
+                  and (r.get("start") or None) == (focus_start or None)
+                  and r.get("val") is not None]
+    best.update(_multi_class_ambiguity(focus_rows, best["period_end"]))
+    if price_date is not None:
+        best.update(evaluate_shares_age(best, price_date, max_age_days))
     return best
 
 
-def cover_shares_outstanding(companyfacts: dict[str, Any]) -> dict[str, Any]:
-    """dei:EntityCommonStockSharesOutstanding — 표지에 적힌 발행주식수(최신)."""
+def cover_shares_outstanding(companyfacts: dict[str, Any],
+                             *, price_date: Any = None,
+                             max_age_days: int | None = None) -> dict[str, Any]:
+    """dei:EntityCommonStockSharesOutstanding — 표지에 적힌 발행주식수(최신).
+
+    표지 발행주식수는 클래스별로만 적힌 경우가 있어(예: Visa 2010년 Class A만) 최신 값이
+    오래됐거나 같은 기준일 값이 갈리면 집계 주식수로 쓰지 않는다. ``price_date`` 를 주면
+    기준일 경과(age)를 함께 판정한다.
+    """
     dei = (companyfacts.get("facts") or {}).get("dei") or {}
     node = dei.get("EntityCommonStockSharesOutstanding")
     if not isinstance(node, dict):
@@ -666,10 +774,15 @@ def cover_shares_outstanding(companyfacts: dict[str, Any]) -> dict[str, Any]:
     if not rows:
         return {"status": "unavailable", "value": None}
     latest = max(rows, key=lambda r: (r["end"], r.get("filed") or ""))
-    return {"status": "ok", "value": float(latest["val"]), "period_end": latest["end"],
-            "filed": latest.get("filed"), "form": latest.get("form"),
-            "accn": latest.get("accn"),
-            "tag": "dei:EntityCommonStockSharesOutstanding"}
+    result = {"status": "ok", "value": float(latest["val"]), "period_end": latest["end"],
+              "filed": latest.get("filed"), "form": latest.get("form"),
+              "accn": latest.get("accn"),
+              "tag": "dei:EntityCommonStockSharesOutstanding",
+              "row_count": len(rows)}
+    result.update(_multi_class_ambiguity(rows, latest["end"]))
+    if price_date is not None:
+        result.update(evaluate_shares_age(result, price_date, max_age_days))
+    return result
 
 
 # ---------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 {
- "schema_version": "3.3.2",
- "formula_version": "v3-math-1.2.0",
- "rule_version": "v3-rules-1.0.1",
+ "schema_version": "3.3.3",
+ "formula_version": "v3-math-1.3.0",
+ "rule_version": "v3-rules-1.0.2",
  "data_version": "v3-data-1.4.0",
  "units": {
   "money": "USD",
@@ -12,7 +12,7 @@
  "ticker": "HD",
  "company_name": "HOME DEPOT, INC.",
  "cik": 354950,
- "generated_at": "2026-12-16T07:19:34+00:00",
+ "generated_at": "2026-12-16T07:43:42+00:00",
  "meta": {
   "as_of": "2026-02-01",
   "as_of_basis": "손익·현금흐름·다년 비율의 기준 = 최근 회계연도 말(10-K 시계열 마지막 연도)",
@@ -20,7 +20,7 @@
   "balance_sheet_form": "10-Q",
   "balance_sheet_basis": "최신 공시 잔액 (10-Q, total_assets)",
   "source": "SEC EDGAR XBRL companyfacts (data.sec.gov) + Yahoo Finance + US Treasury",
-  "observed_at": "2026-12-16T07:19:34+00:00",
+  "observed_at": "2026-12-16T07:43:42+00:00",
   "is_delayed": true,
   "api_status": "ok",
   "sources": {
@@ -30,19 +30,19 @@
     "as_of": "2026-02-01",
     "balance_sheet_as_of": "2026-11-01",
     "balance_sheet_form": "10-Q",
-    "observed_at": "2026-12-16T07:19:34+00:00",
+    "observed_at": "2026-12-16T07:43:42+00:00",
     "is_delayed": false,
-    "api_status": "ok",
+    "api_status": "cached",
     "error": null
    },
    "price": {
     "source": "Yahoo Finance chart API v8 (query1.finance.yahoo.com)",
     "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/HD?range=5d&interval=1d&events=div%2Csplits",
     "as_of": "2026-12-15T21:00:03+00:00",
-    "observed_at": "2026-12-16T07:19:34+00:00",
+    "observed_at": "2026-12-16T07:43:42+00:00",
     "is_delayed": true,
     "api_status": "ok",
-    "note": "마지막 체결 10.3시간 전 — 실시간 호가 아님",
+    "note": "마지막 체결 10.7시간 전 — 실시간 호가 아님",
     "error": null
    },
    "risk_free": {
@@ -50,9 +50,9 @@
     "source_url": "https://query1.finance.yahoo.com/v8/finance/chart/^TNX?range=5d&interval=1d&events=div%2Csplits",
     "as_of": "2026-12-15T19:59:54+00:00",
     "quote_date": "2026-12-15",
-    "observed_at": "2026-12-16T07:19:34+00:00",
+    "observed_at": "2026-12-16T07:43:42+00:00",
     "is_delayed": true,
-    "api_status": "ok",
+    "api_status": "cached",
     "cross_check": {
      "source": "US Treasury daily treasury yield curve rates (CSV)",
      "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv",
@@ -1114,6 +1114,9 @@
    "basis": "latest_reported_diluted_shares",
    "form": "10-Q",
    "used_for": "market_cap",
+   "status": "ok",
+   "rejected_reason": null,
+   "rejections": [],
    "alternative": {
     "tag": "dei:EntityCommonStockSharesOutstanding",
     "value": 997852247.0,
@@ -1131,7 +1134,19 @@
     "duration_days": 272,
     "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
     "unit": "shares",
-    "status": "ok"
+    "status": "ok",
+    "multi_class_ambiguous": false,
+    "multi_class_evidence": {
+     "class_markers": [],
+     "conflicting_values_same_period": {},
+     "basis": "같은 기준일의 값이 갈리거나 클래스·차원 표시가 있는 표지 주식수는 집계 총계로 볼 수 없음 → 시총 N/A"
+    },
+    "price_date": "2026-12-15",
+    "shares_period_end": "2026-11-01",
+    "age_days": 44,
+    "max_shares_age_days": 540,
+    "stale": false,
+    "basis": "age_days = 가격 기준일 − 주식수 기준일(end) (일); 초과 시 시총 N/A"
    },
    "cover_outstanding": {
     "status": "ok",
@@ -1140,7 +1155,20 @@
     "filed": "2026-11-20",
     "form": "10-Q",
     "accn": "0001628280-26-075287",
-    "tag": "dei:EntityCommonStockSharesOutstanding"
+    "tag": "dei:EntityCommonStockSharesOutstanding",
+    "row_count": 70,
+    "multi_class_ambiguous": false,
+    "multi_class_evidence": {
+     "class_markers": [],
+     "conflicting_values_same_period": {},
+     "basis": "같은 기준일의 값이 갈리거나 클래스·차원 표시가 있는 표지 주식수는 집계 총계로 볼 수 없음 → 시총 N/A"
+    },
+    "price_date": "2026-12-15",
+    "shares_period_end": "2026-11-17",
+    "age_days": 28,
+    "max_shares_age_days": 540,
+    "stale": false,
+    "basis": "age_days = 가격 기준일 − 주식수 기준일(end) (일); 초과 시 시총 N/A"
    },
    "split_adjusted": true,
    "adjusted_year_count": 0,
@@ -1242,6 +1270,12 @@
   "market_cap": 329018640000.0,
   "market_cap_basis": "latest_reported_diluted_shares",
   "market_cap_basis_note": "주가 × 최근 공시 가중평균 희석주식수",
+  "market_cap_status": "ok",
+  "market_cap_reason": null,
+  "market_cap_price_date": "2026-12-15",
+  "market_cap_shares_age_days": 44,
+  "market_cap_max_shares_age_days": 540,
+  "market_cap_rejections": [],
   "shares_used": 996000000.0,
   "shares_period_end": "2026-11-01",
   "shares_basis": {
@@ -1252,6 +1286,9 @@
    "basis": "latest_reported_diluted_shares",
    "form": "10-Q",
    "used_for": "market_cap",
+   "status": "ok",
+   "rejected_reason": null,
+   "rejections": [],
    "alternative": {
     "tag": "dei:EntityCommonStockSharesOutstanding",
     "value": 997852247.0,
@@ -3269,6 +3306,15 @@
   "price_is_delayed": true,
   "market_cap": 329018640000.0,
   "market_cap_basis": "latest_reported_diluted_shares",
+  "market_cap_status": "ok",
+  "market_cap_reason": null,
+  "market_cap_reason_detail": {
+   "reason": null,
+   "price_date": "2026-12-15",
+   "shares_age_days": 44,
+   "max_shares_age_days": 540,
+   "rejections": []
+  },
   "shares_basis": {
    "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
    "source": "SEC EDGAR XBRL companyfacts (us-gaap / dei)",
@@ -3277,6 +3323,9 @@
    "basis": "latest_reported_diluted_shares",
    "form": "10-Q",
    "used_for": "market_cap",
+   "status": "ok",
+   "rejected_reason": null,
+   "rejections": [],
    "alternative": {
     "tag": "dei:EntityCommonStockSharesOutstanding",
     "value": 997852247.0,
@@ -3660,6 +3709,29 @@
   "coverage": 1.0,
   "min_coverage": 0.6,
   "low_coverage": false,
+  "missing_core_inputs": [],
+  "core_inputs": {
+   "required": [
+    "roic",
+    "gpa",
+    "opm",
+    "roe",
+    "owner_earnings",
+    "fcf_conversion"
+   ],
+   "present": [
+    "roic",
+    "gpa",
+    "opm",
+    "roe",
+    "owner_earnings",
+    "fcf_conversion"
+   ],
+   "missing": [],
+   "coverage": 1.0
+  },
+  "market_cap_na": false,
+  "market_cap_reason": null,
   "reason_codes": [
    "GATE_PASSED",
    "THIN_SAFETY_MARGIN",
@@ -3678,7 +3750,8 @@
    "watch_score": 55,
    "safety_margin_target": 0.2,
    "coverage": 1.0,
-   "min_coverage": 0.6
+   "min_coverage": 0.6,
+   "max_shares_age_days": 540
   }
  },
  "evidence": {
@@ -3686,12 +3759,14 @@
   "filed_cutoff": null,
   "verification_status_enum": [
    "verified",
+   "value_present",
    "mismatch",
    "NOT_EVALUABLE"
   ],
   "summary": {
    "total": 9,
-   "verified": 9,
+   "verified": 7,
+   "value_present": 2,
    "mismatch": 0,
    "not_evaluable": 0,
    "warnings": []
@@ -4056,7 +4131,7 @@
      ]
     },
     "checks": [],
-    "verification_status": "verified",
+    "verification_status": "value_present",
     "reason": null
    },
    "long_term_debt": {
@@ -4140,7 +4215,7 @@
      "note": "EV(기업가치) = 시총 + 총부채 − 현금"
     },
     "checks": [],
-    "verification_status": "verified",
+    "verification_status": "value_present",
     "reason": null
    }
   }
@@ -9001,7 +9076,7 @@
    "primary_document": "hd-20260201.htm",
    "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/hd-20260201.htm",
    "filing_index_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026019436/0001628280-26-019436-index.htm",
-   "api_status": "ok",
+   "api_status": "cached",
    "error": null
   },
   "latest_10q": {
@@ -9012,7 +9087,7 @@
    "primary_document": "hd-20261101.htm",
    "sec_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026075287/hd-20261101.htm",
    "filing_index_url": "https://www.sec.gov/Archives/edgar/data/354950/000162828026075287/0001628280-26-075287-index.htm",
-   "api_status": "ok",
+   "api_status": "cached",
    "error": null
   },
   "citation_count": 6,
@@ -9020,7 +9095,7 @@
   "not_evaluable_count": 0,
   "citations_status": "ready",
   "primary_source": "SEC EDGAR submissions API + 공시 원문 HTML",
-  "submissions_api_status": "ok",
+  "submissions_api_status": "cached",
   "note": "인용 건수는 /api/sources 로 원문 발췌를 만들어 둔 경우에만 채운다(분석 요청마다 원문 HTML 을 받지 않는다). 발췌 원문은 sources_endpoint 에서 조회."
  }
 }

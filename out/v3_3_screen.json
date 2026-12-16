@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-16T07:19:51+00:00",
- "formula_version": "v3-math-1.2.0",
+ "generated_at": "2026-12-16T07:43:45+00:00",
+ "formula_version": "v3-math-1.3.0",
  "universe": [
   "AAPL",
   "MSFT",
@@ -72,6 +72,9 @@
    "ev_over_ebit": 30.79,
    "price": 327.68,
    "market_cap": 4823549870080.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2026-09-26",
    "balance_sheet_as_of": "2026-09-26",
    "balance_sheet_form": "10-K",
@@ -293,6 +296,9 @@
    "ev_over_ebit": 19.36,
    "price": 422.28,
    "market_cap": 3144296880000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2026-06-30",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
@@ -514,6 +520,11 @@
    "ev_over_ebit": 21.06,
    "price": 262.57,
    "market_cap": 3235912680000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
@@ -521,7 +532,8 @@
    "reason_codes": [
     "GATE_PASSED",
     "THIN_SAFETY_MARGIN",
-    "SCORE_BELOW_PASS"
+    "SCORE_BELOW_PASS",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "VOLATILE_MARGINS"
@@ -735,13 +747,19 @@
    "ev_over_ebit": 27.4,
    "price": 250.87,
    "market_cap": 2735235610000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-09-30",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
     "QUALITY_BELOW_THRESHOLD",
-    "NEGATIVE_OWNER_EARNINGS"
+    "NEGATIVE_OWNER_EARNINGS",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "LOW_FCF_CONVERSION"
@@ -955,6 +973,11 @@
    "ev_over_ebit": 22.19,
    "price": 657.72,
    "market_cap": 1689024960000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
@@ -962,7 +985,8 @@
    "reason_codes": [
     "GATE_PASSED",
     "THIN_SAFETY_MARGIN",
-    "SCORE_BELOW_PASS"
+    "SCORE_BELOW_PASS",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN",
@@ -1177,6 +1201,9 @@
    "ev_over_ebit": 12.12,
    "price": 119.22,
    "market_cap": 2895496140000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2026-01-25",
    "balance_sheet_as_of": "2026-10-25",
    "balance_sheet_form": "10-Q",
@@ -1398,6 +1425,9 @@
    "ev_over_ebit": 37.28,
    "price": 1011.81,
    "market_cap": 449675682870.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2026-08-30",
    "balance_sheet_as_of": "2026-08-30",
    "balance_sheet_form": "10-K",
@@ -1617,6 +1647,9 @@
    "ev_over_ebit": 17.95,
    "price": 330.34,
    "market_cap": 329018640000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2026-02-01",
    "balance_sheet_as_of": "2026-11-01",
    "balance_sheet_form": "10-Q",
@@ -1838,6 +1871,9 @@
    "ev_over_ebit": 15.01,
    "price": 216.74,
    "market_cap": 121374400000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2026-01-30",
    "balance_sheet_as_of": "2026-10-30",
    "balance_sheet_form": "10-Q",
@@ -2060,12 +2096,18 @@
    "ev_over_ebit": 30.1,
    "price": 120.36,
    "market_cap": 959991360000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-01-31",
    "balance_sheet_as_of": "2026-10-31",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN"
@@ -2279,12 +2321,18 @@
    "ev_over_ebit": 12.35,
    "price": 158.61,
    "market_cap": 72437187000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-01-31",
    "balance_sheet_as_of": "2026-10-31",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN"
@@ -2498,6 +2546,9 @@
    "ev_over_ebit": 28.09,
    "price": 93.33,
    "market_cap": 402532290000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-10-02",
    "balance_sheet_form": "10-Q",
@@ -2719,6 +2770,9 @@
    "ev_over_ebit": 15.34,
    "price": 137.36,
    "market_cap": 188045840000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2025-12-27",
    "balance_sheet_as_of": "2026-09-05",
    "balance_sheet_form": "10-Q",
@@ -2939,6 +2993,11 @@
    "ev_over_ebit": 21.76,
    "price": 171.84,
    "market_cap": 413653248000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-06-30",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
@@ -2946,7 +3005,8 @@
    "reason_codes": [
     "GATE_PASSED",
     "THIN_SAFETY_MARGIN",
-    "SCORE_BELOW_PASS"
+    "SCORE_BELOW_PASS",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "VOLATILE_MARGINS"
@@ -3160,6 +3220,9 @@
    "ev_over_ebit": 26.19,
    "price": 94.74,
    "market_cap": 76000428000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
@@ -3382,6 +3445,9 @@
    "ev_over_ebit": 16.18,
    "price": 103.66,
    "market_cap": 34560244000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
@@ -3604,6 +3670,9 @@
    "ev_over_ebit": 18.55,
    "price": 63.32,
    "market_cap": 81302880000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
@@ -3824,13 +3893,19 @@
    "ev_over_ebit": null,
    "price": 30.68,
    "market_cap": 16502772000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-05-31",
    "balance_sheet_as_of": "2026-08-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
     "NET_DEBT_OVER_5X_NI",
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN",
@@ -4046,6 +4121,11 @@
    "ev_over_ebit": 20.63,
    "price": 300.71,
    "market_cap": 119562296000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-06-30",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
@@ -4053,7 +4133,8 @@
    "reason_codes": [
     "GATE_PASSED",
     "THIN_SAFETY_MARGIN",
-    "SCORE_BELOW_PASS"
+    "SCORE_BELOW_PASS",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [],
    "source_lineage": {
@@ -4253,26 +4334,30 @@
    "ticker": "HSY",
    "company_name": "HERSHEY CO",
    "label": "WATCH",
-   "total_score": 67.55,
+   "total_score": 81.97,
    "quality_score": 81.97,
-   "valuation_score": 33.9,
-   "safety_margin": 0.0898,
+   "valuation_score": null,
+   "safety_margin": null,
    "roic_mean": 0.239435,
    "roe_mean": 0.646952,
    "opm_mean": 0.206433,
    "gpa_mean": 0.442488,
-   "owner_earnings_yield": 0.055294,
-   "ev_over_ebit": 16.82,
+   "owner_earnings_yield": null,
+   "ev_over_ebit": null,
    "price": 173.42,
-   "market_cap": 38381661240.0,
+   "market_cap": null,
+   "market_cap_reason": "stale_shares",
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-27",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
-    "GATE_PASSED",
-    "THIN_SAFETY_MARGIN",
-    "SCORE_BELOW_PASS"
+    "QUALITY_ONLY_MARGIN_UNKNOWN",
+    "MISSING_SHARES",
+    "STALE_SHARES",
+    "MARKET_CAP_NA"
    ],
    "warnings": [
     "VOLATILE_MARGINS"
@@ -4486,6 +4571,9 @@
    "ev_over_ebit": 36.93,
    "price": 255.67,
    "market_cap": 625317686000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2025-12-28",
    "balance_sheet_as_of": "2026-09-27",
    "balance_sheet_form": "10-Q",
@@ -4707,12 +4795,18 @@
    "ev_over_ebit": 31.2,
    "price": 103.45,
    "market_cap": 180273832100.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "LOW_ROIC",
@@ -4928,13 +5022,19 @@
    "ev_over_ebit": 33.08,
    "price": 662.67,
    "market_cap": 246513240000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-26",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
     "NET_DEBT_OVER_5X_NI",
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN",
@@ -5149,12 +5249,18 @@
    "ev_over_ebit": 79.45,
    "price": 135.94,
    "market_cap": 335907740000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "LOW_ROIC",
@@ -5369,13 +5475,19 @@
    "ev_over_ebit": 14.58,
    "price": 337.76,
    "market_cap": 306010560000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
     "GATE_PASSED",
-    "SCORE_BELOW_PASS"
+    "SCORE_BELOW_PASS",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN"
@@ -5589,13 +5701,20 @@
    "ev_over_ebit": 18.49,
    "price": 282.71,
    "market_cap": 201006810000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa",
+    "roe"
+   ],
+   "core_input_coverage": 0.667,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
     "NEGATIVE_EQUITY",
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "VOLATILE_MARGINS"
@@ -5809,13 +5928,19 @@
    "ev_over_ebit": 34.48,
    "price": 102.9,
    "market_cap": 117655860000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-09-27",
    "balance_sheet_as_of": "2026-09-27",
    "balance_sheet_form": "10-K",
    "api_status": "ok",
    "reason_codes": [
     "NEGATIVE_EQUITY",
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN",
@@ -6031,6 +6156,9 @@
    "ev_over_ebit": 13.12,
    "price": 33.8,
    "market_cap": 50165960000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2026-05-31",
    "balance_sheet_as_of": "2026-08-31",
    "balance_sheet_form": "10-Q",
@@ -6253,12 +6381,18 @@
    "ev_over_ebit": 13.47,
    "price": 129.72,
    "market_cap": 228177480000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-10-03",
    "balance_sheet_as_of": "2026-10-03",
    "balance_sheet_form": "10-K",
    "api_status": "ok",
    "reason_codes": [
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN",
@@ -6462,25 +6596,34 @@
   {
    "ticker": "V",
    "company_name": "VISA INC.",
-   "label": "PASS",
-   "total_score": 88.6,
+   "label": "WATCH",
+   "total_score": 83.72,
    "quality_score": 83.72,
-   "valuation_score": 100.0,
-   "safety_margin": 0.5643,
+   "valuation_score": null,
+   "safety_margin": null,
    "roic_mean": 0.336054,
    "roe_mean": 0.404148,
    "opm_mean": 0.63838,
    "gpa_mean": null,
-   "owner_earnings_yield": 0.112698,
-   "ev_over_ebit": 7.29,
+   "owner_earnings_yield": null,
+   "ev_over_ebit": null,
    "price": 417.06,
-   "market_cap": 195718267965.0,
+   "market_cap": null,
+   "market_cap_reason": "stale_shares",
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-09-30",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-K",
    "api_status": "ok",
    "reason_codes": [
-    "UNDERVALUED_QUALITY"
+    "QUALITY_ONLY_MARGIN_UNKNOWN",
+    "MISSING_SHARES",
+    "STALE_SHARES",
+    "MARKET_CAP_NA",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN",
@@ -6695,6 +6838,11 @@
    "ev_over_ebit": 27.25,
    "price": 639.88,
    "market_cap": 565653920000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
@@ -6702,7 +6850,8 @@
    "reason_codes": [
     "GATE_PASSED",
     "THIN_SAFETY_MARGIN",
-    "SCORE_BELOW_PASS"
+    "SCORE_BELOW_PASS",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [],
    "source_lineage": {
@@ -6914,13 +7063,19 @@
    "ev_over_ebit": 13.81,
    "price": 289.59,
    "market_cap": 196921200000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
     "NET_DEBT_OVER_5X_NI",
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "VOLATILE_MARGINS"
@@ -7134,6 +7289,9 @@
    "ev_over_ebit": 29.2,
    "price": 259.04,
    "market_cap": 237798720000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
@@ -7356,6 +7514,11 @@
    "ev_over_ebit": 19.3,
    "price": 145.98,
    "market_cap": 156636540000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-09-27",
    "balance_sheet_as_of": "2026-09-27",
    "balance_sheet_form": "10-K",
@@ -7363,7 +7526,8 @@
    "reason_codes": [
     "GATE_PASSED",
     "THIN_SAFETY_MARGIN",
-    "SCORE_BELOW_PASS"
+    "SCORE_BELOW_PASS",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "VOLATILE_MARGINS"
@@ -7577,6 +7741,9 @@
    "ev_over_ebit": 8.75,
    "price": 198.12,
    "market_cap": 79822548000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2025-11-28",
    "balance_sheet_as_of": "2026-08-28",
    "balance_sheet_form": "10-Q",
@@ -7796,6 +7963,11 @@
    "ev_over_ebit": null,
    "price": 108.32,
    "market_cap": 324960000000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "roic"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-05-31",
    "balance_sheet_as_of": "2026-08-31",
    "balance_sheet_form": "10-Q",
@@ -7804,7 +7976,8 @@
     "GATE_PASSED",
     "QUALITY_ONLY_MARGIN_UNKNOWN",
     "SCORE_BELOW_PASS",
-    "NEGATIVE_OWNER_EARNINGS"
+    "NEGATIVE_OWNER_EARNINGS",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN",
@@ -8019,6 +8192,9 @@
    "ev_over_ebit": 27.54,
    "price": 118.44,
    "market_cap": 471154320000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2026-07-25",
    "balance_sheet_as_of": "2026-10-24",
    "balance_sheet_form": "10-Q",
@@ -8241,6 +8417,9 @@
    "ev_over_ebit": 18.22,
    "price": 161.1,
    "market_cap": 135001800000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2026-01-31",
    "balance_sheet_as_of": "2026-10-31",
    "balance_sheet_form": "10-Q",
@@ -8450,7 +8629,7 @@
   {
    "ticker": "INTU",
    "company_name": "INTUIT INC.",
-   "label": "PASS",
+   "label": "WATCH",
    "total_score": 88.74,
    "quality_score": 83.92,
    "valuation_score": 100.0,
@@ -8463,12 +8642,18 @@
    "ev_over_ebit": 12.31,
    "price": 273.0,
    "market_cap": 73164000000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-07-31",
    "balance_sheet_as_of": "2026-10-31",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
-    "UNDERVALUED_QUALITY"
+    "GATE_PASSED",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN",
@@ -8684,6 +8869,9 @@
    "ev_over_ebit": 20.95,
    "price": 290.13,
    "market_cap": 231813870000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2026-10-25",
    "balance_sheet_as_of": "2026-10-25",
    "balance_sheet_form": "10-K",
@@ -8905,12 +9093,18 @@
    "ev_over_ebit": 19.16,
    "price": 528.5,
    "market_cap": 244801200000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "LOW_ROIC",
@@ -9125,12 +9319,18 @@
    "ev_over_ebit": null,
    "price": 612.11,
    "market_cap": 165759388000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-11-02",
    "balance_sheet_as_of": "2026-08-02",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "VOLATILE_MARGINS"
@@ -9344,12 +9544,20 @@
    "ev_over_ebit": 19.03,
    "price": 266.65,
    "market_cap": 76555215000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa",
+    "roe",
+    "fcf_conversion"
+   ],
+   "core_input_coverage": 0.5,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "INSUFFICIENT_DATA"
@@ -9563,13 +9771,19 @@
    "ev_over_ebit": 21.78,
    "price": 178.25,
    "market_cap": 93741675000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
     "NET_DEBT_OVER_5X_NI",
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN",
@@ -9786,6 +10000,9 @@
    "ev_over_ebit": 16.16,
    "price": 588.22,
    "market_cap": 135996464000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-27",
    "balance_sheet_form": "10-Q",
@@ -10007,6 +10224,11 @@
    "ev_over_ebit": 17.31,
    "price": 363.65,
    "market_cap": 99570279200.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-10-04",
    "balance_sheet_form": "10-Q",
@@ -10014,7 +10236,8 @@
    "reason_codes": [
     "GATE_PASSED",
     "THIN_SAFETY_MARGIN",
-    "SCORE_BELOW_PASS"
+    "SCORE_BELOW_PASS",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN"
@@ -10228,6 +10451,11 @@
    "ev_over_ebit": 16.8,
    "price": 107.17,
    "market_cap": 91201670000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
@@ -10235,7 +10463,8 @@
    "reason_codes": [
     "GATE_PASSED",
     "THIN_SAFETY_MARGIN",
-    "SCORE_BELOW_PASS"
+    "SCORE_BELOW_PASS",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN"
@@ -10449,13 +10678,19 @@
    "ev_over_ebit": 13.74,
    "price": 289.7,
    "market_cap": 69528000000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-05-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
     "NET_DEBT_OVER_5X_NI",
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN"
@@ -10669,13 +10904,19 @@
    "ev_over_ebit": 19.29,
    "price": 47.01,
    "market_cap": 87344580000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
     "NET_DEBT_OVER_5X_NI",
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "VOLATILE_MARGINS"
@@ -10889,13 +11130,19 @@
    "ev_over_ebit": 12.45,
    "price": 47.8,
    "market_cap": 199804000000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
     "NET_DEBT_OVER_5X_NI",
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN",
@@ -11116,6 +11363,9 @@
    "ev_over_ebit": 8.75,
    "price": 198.12,
    "market_cap": 79822548000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2025-11-28",
    "balance_sheet_as_of": "2026-08-28",
    "balance_sheet_form": "10-Q",
@@ -11322,7 +11572,7 @@
   {
    "ticker": "INTU",
    "company_name": "INTUIT INC.",
-   "label": "PASS",
+   "label": "WATCH",
    "total_score": 88.74,
    "quality_score": 83.92,
    "valuation_score": 100.0,
@@ -11335,12 +11585,18 @@
    "ev_over_ebit": 12.31,
    "price": 273.0,
    "market_cap": 73164000000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-07-31",
    "balance_sheet_as_of": "2026-10-31",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
-    "UNDERVALUED_QUALITY"
+    "GATE_PASSED",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN",
@@ -11543,25 +11799,34 @@
   {
    "ticker": "V",
    "company_name": "VISA INC.",
-   "label": "PASS",
-   "total_score": 88.6,
+   "label": "WATCH",
+   "total_score": 83.72,
    "quality_score": 83.72,
-   "valuation_score": 100.0,
-   "safety_margin": 0.5643,
+   "valuation_score": null,
+   "safety_margin": null,
    "roic_mean": 0.336054,
    "roe_mean": 0.404148,
    "opm_mean": 0.63838,
    "gpa_mean": null,
-   "owner_earnings_yield": 0.112698,
-   "ev_over_ebit": 7.29,
+   "owner_earnings_yield": null,
+   "ev_over_ebit": null,
    "price": 417.06,
-   "market_cap": 195718267965.0,
+   "market_cap": null,
+   "market_cap_reason": "stale_shares",
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-09-30",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-K",
    "api_status": "ok",
    "reason_codes": [
-    "UNDERVALUED_QUALITY"
+    "QUALITY_ONLY_MARGIN_UNKNOWN",
+    "MISSING_SHARES",
+    "STALE_SHARES",
+    "MARKET_CAP_NA",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN",
@@ -11761,6 +12026,231 @@
    }
   },
   {
+   "ticker": "HSY",
+   "company_name": "HERSHEY CO",
+   "label": "WATCH",
+   "total_score": 81.97,
+   "quality_score": 81.97,
+   "valuation_score": null,
+   "safety_margin": null,
+   "roic_mean": 0.239435,
+   "roe_mean": 0.646952,
+   "opm_mean": 0.206433,
+   "gpa_mean": 0.442488,
+   "owner_earnings_yield": null,
+   "ev_over_ebit": null,
+   "price": 173.42,
+   "market_cap": null,
+   "market_cap_reason": "stale_shares",
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-27",
+   "balance_sheet_form": "10-Q",
+   "api_status": "ok",
+   "reason_codes": [
+    "QUALITY_ONLY_MARGIN_UNKNOWN",
+    "MISSING_SHARES",
+    "STALE_SHARES",
+    "MARKET_CAP_NA"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ],
+   "source_lineage": {
+    "total_score": [
+     {
+      "tag": null,
+      "accn": null,
+      "form": null,
+      "filed": null,
+      "period_end": "2026-12-15",
+      "source": "Yahoo Finance chart API v8 (query1.finance.yahoo.com)"
+     },
+     {
+      "tag": null,
+      "accn": null,
+      "form": null,
+      "filed": null,
+      "period_end": "2026-12-15",
+      "source": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV"
+     },
+     {
+      "tag": "NetCashProvidedByUsedInOperatingActivities",
+      "accn": "0001628280-26-068136",
+      "form": "10-Q",
+      "filed": "2026-10-29",
+      "period_end": "2026-09-27"
+     },
+     {
+      "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+      "accn": "0001628280-26-068136",
+      "form": "10-Q",
+      "filed": "2026-10-29",
+      "period_end": "2026-09-27"
+     }
+    ],
+    "quality_score": [
+     {
+      "tag": "NetCashProvidedByUsedInOperatingActivities",
+      "accn": "0001628280-26-068136",
+      "form": "10-Q",
+      "filed": "2026-10-29",
+      "period_end": "2026-09-27"
+     },
+     {
+      "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+      "accn": "0001628280-26-068136",
+      "form": "10-Q",
+      "filed": "2026-10-29",
+      "period_end": "2026-09-27"
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "accn": "0001628280-26-068136",
+      "form": "10-Q",
+      "filed": "2026-10-29",
+      "period_end": "2026-09-27"
+     },
+     {
+      "tag": "LongTermDebtCurrent",
+      "accn": "0001628280-26-068136",
+      "form": "10-Q",
+      "filed": "2026-10-29",
+      "period_end": "2026-09-27"
+     }
+    ],
+    "valuation_score": [
+     {
+      "tag": null,
+      "accn": null,
+      "form": null,
+      "filed": null,
+      "period_end": "2026-12-15",
+      "source": "Yahoo Finance chart API v8 (query1.finance.yahoo.com)"
+     },
+     {
+      "tag": null,
+      "accn": null,
+      "form": null,
+      "filed": null,
+      "period_end": "2026-12-15",
+      "source": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV"
+     },
+     {
+      "tag": "NetCashProvidedByUsedInOperatingActivities",
+      "accn": "0001628280-26-068136",
+      "form": "10-Q",
+      "filed": "2026-10-29",
+      "period_end": "2026-09-27"
+     },
+     {
+      "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+      "accn": "0001628280-26-068136",
+      "form": "10-Q",
+      "filed": "2026-10-29",
+      "period_end": "2026-09-27"
+     }
+    ],
+    "safety_margin": [
+     {
+      "tag": null,
+      "accn": null,
+      "form": null,
+      "filed": null,
+      "period_end": "2026-12-15",
+      "source": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV"
+     },
+     {
+      "tag": null,
+      "accn": null,
+      "form": null,
+      "filed": null,
+      "period_end": "2026-12-15",
+      "source": "Yahoo Finance chart API v8 (query1.finance.yahoo.com)"
+     },
+     {
+      "tag": "NetCashProvidedByUsedInOperatingActivities",
+      "accn": "0001628280-26-068136",
+      "form": "10-Q",
+      "filed": "2026-10-29",
+      "period_end": "2026-09-27"
+     },
+     {
+      "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+      "accn": "0001628280-26-068136",
+      "form": "10-Q",
+      "filed": "2026-10-29",
+      "period_end": "2026-09-27"
+     }
+    ],
+    "roic_mean": [
+     {
+      "tag": "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+      "accn": "0001628280-26-068136",
+      "form": "10-Q",
+      "filed": "2026-10-29",
+      "period_end": "2025-12-31"
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "accn": "0001628280-26-068136",
+      "form": "10-Q",
+      "filed": "2026-10-29",
+      "period_end": "2025-12-31"
+     },
+     {
+      "tag": "LongTermDebtCurrent",
+      "accn": "0001628280-26-068136",
+      "form": "10-Q",
+      "filed": "2026-10-29",
+      "period_end": "2025-12-31"
+     },
+     {
+      "tag": "ShortTermBorrowings",
+      "accn": "0001628280-26-068136",
+      "form": "10-Q",
+      "filed": "2026-10-29",
+      "period_end": "2025-12-31"
+     }
+    ],
+    "owner_earnings_yield": [
+     {
+      "tag": null,
+      "accn": null,
+      "form": null,
+      "filed": null,
+      "period_end": "2026-12-15",
+      "source": "Yahoo Finance chart API v8 (query1.finance.yahoo.com)"
+     },
+     {
+      "tag": "NetCashProvidedByUsedInOperatingActivities",
+      "accn": "0001628280-26-068136",
+      "form": "10-Q",
+      "filed": "2026-10-29",
+      "period_end": "2026-09-27"
+     },
+     {
+      "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
+      "accn": "0001628280-26-068136",
+      "form": "10-Q",
+      "filed": "2026-10-29",
+      "period_end": "2026-09-27"
+     }
+    ],
+    "price": [
+     {
+      "tag": null,
+      "accn": null,
+      "form": null,
+      "filed": null,
+      "period_end": "2026-12-15",
+      "source": "Yahoo Finance chart API v8 (query1.finance.yahoo.com)"
+     }
+    ]
+   }
+  },
+  {
    "ticker": "NVDA",
    "company_name": "NVIDIA CORP",
    "label": "WATCH",
@@ -11776,6 +12266,9 @@
    "ev_over_ebit": 12.12,
    "price": 119.22,
    "market_cap": 2895496140000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2026-01-25",
    "balance_sheet_as_of": "2026-10-25",
    "balance_sheet_form": "10-Q",
@@ -11997,13 +12490,19 @@
    "ev_over_ebit": 14.58,
    "price": 337.76,
    "market_cap": 306010560000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
     "GATE_PASSED",
-    "SCORE_BELOW_PASS"
+    "SCORE_BELOW_PASS",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN"
@@ -12217,6 +12716,9 @@
    "ev_over_ebit": 15.01,
    "price": 216.74,
    "market_cap": 121374400000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2026-01-30",
    "balance_sheet_as_of": "2026-10-30",
    "balance_sheet_form": "10-Q",
@@ -12424,227 +12926,6 @@
    }
   },
   {
-   "ticker": "HSY",
-   "company_name": "HERSHEY CO",
-   "label": "WATCH",
-   "total_score": 67.55,
-   "quality_score": 81.97,
-   "valuation_score": 33.9,
-   "safety_margin": 0.0898,
-   "roic_mean": 0.239435,
-   "roe_mean": 0.646952,
-   "opm_mean": 0.206433,
-   "gpa_mean": 0.442488,
-   "owner_earnings_yield": 0.055294,
-   "ev_over_ebit": 16.82,
-   "price": 173.42,
-   "market_cap": 38381661240.0,
-   "as_of": "2025-12-31",
-   "balance_sheet_as_of": "2026-09-27",
-   "balance_sheet_form": "10-Q",
-   "api_status": "ok",
-   "reason_codes": [
-    "GATE_PASSED",
-    "THIN_SAFETY_MARGIN",
-    "SCORE_BELOW_PASS"
-   ],
-   "warnings": [
-    "VOLATILE_MARGINS"
-   ],
-   "source_lineage": {
-    "total_score": [
-     {
-      "tag": null,
-      "accn": null,
-      "form": null,
-      "filed": null,
-      "period_end": "2026-12-15",
-      "source": "Yahoo Finance chart API v8 (query1.finance.yahoo.com)"
-     },
-     {
-      "tag": null,
-      "accn": null,
-      "form": null,
-      "filed": null,
-      "period_end": "2026-12-15",
-      "source": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV"
-     },
-     {
-      "tag": "NetCashProvidedByUsedInOperatingActivities",
-      "accn": "0001628280-26-068136",
-      "form": "10-Q",
-      "filed": "2026-10-29",
-      "period_end": "2026-09-27"
-     },
-     {
-      "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
-      "accn": "0001628280-26-068136",
-      "form": "10-Q",
-      "filed": "2026-10-29",
-      "period_end": "2026-09-27"
-     }
-    ],
-    "quality_score": [
-     {
-      "tag": "NetCashProvidedByUsedInOperatingActivities",
-      "accn": "0001628280-26-068136",
-      "form": "10-Q",
-      "filed": "2026-10-29",
-      "period_end": "2026-09-27"
-     },
-     {
-      "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
-      "accn": "0001628280-26-068136",
-      "form": "10-Q",
-      "filed": "2026-10-29",
-      "period_end": "2026-09-27"
-     },
-     {
-      "tag": "LongTermDebtAndCapitalLeaseObligations",
-      "accn": "0001628280-26-068136",
-      "form": "10-Q",
-      "filed": "2026-10-29",
-      "period_end": "2026-09-27"
-     },
-     {
-      "tag": "LongTermDebtCurrent",
-      "accn": "0001628280-26-068136",
-      "form": "10-Q",
-      "filed": "2026-10-29",
-      "period_end": "2026-09-27"
-     }
-    ],
-    "valuation_score": [
-     {
-      "tag": null,
-      "accn": null,
-      "form": null,
-      "filed": null,
-      "period_end": "2026-12-15",
-      "source": "Yahoo Finance chart API v8 (query1.finance.yahoo.com)"
-     },
-     {
-      "tag": null,
-      "accn": null,
-      "form": null,
-      "filed": null,
-      "period_end": "2026-12-15",
-      "source": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV"
-     },
-     {
-      "tag": "NetCashProvidedByUsedInOperatingActivities",
-      "accn": "0001628280-26-068136",
-      "form": "10-Q",
-      "filed": "2026-10-29",
-      "period_end": "2026-09-27"
-     },
-     {
-      "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
-      "accn": "0001628280-26-068136",
-      "form": "10-Q",
-      "filed": "2026-10-29",
-      "period_end": "2026-09-27"
-     }
-    ],
-    "safety_margin": [
-     {
-      "tag": null,
-      "accn": null,
-      "form": null,
-      "filed": null,
-      "period_end": "2026-12-15",
-      "source": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV"
-     },
-     {
-      "tag": null,
-      "accn": null,
-      "form": null,
-      "filed": null,
-      "period_end": "2026-12-15",
-      "source": "Yahoo Finance chart API v8 (query1.finance.yahoo.com)"
-     },
-     {
-      "tag": "NetCashProvidedByUsedInOperatingActivities",
-      "accn": "0001628280-26-068136",
-      "form": "10-Q",
-      "filed": "2026-10-29",
-      "period_end": "2026-09-27"
-     },
-     {
-      "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
-      "accn": "0001628280-26-068136",
-      "form": "10-Q",
-      "filed": "2026-10-29",
-      "period_end": "2026-09-27"
-     }
-    ],
-    "roic_mean": [
-     {
-      "tag": "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
-      "accn": "0001628280-26-068136",
-      "form": "10-Q",
-      "filed": "2026-10-29",
-      "period_end": "2025-12-31"
-     },
-     {
-      "tag": "LongTermDebtAndCapitalLeaseObligations",
-      "accn": "0001628280-26-068136",
-      "form": "10-Q",
-      "filed": "2026-10-29",
-      "period_end": "2025-12-31"
-     },
-     {
-      "tag": "LongTermDebtCurrent",
-      "accn": "0001628280-26-068136",
-      "form": "10-Q",
-      "filed": "2026-10-29",
-      "period_end": "2025-12-31"
-     },
-     {
-      "tag": "ShortTermBorrowings",
-      "accn": "0001628280-26-068136",
-      "form": "10-Q",
-      "filed": "2026-10-29",
-      "period_end": "2025-12-31"
-     }
-    ],
-    "owner_earnings_yield": [
-     {
-      "tag": null,
-      "accn": null,
-      "form": null,
-      "filed": null,
-      "period_end": "2026-12-15",
-      "source": "Yahoo Finance chart API v8 (query1.finance.yahoo.com)"
-     },
-     {
-      "tag": "NetCashProvidedByUsedInOperatingActivities",
-      "accn": "0001628280-26-068136",
-      "form": "10-Q",
-      "filed": "2026-10-29",
-      "period_end": "2026-09-27"
-     },
-     {
-      "tag": "PaymentsToAcquirePropertyPlantAndEquipment",
-      "accn": "0001628280-26-068136",
-      "form": "10-Q",
-      "filed": "2026-10-29",
-      "period_end": "2026-09-27"
-     }
-    ],
-    "price": [
-     {
-      "tag": null,
-      "accn": null,
-      "form": null,
-      "filed": null,
-      "period_end": "2026-12-15",
-      "source": "Yahoo Finance chart API v8 (query1.finance.yahoo.com)"
-     }
-    ]
-   }
-  },
-  {
    "ticker": "ADP",
    "company_name": "AUTOMATIC DATA PROCESSING INC",
    "label": "WATCH",
@@ -12660,6 +12941,11 @@
    "ev_over_ebit": 20.63,
    "price": 300.71,
    "market_cap": 119562296000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-06-30",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
@@ -12667,7 +12953,8 @@
    "reason_codes": [
     "GATE_PASSED",
     "THIN_SAFETY_MARGIN",
-    "SCORE_BELOW_PASS"
+    "SCORE_BELOW_PASS",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [],
    "source_lineage": {
@@ -12879,13 +13166,19 @@
    "ev_over_ebit": 13.81,
    "price": 289.59,
    "market_cap": 196921200000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
     "NET_DEBT_OVER_5X_NI",
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "VOLATILE_MARGINS"
@@ -13099,6 +13392,11 @@
    "ev_over_ebit": 19.3,
    "price": 145.98,
    "market_cap": 156636540000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-09-27",
    "balance_sheet_as_of": "2026-09-27",
    "balance_sheet_form": "10-K",
@@ -13106,7 +13404,8 @@
    "reason_codes": [
     "GATE_PASSED",
     "THIN_SAFETY_MARGIN",
-    "SCORE_BELOW_PASS"
+    "SCORE_BELOW_PASS",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "VOLATILE_MARGINS"
@@ -13320,13 +13619,19 @@
    "ev_over_ebit": 12.45,
    "price": 47.8,
    "market_cap": 199804000000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
     "NET_DEBT_OVER_5X_NI",
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN",
@@ -13542,6 +13847,9 @@
    "ev_over_ebit": 20.95,
    "price": 290.13,
    "market_cap": 231813870000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2026-10-25",
    "balance_sheet_as_of": "2026-10-25",
    "balance_sheet_form": "10-K",
@@ -13763,6 +14071,11 @@
    "ev_over_ebit": 27.25,
    "price": 639.88,
    "market_cap": 565653920000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
@@ -13770,7 +14083,8 @@
    "reason_codes": [
     "GATE_PASSED",
     "THIN_SAFETY_MARGIN",
-    "SCORE_BELOW_PASS"
+    "SCORE_BELOW_PASS",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [],
    "source_lineage": {
@@ -13982,6 +14296,9 @@
    "ev_over_ebit": 30.79,
    "price": 327.68,
    "market_cap": 4823549870080.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2026-09-26",
    "balance_sheet_as_of": "2026-09-26",
    "balance_sheet_form": "10-K",
@@ -14203,6 +14520,9 @@
    "ev_over_ebit": 16.18,
    "price": 103.66,
    "market_cap": 34560244000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
@@ -14425,6 +14745,9 @@
    "ev_over_ebit": 16.16,
    "price": 588.22,
    "market_cap": 135996464000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-27",
    "balance_sheet_form": "10-Q",
@@ -14646,6 +14969,11 @@
    "ev_over_ebit": 16.8,
    "price": 107.17,
    "market_cap": 91201670000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
@@ -14653,7 +14981,8 @@
    "reason_codes": [
     "GATE_PASSED",
     "THIN_SAFETY_MARGIN",
-    "SCORE_BELOW_PASS"
+    "SCORE_BELOW_PASS",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN"
@@ -14867,6 +15196,9 @@
    "ev_over_ebit": 19.36,
    "price": 422.28,
    "market_cap": 3144296880000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2026-06-30",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
@@ -15088,13 +15420,20 @@
    "ev_over_ebit": 18.49,
    "price": 282.71,
    "market_cap": 201006810000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa",
+    "roe"
+   ],
+   "core_input_coverage": 0.667,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
     "NEGATIVE_EQUITY",
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "VOLATILE_MARGINS"
@@ -15308,6 +15647,11 @@
    "ev_over_ebit": 21.76,
    "price": 171.84,
    "market_cap": 413653248000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-06-30",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
@@ -15315,7 +15659,8 @@
    "reason_codes": [
     "GATE_PASSED",
     "THIN_SAFETY_MARGIN",
-    "SCORE_BELOW_PASS"
+    "SCORE_BELOW_PASS",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "VOLATILE_MARGINS"
@@ -15529,6 +15874,9 @@
    "ev_over_ebit": 17.95,
    "price": 330.34,
    "market_cap": 329018640000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2026-02-01",
    "balance_sheet_as_of": "2026-11-01",
    "balance_sheet_form": "10-Q",
@@ -15750,6 +16098,9 @@
    "ev_over_ebit": 26.19,
    "price": 94.74,
    "market_cap": 76000428000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
@@ -15972,6 +16323,11 @@
    "ev_over_ebit": 21.06,
    "price": 262.57,
    "market_cap": 3235912680000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
@@ -15979,7 +16335,8 @@
    "reason_codes": [
     "GATE_PASSED",
     "THIN_SAFETY_MARGIN",
-    "SCORE_BELOW_PASS"
+    "SCORE_BELOW_PASS",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "VOLATILE_MARGINS"
@@ -16193,6 +16550,9 @@
    "ev_over_ebit": 29.2,
    "price": 259.04,
    "market_cap": 237798720000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
@@ -16415,13 +16775,19 @@
    "ev_over_ebit": null,
    "price": 30.68,
    "market_cap": 16502772000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-05-31",
    "balance_sheet_as_of": "2026-08-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
     "NET_DEBT_OVER_5X_NI",
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN",
@@ -16637,6 +17003,11 @@
    "ev_over_ebit": 17.31,
    "price": 363.65,
    "market_cap": 99570279200.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-10-04",
    "balance_sheet_form": "10-Q",
@@ -16644,7 +17015,8 @@
    "reason_codes": [
     "GATE_PASSED",
     "THIN_SAFETY_MARGIN",
-    "SCORE_BELOW_PASS"
+    "SCORE_BELOW_PASS",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN"
@@ -16858,6 +17230,9 @@
    "ev_over_ebit": 13.12,
    "price": 33.8,
    "market_cap": 50165960000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2026-05-31",
    "balance_sheet_as_of": "2026-08-31",
    "balance_sheet_form": "10-Q",
@@ -17080,6 +17455,9 @@
    "ev_over_ebit": 18.22,
    "price": 161.1,
    "market_cap": 135001800000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2026-01-31",
    "balance_sheet_as_of": "2026-10-31",
    "balance_sheet_form": "10-Q",
@@ -17302,6 +17680,9 @@
    "ev_over_ebit": 36.93,
    "price": 255.67,
    "market_cap": 625317686000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2025-12-28",
    "balance_sheet_as_of": "2026-09-27",
    "balance_sheet_form": "10-Q",
@@ -17523,6 +17904,9 @@
    "ev_over_ebit": 15.34,
    "price": 137.36,
    "market_cap": 188045840000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2025-12-27",
    "balance_sheet_as_of": "2026-09-05",
    "balance_sheet_form": "10-Q",
@@ -17743,6 +18127,9 @@
    "ev_over_ebit": 28.09,
    "price": 93.33,
    "market_cap": 402532290000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-10-02",
    "balance_sheet_form": "10-Q",
@@ -17964,6 +18351,11 @@
    "ev_over_ebit": 22.19,
    "price": 657.72,
    "market_cap": 1689024960000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
@@ -17971,7 +18363,8 @@
    "reason_codes": [
     "GATE_PASSED",
     "THIN_SAFETY_MARGIN",
-    "SCORE_BELOW_PASS"
+    "SCORE_BELOW_PASS",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN",
@@ -18186,6 +18579,9 @@
    "ev_over_ebit": 27.54,
    "price": 118.44,
    "market_cap": 471154320000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2026-07-25",
    "balance_sheet_as_of": "2026-10-24",
    "balance_sheet_form": "10-Q",
@@ -18408,13 +18804,19 @@
    "ev_over_ebit": 13.74,
    "price": 289.7,
    "market_cap": 69528000000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-05-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
     "NET_DEBT_OVER_5X_NI",
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN"
@@ -18628,6 +19030,9 @@
    "ev_over_ebit": 37.28,
    "price": 1011.81,
    "market_cap": 449675682870.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2026-08-30",
    "balance_sheet_as_of": "2026-08-30",
    "balance_sheet_form": "10-K",
@@ -18847,6 +19252,11 @@
    "ev_over_ebit": null,
    "price": 108.32,
    "market_cap": 324960000000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "roic"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-05-31",
    "balance_sheet_as_of": "2026-08-31",
    "balance_sheet_form": "10-Q",
@@ -18855,7 +19265,8 @@
     "GATE_PASSED",
     "QUALITY_ONLY_MARGIN_UNKNOWN",
     "SCORE_BELOW_PASS",
-    "NEGATIVE_OWNER_EARNINGS"
+    "NEGATIVE_OWNER_EARNINGS",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN",
@@ -19070,12 +19481,18 @@
    "ev_over_ebit": 19.16,
    "price": 528.5,
    "market_cap": 244801200000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "LOW_ROIC",
@@ -19290,12 +19707,20 @@
    "ev_over_ebit": 19.03,
    "price": 266.65,
    "market_cap": 76555215000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa",
+    "roe",
+    "fcf_conversion"
+   ],
+   "core_input_coverage": 0.5,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "INSUFFICIENT_DATA"
@@ -19509,12 +19934,18 @@
    "ev_over_ebit": 12.35,
    "price": 158.61,
    "market_cap": 72437187000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-01-31",
    "balance_sheet_as_of": "2026-10-31",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN"
@@ -19728,13 +20159,19 @@
    "ev_over_ebit": 34.48,
    "price": 102.9,
    "market_cap": 117655860000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-09-27",
    "balance_sheet_as_of": "2026-09-27",
    "balance_sheet_form": "10-K",
    "api_status": "ok",
    "reason_codes": [
     "NEGATIVE_EQUITY",
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN",
@@ -19950,13 +20387,19 @@
    "ev_over_ebit": 19.29,
    "price": 47.01,
    "market_cap": 87344580000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
     "NET_DEBT_OVER_5X_NI",
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "VOLATILE_MARGINS"
@@ -20170,12 +20613,18 @@
    "ev_over_ebit": null,
    "price": 612.11,
    "market_cap": 165759388000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-11-02",
    "balance_sheet_as_of": "2026-08-02",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "VOLATILE_MARGINS"
@@ -20389,12 +20838,18 @@
    "ev_over_ebit": 30.1,
    "price": 120.36,
    "market_cap": 959991360000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-01-31",
    "balance_sheet_as_of": "2026-10-31",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN"
@@ -20608,13 +21063,19 @@
    "ev_over_ebit": 21.78,
    "price": 178.25,
    "market_cap": 93741675000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
     "NET_DEBT_OVER_5X_NI",
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN",
@@ -20831,12 +21292,18 @@
    "ev_over_ebit": 79.45,
    "price": 135.94,
    "market_cap": 335907740000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "LOW_ROIC",
@@ -21051,13 +21518,19 @@
    "ev_over_ebit": 33.08,
    "price": 662.67,
    "market_cap": 246513240000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-26",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
     "NET_DEBT_OVER_5X_NI",
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN",
@@ -21272,13 +21745,19 @@
    "ev_over_ebit": 27.4,
    "price": 250.87,
    "market_cap": 2735235610000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-09-30",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
     "QUALITY_BELOW_THRESHOLD",
-    "NEGATIVE_OWNER_EARNINGS"
+    "NEGATIVE_OWNER_EARNINGS",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "LOW_FCF_CONVERSION"
@@ -21492,6 +21971,9 @@
    "ev_over_ebit": 18.55,
    "price": 63.32,
    "market_cap": 81302880000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
@@ -21712,12 +22194,18 @@
    "ev_over_ebit": 31.2,
    "price": 103.45,
    "market_cap": 180273832100.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2025-12-31",
    "balance_sheet_as_of": "2026-09-30",
    "balance_sheet_form": "10-Q",
    "api_status": "ok",
    "reason_codes": [
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "LOW_ROIC",
@@ -21933,12 +22421,18 @@
    "ev_over_ebit": 13.47,
    "price": 129.72,
    "market_cap": 228177480000.0,
+   "market_cap_reason": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
    "as_of": "2026-10-03",
    "balance_sheet_as_of": "2026-10-03",
    "balance_sheet_form": "10-K",
    "api_status": "ok",
    "reason_codes": [
-    "QUALITY_BELOW_THRESHOLD"
+    "QUALITY_BELOW_THRESHOLD",
+    "MISSING_CORE_INPUT"
    ],
    "warnings": [
     "DECLINING_MARGIN",

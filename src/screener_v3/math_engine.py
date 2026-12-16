@@ -942,6 +942,16 @@ def valuation(derived: list[dict[str, Any]], ttm: dict[str, Any],
         "price_is_delayed": market_block.get("price_is_delayed"),
         "market_cap": _r(cap, 0),
         "market_cap_basis": market_block.get("market_cap_basis"),
+        # v3.3.3 P0-1: 시총 N/A 사유(오래된 주식수·다중 클래스 환산 불가·시세/주식수 결측)
+        "market_cap_status": market_block.get("market_cap_status"),
+        "market_cap_reason": market_block.get("market_cap_reason"),
+        "market_cap_reason_detail": {
+            "reason": market_block.get("market_cap_reason"),
+            "price_date": market_block.get("market_cap_price_date"),
+            "shares_age_days": market_block.get("market_cap_shares_age_days"),
+            "max_shares_age_days": market_block.get("market_cap_max_shares_age_days"),
+            "rejections": market_block.get("market_cap_rejections") or [],
+        },
         "shares_basis": market_block.get("shares_basis"),
         "owner_earnings_ttm": _r(oe_ttm, 0),
         "owner_earnings_yield": _r(oe_yield, 6),
@@ -993,7 +1003,8 @@ def _spread_score(spread: float | None) -> float | None:
     return None if spread is None else _clamp((spread + 0.02) / 0.07, 0.0, 1.0) * 100.0
 
 
-def verdict(gate: dict[str, Any], moat: dict[str, Any], val: dict[str, Any]) -> dict[str, Any]:
+def verdict(gate: dict[str, Any], moat: dict[str, Any], val: dict[str, Any],
+            *, missing_core_inputs: list[str] | None = None) -> dict[str, Any]:
     quality = moat.get("total_score")
     dcf = val.get("dcf", {})
     margin = (dcf.get("safety_margin") or {}).get("base")
@@ -1055,15 +1066,40 @@ def verdict(gate: dict[str, Any], moat: dict[str, Any], val: dict[str, Any]) -> 
     elif margin is None:
         codes.append("MISSING_MARKET_PRICE")
 
-    # 커버리지 하한 미만이면 점수는 그대로 두되 PASS 를 막고 WATCH 이하로 제한한다.
-    # (NOT_EVALUABLE 은 verification_status 전용 값이므로 verdict.label 에 쓰지 않는다.)
-    if low_coverage:
+    def cap_pass(code: str) -> None:
+        """PASS 를 WATCH 로 내리고 사유 코드를 붙인다(점수는 그대로 둔다)."""
+        nonlocal label, codes
         if label == "PASS":
             label = "WATCH"
             codes = [c for c in codes if c != "UNDERVALUED_QUALITY"]
             if "GATE_PASSED" not in codes:
                 codes.append("GATE_PASSED")
-        codes.append("LOW_COVERAGE")
+        codes.append(code)
+
+    # 커버리지 하한 미만이면 점수는 그대로 두되 PASS 를 막고 WATCH 이하로 제한한다.
+    # (NOT_EVALUABLE 은 verification_status 전용 값이므로 verdict.label 에 쓰지 않는다.)
+    if low_coverage:
+        cap_pass("LOW_COVERAGE")
+
+    # v3.3.3 P0-1: 시총·안전마진 N/A(오래된 주식수·다중 클래스 환산 불가·시세/주식수 결측) → PASS 차단
+    if "market_cap" in val and _num(val.get("market_cap")) is None:
+        if val.get("market_cap_reason") == "stale_shares":
+            cap_pass("STALE_SHARES")
+        cap_pass("MARKET_CAP_NA")
+
+    # v3.3.3 P0-2: 핵심 입력 결측 → PASS 보류(WATCH 상한 + MISSING_CORE_INPUT + 결측 목록)
+    core_missing = [str(f) for f in (missing_core_inputs or [])]
+    if missing_core_inputs is not None and core_missing:
+        cap_pass("MISSING_CORE_INPUT")
+
+    required_core = list(config.CORE_INPUT_FIELDS)
+    core_present = [f for f in required_core if f not in core_missing]
+    core_inputs = {
+        "required": required_core,
+        "present": core_present,
+        "missing": core_missing,
+        "coverage": (_r(len(core_present) / len(required_core), 3) if required_core else None),
+    }
 
     unique_codes = list(dict.fromkeys(codes))
     reasons = [config.REASON_CODES[c]["label"] for c in unique_codes if c in config.REASON_CODES]
@@ -1076,6 +1112,10 @@ def verdict(gate: dict[str, Any], moat: dict[str, Any], val: dict[str, Any]) -> 
         "coverage": coverage,
         "min_coverage": config.MIN_MOAT_COVERAGE,
         "low_coverage": low_coverage,
+        "missing_core_inputs": core_missing,
+        "core_inputs": core_inputs,
+        "market_cap_na": ("market_cap" in val and _num(val.get("market_cap")) is None),
+        "market_cap_reason": val.get("market_cap_reason"),
         "reason_codes": unique_codes,
         "reasons": reasons,
         "warnings": sorted(set(warnings)),
@@ -1085,6 +1125,7 @@ def verdict(gate: dict[str, Any], moat: dict[str, Any], val: dict[str, Any]) -> 
             "safety_margin_target": config.SAFETY_MARGIN_TARGET,
             "coverage": coverage,
             "min_coverage": config.MIN_MOAT_COVERAGE,
+            "max_shares_age_days": config.MAX_SHARES_AGE_DAYS,
         },
     }
 
@@ -1124,12 +1165,19 @@ def _check_row(name: str, passed: bool | None, *, expected: Any = None,
 
 
 def _status_from_checks(value: Any, checks: list[dict[str, Any]]) -> str:
-    """verified / mismatch / NOT_EVALUABLE — 결측은 추정하지 않고 '평가 불가'로 남긴다."""
+    """verified / value_present / mismatch / NOT_EVALUABLE.
+
+    v3.3.3 P0-2: `verified` 는 checks 가 비어 있지 않고 실제 통과(pass)한 검사가 1개 이상 있을
+    때만 부여한다. checks 가 없거나 전부 skipped 이면 '값 있음·미검증(value_present)' 이다.
+    결측은 추정하지 않고 '평가 불가(NOT_EVALUABLE)' 로 남긴다.
+    """
     if value is None:
         return "NOT_EVALUABLE"
-    if any(c["status"] == "fail" for c in checks):
+    if any(c.get("status") == "fail" for c in checks):
         return "mismatch"
-    return "verified"
+    if any(c.get("status") == "pass" for c in checks):
+        return "verified"
+    return "value_present"
 
 
 def build_evidence(financials: dict[str, Any], ttm: dict[str, Any],
@@ -1389,6 +1437,8 @@ def build_evidence(financials: dict[str, Any], ttm: dict[str, Any],
     counts = {
         "total": len(metrics),
         "verified": sum(1 for m in metrics.values() if m["verification_status"] == "verified"),
+        "value_present": sum(1 for m in metrics.values()
+                             if m["verification_status"] == "value_present"),
         "mismatch": len(mismatches),
         "not_evaluable": sum(1 for m in metrics.values()
                              if m["verification_status"] == "NOT_EVALUABLE"),
@@ -1396,7 +1446,7 @@ def build_evidence(financials: dict[str, Any], ttm: dict[str, Any],
     return {
         "basis": "각 수치의 원공시 XBRL 태그·기간·제출일(filed)·산식·검증상태",
         "filed_cutoff": filed_cutoff,
-        "verification_status_enum": ["verified", "mismatch", "NOT_EVALUABLE"],
+        "verification_status_enum": ["verified", "value_present", "mismatch", "NOT_EVALUABLE"],
         "summary": {**counts, "warnings": mismatches},
         "metrics": metrics,
     }
@@ -1585,7 +1635,12 @@ def analyze(company: dict[str, Any]) -> dict[str, Any]:
                      latest_bs=latest_bs)
     moat = moat_score(derived, ttm, gate, latest_bs=latest_bs)
     val = valuation(derived, ttm, company.get("market") or {}, latest_bs=latest_bs)
-    verd = verdict(gate, moat, val)
+    core_window = derived[-config.MAX_YEARS:]
+    missing_core_inputs = [
+        field for field in config.CORE_INPUT_FIELDS
+        if not any(_num(row.get(field)) is not None for row in core_window)
+    ]
+    verd = verdict(gate, moat, val, missing_core_inputs=missing_core_inputs)
     evidence = build_evidence(financials, ttm, latest_bs, derived, filed_cutoff=requested_as_of)
     lineage = build_source_lineage(company, derived, latest_bs)
     for key, block in (moat.get("components") or {}).items():

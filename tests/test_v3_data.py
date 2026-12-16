@@ -213,18 +213,25 @@ def test_market_cap_uses_diluted_then_cover_fallback():
                                   "period_end": "2025-12-31"},
                "cover_outstanding": {"status": "ok", "value": 90.0, "tag": "dei:Cover",
                                      "period_end": "2026-01-31"}}
-    choice = data._market_cap_choice(diluted, 10.0)
+    choice = data._market_cap_choice(diluted, 10.0, price_date="2026-02-15")
     assert choice["value"] == pytest.approx(1000.0)
     assert choice["basis"] == "latest_reported_diluted_shares"
+    assert choice["shares_age_days"] == 46
 
     cover_only = {"diluted_latest": {"status": "unavailable", "value": None},
                   "cover_outstanding": {"status": "ok", "value": 90.0, "tag": "dei:Cover",
                                         "period_end": "2026-01-31"}}
-    fallback = data._market_cap_choice(cover_only, 10.0)
+    fallback = data._market_cap_choice(cover_only, 10.0, price_date="2026-02-15")
     assert fallback["value"] == pytest.approx(900.0)
     assert fallback["basis"] == "cover_shares_outstanding_fallback"
 
-    no_price = data._market_cap_choice(diluted, None)
+    # v3.3.3 P0-1: 기준일이 MAX_SHARES_AGE_DAYS(540일)보다 오래되면 시총 N/A
+    stale = data._market_cap_choice(cover_only, 10.0, price_date="2028-01-01")
+    assert stale["value"] is None
+    assert stale["reason"] == "stale_shares"
+    assert stale["rejections"][0]["age_days"] > 540
+
+    no_price = data._market_cap_choice(diluted, None, price_date="2026-02-15")
     assert no_price["value"] is None
     assert no_price["status"] == "unavailable"
 

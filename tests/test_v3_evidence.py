@@ -10,7 +10,7 @@ import v3_factories as F
 from screener_v3 import data, math_engine as M
 
 REQUIRED_KEYS = {"tag", "period", "filed", "formula", "raw_inputs", "verification_status"}
-STATUS_ENUM = {"verified", "mismatch", "NOT_EVALUABLE"}
+STATUS_ENUM = {"verified", "value_present", "mismatch", "NOT_EVALUABLE"}
 EXPECTED_METRICS = {"revenue", "operating_income", "net_income", "ocf", "capex",
                     "owner_earnings", "equity", "long_term_debt", "cash"}
 
@@ -62,7 +62,7 @@ def test_evidence_has_all_nine_metrics_with_required_fields():
     analysis = M.analyze(_bundle_from_payload(F.companyfacts_payload()))
     evidence = analysis["evidence"]
     assert set(evidence["metrics"]) == EXPECTED_METRICS
-    assert evidence["verification_status_enum"] == ["verified", "mismatch", "NOT_EVALUABLE"]
+    assert evidence["verification_status_enum"] == ["verified", "value_present", "mismatch", "NOT_EVALUABLE"]
     for name, item in evidence["metrics"].items():
         assert REQUIRED_KEYS <= set(item), name
         assert item["verification_status"] in STATUS_ENUM
@@ -140,7 +140,9 @@ def test_missing_balance_sheet_falls_back_to_fiscal_year_end():
     analysis = M.analyze(bundle)
     metrics = analysis["evidence"]["metrics"]
     for name in ("equity", "long_term_debt", "cash"):
-        assert metrics[name]["verification_status"] == "verified"
+        # v3.3.3 P0-2: checks 가 비어 있는(전부 skipped) 잔액은 verified 가 아니라 value_present 이다.
+        assert metrics[name]["verification_status"] == "value_present"
+        assert metrics[name]["checks"] == [] or all(c["status"] != "pass" for c in metrics[name]["checks"])
         assert metrics[name]["raw_inputs"]["basis"] == "latest_fiscal_year_end"
         assert metrics[name]["period"] == "2025-12-31"
 
@@ -200,6 +202,7 @@ def test_missing_metric_value_is_not_evaluable_not_zero():
 def test_evidence_values_match_the_analysis_numbers():
     analysis = M.analyze(_bundle_from_payload(F.companyfacts_payload()))
     metrics = analysis["evidence"]["metrics"]
+    assert "value_present" in analysis["evidence"]["summary"]
     ttm = analysis["financials"]["ttm"]
     assert metrics["revenue"]["value"] == pytest.approx(ttm["revenue"])
     assert metrics["operating_income"]["value"] == pytest.approx(ttm["operating_income"])

@@ -26,13 +26,17 @@ from pathlib import Path
 # 3.3.2 — 결함 2건 수정(ROIC 표준편차 페널티 스케일 0.08 통일, 커버리지 하한 미만 시
 #          WATCH 이하 제한 + LOW_COVERAGE) + 수치별 source_lineage(tag·accn·form·filed·period_end).
 #          기존 필드는 유지하고 source_lineage/accn/coverage_* 를 더했다.
-SCHEMA_VERSION = "3.3.2"
+# 3.3.3 — P0 2건(뮤즈 #194): ① 주식수 기준일 경과(MAX_SHARES_AGE_DAYS)·다중 클래스 환산 불가 시
+#          시총/안전마진 N/A + PASS 차단(STALE_SHARES/MARKET_CAP_NA), ② evidence verification_status 를
+#          verified / value_present / mismatch / NOT_EVALUABLE 로 분리하고 핵심 입력 결측 시
+#          MISSING_CORE_INPUT + PASS 보류.
+SCHEMA_VERSION = "3.3.3"
 # 1.1.0 — ① 같은 최신 시점이면 개념 우선순위(영업이익 > 세전이익)가 이기도록 태그 선택 교정
 #          ② 재무상태표 항목(EV·부채상환연수·자기자본)을 최신 10-Q 스냅샷 기준으로 계산
 # 1.2.0 — ROIC 표준편차 페널티를 소수 단위(0.08)로 바로잡고(기존 8.0 은 100배 축소),
 #          moat 커버리지 하한(잠정 0.60) 미만이면 PASS 를 막고 WATCH 이하로 제한.
-FORMULA_VERSION = "v3-math-1.2.0"
-RULE_VERSION = "v3-rules-1.0.1"
+FORMULA_VERSION = "v3-math-1.3.0"
+RULE_VERSION = "v3-rules-1.0.2"
 # 1.4.0 — latest_instant_series·shares 반환에 accn 추가(수치별 출처 계보 연결).
 DATA_VERSION = "v3-data-1.4.0"
 # 공시 원문 인용 추출기 버전. 추출 규칙(섹션 탐색·발췌 절단)을 바꾸면 올린다(인용 캐시 무효화 키).
@@ -266,6 +270,34 @@ CONCEPT_FRESHNESS_TOLERANCE_DAYS = 45
 #   최신 분기(10-Q) 기준일보다 이보다 오래된 잔액(예: 2018년 단기차입, 2022년 장기부채)은
 #   현재 부채·현금에 섞지 않고 N/A 로 둔다(오래된 값을 더해 '부채 0' 같은 오류를 막음).
 BS_COMPONENT_MAX_AGE_DAYS = 400
+
+# v3.3.3 P0-1: 시총 계산에 쓰는 주식수 '기준일(end) 대비 가격 기준일' 경과 허용 일수(잠정값, 확정 기준 아님).
+#   계산 근거: 분기 공시 주기(약 90일) + 제출 지연(통상 45일 이내)이면 최신 주식수는 통상 135일 이내다.
+#   한 분기를 건너뛴 경우(약 225일)까지 여유를 두되, 1.5년(540일)을 넘긴 주식수는 "현재 발행주식수"로
+#   보지 않고 시총·안전마진을 N/A 로 둔다(예: Visa dei 표지 주식수 end 2010-01-27 → 2026년 가격 기준 약 6,167일).
+#   뮤즈 #194 P0-1 은 기준을 config 상수로 분리해 노출하라고 요구했다.
+MAX_SHARES_AGE_DAYS = 540
+
+# v3.3.3 P0-2: 핵심 입력 필드 — 판정(가설 3개)의 주 지표를 계산하는 파생 입력.
+#   이 중 하나라도 최근 MAX_YEARS 창에서 값이 한 번도 산출되지 않으면 PASS 를 보류한다
+#   (WATCH 상한 + MISSING_CORE_INPUT + 결측 필드 목록). 결측을 0이나 평균으로 메우지 않는다.
+#   필드 이름은 math_engine.derive_years() 의 연차 레코드 키와 같다.
+CORE_INPUT_FIELDS: tuple[str, ...] = (
+    "roic",              # 가설 1 주 지표 — 세후영업이익 / 투하자본
+    "gpa",               # 가설 1 보조 — 매출총이익 / 총자산 (금융업 등에서 결측)
+    "opm",               # 가설 1 보조 — 영업이익률
+    "roe",               # 가설 2 주 지표 — 순이익 / 평균자기자본
+    "owner_earnings",    # 가설 3 주 지표 — OCF − CapEx
+    "fcf_conversion",    # 가설 3 보조 — Owner Earnings / 순이익
+)
+CORE_INPUT_LABELS: dict[str, str] = {
+    "roic": "ROIC",
+    "gpa": "GP/A(매출총이익/총자산)",
+    "opm": "영업이익률",
+    "roe": "ROE",
+    "owner_earnings": "Owner Earnings(OCF−CapEx)",
+    "fcf_conversion": "FCF 전환율",
+}
 ANNUAL_DAYS_MIN = 340      # 52주(364일) 회계연도 허용
 ANNUAL_DAYS_MAX = 385      # 53주(371일) 회계연도 허용
 
@@ -548,6 +580,16 @@ REASON_CODES: dict[str, dict[str, str]] = {
                           "detail": "10년물 금리 조회 실패"},
     "MISSING_SHARES": {"severity": "warning", "label": "주식수 없음 — 시총·주당가치 계산 불가",
                        "detail": "희석주식수·표지 발행주식수 모두 N/A"},
+    # --- v3.3.3 P0-1: 시총 입력 검증 ---
+    "STALE_SHARES": {"severity": "warning",
+                     "label": "주식수 기준일 오래됨 — 시총 N/A, PASS 차단",
+                     "detail": "주식수 기준일(end)이 가격 기준일보다 MAX_SHARES_AGE_DAYS(잠정 540일)보다 오래됨"},
+    "MARKET_CAP_NA": {"severity": "warning", "label": "시총 N/A — PASS 차단(WATCH 상한)",
+                      "detail": "가격 × 신뢰 가능한 주식수 산출 불가(오래된 주식수·다중 클래스 환산 불가·시세/주식수 결측) → 안전마진 N/A"},
+    # --- v3.3.3 P0-2: 핵심 입력 결측 ---
+    "MISSING_CORE_INPUT": {"severity": "warning",
+                           "label": "핵심 입력 결측 — PASS 보류(WATCH 상한)",
+                           "detail": "CORE_INPUT_FIELDS 중 값이 한 번도 산출되지 않은 필드 있음(0·평균으로 메우지 않음)"}, 
     "MISSING_OWNER_EARNINGS": {"severity": "warning", "label": "Owner Earnings 없음",
                                "detail": "OCF 또는 CapEx 결측"},
     "NEGATIVE_OWNER_EARNINGS": {"severity": "warning", "label": "TTM Owner Earnings 음수 — DCF 생략",
