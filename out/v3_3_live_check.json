@@ -11,13 +11,21 @@
    "/api/sources/",
    "/api/watch/check"
   ],
-  "bytes": 62831,
+  "bytes": 71309,
   "stderr": ""
  },
- "cors_default_preflight": {
+ "cors_default_preflight_local": {
   "status_line": "HTTP/1.1 200 OK",
   "headers": {
-   "access-control-allow-origin": "*",
+   "access-control-allow-methods": "GET, POST, OPTIONS",
+   "access-control-max-age": "600",
+   "access-control-allow-headers": "Accept, Accept-Language, Authorization, Content-Language, Content-Type, Origin, User-Agent, X-Requested-With",
+   "access-control-allow-origin": "http://127.0.0.1:8812"
+  }
+ },
+ "cors_default_preflight_external": {
+  "status_line": "HTTP/1.1 400 Bad Request",
+  "headers": {
    "access-control-allow-methods": "GET, POST, OPTIONS",
    "access-control-max-age": "600",
    "access-control-allow-headers": "Accept, Accept-Language, Authorization, Content-Language, Content-Type, Origin, User-Agent, X-Requested-With"
@@ -43,30 +51,35 @@
  },
  "api_info": {
   "service": "investment-screen v3 realtime screener",
-  "schema_version": "3.3.0",
+  "schema_version": "3.3.2",
   "ui": "/",
   "cors": {
    "env": "SCREENER_CORS_ORIGINS",
    "allow_origins": [
-    "*"
+    "http://127.0.0.1:8812",
+    "http://localhost:8812"
    ],
    "allow_credentials": false,
    "allow_methods": [
     "GET",
     "POST",
     "OPTIONS"
+   ],
+   "default_origins": [
+    "http://127.0.0.1:8812",
+    "http://localhost:8812"
    ]
   }
  },
  "health": {
   "status": "ok",
-  "schema_version": "3.3.0",
-  "formula_version": "v3-math-1.1.0",
+  "schema_version": "3.3.2",
+  "formula_version": "v3-math-1.2.0",
   "universe_preset_size": 50,
   "universe_index_size": 10348,
   "universe_api_status": "cached",
   "journal": {
-   "path": "/tmp/tmp.dgcI5OtimP/journal.json",
+   "path": "/tmp/tmp.WfTUvWLMzX/journal.json",
    "entries": 0,
    "schema_version": "journal-1.0.0"
   }
@@ -82,22 +95,22 @@
   ]
  },
  "screen": {
-  "elapsed_s": 0.0,
+  "elapsed_s": 7.3,
   "scanned": 50,
   "failed": 0,
   "items": 50,
   "labels": {
    "PASS": 3,
-   "WATCH": 28,
-   "FAIL": 19
+   "WATCH": 25,
+   "FAIL": 22
   },
-  "cached": true
+  "cached": false
  },
  "analyze_HD": {
-  "elapsed_s": 0.0,
+  "elapsed_s": 0.2,
   "label": "WATCH",
-  "total_score": 64.08,
-  "safety_margin": -0.4449,
+  "total_score": 60.83,
+  "safety_margin": -0.4012,
   "components": [
    "balance_sheet",
    "gp_over_assets",
@@ -120,12 +133,12 @@
   },
   "dcf_status": "ok",
   "intrinsic": {
-   "low": 163.75,
-   "base": 235.06,
-   "high": 291.9
+   "low": 164.11,
+   "base": 235.76,
+   "high": 292.92
   },
   "citation_count": 6,
-  "observed_at": "2026-12-15T10:40:28+00:00",
+  "observed_at": "2026-12-16T07:19:34+00:00",
   "as_of": "2026-02-01",
   "null_fields": []
  },
@@ -168,17 +181,17 @@
  },
  "journal_empty": {
   "count": 0,
-  "journal_path": "/tmp/tmp.dgcI5OtimP/journal.json"
+  "journal_path": "/tmp/tmp.WfTUvWLMzX/journal.json"
  },
  "journal_post_HD": {
-  "entry_id": "jrn_20261215T104246_HD_f267d3",
+  "entry_id": "jrn_20261216T071951_HD_b745f6",
   "label": "WATCH",
   "conditions": 11,
   "drift": "intact",
   "error": null
  },
  "journal_post_LOW": {
-  "entry_id": "jrn_20261215T104246_LOW_13d029",
+  "entry_id": "jrn_20261216T071951_LOW_f8f6b8",
   "label": "FAIL",
   "conditions": 11,
   "drift": "intact",

@@ -2,16 +2,28 @@
 
 | 항목 | 값 |
 |---|---|
-| 스키마 버전 | `3.3.1` (`schema_version`) — v3.3.0 + 보안 보강(필드 추가만) |
-| 수식 버전 | `v3-math-1.1.0` (`formula_version`) |
-| 규칙 버전 | `v3-rules-1.0.0` (`rule_version`) |
-| 데이터 버전 | `v3-data-1.3.0` (`data_version`) — 1.3.0 은 SEC 공시 원문 인용·조건 발화 워치 |
+| 스키마 버전 | `3.3.2` (`schema_version`) — v3.3.1 + 결함 2건 수정·수치별 `source_lineage`(필드 추가) |
+| 수식 버전 | `v3-math-1.2.0` (`formula_version`) — ROIC 표준편차 페널티 스케일 0.08 통일, 커버리지 하한(WATCH 제한) |
+| 규칙 버전 | `v3-rules-1.0.1` (`rule_version`) — `LOW_COVERAGE` 사유 코드·잠정 커버리지 하한 |
+| 데이터 버전 | `v3-data-1.4.0` (`data_version`) — 1.4.0 은 `latest_instant_series`·shares 반환에 `accn` 추가 |
 | Journal 스키마 | `journal-1.0.0` (`journal_schema`) |
 | 인용 추출기 버전 | `sources-extract-1.3.0` (`extract_version`) — 섹션 탐색·발췌 규칙. 바뀌면 인용 캐시 무효화 |
 | 기준 저장소 | `bakbakmouse-pixel/philosophy-stock-screener` 브랜치 `v3-realtime-engine` |
 | 합의 근거 | 셋톡 #107 (뮤즈 요구 8항목) · #119 검산 지적 3건 · #131 뮤즈 보완 6건 · Loupist 클린룸 ADR §2 (3·5번) · #153 배포 문서 요구 · #155·#156 CORS·환경변수·UI 검증 요구 · #163·#164 뮤즈 독립검토(공개 배포 전 4대 보안 보강) |
 
 이 문서는 화면·분석 로직을 붙이는 쪽이 **숫자의 단위, 결측 표기, 사유 코드, 에러 규격, 어느 시점의 재무제표인지**를 다시 해석하지 않아도 되게 고정한 계약이다. 계약을 바꾸면 위 버전 중 하나를 올린다.
+
+### 0-6. v3.3.2 변경 요약 (결함 2건 수정 · 수치별 `source_lineage`)
+
+| # | 변경 | 내용 |
+|---|---|---|
+| 1 | ROIC 표준편차 페널티 스케일 | `ROIC_STDEV_PENALTY_PP` 를 소수 단위 `0.08` 로 통일(`roic_stdev` 는 소수, 0.08 = 8%p). 표준편차 0.08 이상은 최대 5점 감점 |
+| 2 | 커버리지 하한(잠정 0.60) | `moat.coverage < MIN_MOAT_COVERAGE`(잠정값 `0.60`, 확정 기준 아님)이면 점수는 그대로 두되 `verdict.label` 을 WATCH 이하로 제한(PASS 차단)하고 사유 코드 `LOW_COVERAGE` 를 붙인다. `verdict.label` 은 계속 `PASS`/`WATCH`/`FAIL` 세 값뿐이며 `NOT_EVALUABLE` 은 쓰지 않는다. `verdict.thresholds` 에 `coverage`·`min_coverage` 노출 |
+| 3 | `accn` 누락 수정 | `edgar.latest_instant_series` 의 정상·`unavailable` 반환에 `accn` 추가(최신 잔액 태그의 접수번호). shares 반환에도 `accn` 추가 |
+| 4 | `source_lineage` | 각 수치에 `tag`·`accn`·`form`·`filed`·`period_end` 계보를 붙인다. 다년 평균(ROIC 등)은 단일 accession 으로 대표하지 않고 **연도별 배열**로 병기한다. `moat.components.*`, `gate.checks.*`, `valuation.source_lineage`, `evidence.metrics.*`, 최상위 `source_lineage`(지표 키별 배열)에 포함 |
+| 5 | 화면 | `src/api_v3/static/index.html` 이 각 수치/지표마다 `tag · accn · period · form · filed` 를 출력한다(`null` → `N/A`, 수익 보장 표현 없음) |
+
+> `verdict` 총점의 `score_parts` 재정규화(0.70/0.30)는 이번 변경에서 건드리지 않았다.
 
 ### 0-5. v3.3.1 변경 요약 (보안 보강 — 공개 배포 전)
 
@@ -528,6 +540,7 @@ CORS 는 `SCREENER_CORS_ORIGINS` 로 제어한다(기본 `*` → 모든 origin �
 | `DECLINING_MARGIN` | 영업이익률 회귀 기울기 < 0 |
 | `SLOW_DILUTION` | 희석주식수 CAGR 0.5%~2% |
 | `LOW_FCF_CONVERSION` | FCF/순이익 평균 < 0.6 |
+| `LOW_COVERAGE` | `moat.coverage < MIN_MOAT_COVERAGE`(잠정 0.60) → 점수는 표시하되 PASS 차단(WATCH 이하) |
 
 ### 6-3. 판정 설명 (`severity: info`)
 
@@ -545,12 +558,13 @@ CORS 는 `SCREENER_CORS_ORIGINS` 로 제어한다(기본 `*` → 모든 origin �
 2. `total_score ≥ 75` **그리고** (`안전마진 ≥ 0.20` 또는 안전마진 계산 불가) → PASS(불가면 WATCH)
 3. `total_score ≥ 55` → **WATCH**
 4. 그 외 → **FAIL**
+5. 위 결과가 PASS 여도 `moat.coverage < MIN_MOAT_COVERAGE`(잠정 0.60)이면 **WATCH** 로 낮추고 `LOW_COVERAGE` 를 붙인다(점수는 그대로 표시). `thresholds.coverage`·`thresholds.min_coverage` 로 현재 커버리지와 잠정 하한을 함께 노출한다.
 
 ---
 
 ## 7. 점수 breakdown (뮤즈 #107-7)
 
-`moat.components.{항목}` 은 항상 `raw_value` · `score` · `max_score` · `weight` · `formula` · `thresholds` 를 갖는다. `weight = max_score / 100`.
+`moat.components.{항목}` 은 항상 `raw_value` · `score` · `max_score` · `weight` · `formula` · `thresholds` 를 갖는다. `weight = max_score / 100`. v3.3.2 부터 `source_lineage`(연도별 `tag`·`accn`·`form`·`filed`·`period_end` 배열)도 함께 갖는다.
 
 | 항목 키 | 만점 | 내용 |
 |---|---|---|
@@ -687,6 +701,10 @@ CORS 는 `SCREENER_CORS_ORIGINS` 로 제어한다(기본 `*` → 모든 origin �
       "label": "매출", "value": 171222000000.0, "unit": "USD",
       "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
       "period": "2026-11-01", "form": "10-Q", "filed": "2026-11-20",
+      "accn": "0001628280-26-075287",
+      "source_lineage": [{"tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+                           "accn": "0001628280-26-075287", "form": "10-Q",
+                           "filed": "2026-11-20", "period_end": "2026-11-01"}],
       "formula": "TTM 매출 (10-K 확정치 + 최신 10-Q YTD − 전년 동기 YTD)",
       "raw_inputs": {"tag": "...", "method": "fy_plus_ytd_minus_prior_ytd",
                      "basis_type": "TTM_PLUS_10K", "accn": "0000354950-26-000xxx",
@@ -745,6 +763,20 @@ CORS 는 `SCREENER_CORS_ORIGINS` 로 제어한다(기본 `*` → 모든 origin �
 | `debt_components_sum` | 장기부채 + 단기차입 = `total_debt` | `long_term_debt` |
 
 `summary.warnings` 는 `[{"code": "EVIDENCE_MISMATCH", "metric": "owner_earnings", "detail": "ocf_minus_capex"}]` 형태다.
+
+### 13-3. `source_lineage` — 수치별 출처 계보 (v3.3.2)
+
+각 수치/지표에 출처 한 건 이상을 배열로 붙인다. 한 건의 형태는 항상:
+
+```json
+{"tag": "StockholdersEquity", "accn": "0001628280-26-075287", "form": "10-Q",
+ "filed": "2026-11-20", "period_end": "2026-02-01"}
+```
+
+* 값이 없는 칸은 `null`(화면은 `N/A`) — 0·추정치로 채우지 않는다.
+* `moat.components.*`·`gate.checks[]`·`valuation.source_lineage.*`·`evidence.metrics.*`·최상위 `source_lineage`(지표 키별 배열: `roic_mean`, `owner_earnings_ttm`, `safety_margin`, `total_score` 등)에 포함된다.
+* 다년 평균 지표(ROIC·ROE·GP/A·마진 등)는 한 accession 으로 대표하지 않고 **연도별 배열**로 병기한다(기간마다 접수번호가 다를 수 있다).
+* 시세·금리처럼 SEC XBRL 이 아닌 원천은 `tag`·`accn` 등이 `null` 이고 `source` 에 원천 설명을 둔다.
 
 ---
 

@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-15T10:42:46+00:00",
- "journal_path": "/tmp/tmp.dgcI5OtimP/journal.json",
+ "generated_at": "2026-12-16T07:19:51+00:00",
+ "journal_path": "/tmp/tmp.WfTUvWLMzX/journal.json",
  "journal_schema": "journal-1.0.0",
  "count": 2,
  "filter": {
@@ -20,18 +20,18 @@
  ],
  "entries": [
   {
-   "entry_id": "jrn_20261215T104246_LOW_13d029",
+   "entry_id": "jrn_20261216T071951_LOW_f8f6b8",
    "schema_version": "journal-1.0.0",
-   "created_at": "2026-12-15T10:42:46+00:00",
+   "created_at": "2026-12-16T07:19:51+00:00",
    "ticker": "LOW",
    "company_name": "LOWES COMPANIES INC",
    "cik": 60667,
    "verdict": {
     "label": "FAIL",
-    "total_score": 69.92,
-    "quality_score": 86.3,
-    "valuation_score": 31.7,
-    "safety_margin": 0.0361,
+    "total_score": 68.13,
+    "quality_score": 81.38,
+    "valuation_score": 37.23,
+    "safety_margin": 0.0746,
     "reason_codes": [
      "NET_DEBT_OVER_5X_NI",
      "NEGATIVE_EQUITY",
@@ -43,15 +43,15 @@
     ]
    },
    "price": {
-    "price": 225.07,
-    "price_as_of": "2026-12-14T21:01:51+00:00",
+    "price": 216.74,
+    "price_as_of": "2026-12-15T21:02:38+00:00",
     "price_is_delayed": true,
-    "market_cap": 126039200000.0,
+    "market_cap": 121374400000.0,
     "market_cap_basis": "latest_reported_diluted_shares",
-    "owner_earnings_yield": 0.063393,
-    "owner_earnings_spread": 0.014803,
-    "risk_free_10y": 0.04859,
-    "ev_over_ebit": 15.46
+    "owner_earnings_yield": 0.065829,
+    "owner_earnings_spread": 0.017439,
+    "risk_free_10y": 0.04839,
+    "ev_over_ebit": 15.01
    },
    "key_metrics": {
     "revenue_ttm": 92375000000.0,
@@ -86,9 +86,9 @@
     "latest_filed": "2026-11-25",
     "latest_accession": "0000060667-26-000130",
     "filed_cutoff": null,
-    "schema_version": "3.3.0",
-    "formula_version": "v3-math-1.1.0",
-    "data_version": "v3-data-1.3.0"
+    "schema_version": "3.3.2",
+    "formula_version": "v3-math-1.2.0",
+    "data_version": "v3-data-1.4.0"
    },
    "evidence_summary": {
     "summary": {
@@ -125,7 +125,7 @@
       "opm_mean": 0.104428,
       "opm_trend_per_year": 0.005516
      },
-     "score": 24.921,
+     "score": 20.0,
      "max_score": 25,
      "state": "met"
     },
@@ -305,7 +305,7 @@
      "hypothesis": null,
      "label": "안전마진이 0 아래로 내려간다",
      "metric": "safety_margin",
-     "value": 0.0361,
+     "value": 0.0746,
      "operator": "<",
      "threshold": 0.0,
      "unit": "ratio",
@@ -313,7 +313,7 @@
      "description": "내재가치 추정치보다 주가가 높아지면 '가격에 여유가 있다'는 판단이 성립하지 않는다(DCF 는 미검증 가설)",
      "source": "auto",
      "context": {
-      "intrinsic_value_base": 233.51
+      "intrinsic_value_base": 234.21
      },
      "order": 9
     },
@@ -322,7 +322,7 @@
      "hypothesis": null,
      "label": "Owner Earnings 수익률이 10년물 금리 아래로 간다",
      "metric": "owner_earnings_spread",
-     "value": 0.014803,
+     "value": 0.017439,
      "operator": "<",
      "threshold": 0.0,
      "unit": "ratio",
@@ -330,8 +330,8 @@
      "description": "무위험 금리보다 낮은 현금수익률이면 굳이 이 주식을 들 이유가 줄어든다",
      "source": "auto",
      "context": {
-      "owner_earnings_yield": 0.063393,
-      "risk_free_10y": 0.04859
+      "owner_earnings_yield": 0.065829,
+      "risk_free_10y": 0.04839
      },
      "order": 10
     },
@@ -369,10 +369,10 @@
    ],
    "drift_check": {
     "status": "intact",
-    "checked_at": "2026-12-15T10:42:46+00:00",
+    "checked_at": "2026-12-16T07:19:51+00:00",
     "current_label": "FAIL",
-    "current_total_score": 69.92,
-    "current_safety_margin": 0.0361,
+    "current_total_score": 68.13,
+    "current_safety_margin": 0.0746,
     "current_as_of": "2026-01-30",
     "current_latest_filed": "2026-11-25",
     "triggered_conditions": [
@@ -610,7 +610,7 @@
       "hypothesis": null,
       "label": "안전마진이 0 아래로 내려간다",
       "metric": "safety_margin",
-      "value": 0.0361,
+      "value": 0.0746,
       "operator": "<",
       "threshold": 0.0,
       "unit": "ratio",
@@ -618,14 +618,14 @@
       "description": "내재가치 추정치보다 주가가 높아지면 '가격에 여유가 있다'는 판단이 성립하지 않는다(DCF 는 미검증 가설)",
       "source": "auto",
       "context": {
-       "intrinsic_value_base": 233.51
+       "intrinsic_value_base": 234.21
       },
       "order": 9,
-      "current_value": 0.0361,
+      "current_value": 0.0746,
       "current_state": "clear",
       "changed": false,
       "current_context": {
-       "intrinsic_value_base": 233.51
+       "intrinsic_value_base": 234.21
       }
      },
      {
@@ -633,7 +633,7 @@
       "hypothesis": null,
       "label": "Owner Earnings 수익률이 10년물 금리 아래로 간다",
       "metric": "owner_earnings_spread",
-      "value": 0.014803,
+      "value": 0.017439,
       "operator": "<",
       "threshold": 0.0,
       "unit": "ratio",
@@ -641,16 +641,16 @@
       "description": "무위험 금리보다 낮은 현금수익률이면 굳이 이 주식을 들 이유가 줄어든다",
       "source": "auto",
       "context": {
-       "owner_earnings_yield": 0.063393,
-       "risk_free_10y": 0.04859
+       "owner_earnings_yield": 0.065829,
+       "risk_free_10y": 0.04839
       },
       "order": 10,
-      "current_value": 0.014803,
+      "current_value": 0.017439,
       "current_state": "clear",
       "changed": false,
       "current_context": {
-       "owner_earnings_yield": 0.063393,
-       "risk_free_10y": 0.04859
+       "owner_earnings_yield": 0.065829,
+       "risk_free_10y": 0.04839
       }
      },
      {
@@ -674,18 +674,18 @@
    }
   },
   {
-   "entry_id": "jrn_20261215T104246_HD_f267d3",
+   "entry_id": "jrn_20261216T071951_HD_b745f6",
    "schema_version": "journal-1.0.0",
-   "created_at": "2026-12-15T10:42:46+00:00",
+   "created_at": "2026-12-16T07:19:51+00:00",
    "ticker": "HD",
    "company_name": "HOME DEPOT, INC.",
    "cik": 354950,
    "verdict": {
     "label": "WATCH",
-    "total_score": 64.08,
-    "quality_score": 88.27,
-    "valuation_score": 7.65,
-    "safety_margin": -0.4449,
+    "total_score": 60.83,
+    "quality_score": 83.33,
+    "valuation_score": 8.34,
+    "safety_margin": -0.4012,
     "reason_codes": [
      "GATE_PASSED",
      "THIN_SAFETY_MARGIN",
@@ -696,15 +696,15 @@
     ]
    },
    "price": {
-    "price": 339.63,
-    "price_as_of": "2026-12-14T21:00:03+00:00",
+    "price": 330.34,
+    "price_as_of": "2026-12-15T21:00:03+00:00",
     "price_is_delayed": true,
-    "market_cap": 338271480000.0,
+    "market_cap": 329018640000.0,
     "market_cap_basis": "latest_reported_diluted_shares",
-    "owner_earnings_yield": 0.044656,
-    "owner_earnings_spread": -0.003934,
-    "risk_free_10y": 0.04859,
-    "ev_over_ebit": 18.38
+    "owner_earnings_yield": 0.045912,
+    "owner_earnings_spread": -0.002478,
+    "risk_free_10y": 0.04839,
+    "ev_over_ebit": 17.95
    },
    "key_metrics": {
     "revenue_ttm": 171222000000.0,
@@ -739,9 +739,9 @@
     "latest_filed": "2026-11-20",
     "latest_accession": "0001628280-26-075287",
     "filed_cutoff": null,
-    "schema_version": "3.3.0",
-    "formula_version": "v3-math-1.1.0",
-    "data_version": "v3-data-1.3.0"
+    "schema_version": "3.3.2",
+    "formula_version": "v3-math-1.2.0",
+    "data_version": "v3-data-1.4.0"
    },
    "evidence_summary": {
     "summary": {
@@ -778,7 +778,7 @@
       "opm_mean": 0.142206,
       "opm_trend_per_year": -0.001066
      },
-     "score": 24.947,
+     "score": 20.0,
      "max_score": 25,
      "state": "met"
     },
@@ -958,7 +958,7 @@
      "hypothesis": null,
      "label": "안전마진이 0 아래로 내려간다",
      "metric": "safety_margin",
-     "value": -0.4449,
+     "value": -0.4012,
      "operator": "<",
      "threshold": 0.0,
      "unit": "ratio",
@@ -966,7 +966,7 @@
      "description": "내재가치 추정치보다 주가가 높아지면 '가격에 여유가 있다'는 판단이 성립하지 않는다(DCF 는 미검증 가설)",
      "source": "auto",
      "context": {
-      "intrinsic_value_base": 235.06
+      "intrinsic_value_base": 235.76
      },
      "order": 9
     },
@@ -975,7 +975,7 @@
      "hypothesis": null,
      "label": "Owner Earnings 수익률이 10년물 금리 아래로 간다",
      "metric": "owner_earnings_spread",
-     "value": -0.003934,
+     "value": -0.002478,
      "operator": "<",
      "threshold": 0.0,
      "unit": "ratio",
@@ -983,8 +983,8 @@
      "description": "무위험 금리보다 낮은 현금수익률이면 굳이 이 주식을 들 이유가 줄어든다",
      "source": "auto",
      "context": {
-      "owner_earnings_yield": 0.044656,
-      "risk_free_10y": 0.04859
+      "owner_earnings_yield": 0.045912,
+      "risk_free_10y": 0.04839
      },
      "order": 10
     },
@@ -1022,10 +1022,10 @@
    ],
    "drift_check": {
     "status": "intact",
-    "checked_at": "2026-12-15T10:42:46+00:00",
+    "checked_at": "2026-12-16T07:19:51+00:00",
     "current_label": "WATCH",
-    "current_total_score": 64.08,
-    "current_safety_margin": -0.4449,
+    "current_total_score": 60.83,
+    "current_safety_margin": -0.4012,
     "current_as_of": "2026-02-01",
     "current_latest_filed": "2026-11-20",
     "triggered_conditions": [
@@ -1043,7 +1043,7 @@
       "label": "안전마진이 0 아래로 내려간다",
       "metric": "safety_margin",
       "threshold": 0.0,
-      "current_value": -0.4449,
+      "current_value": -0.4012,
       "operator": "<",
       "new": false
      },
@@ -1052,7 +1052,7 @@
       "label": "Owner Earnings 수익률이 10년물 금리 아래로 간다",
       "metric": "owner_earnings_spread",
       "threshold": 0.0,
-      "current_value": -0.003934,
+      "current_value": -0.002478,
       "operator": "<",
       "new": false
      }
@@ -1273,7 +1273,7 @@
       "hypothesis": null,
       "label": "안전마진이 0 아래로 내려간다",
       "metric": "safety_margin",
-      "value": -0.4449,
+      "value": -0.4012,
       "operator": "<",
       "threshold": 0.0,
       "unit": "ratio",
@@ -1281,14 +1281,14 @@
       "description": "내재가치 추정치보다 주가가 높아지면 '가격에 여유가 있다'는 판단이 성립하지 않는다(DCF 는 미검증 가설)",
       "source": "auto",
       "context": {
-       "intrinsic_value_base": 235.06
+       "intrinsic_value_base": 235.76
       },
       "order": 9,
-      "current_value": -0.4449,
+      "current_value": -0.4012,
       "current_state": "triggered",
       "changed": false,
       "current_context": {
-       "intrinsic_value_base": 235.06
+       "intrinsic_value_base": 235.76
       }
      },
      {
@@ -1296,7 +1296,7 @@
       "hypothesis": null,
       "label": "Owner Earnings 수익률이 10년물 금리 아래로 간다",
       "metric": "owner_earnings_spread",
-      "value": -0.003934,
+      "value": -0.002478,
       "operator": "<",
       "threshold": 0.0,
       "unit": "ratio",
@@ -1304,16 +1304,16 @@
       "description": "무위험 금리보다 낮은 현금수익률이면 굳이 이 주식을 들 이유가 줄어든다",
       "source": "auto",
       "context": {
-       "owner_earnings_yield": 0.044656,
-       "risk_free_10y": 0.04859
+       "owner_earnings_yield": 0.045912,
+       "risk_free_10y": 0.04839
       },
       "order": 10,
-      "current_value": -0.003934,
+      "current_value": -0.002478,
       "current_state": "triggered",
       "changed": false,
       "current_context": {
-       "owner_earnings_yield": 0.044656,
-       "risk_free_10y": 0.04859
+       "owner_earnings_yield": 0.045912,
+       "risk_free_10y": 0.04839
       }
      },
      {

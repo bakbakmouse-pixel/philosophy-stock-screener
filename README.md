@@ -591,6 +591,19 @@ WATCH·evidence 9/9 `verified`·DCF `ok`, `/api/sources/HD` 6건 전부 `verifie
 `pytest` **254건 전부 통과**(기존 237 + 보안 17). **검증하지 못한 것**: Docker 이미지 빌드·실제 브라우저
 클릭은 이 환경에 docker/Chromium 이 없어 `N/A`.
 
+### v3.3.2 추가 (결함 2건 수정 · 수치별 `source_lineage`)
+
+| # | 변경 | 내용 |
+|---|---|---|
+| 1 | ROIC 표준편차 페널티 | `ROIC_STDEV_PENALTY_PP` 를 소수 단위 `0.08` 로 통일(0.04→2.5점, 0.08→5점, 0.16→5점 상한) |
+| 2 | 커버리지 하한(잠정 0.60) | `moat.coverage < MIN_MOAT_COVERAGE`(잠정값, 확정 기준 아님)이면 점수는 그대로 두고 `verdict.label` 을 WATCH 이하로 제한(PASS 차단) + `LOW_COVERAGE`. `thresholds.coverage`·`thresholds.min_coverage` 노출 |
+| 3 | `accn` 누락 수정 | `edgar.latest_instant_series` 정상·`unavailable` 반환과 shares 반환에 `accn` 추가 |
+| 4 | `source_lineage` | `moat.components.*`·`gate.checks[]`·`valuation.source_lineage`·`evidence.metrics.*`·최상위 `source_lineage` 에 연도별 `tag·accn·form·filed·period_end` 배열 |
+| 5 | 화면 | `GET /` UI 가 각 수치 아래에 출처를 표시(`null`→`N/A`, 수익 보장 표현 없음) |
+
+`formula_version` `v3-math-1.2.0`, `rule_version` `v3-rules-1.0.1`, `data_version` `v3-data-1.4.0`, `schema_version` `3.3.2`.
+상세: [docs/api_v3_contract.md](docs/api_v3_contract.md) §0-6·§13-3.
+
 ```bash
 # 실동작 검증 ①: HTTP — 기본/목록 CORS 두 서버를 띄워 GET / · CORS · 전 엔드포인트 · 오류 envelope
 bash scripts/run_v3_3_live_check.sh          # → out/v3_3_live_check.json, out/v3_3_*.json

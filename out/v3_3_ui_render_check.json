@@ -5,15 +5,28 @@
    "GET /api/universe",
    "GET /api/screen?limit=50&sort=score"
   ],
-  "health_line": "API <span class=\"ok\">ok</span> · 유니버스 50종목 · Journal 0건 · 쓰기 N/A · 서버시각 2026. 12. 15. 19시 42분 46초 KST · 관측 2026. 12. 15. 19시 42분 46초 KST",
-  "version_label": "schema 3.3.0 · v3-math-1.1.0",
+  "health_line": "API <span class=\"ok\">ok</span> · 유니버스 50종목 · Journal 0건 · 쓰기 쓰기 토큰 필요 · 서버시각 2026. 12. 16. 16시 19분 43초 KST · 관측 2026. 12. 16. 16시 19분 43초 KST",
+  "version_label": "schema 3.3.2 · v3-math-1.2.0",
   "universe_datalist_options": 50,
   "screen_rows": 50,
   "screen_pass_badge": 3,
-  "screen_watch_badge": 28,
-  "screen_fail_badge": 19,
-  "screen_meta": "생성 2026. 12. 15. 19시 41분 26초 KST · 스캔 50종목 · 실패 0 · 캐시 응답",
+  "screen_watch_badge": 25,
+  "screen_fail_badge": 22,
+  "screen_meta": "생성 2026. 12. 16. 16시 19분 51초 KST · 스캔 50종목 · 실패 0 · 신규 스캔",
   "screen_na_cells": 3,
+  "screen_lineage_cells": {
+   "has_lineage_divs": true,
+   "tag_shown": true,
+   "accn_shown": true,
+   "period_shown": true,
+   "representative": {
+    "tag": "StockholdersEquity",
+    "accn": "0000796343-26-000156",
+    "form": "10-Q",
+    "filed": "2026-09-22",
+    "period_end": "2025-11-28"
+   }
+  },
   "screen_note_has_disclaimer": {
    "has_disclaimer": true,
    "has_as_of_note": true,
@@ -24,7 +37,7 @@
   "analyze_evidence_verified_badges": 10,
   "analyze_breakdown_rows": 7,
   "analyze_dcf_unverified_tag": true,
-  "analyze_dcf_intrinsic_shown": 235.06,
+  "analyze_dcf_intrinsic_shown": 235.76,
   "analyze_reason_codes": [
    "GATE_PASSED",
    "THIN_SAFETY_MARGIN",
@@ -32,10 +45,27 @@
   ],
   "analyze_gate_rows": 4,
   "analyze_meta_text": "",
+  "analyze_lineage_tag_accn_period": {
+   "revenue_tag_shown": true,
+   "revenue_accn_shown": true,
+   "revenue_period_shown": true,
+   "roic_latest_tag_shown": true,
+   "roic_latest_accn_shown": true,
+   "roic_latest_period_shown": true,
+   "roic_lineage_count": 77,
+   "roic_distinct_accns": 10,
+   "roic_all_accns_shown": true,
+   "roic_distinct_periods": 10,
+   "roic_all_periods_shown": true,
+   "lineage_block_count": 931,
+   "multi_year_array_label": true,
+   "valuation_price_lineage": true
+  },
+  "analyze_no_return_guarantee_wording": [],
   "sources_citation_blocks": 6,
   "sources_blockquotes": 6,
   "sources_verified_badges": 6,
-  "sources_meta": "HD · api_status ok · 인용 6건 · 2026. 12. 15. 19시 42분 46초 KST",
+  "sources_meta": "HD · api_status ok · 인용 6건 · 2026. 12. 16. 16시 19분 51초 KST",
   "journal_rows": 2,
   "journal_drift_badges": [
    "badge intact=2",
@@ -49,7 +79,7 @@
    "PRICE_MOVE",
    "DRIFT_STATUS_CHANGE"
   ],
-  "watch_meta": "생성 2026. 12. 15. 19시 42분 46초 KST · 임계치 ±5.00% · drift forced",
+  "watch_meta": "생성 2026. 12. 16. 16시 19분 51초 KST · 임계치 ±5.00% · drift forced",
   "write_mode_read_only": {
    "html": "쓰기 모드: 읽기 전용 — 서버에 SCREENER_WRITE_TOKEN 가 없어 Journal 저장이 403 WRITE_READ_ONLY 로 거부됩니다. 저장하려면 서버를 SCREENER_WRITE_TOKEN=&lt;토큰&gt; 으로 다시 띄우고 그 토큰을 아래에 넣으세요. 서버 보안 경고 1건 — SCREENER_WRITE_TOKEN 미설정 — 읽기 전용 모드(쓰기 API 403).",
    "shows_read_only": true,
@@ -78,7 +108,12 @@
   },
   "null_case_no_fake_zero_in_summary": [],
   "null_case_escaped_company_name": true,
-  "null_case_dcf_reason_shown": true
+  "null_case_dcf_reason_shown": true,
+  "null_case_lineage_na": {
+   "tag_na_shown": true,
+   "accn_na_shown": true,
+   "period_na_shown": false
+  }
  },
  "errors": [],
  "ok": true

@@ -14,16 +14,18 @@
 
 | 항목 | 값 |
 |---|---|
-| 스키마 버전 | `3.3.1` (`schema_version`, v3.3.0 + 보안 보강 — 필드 추가만, 계산 변경 없음) |
-| 수식 버전 | `v3-math-1.1.0` (v3.1 과 동일 — 계산식 변경 없음) |
-| 규칙 버전 | `v3-rules-1.0.0` |
-| 데이터 버전 | `v3-data-1.3.0` |
+| 스키마 버전 | `3.3.2` (`schema_version`, v3.3.1 + 결함 2건 수정·`source_lineage` 필드 추가) |
+| 수식 버전 | `v3-math-1.2.0` (ROIC 표준편차 페널티 스케일 0.08 통일 · 커버리지 하한 WATCH 제한) |
+| 규칙 버전 | `v3-rules-1.0.1` (`LOW_COVERAGE` 사유 코드) |
+| 데이터 버전 | `v3-data-1.4.0` (`latest_instant_series`·shares 반환에 `accn`) |
 | Journal 스키마 | `journal-1.0.0` |
 | 인용 추출기 | `sources-extract-1.3.0` |
 | 브랜치 | `v3-realtime-engine` |
 | 계산·응답 계약 | [docs/api_v3_contract.md](api_v3_contract.md) |
 
 v3.3 은 **계산을 바꾸지 않았다**. 더한 것은 ① `CORSMiddleware` 를 환경변수로 제어 ② `GET /` 실시간 웹 대시보드(단일 파일 UI) ③ 컨테이너/스크립트 배포 파일과 이 문서다. `GET /` 는 v3.2 까지 JSON(서비스 정보)을 돌려줬고, 그 JSON 은 `GET /api` 로 옮겼다.
+
+**v3.3.2(결함 2건 수정 · 수치별 출처)** — ① ROIC 표준편차 페널티 스케일을 소수 단위 `0.08` 로 바로잡았다. ② `moat.coverage` 가 잠정 하한 `MIN_MOAT_COVERAGE`(0.60, 확정 기준 아님) 미만이면 점수는 그대로 보이되 `verdict.label` 을 WATCH 이하로 제한하고 `LOW_COVERAGE` 를 붙인다(`verdict.label` 은 PASS/WATCH/FAIL 만 사용, `NOT_EVALUABLE` 쓰지 않음). ③ `edgar.latest_instant_series` 반환에 `accn` 을 더하고 `moat.components.*`·`gate.checks[]`·`valuation.source_lineage`·`evidence.metrics.*`·최상위 `source_lineage` 에 연도별 `tag·accn·form·filed·period_end` 배열을 붙였다. ④ `GET /` UI 가 각 수치 아래에 이 출처를 표시한다.
 
 **v3.3.1(공개 배포 전 보안 보강)** — 판정·수식·응답 필드는 그대로이고 기본값만 안전한 쪽으로 바꿨다.
 

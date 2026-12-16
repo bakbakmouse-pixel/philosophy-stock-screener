@@ -199,6 +199,19 @@ function run() {
   check("screen_fail_badge", function () { return count(screenHtml, "badge FAIL"); });
   check("screen_meta", function () { return elementFor("screen-meta").textContent; });
   check("screen_na_cells", function () { return count(screenHtml, ">N/A<"); });
+  check("screen_lineage_cells", function () {
+    const row = (responses["/api/screen"].items || [])[0] || {};
+    const lineage = row.source_lineage || {};
+    const entries = (lineage.roic_mean || lineage.owner_earnings_yield || lineage.price || []);
+    const first = entries[0] || {};
+    return {
+      has_lineage_divs: count(screenHtml, 'class="lineage"') > 0,
+      tag_shown: first.tag ? screenHtml.indexOf("tag: " + first.tag) >= 0 : null,
+      accn_shown: first.accn ? screenHtml.indexOf("accn: " + first.accn) >= 0 : null,
+      period_shown: first.period_end ? screenHtml.indexOf("period: " + first.period_end) >= 0 : null,
+      representative: first
+    };
+  });
   check("screen_note_has_disclaimer", function () {
     const text = elementFor("screen-note").innerHTML;
     return { has_disclaimer: text.indexOf("3개 가설을 통과한") >= 0,
@@ -226,6 +239,34 @@ function run() {
   });
   check("analyze_gate_rows", function () { return analysis.gate.checks.length; });
   check("analyze_meta_text", function () { return elementFor("analyze-meta").textContent; });
+  check("analyze_lineage_tag_accn_period", function () {
+    const revenue = analysis.evidence.metrics.revenue || {};
+    const roicEntries = ((analysis.moat.components || {}).roic || {}).source_lineage || [];
+    const first = roicEntries[0] || {};
+    const accns = Array.from(new Set(roicEntries.map(function (e) { return e.accn; }).filter(Boolean)));
+    const periods = Array.from(new Set(roicEntries.map(function (e) { return e.period_end; }).filter(Boolean)));
+    return {
+      revenue_tag_shown: revenue.tag ? analyzeHtml.indexOf("tag: " + revenue.tag) >= 0 : null,
+      revenue_accn_shown: revenue.accn ? analyzeHtml.indexOf("accn: " + revenue.accn) >= 0 : null,
+      revenue_period_shown: revenue.period ? analyzeHtml.indexOf(revenue.period) >= 0 : null,
+      roic_latest_tag_shown: first.tag ? analyzeHtml.indexOf(first.tag) >= 0 : null,
+      roic_latest_accn_shown: first.accn ? analyzeHtml.indexOf(first.accn) >= 0 : null,
+      roic_latest_period_shown: first.period_end ? analyzeHtml.indexOf(first.period_end) >= 0 : null,
+      roic_lineage_count: roicEntries.length,
+      roic_distinct_accns: accns.length,
+      roic_all_accns_shown: accns.length > 0 && accns.every(function (a) { return analyzeHtml.indexOf("accn: " + a) >= 0; }),
+      roic_distinct_periods: periods.length,
+      roic_all_periods_shown: periods.length > 0 && periods.every(function (p) { return analyzeHtml.indexOf("period: " + p) >= 0; }),
+      lineage_block_count: count(analyzeHtml, 'class="lineage"'),
+      multi_year_array_label: analyzeHtml.indexOf("연도별") >= 0,
+      valuation_price_lineage: !!((analysis.valuation || {}).source_lineage || {}).price
+    };
+  });
+  check("analyze_no_return_guarantee_wording", function () {
+    return ["수익 보장", "원금 보장", "확정 수익", "보장 수익"].filter(function (word) {
+      return analyzeHtml.indexOf(word) >= 0 || screenHtml.indexOf(word) >= 0;
+    });
+  });
 
   /* ② 원문 인용 */
   ui.renderSources(responses["/api/sources/HD"]);
@@ -342,6 +383,13 @@ function run() {
   });
   check("null_case_dcf_reason_shown", function () {
     return nullHtml.indexOf("MISSING_RISK_FREE") >= 0;
+  });
+  check("null_case_lineage_na", function () {
+    return {
+      tag_na_shown: nullHtml.indexOf("tag: N/A") >= 0,
+      accn_na_shown: nullHtml.indexOf("accn: N/A") >= 0,
+      period_na_shown: nullHtml.indexOf("period: N/A") >= 0
+    };
   });
 
   finish();

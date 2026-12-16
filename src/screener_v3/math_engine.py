@@ -157,6 +157,256 @@ def _bs_label(bs: dict[str, Any]) -> str:
 
 
 # ---------------------------------------------------------------------------
+# 수치별 출처 계보(source_lineage) — tag·accn·form·filed·period_end
+# ---------------------------------------------------------------------------
+LINEAGE_FIELDS: tuple[str, ...] = ("tag", "accn", "form", "filed", "period_end")
+
+
+def lineage_entry(*, tag: Any = None, accn: Any = None, form: Any = None,
+                  filed: Any = None, period_end: Any = None,
+                  source: Any = None) -> dict[str, Any]:
+    """출처 한 건. 없는 값은 None 으로 남긴다(0·추정치를 넣지 않는다)."""
+    entry: dict[str, Any] = {"tag": tag, "accn": accn, "form": form,
+                             "filed": filed, "period_end": period_end}
+    if source is not None:
+        entry["source"] = source
+    return entry
+
+
+def _lineage_key(entry: dict[str, Any]) -> tuple[Any, ...]:
+    return tuple(entry.get(k) for k in LINEAGE_FIELDS) + (entry.get("source"),)
+
+
+def dedupe_lineage(entries: Iterable[Any]) -> list[dict[str, Any]]:
+    """중복·전부-빈 항목을 제거하고 최신 기간(period_end) 순으로 정렬한다."""
+    out: list[dict[str, Any]] = []
+    seen: set[tuple[Any, ...]] = set()
+    for raw in entries:
+        if not isinstance(raw, dict):
+            continue
+        entry = {k: raw.get(k) for k in LINEAGE_FIELDS}
+        if raw.get("source") is not None:
+            entry["source"] = raw["source"]
+        if all(entry.get(k) is None for k in LINEAGE_FIELDS):
+            continue
+        key = _lineage_key(entry)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(entry)
+    out.sort(key=lambda e: (str(e.get("period_end") or ""), str(e.get("filed") or "")), reverse=True)
+    return out
+
+
+def _same_period(a: Any, b: Any, tolerance_days: int = 6) -> bool:
+    if not a or not b:
+        return False
+    if str(a) == str(b):
+        return True
+    try:
+        return abs((dt.date.fromisoformat(str(a)) - dt.date.fromisoformat(str(b))).days) <= tolerance_days
+    except ValueError:
+        return False
+
+
+def _flow_block_row(financials: dict[str, Any], name: str, period_end: str) -> dict[str, Any] | None:
+    block = (financials.get("flows") or {}).get(name) or {}
+    tag = block.get("tag")
+    for row in block.get("annual") or []:
+        if row.get("period_end") == period_end:
+            return lineage_entry(tag=tag, accn=row.get("accn"), form=row.get("form"),
+                                 filed=row.get("filed"), period_end=row.get("period_end"))
+    # 추출 원본이 없는 테스트 fixture 등에서는 years 레코드의 값·제출일로 물러난다.
+    year = next((y for y in (financials.get("years") or [])
+                 if y.get("period_end") == period_end), None)
+    if year is not None and year.get(name) is not None:
+        fallback_tag = tag or ((financials.get("ttm") or {}).get(name) or {}).get("tag")
+        return lineage_entry(tag=fallback_tag, filed=year.get(f"{name}__filed"), period_end=period_end)
+    return None
+
+
+def _instant_block_row(financials: dict[str, Any], name: str, period_end: str,
+                       latest_bs: dict[str, Any] | None = None) -> dict[str, Any] | None:
+    block = (financials.get("instants") or {}).get(name) or {}
+    tag = block.get("tag")
+    best: dict[str, Any] | None = None
+    best_gap: int | None = None
+    for row in block.get("annual") or []:
+        row_end = row.get("period_end")
+        if not row_end:
+            continue
+        if row_end == period_end:
+            best = row
+            break
+        try:
+            gap = abs((dt.date.fromisoformat(period_end) - dt.date.fromisoformat(row_end)).days)
+        except ValueError:
+            continue
+        if gap <= 6 and (best_gap is None or gap < best_gap):
+            best, best_gap = row, gap
+    if best is not None:
+        return lineage_entry(tag=tag, accn=best.get("accn"), form=best.get("form"),
+                             filed=best.get("filed"), period_end=best.get("period_end"))
+    field = ((latest_bs or {}).get("fields") or {}).get(name) or {}
+    if field.get("status") == "ok" and _same_period(field.get("period_end"), period_end):
+        return lineage_entry(tag=field.get("tag") or tag, accn=field.get("accn"),
+                             form=field.get("form"), filed=field.get("filed"),
+                             period_end=field.get("period_end"))
+    year = next((y for y in (financials.get("years") or [])
+                 if y.get("period_end") == period_end), None)
+    if year is not None and year.get(name) is not None:
+        return lineage_entry(tag=tag or field.get("tag"), filed=year.get(f"{name}__filed"),
+                             period_end=year.get(f"{name}__period_end") or period_end)
+    return None
+
+
+def _ttm_entry(financials: dict[str, Any], name: str) -> dict[str, Any] | None:
+    block = (financials.get("ttm") or {}).get(name) or {}
+    if not block:
+        block = ((financials.get("flows") or {}).get(name) or {}).get("ttm") or {}
+    if block.get("status") not in (None, "ok") or block.get("value") is None:
+        return None
+    return lineage_entry(tag=block.get("tag"), accn=block.get("accn"), form=block.get("form"),
+                         filed=block.get("filed"), period_end=block.get("period_end"))
+
+
+def _bs_field_entry(latest_bs: dict[str, Any] | None, name: str) -> dict[str, Any] | None:
+    field = ((latest_bs or {}).get("fields") or {}).get(name) or {}
+    if field.get("status") == "ok" and field.get("snapshot_status") != "stale":
+        return lineage_entry(tag=field.get("tag"), accn=field.get("accn"), form=field.get("form"),
+                             filed=field.get("filed"), period_end=field.get("period_end"))
+    return None
+
+
+def _date_only(value: Any) -> Any:
+    return str(value)[:10] if value else None
+
+
+def _market_lineage(company: dict[str, Any]) -> dict[str, Any]:
+    market = company.get("market") or {}
+    status = company.get("status") or {}
+    price_period = _date_only(market.get("price_as_of"))
+    price_source = market.get("price_source") or (status.get("market_price") or {}).get("source")
+    price = (lineage_entry(period_end=price_period, source=price_source)
+             if (market.get("price") is not None or price_source) else None)
+    rf_status = status.get("risk_free_10y") or {}
+    rf_period = _date_only(market.get("risk_free_as_of") or rf_status.get("as_of"))
+    rf_source = rf_status.get("source") or market.get("risk_free_basis")
+    risk_free = (lineage_entry(period_end=rf_period, source=rf_source)
+                 if (market.get("risk_free_10y") is not None or rf_source) else None)
+    shares_basis = market.get("shares_basis") or {}
+    diagnostics = (company.get("financials") or {}).get("shares") or {}
+    diluted_latest = diagnostics.get("diluted_latest") or {}
+    shares = (lineage_entry(tag=shares_basis.get("tag") or diluted_latest.get("tag"),
+                            accn=diluted_latest.get("accn"),
+                            form=diluted_latest.get("form") or shares_basis.get("form"),
+                            filed=diluted_latest.get("filed"),
+                            period_end=(shares_basis.get("as_of") or diluted_latest.get("period_end")
+                                        or market.get("shares_period_end")))
+              if (shares_basis or diluted_latest) else None)
+    return {"price": price, "risk_free": risk_free, "shares": shares}
+
+
+def build_source_lineage(company: dict[str, Any], derived: list[dict[str, Any]],
+                         latest_bs: dict[str, Any] | None) -> dict[str, Any]:
+    """analyze 결과의 각 수치에 붙일 출처 계보(tag·accn·form·filed·period_end)를 만든다."""
+    financials = company.get("financials") or {}
+    window = derived[-config.MAX_YEARS:] if derived else []
+
+    def annual(flow_names: Iterable[str] = (), instant_names: Iterable[str] = ()) -> list[dict[str, Any]]:
+        entries: list[dict[str, Any]] = []
+        for row in window:
+            period = row["period_end"]
+            for name in flow_names:
+                entries.append(_flow_block_row(financials, name, period))
+            for name in instant_names:
+                entries.append(_instant_block_row(financials, name, period, latest_bs))
+        return dedupe_lineage(entries)
+
+    def ttm_entries(*names: str) -> list[dict[str, Any]]:
+        return dedupe_lineage(_ttm_entry(financials, name) for name in names)
+
+    def bs_entries(*names: str) -> list[dict[str, Any]]:
+        entries: list[dict[str, Any]] = []
+        for name in names:
+            entry = _bs_field_entry(latest_bs, name)
+            if entry is None and window:
+                entry = _instant_block_row(financials, name, window[-1]["period_end"], latest_bs)
+            entries.append(entry)
+        return dedupe_lineage(entries)
+
+    debt_cash = bs_entries("long_term_debt_noncurrent", "long_term_debt_current",
+                           "short_term_debt", "cash")
+    components = {
+        "roic": annual(("operating_income", "pretax_income", "tax_expense"),
+                       ("equity", "long_term_debt_noncurrent", "long_term_debt_current",
+                        "short_term_debt", "cash")),
+        "roe": annual(("net_income",), ("equity",)),
+        "gp_over_assets": annual(("gross_profit",), ("total_assets",)),
+        "margins": annual(("gross_profit", "operating_income", "revenue")),
+        "owner_earnings": dedupe_lineage(annual(("ocf", "capex")) + ttm_entries("ocf", "capex")),
+        "shareholder_returns": annual(("dividends", "buybacks", "ocf", "capex", "diluted_shares")),
+        "balance_sheet": dedupe_lineage(debt_cash + ttm_entries("net_income")),
+    }
+
+    market = _market_lineage(company)
+    price = dedupe_lineage([market.get("price")])
+    risk_free = dedupe_lineage([market.get("risk_free")])
+    shares = dedupe_lineage([market.get("shares")])
+    oe_ttm = ttm_entries("ocf", "capex")
+    valuation = {
+        "price": price,
+        "risk_free_10y": risk_free,
+        "market_cap": dedupe_lineage(shares + price),
+        "owner_earnings_ttm": oe_ttm,
+        "owner_earnings_yield": dedupe_lineage(oe_ttm + price),
+        "owner_earnings_spread": dedupe_lineage(oe_ttm + price + risk_free),
+        "enterprise_value": dedupe_lineage(shares + price + debt_cash),
+        "ev_over_ebit": dedupe_lineage(shares + price + debt_cash + ttm_entries("operating_income")),
+        "intrinsic_value_per_share": dedupe_lineage(oe_ttm + risk_free + price),
+        "safety_margin": dedupe_lineage(oe_ttm + risk_free + price),
+    }
+
+    metrics: dict[str, list[dict[str, Any]]] = {
+        "roic_mean": components["roic"],
+        "roe_mean": components["roe"],
+        "gpa_mean": components["gp_over_assets"],
+        "gpm_mean": components["margins"],
+        "opm_mean": components["margins"],
+        "opm_trend_per_year": components["margins"],
+        "fcf_conversion_mean": annual(("ocf", "capex", "net_income")),
+        "capex_intensity_mean": annual(("capex", "net_income")),
+        "payout_ratio_mean": annual(("dividends", "buybacks", "ocf", "capex")),
+        "share_cagr": annual(("diluted_shares",)),
+        "price": price,
+        "market_cap": valuation["market_cap"],
+        "owner_earnings_ttm": oe_ttm,
+        "owner_earnings_yield": valuation["owner_earnings_yield"],
+        "owner_earnings_spread": valuation["owner_earnings_spread"],
+        "ev_over_ebit": valuation["ev_over_ebit"],
+        "safety_margin": valuation["safety_margin"],
+    }
+    all_components = dedupe_lineage(e for entries in components.values() for e in entries)
+    valuation_score_lineage = dedupe_lineage(
+        valuation["owner_earnings_yield"] + valuation["owner_earnings_spread"]
+        + valuation["safety_margin"])
+    metrics["quality_score"] = all_components
+    metrics["valuation_score"] = valuation_score_lineage
+    metrics["total_score"] = dedupe_lineage(all_components + valuation_score_lineage)
+
+    gate = {
+        "FREQUENT_LOSSES": annual(("net_income",)),
+        "NET_DEBT_OVER_5X_NI": dedupe_lineage(
+            bs_entries("long_term_debt_noncurrent", "long_term_debt_current", "short_term_debt")
+            + annual(("net_income",)) + ttm_entries("net_income")),
+        "SHARE_DILUTION": annual(("diluted_shares",)),
+        "NEGATIVE_EQUITY": bs_entries("equity") or annual((), ("equity",)),
+        "EQUITY_SHRED_BY_BUYBACKS": annual(("buybacks", "net_income"), ("equity",)),
+    }
+    return {"components": components, "valuation": valuation, "metrics": metrics, "gate": gate}
+
+
+# ---------------------------------------------------------------------------
 # 연차 파생 지표
 # ---------------------------------------------------------------------------
 def derive_years(years: list[dict[str, Any]], flows: dict[str, Any]) -> list[dict[str, Any]]:
@@ -591,10 +841,14 @@ def moat_score(derived: list[dict[str, Any]], ttm: dict[str, Any], gate: dict[st
     total_max = sum(v["max_score"] for v in available.values())
     total_pts = sum(v["score"] for v in available.values())
     score = (total_pts / total_max * 100.0) if total_max > 0 else None
+    coverage = _r(total_max / 100.0, 3)
+    coverage_ok = coverage is not None and coverage >= config.MIN_MOAT_COVERAGE
     return {
         "total_score": _r(score, 2),
         "max_score": 100,
-        "coverage": _r(total_max / 100.0, 3),
+        "coverage": coverage,
+        "min_coverage": config.MIN_MOAT_COVERAGE,
+        "coverage_ok": coverage_ok,
         "components": components,
         "notes": sorted(set(notes)),
         "method": "가중 평균 — 산출 가능한 항목의 배점 합으로 재정규화(없는 항목을 0점 처리하지 않음)",
@@ -766,6 +1020,8 @@ def verdict(gate: dict[str, Any], moat: dict[str, Any], val: dict[str, Any]) -> 
 
     codes: list[str] = []
     warnings: list[str] = list(gate.get("warnings", [])) + list(moat.get("notes", []))
+    coverage = moat.get("coverage")
+    low_coverage = coverage is not None and coverage < config.MIN_MOAT_COVERAGE
 
     if gate["status"] == "FAIL":
         label = "FAIL"
@@ -799,6 +1055,16 @@ def verdict(gate: dict[str, Any], moat: dict[str, Any], val: dict[str, Any]) -> 
     elif margin is None:
         codes.append("MISSING_MARKET_PRICE")
 
+    # 커버리지 하한 미만이면 점수는 그대로 두되 PASS 를 막고 WATCH 이하로 제한한다.
+    # (NOT_EVALUABLE 은 verification_status 전용 값이므로 verdict.label 에 쓰지 않는다.)
+    if low_coverage:
+        if label == "PASS":
+            label = "WATCH"
+            codes = [c for c in codes if c != "UNDERVALUED_QUALITY"]
+            if "GATE_PASSED" not in codes:
+                codes.append("GATE_PASSED")
+        codes.append("LOW_COVERAGE")
+
     unique_codes = list(dict.fromkeys(codes))
     reasons = [config.REASON_CODES[c]["label"] for c in unique_codes if c in config.REASON_CODES]
     return {
@@ -807,6 +1073,9 @@ def verdict(gate: dict[str, Any], moat: dict[str, Any], val: dict[str, Any]) -> 
         "quality_score": _r(quality, 2),
         "valuation_score": _r(val.get("valuation_score"), 2),
         "safety_margin": margin,
+        "coverage": coverage,
+        "min_coverage": config.MIN_MOAT_COVERAGE,
+        "low_coverage": low_coverage,
         "reason_codes": unique_codes,
         "reasons": reasons,
         "warnings": sorted(set(warnings)),
@@ -814,6 +1083,8 @@ def verdict(gate: dict[str, Any], moat: dict[str, Any], val: dict[str, Any]) -> 
             "pass_score": config.VERDICT_SCORE_PASS,
             "watch_score": config.VERDICT_SCORE_WATCH,
             "safety_margin_target": config.SAFETY_MARGIN_TARGET,
+            "coverage": coverage,
+            "min_coverage": config.MIN_MOAT_COVERAGE,
         },
     }
 
@@ -914,6 +1185,13 @@ def build_evidence(financials: dict[str, Any], ttm: dict[str, Any],
         if status == "NOT_EVALUABLE":
             reason = (ttm_block.get("reason")
                       or ("no_tag" if not block.get("tag") else "no_ttm_value"))
+        source_entry = lineage_entry(
+            tag=block.get("tag") or ttm_block.get("tag"),
+            accn=ttm_block.get("accn"),
+            form=ttm_block.get("form"),
+            filed=ttm_block.get("filed"),
+            period_end=block.get("period_end") or ttm_block.get("period_end"),
+        )
         metrics[name] = {
             "label": EVIDENCE_LABELS[name],
             "value": value,
@@ -922,6 +1200,8 @@ def build_evidence(financials: dict[str, Any], ttm: dict[str, Any],
             "period": block.get("period_end") or ttm_block.get("period_end"),
             "form": ttm_block.get("form"),
             "filed": ttm_block.get("filed"),
+            "accn": ttm_block.get("accn"),
+            "source_lineage": dedupe_lineage([source_entry]),
             "formula": formula,
             "raw_inputs": raw_inputs,
             "checks": checks,
@@ -931,9 +1211,13 @@ def build_evidence(financials: dict[str, Any], ttm: dict[str, Any],
 
     def instant_item(name: str, formula: str, value: Any, tag: Any, period: Any,
                      filed: Any, form: Any, raw_inputs: dict[str, Any],
-                     checks: list[dict[str, Any]] | None = None, reason: str | None = None) -> None:
+                     checks: list[dict[str, Any]] | None = None, reason: str | None = None,
+                     accn: str | None = None,
+                     source_lineage: list[dict[str, Any]] | None = None) -> None:
         checks = checks or []
         status = _status_from_checks(_num(value), checks)
+        entries = dedupe_lineage(source_lineage or [lineage_entry(
+            tag=tag, accn=accn, form=form, filed=filed, period_end=period)])
         metrics[name] = {
             "label": EVIDENCE_LABELS[name],
             "value": _num(value),
@@ -942,12 +1226,23 @@ def build_evidence(financials: dict[str, Any], ttm: dict[str, Any],
             "period": period,
             "form": form,
             "filed": filed,
+            "accn": accn if accn is not None else (entries[0].get("accn") if entries else None),
+            "source_lineage": entries,
             "formula": formula,
             "raw_inputs": raw_inputs,
             "checks": checks,
             "verification_status": status,
             "reason": reason if status == "NOT_EVALUABLE" else None,
         }
+
+    def _inst_accn(field_block: dict[str, Any], inst_block: dict[str, Any],
+                   period: Any) -> str | None:
+        if field_block.get("accn"):
+            return field_block.get("accn")
+        for row in inst_block.get("annual") or []:
+            if row.get("period_end") == period:
+                return row.get("accn")
+        return None
 
     # --- 손익·현금흐름(TTM) -------------------------------------------------
     flow_item("revenue", "TTM 매출 (10-K 확정치 + 최신 10-Q YTD − 전년 동기 YTD)")
@@ -968,13 +1263,23 @@ def build_evidence(financials: dict[str, Any], ttm: dict[str, Any],
                          "ocf_tag": (per_metric.get("ocf") or {}).get("tag"),
                          "capex_tag": (per_metric.get("capex") or {}).get("tag")},
               value_override=oe_value)
-    oe_ocf = (flows.get("ocf") or {}).get("ttm") or {}
+    oe_ocf = (flows.get("ocf") or {}).get("ttm") or per_metric.get("ocf") or {}
+    oe_capex = (flows.get("capex") or {}).get("ttm") or per_metric.get("capex") or {}
     metrics["owner_earnings"]["tag"] = (
         f"{per_metric.get('ocf', {}).get('tag')} − {per_metric.get('capex', {}).get('tag')}"
         if per_metric.get("ocf", {}).get("tag") and per_metric.get("capex", {}).get("tag") else None)
     metrics["owner_earnings"]["period"] = oe_ocf.get("period_end")
     metrics["owner_earnings"]["form"] = oe_ocf.get("form")
     metrics["owner_earnings"]["filed"] = oe_ocf.get("filed")
+    metrics["owner_earnings"]["accn"] = oe_ocf.get("accn")
+    metrics["owner_earnings"]["source_lineage"] = dedupe_lineage([
+        lineage_entry(tag=oe_ocf.get("tag") or per_metric.get("ocf", {}).get("tag"),
+                      accn=oe_ocf.get("accn"), form=oe_ocf.get("form"),
+                      filed=oe_ocf.get("filed"), period_end=oe_ocf.get("period_end")),
+        lineage_entry(tag=oe_capex.get("tag") or per_metric.get("capex", {}).get("tag"),
+                      accn=oe_capex.get("accn"), form=oe_capex.get("form"),
+                      filed=oe_capex.get("filed"), period_end=oe_capex.get("period_end")),
+    ])
 
     revenue_value = _num((per_metric.get("revenue") or {}).get("value"))
     gp_value = _num((per_metric.get("gross_profit") or {}).get("value"))
@@ -999,15 +1304,20 @@ def build_evidence(financials: dict[str, Any], ttm: dict[str, Any],
     equity_form = eq.get("form") or snap.get("form")
     if equity_filed is None and derived:
         equity_filed = derived[-1].get("equity__filed")
+    equity_accn = _inst_accn(eq, instants_equity, equity_period)
+    equity_tag = eq.get("tag") or instants_equity.get("tag")
     instant_item(
         "equity", "자기자본 — StockholdersEquity (최신 공시 잔액, 10-Q 우선)", equity_value,
-        eq.get("tag") or instants_equity.get("tag"), equity_period, equity_filed, equity_form,
+        equity_tag, equity_period, equity_filed, equity_form,
         {"basis": snap.get("basis") or "latest_balance_sheet_snapshot",
          "snapshot_status": bs_status,
          "field_status": eq.get("status"),
          "snapshot_status_of_field": eq.get("snapshot_status"),
          "period_mix": snap.get("period_mix") or bs.get("period_mix")},
         reason=("balance_sheet_unavailable" if bs_status != "ok" else "no_equity_field"),
+        accn=equity_accn,
+        source_lineage=[lineage_entry(tag=equity_tag, accn=equity_accn, form=equity_form,
+                                      filed=equity_filed, period_end=equity_period)],
     )
 
     ltd_nc, ltd_c = field("long_term_debt_noncurrent"), field("long_term_debt_current")
@@ -1018,6 +1328,18 @@ def build_evidence(financials: dict[str, Any], ttm: dict[str, Any],
     debt_expected = (None if long_term is None and _num(short.get("value")) is None
                      else (long_term or 0.0) + (_num(short.get("value")) or 0.0))
     debt_tags = [t for t in (ltd_nc.get("tag"), ltd_c.get("tag"), short.get("tag")) if t]
+    debt_entries = [
+        lineage_entry(tag=fld.get("tag"), accn=fld.get("accn"),
+                      form=fld.get("form") or snap.get("form"), filed=fld.get("filed"),
+                      period_end=fld.get("period_end") or snap.get("as_of"))
+        for fld in (ltd_nc, ltd_c, short)
+        if fld.get("status") == "ok" and fld.get("value") is not None
+    ]
+    if not debt_entries:
+        debt_entries = [lineage_entry(tag=" + ".join(debt_tags) if debt_tags else None,
+                                      form=snap.get("form"), filed=bs.get("filed"),
+                                      period_end=snap.get("as_of"))]
+    debt_accn = next((e.get("accn") for e in debt_entries if e.get("accn")), None)
     instant_item(
         "long_term_debt",
         "총부채 = 장기부채(비유동+유동) + 단기차입 — 부채상환연수·EV 분자",
@@ -1037,19 +1359,27 @@ def build_evidence(financials: dict[str, Any], ttm: dict[str, Any],
                            expected=debt_expected, actual=debt_value,
                            note="장기부채 + 단기차입 = total_debt")],
         reason=("balance_sheet_unavailable" if bs_status != "ok" else "no_debt_field"),
+        accn=debt_accn,
+        source_lineage=debt_entries,
     )
 
     cash_field = field("cash")
     instants_cash = instants.get("cash") or {}
+    cash_period = cash_field.get("period_end") or snap.get("as_of")
+    cash_accn = _inst_accn(cash_field, instants_cash, cash_period)
+    cash_tag = cash_field.get("tag") or instants_cash.get("tag")
+    cash_form = cash_field.get("form") or snap.get("form")
     instant_item(
         "cash", "현금성자산 — CashAndCashEquivalentsAtCarryingValue (최신 공시 잔액)",
-        _num(snap.get("cash")), cash_field.get("tag") or instants_cash.get("tag"),
-        cash_field.get("period_end") or snap.get("as_of"), cash_field.get("filed"),
-        cash_field.get("form") or snap.get("form"),
+        _num(snap.get("cash")), cash_tag, cash_period, cash_field.get("filed"),
+        cash_form,
         {"basis": snap.get("basis") or "latest_balance_sheet_snapshot",
          "field_status": cash_field.get("status"),
          "note": "EV(기업가치) = 시총 + 총부채 − 현금"},
         reason=("balance_sheet_unavailable" if bs_status != "ok" else "no_cash_field"),
+        accn=cash_accn,
+        source_lineage=[lineage_entry(tag=cash_tag, accn=cash_accn, form=cash_form,
+                                      filed=cash_field.get("filed"), period_end=cash_period)],
     )
 
     mismatches = [{"code": "EVIDENCE_MISMATCH", "metric": name,
@@ -1223,6 +1553,9 @@ def analyze(company: dict[str, Any]) -> dict[str, Any]:
             "basis_type": (ttm_raw.get(name) or {}).get("basis_type"),
             "ttm_quarters": (ttm_raw.get(name) or {}).get("ttm_quarters") or [],
             "tag": (ttm_raw.get(name) or {}).get("tag"),
+            "accn": (ttm_raw.get(name) or {}).get("accn"),
+            "form": (ttm_raw.get(name) or {}).get("form"),
+            "filed": (ttm_raw.get(name) or {}).get("filed"),
         }
         for name in ("revenue", "gross_profit", "operating_income", "net_income",
                      "ocf", "capex", "dividends", "buybacks")
@@ -1254,6 +1587,12 @@ def analyze(company: dict[str, Any]) -> dict[str, Any]:
     val = valuation(derived, ttm, company.get("market") or {}, latest_bs=latest_bs)
     verd = verdict(gate, moat, val)
     evidence = build_evidence(financials, ttm, latest_bs, derived, filed_cutoff=requested_as_of)
+    lineage = build_source_lineage(company, derived, latest_bs)
+    for key, block in (moat.get("components") or {}).items():
+        block["source_lineage"] = lineage["components"].get(key, [])
+    for check in gate.get("checks") or []:
+        check["source_lineage"] = lineage["gate"].get(check.get("code"), [])
+    val["source_lineage"] = lineage["valuation"]
 
     null_fields = list(company.get("null_fields") or [])
     if val.get("price") is None:
@@ -1340,6 +1679,7 @@ def analyze(company: dict[str, Any]) -> dict[str, Any]:
         "metrics": {k: _r(v, 6) for k, v in metrics.items()},
         "verdict": verd,
         "evidence": evidence,
+        "source_lineage": lineage["metrics"],
         "null_fields": sorted(set(null_fields)),
         "error": None,
     }

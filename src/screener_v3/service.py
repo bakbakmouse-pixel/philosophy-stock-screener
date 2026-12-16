@@ -162,10 +162,23 @@ def _compute_analysis(symbol: str, *, refresh: bool,
 # ---------------------------------------------------------------------------
 # 유니버스 스캔
 # ---------------------------------------------------------------------------
+def _compact_lineage(entries: Any, limit: int = 4) -> list[dict[str, Any]]:
+    """스캔 행에 싣는 축약 출처 — 최신 기간 순 상위 몇 건만(전체는 `/api/analyze`)."""
+    if not isinstance(entries, list):
+        return []
+    return [entry for entry in entries if isinstance(entry, dict)][:limit]
+
+
 def _row_from_analysis(analysis: dict[str, Any]) -> dict[str, Any]:
     metrics = analysis.get("metrics") or {}
     verdict = analysis.get("verdict") or {}
     meta = analysis.get("meta") or {}
+    lineage = analysis.get("source_lineage") or {}
+    valuation_lineage = (analysis.get("valuation") or {}).get("source_lineage") or {}
+
+    def pick(key: str) -> list[dict[str, Any]]:
+        return _compact_lineage(lineage.get(key) or valuation_lineage.get(key))
+
     return {
         "ticker": analysis.get("ticker"),
         "company_name": analysis.get("company_name"),
@@ -188,6 +201,15 @@ def _row_from_analysis(analysis: dict[str, Any]) -> dict[str, Any]:
         "api_status": meta.get("api_status"),
         "reason_codes": verdict.get("reason_codes", []),
         "warnings": verdict.get("warnings", []),
+        "source_lineage": {
+            "total_score": pick("total_score"),
+            "quality_score": pick("quality_score"),
+            "valuation_score": pick("valuation_score"),
+            "safety_margin": pick("safety_margin"),
+            "roic_mean": pick("roic_mean"),
+            "owner_earnings_yield": pick("owner_earnings_yield"),
+            "price": pick("price"),
+        },
     }
 
 

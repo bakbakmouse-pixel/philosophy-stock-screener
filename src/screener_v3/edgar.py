@@ -592,12 +592,12 @@ def latest_instant_series(gaap: dict[str, Any], tags: Iterable[str], unit: str =
                            "status": "ok"})
     if not candidates:
         return {"status": "unavailable", "value": None, "tag": None,
-                "period_end": None, "form": None, "filed": None, "unit": unit}
+                "period_end": None, "form": None, "filed": None, "accn": None, "unit": unit}
     chosen = _choose_candidate(candidates, 1, tolerance, prefer="coverage")
     last = chosen["series"][-1]
     return {"status": "ok", "value": float(last["value"]), "tag": chosen["tag"],
             "unit": unit, "period_end": last["period_end"], "form": last.get("form"),
-            "filed": last.get("filed"), "points": chosen["points"]}
+            "filed": last.get("filed"), "accn": last.get("accn"), "points": chosen["points"]}
 
 
 def latest_instant(gaap: dict[str, Any], tags: Iterable[str], unit: str) -> dict[str, Any]:
@@ -615,7 +615,8 @@ def latest_instant(gaap: dict[str, Any], tags: Iterable[str], unit: str) -> dict
         if best is None or candidate["period_end"] > best["period_end"]:
             best, used_tag = candidate, tag
     if best is None:
-        return {"status": "unavailable", "value": None, "tag": used_tag}
+        return {"status": "unavailable", "value": None, "tag": used_tag, "accn": None}
+    best.setdefault("accn", None)
     best["status"] = "ok"
     return best
 
@@ -640,6 +641,7 @@ def latest_reported_shares(gaap: dict[str, Any], tags: Iterable[str],
                 "period_start": row.get("start"),
                 "filed": row.get("filed"),
                 "form": row.get("form"),
+                "accn": row.get("accn"),
                 "duration_days": duration,
                 "tag": tag,
                 "unit": unit,
@@ -648,7 +650,7 @@ def latest_reported_shares(gaap: dict[str, Any], tags: Iterable[str],
             if best is None or key > (best["period_end"], best.get("filed") or "", best["duration_days"]):
                 best = candidate
     if best is None:
-        return {"status": "unavailable", "value": None}
+        return {"status": "unavailable", "value": None, "accn": None}
     best["status"] = "ok"
     return best
 
@@ -666,6 +668,7 @@ def cover_shares_outstanding(companyfacts: dict[str, Any]) -> dict[str, Any]:
     latest = max(rows, key=lambda r: (r["end"], r.get("filed") or ""))
     return {"status": "ok", "value": float(latest["val"]), "period_end": latest["end"],
             "filed": latest.get("filed"), "form": latest.get("form"),
+            "accn": latest.get("accn"),
             "tag": "dei:EntityCommonStockSharesOutstanding"}
 
 

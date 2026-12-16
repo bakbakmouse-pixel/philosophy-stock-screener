@@ -1,6 +1,6 @@
 {
- "schema_version": "3.3.0",
- "generated_at": "2026-12-15T10:42:46+00:00",
+ "schema_version": "3.3.2",
+ "generated_at": "2026-12-16T07:19:51+00:00",
  "price_threshold": 0.05,
  "drift_check_mode": "forced",
  "trigger_codes": [
@@ -40,21 +40,21 @@
  "items": [
   {
    "ticker": "HD",
-   "entry_id": "jrn_20261215T104246_HD_f267d3",
+   "entry_id": "jrn_20261216T071951_HD_b745f6",
    "baseline_source": "journal",
    "baseline": {
-    "price": 339.63,
-    "price_as_of": "2026-12-14T21:00:03+00:00",
+    "price": 330.34,
+    "price_as_of": "2026-12-15T21:00:03+00:00",
     "latest_filed": "2026-11-20",
     "accession": "0001628280-26-075287",
-    "booked_at": "2026-12-15T10:42:46+00:00",
+    "booked_at": "2026-12-16T07:19:51+00:00",
     "verdict_label": "WATCH",
-    "total_score": 64.08,
+    "total_score": 60.83,
     "as_of": "2026-02-01"
    },
    "current": {
-    "price": 339.63,
-    "price_as_of": "2026-12-14T21:00:03+00:00",
+    "price": 330.34,
+    "price_as_of": "2026-12-15T21:00:03+00:00",
     "price_is_delayed": true,
     "latest_filing": {
      "form": "10-Q",
@@ -94,12 +94,12 @@
      "code": "PRICE_MOVE",
      "triggered": false,
      "status": "ok",
-     "reason": "가격 339.63 → 339.63 (+0.00%, 변동없음) < 임계치 ±5.00%",
+     "reason": "가격 330.34 → 330.34 (+0.00%, 변동없음) < 임계치 ±5.00%",
      "detail": {
-      "stored_price": 339.63,
-      "stored_price_as_of": "2026-12-14T21:00:03+00:00",
-      "current_price": 339.63,
-      "current_price_as_of": "2026-12-14T21:00:03+00:00",
+      "stored_price": 330.34,
+      "stored_price_as_of": "2026-12-15T21:00:03+00:00",
+      "current_price": 330.34,
+      "current_price_as_of": "2026-12-15T21:00:03+00:00",
       "change": 0.0,
       "threshold": 0.05,
       "direction": "변동없음",
@@ -142,21 +142,21 @@
   },
   {
    "ticker": "LOW",
-   "entry_id": "jrn_20261215T104246_LOW_13d029",
+   "entry_id": "jrn_20261216T071951_LOW_f8f6b8",
    "baseline_source": "journal",
    "baseline": {
-    "price": 225.07,
-    "price_as_of": "2026-12-14T21:01:51+00:00",
+    "price": 216.74,
+    "price_as_of": "2026-12-15T21:02:38+00:00",
     "latest_filed": "2026-11-25",
     "accession": "0000060667-26-000130",
-    "booked_at": "2026-12-15T10:42:46+00:00",
+    "booked_at": "2026-12-16T07:19:51+00:00",
     "verdict_label": "FAIL",
-    "total_score": 69.92,
+    "total_score": 68.13,
     "as_of": "2026-01-30"
    },
    "current": {
-    "price": 225.07,
-    "price_as_of": "2026-12-14T21:01:51+00:00",
+    "price": 216.74,
+    "price_as_of": "2026-12-15T21:02:38+00:00",
     "price_is_delayed": true,
     "latest_filing": {
      "form": "10-Q",
@@ -196,12 +196,12 @@
      "code": "PRICE_MOVE",
      "triggered": false,
      "status": "ok",
-     "reason": "가격 225.07 → 225.07 (+0.00%, 변동없음) < 임계치 ±5.00%",
+     "reason": "가격 216.74 → 216.74 (+0.00%, 변동없음) < 임계치 ±5.00%",
      "detail": {
-      "stored_price": 225.07,
-      "stored_price_as_of": "2026-12-14T21:01:51+00:00",
-      "current_price": 225.07,
-      "current_price_as_of": "2026-12-14T21:01:51+00:00",
+      "stored_price": 216.74,
+      "stored_price_as_of": "2026-12-15T21:02:38+00:00",
+      "current_price": 216.74,
+      "current_price_as_of": "2026-12-15T21:02:38+00:00",
       "change": 0.0,
       "threshold": 0.05,
       "direction": "변동없음",

@@ -23,15 +23,18 @@ from pathlib import Path
 # 3.3.0 — 배포 패키징(CORS 환경변수·GET / 대시보드 UI·Docker)·환경변수 기본값 명세
 # 3.3.1 — 공개 배포 전 보안 보강: 로컬 바인딩(127.0.0.1)·CORS 기본값(로컬 origin)·쓰기 토큰
 #          (SCREENER_WRITE_TOKEN, 미설정 시 읽기 전용)·EDGAR_IDENTITY 상태 표기·Journal 오류 UI.
-#          계산·판정·기존 응답 필드는 그대로이고 health/api 에 보안 상태 필드만 더했다.
-SCHEMA_VERSION = "3.3.1"
+# 3.3.2 — 결함 2건 수정(ROIC 표준편차 페널티 스케일 0.08 통일, 커버리지 하한 미만 시
+#          WATCH 이하 제한 + LOW_COVERAGE) + 수치별 source_lineage(tag·accn·form·filed·period_end).
+#          기존 필드는 유지하고 source_lineage/accn/coverage_* 를 더했다.
+SCHEMA_VERSION = "3.3.2"
 # 1.1.0 — ① 같은 최신 시점이면 개념 우선순위(영업이익 > 세전이익)가 이기도록 태그 선택 교정
 #          ② 재무상태표 항목(EV·부채상환연수·자기자본)을 최신 10-Q 스냅샷 기준으로 계산
-#  (evidence·as_of 는 계산식을 바꾸지 않으므로 1.1.0 유지 — as_of 는 데이터 입력을 자른다)
-FORMULA_VERSION = "v3-math-1.1.0"
-RULE_VERSION = "v3-rules-1.0.0"
-# 1.3.0 — SEC submissions API + 공시 원문 HTML(10-K/10-Q) 인용 캐시, 조건 발화 워치
-DATA_VERSION = "v3-data-1.3.0"
+# 1.2.0 — ROIC 표준편차 페널티를 소수 단위(0.08)로 바로잡고(기존 8.0 은 100배 축소),
+#          moat 커버리지 하한(잠정 0.60) 미만이면 PASS 를 막고 WATCH 이하로 제한.
+FORMULA_VERSION = "v3-math-1.2.0"
+RULE_VERSION = "v3-rules-1.0.1"
+# 1.4.0 — latest_instant_series·shares 반환에 accn 추가(수치별 출처 계보 연결).
+DATA_VERSION = "v3-data-1.4.0"
 # 공시 원문 인용 추출기 버전. 추출 규칙(섹션 탐색·발췌 절단)을 바꾸면 올린다(인용 캐시 무효화 키).
 SOURCE_EXTRACT_VERSION = "sources-extract-1.3.0"
 
@@ -298,7 +301,7 @@ GPA_CURVE = ((0.0, 0.0), (0.10, 0.20), (0.20, 0.50), (0.30, 0.70),
 OPM_CURVE = ((0.0, 0.0), (0.05, 0.20), (0.10, 0.45), (0.15, 0.65),
              (0.20, 0.85), (0.30, 1.0))
 
-ROIC_STDEV_PENALTY_PP = 8.0          # 표준편차가 이만큼이면 감점 최대치
+ROIC_STDEV_PENALTY_PP = 0.08         # 표준편차(소수 단위, 0.08 = 8%p)가 이만큼이면 감점 최대치
 ROIC_STDEV_MAX_PENALTY = 5.0
 ROIC_MIN_FLOOR = 0.05                # 최저 ROIC 가 이보다 낮으면 추가 감점
 ROIC_MIN_FLOOR_PENALTY = 3.0
@@ -344,6 +347,10 @@ SAFETY_MARGIN_TARGET = 0.20          # PASS 조건
 VERDICT_SCORE_PASS = 75
 VERDICT_SCORE_WATCH = 55
 VERDICT_SCORE_FAIL = 40
+# 해자(moat) 점수의 최소 커버리지 — 산출 가능한 항목의 배점 합 / 100.
+# 잠정값(0.60) — 확정 기준이 아니다. 이 값 미만이면 점수는 그대로 보여 주되 PASS 를 막고
+# verdict.label 을 WATCH 이하로 제한하며 LOW_COVERAGE 사유 코드를 붙인다.
+MIN_MOAT_COVERAGE = 0.60
 
 
 def sec_identity() -> str:
@@ -533,6 +540,8 @@ REASON_CODES: dict[str, dict[str, str]] = {
     # --- 데이터 부족 ---
     "INSUFFICIENT_DATA": {"severity": "error", "label": "분석 가능한 재무 시계열 부족",
                           "detail": "회계연도 5개 미만 또는 필수 항목 결측"},
+    "LOW_COVERAGE": {"severity": "error", "label": "해자 점수 커버리지 부족 — PASS 제한(WATCH 이하)",
+                      "detail": "산출 가능한 moat 항목 배점 합 / 100 < MIN_MOAT_COVERAGE(잠정 0.60) → PASS 차단"},
     "MISSING_MARKET_PRICE": {"severity": "warning", "label": "시세 없음 — 안전마진 계산 불가",
                              "detail": "Yahoo 시세 조회 실패 또는 N/A"},
     "MISSING_RISK_FREE": {"severity": "warning", "label": "무위험수익률 없음 — 스프레드·DCF 계산 불가",
