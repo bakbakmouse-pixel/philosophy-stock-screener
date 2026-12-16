@@ -1,0 +1,2660 @@
+{
+  "_audit": {
+    "purpose": "뮤즈 재검수 요청(셋톡 #185) — v3.3.2 커밋(1e69d6a)의 수정 전(7c96c54)/후 종목별 비교",
+    "before_commit": "7c96c54",
+    "before_versions": {
+      "formula": "v3-math-1.1.0",
+      "schema": "3.3.1",
+      "roic_stdev_penalty_pp": 8.0,
+      "min_moat_coverage": null
+    },
+    "after_commit": "1e69d6a",
+    "after_versions": {
+      "formula": "v3-math-1.2.0",
+      "schema": "3.3.2",
+      "roic_stdev_penalty_pp": 0.08,
+      "min_moat_coverage": 0.6
+    },
+    "before_run": {
+      "how": "git worktree add <wt> 7c96c54 → service.analyze_ticker 50회 (SEC companyfacts 캐시 7일 재사용, 시세는 조회 시점 종가)",
+      "extracted_at": "2026-12-16T07:27:01+00:00",
+      "cache_dir": "SCREENER_CACHE_DIR 별도(companyfacts 하드링크 복사) — 분석 캐시 오염 방지",
+      "failed": []
+    },
+    "after_run": {
+      "how": "HEAD 1e69d6a 에서 동일 스크립트 실행 — out/v3_3_screen.json(커밋 16:19 생성)과 total/quality/valuation/margin/label/price 전 종목 일치 확인",
+      "extracted_at": "2026-12-16T07:27:04+00:00",
+      "crosscheck": "mismatches 0 / 50"
+    },
+    "written_at": "2026-12-16T07:28:05+00:00"
+  },
+  "summary": {
+    "universe_size": 50,
+    "label_changes": [
+      "TGT",
+      "CAT",
+      "ITW"
+    ],
+    "label_counts_before": {
+      "WATCH": 28,
+      "FAIL": 19,
+      "PASS": 3
+    },
+    "label_counts_after": {
+      "WATCH": 25,
+      "FAIL": 22,
+      "PASS": 3
+    },
+    "score_changed": 48,
+    "score_unchanged": [
+      "ORCL",
+      "CRM"
+    ],
+    "invariant_fields_changed": {},
+    "max_total_drop": -3.84,
+    "max_total_drop_tickers": [
+      "TGT",
+      "V"
+    ],
+    "low_coverage_after": [],
+    "min_coverage_after": 0.65,
+    "roic_not_computed": [
+      "ORCL"
+    ]
+  },
+  "rows": [
+    {
+      "ticker": "AAPL",
+      "label_before": "WATCH",
+      "label_after": "WATCH",
+      "label_changed": false,
+      "total_score_before": 66.44,
+      "total_score_after": 63.03,
+      "total_score_delta": -3.41,
+      "moat_score_before": 94.91,
+      "moat_score_after": 90.05,
+      "moat_score_delta": -4.86,
+      "roic_score_before": 24.858,
+      "roic_score_after": 20.0,
+      "roic_score_delta": -4.858,
+      "roic_stdev": 0.226717,
+      "roic_stdev_before": 0.226717,
+      "coverage_before": 1.0,
+      "coverage_after": 1.0,
+      "coverage_low_after": false,
+      "quality_score_before": 94.91,
+      "quality_score_after": 90.05,
+      "valuation_score_before": 0.0,
+      "valuation_score_after": 0.0,
+      "safety_margin_before": -0.7163,
+      "safety_margin_after": -0.7163,
+      "price_before": 327.68,
+      "price_after": 327.68,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "warnings_before": [
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.226717 → 감점 0.1417점(구: stdev/8.0×5) → 5.0000점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.1417,
+          "roic_penalty_after": 5.0
+        }
+      ]
+    },
+    {
+      "ticker": "MSFT",
+      "label_before": "WATCH",
+      "label_after": "WATCH",
+      "label_changed": false,
+      "total_score_before": 64.85,
+      "total_score_after": 61.84,
+      "total_score_delta": -3.01,
+      "moat_score_before": 92.64,
+      "moat_score_after": 88.35,
+      "moat_score_delta": -4.29,
+      "roic_score_before": 24.957,
+      "roic_score_after": 20.662,
+      "roic_score_delta": -4.295,
+      "roic_stdev": 0.069414,
+      "roic_stdev_before": 0.069414,
+      "coverage_before": 1.0,
+      "coverage_after": 1.0,
+      "coverage_low_after": false,
+      "quality_score_before": 92.64,
+      "quality_score_after": 88.35,
+      "valuation_score_before": 0.0,
+      "valuation_score_after": 0.0,
+      "safety_margin_before": -1.8456,
+      "safety_margin_after": -1.8456,
+      "price_before": 422.28,
+      "price_after": 422.28,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "warnings_before": [
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.069414 → 감점 0.0434점(구: stdev/8.0×5) → 4.3384점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0434,
+          "roic_penalty_after": 4.3384
+        }
+      ]
+    },
+    {
+      "ticker": "GOOGL",
+      "label_before": "WATCH",
+      "label_after": "WATCH",
+      "label_changed": false,
+      "total_score_before": 64.16,
+      "total_score_after": 60.59,
+      "total_score_delta": -3.57,
+      "moat_score_before": 91.66,
+      "moat_score_after": 86.56,
+      "moat_score_delta": -5.1,
+      "roic_score_before": 22.829,
+      "roic_score_after": 18.238,
+      "roic_score_delta": -4.591,
+      "roic_stdev": 0.074195,
+      "roic_stdev_before": 0.074195,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 91.66,
+      "quality_score_after": 86.56,
+      "valuation_score_before": 0.0,
+      "valuation_score_after": 0.0,
+      "safety_margin_before": -6.5997,
+      "safety_margin_after": -6.5997,
+      "price_before": 262.57,
+      "price_after": 262.57,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "warnings_before": [
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.074195 → 감점 0.0464점(구: stdev/8.0×5) → 4.6372점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0464,
+          "roic_penalty_after": 4.6372
+        }
+      ]
+    },
+    {
+      "ticker": "AMZN",
+      "label_before": "FAIL",
+      "label_after": "FAIL",
+      "label_changed": false,
+      "total_score_before": 43.06,
+      "total_score_after": 41.0,
+      "total_score_delta": -2.06,
+      "moat_score_before": 61.51,
+      "moat_score_after": 58.57,
+      "moat_score_delta": -2.94,
+      "roic_score_before": 22.002,
+      "roic_score_after": 19.361,
+      "roic_score_delta": -2.641,
+      "roic_stdev": 0.042685,
+      "roic_stdev_before": 0.042685,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 61.51,
+      "quality_score_after": 58.57,
+      "valuation_score_before": 0.0,
+      "valuation_score_after": 0.0,
+      "safety_margin_before": null,
+      "safety_margin_after": null,
+      "price_before": 250.87,
+      "price_after": 250.87,
+      "reason_codes_before": [
+        "QUALITY_BELOW_THRESHOLD",
+        "NEGATIVE_OWNER_EARNINGS"
+      ],
+      "reason_codes_after": [
+        "QUALITY_BELOW_THRESHOLD",
+        "NEGATIVE_OWNER_EARNINGS"
+      ],
+      "warnings_before": [
+        "LOW_FCF_CONVERSION"
+      ],
+      "warnings_after": [
+        "LOW_FCF_CONVERSION"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.042685 → 감점 0.0267점(구: stdev/8.0×5) → 2.6678점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0267,
+          "roic_penalty_after": 2.6678
+        }
+      ]
+    },
+    {
+      "ticker": "META",
+      "label_before": "WATCH",
+      "label_after": "WATCH",
+      "label_changed": false,
+      "total_score_before": 61.52,
+      "total_score_after": 57.94,
+      "total_score_delta": -3.58,
+      "moat_score_before": 87.89,
+      "moat_score_after": 82.77,
+      "moat_score_delta": -5.12,
+      "roic_score_before": 24.953,
+      "roic_score_after": 20.35,
+      "roic_score_delta": -4.603,
+      "roic_stdev": 0.074406,
+      "roic_stdev_before": 0.074406,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 87.89,
+      "quality_score_after": 82.77,
+      "valuation_score_before": 0.0,
+      "valuation_score_after": 0.0,
+      "safety_margin_before": -1.6086,
+      "safety_margin_after": -1.6086,
+      "price_before": 657.72,
+      "price_after": 657.72,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "warnings_before": [
+        "DECLINING_MARGIN",
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "DECLINING_MARGIN",
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.074406 → 감점 0.0465점(구: stdev/8.0×5) → 4.6504점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0465,
+          "roic_penalty_after": 4.6504
+        }
+      ]
+    },
+    {
+      "ticker": "NVDA",
+      "label_before": "WATCH",
+      "label_after": "WATCH",
+      "label_changed": false,
+      "total_score_before": 76.56,
+      "total_score_after": 73.18,
+      "total_score_delta": -3.38,
+      "moat_score_before": 93.32,
+      "moat_score_after": 88.49,
+      "moat_score_delta": -4.83,
+      "roic_score_before": 24.825,
+      "roic_score_after": 20.0,
+      "roic_score_delta": -4.825,
+      "roic_stdev": 0.279688,
+      "roic_stdev_before": 0.279688,
+      "coverage_before": 1.0,
+      "coverage_after": 1.0,
+      "coverage_low_after": false,
+      "quality_score_before": 93.32,
+      "quality_score_after": 88.49,
+      "valuation_score_before": 37.45,
+      "valuation_score_after": 37.45,
+      "safety_margin_before": 0.1386,
+      "safety_margin_after": 0.1386,
+      "price_before": 119.22,
+      "price_after": 119.22,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN"
+      ],
+      "reason_codes_after": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "warnings_before": [
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.279688 → 감점 0.1748점(구: stdev/8.0×5) → 5.0000점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.1748,
+          "roic_penalty_after": 5.0
+        }
+      ]
+    },
+    {
+      "ticker": "COST",
+      "label_before": "WATCH",
+      "label_after": "WATCH",
+      "label_changed": false,
+      "total_score_before": 59.74,
+      "total_score_after": 57.04,
+      "total_score_delta": -2.7,
+      "moat_score_before": 85.34,
+      "moat_score_after": 81.48,
+      "moat_score_delta": -3.86,
+      "roic_score_before": 24.961,
+      "roic_score_after": 21.097,
+      "roic_score_delta": -3.864,
+      "roic_stdev": 0.062451,
+      "roic_stdev_before": 0.062451,
+      "coverage_before": 1.0,
+      "coverage_after": 1.0,
+      "coverage_low_after": false,
+      "quality_score_before": 85.34,
+      "quality_score_after": 81.48,
+      "valuation_score_before": 0.0,
+      "valuation_score_after": 0.0,
+      "safety_margin_before": -1.5453,
+      "safety_margin_after": -1.5453,
+      "price_before": 1011.81,
+      "price_after": 1011.81,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "warnings_before": [],
+      "warnings_after": [],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.062451 → 감점 0.0390점(구: stdev/8.0×5) → 3.9032점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.039,
+          "roic_penalty_after": 3.9032
+        }
+      ]
+    },
+    {
+      "ticker": "HD",
+      "label_before": "WATCH",
+      "label_after": "WATCH",
+      "label_changed": false,
+      "total_score_before": 64.29,
+      "total_score_after": 60.83,
+      "total_score_delta": -3.46,
+      "moat_score_before": 88.27,
+      "moat_score_after": 83.33,
+      "moat_score_delta": -4.94,
+      "roic_score_before": 24.947,
+      "roic_score_after": 20.0,
+      "roic_score_delta": -4.947,
+      "roic_stdev": 0.084144,
+      "roic_stdev_before": 0.084144,
+      "coverage_before": 1.0,
+      "coverage_after": 1.0,
+      "coverage_low_after": false,
+      "quality_score_before": 88.27,
+      "quality_score_after": 83.33,
+      "valuation_score_before": 8.34,
+      "valuation_score_after": 8.34,
+      "safety_margin_before": -0.4012,
+      "safety_margin_after": -0.4012,
+      "price_before": 330.34,
+      "price_after": 330.34,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "warnings_before": [
+        "DECLINING_MARGIN"
+      ],
+      "warnings_after": [
+        "DECLINING_MARGIN"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.084144 → 감점 0.0526점(구: stdev/8.0×5) → 5.0000점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0526,
+          "roic_penalty_after": 5.0
+        }
+      ]
+    },
+    {
+      "ticker": "LOW",
+      "label_before": "FAIL",
+      "label_after": "FAIL",
+      "label_changed": false,
+      "total_score_before": 71.58,
+      "total_score_after": 68.13,
+      "total_score_delta": -3.45,
+      "moat_score_before": 86.3,
+      "moat_score_after": 81.38,
+      "moat_score_delta": -4.92,
+      "roic_score_before": 24.921,
+      "roic_score_after": 20.0,
+      "roic_score_delta": -4.921,
+      "roic_stdev": 0.126833,
+      "roic_stdev_before": 0.126833,
+      "coverage_before": 1.0,
+      "coverage_after": 1.0,
+      "coverage_low_after": false,
+      "quality_score_before": 86.3,
+      "quality_score_after": 81.38,
+      "valuation_score_before": 37.23,
+      "valuation_score_after": 37.23,
+      "safety_margin_before": 0.0746,
+      "safety_margin_after": 0.0746,
+      "price_before": 216.74,
+      "price_after": 216.74,
+      "reason_codes_before": [
+        "NET_DEBT_OVER_5X_NI",
+        "NEGATIVE_EQUITY",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "reason_codes_after": [
+        "NET_DEBT_OVER_5X_NI",
+        "NEGATIVE_EQUITY",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "warnings_before": [
+        "EQUITY_SHRED_BY_BUYBACKS",
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "EQUITY_SHRED_BY_BUYBACKS",
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.126833 → 감점 0.0793점(구: stdev/8.0×5) → 5.0000점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0793,
+          "roic_penalty_after": 5.0
+        }
+      ]
+    },
+    {
+      "ticker": "WMT",
+      "label_before": "FAIL",
+      "label_after": "FAIL",
+      "label_changed": false,
+      "total_score_before": 50.03,
+      "total_score_after": 49.08,
+      "total_score_delta": -0.95,
+      "moat_score_before": 71.47,
+      "moat_score_after": 70.12,
+      "moat_score_delta": -1.35,
+      "roic_score_before": 18.618,
+      "roic_score_after": 17.408,
+      "roic_score_delta": -1.21,
+      "roic_stdev": 0.019551,
+      "roic_stdev_before": 0.019551,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 71.47,
+      "quality_score_after": 70.12,
+      "valuation_score_before": 0.0,
+      "valuation_score_after": 0.0,
+      "safety_margin_before": -4.9673,
+      "safety_margin_after": -4.9673,
+      "price_before": 120.36,
+      "price_after": 120.36,
+      "reason_codes_before": [
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "reason_codes_after": [
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "warnings_before": [
+        "DECLINING_MARGIN"
+      ],
+      "warnings_after": [
+        "DECLINING_MARGIN"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.019551 → 감점 0.0122점(구: stdev/8.0×5) → 1.2219점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0122,
+          "roic_penalty_after": 1.2219
+        }
+      ]
+    },
+    {
+      "ticker": "TGT",
+      "label_before": "WATCH",
+      "label_after": "FAIL",
+      "label_changed": true,
+      "total_score_before": 58.0,
+      "total_score_after": 54.16,
+      "total_score_delta": -3.84,
+      "moat_score_before": 76.94,
+      "moat_score_after": 71.45,
+      "moat_score_delta": -5.49,
+      "roic_score_before": 22.673,
+      "roic_score_after": 17.726,
+      "roic_score_delta": -4.947,
+      "roic_stdev": 0.083831,
+      "roic_stdev_before": 0.083831,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 76.94,
+      "quality_score_after": 71.45,
+      "valuation_score_before": 13.81,
+      "valuation_score_after": 13.81,
+      "safety_margin_before": -0.3984,
+      "safety_margin_after": -0.3984,
+      "price_before": 158.61,
+      "price_after": 158.61,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "warnings_before": [
+        "DECLINING_MARGIN"
+      ],
+      "warnings_after": [
+        "DECLINING_MARGIN"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.083831 → 감점 0.0524점(구: stdev/8.0×5) → 5.0000점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0524,
+          "roic_penalty_after": 5.0
+        },
+        {
+          "code": "LABEL_CHANGED",
+          "detail": "WATCH → FAIL: 총점 58.0 → 54.16 (WATCH 기준 55점 미만으로 하락, 사유코드 ['GATE_PASSED', 'THIN_SAFETY_MARGIN', 'SCORE_BELOW_PASS'] → ['QUALITY_BELOW_THRESHOLD'])"
+        }
+      ]
+    },
+    {
+      "ticker": "KO",
+      "label_before": "WATCH",
+      "label_after": "WATCH",
+      "label_changed": false,
+      "total_score_before": 58.83,
+      "total_score_after": 58.23,
+      "total_score_delta": -0.6,
+      "moat_score_before": 82.59,
+      "moat_score_after": 81.74,
+      "moat_score_delta": -0.85,
+      "roic_score_before": 18.87,
+      "roic_score_after": 18.014,
+      "roic_score_delta": -0.856,
+      "roic_stdev": 0.013839,
+      "roic_stdev_before": 0.013839,
+      "coverage_before": 1.0,
+      "coverage_after": 1.0,
+      "coverage_low_after": false,
+      "quality_score_before": 82.59,
+      "quality_score_after": 81.74,
+      "valuation_score_before": 3.38,
+      "valuation_score_after": 3.38,
+      "safety_margin_before": -1.262,
+      "safety_margin_after": -1.262,
+      "price_before": 93.33,
+      "price_after": 93.33,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "warnings_before": [
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.013839 → 감점 0.0086점(구: stdev/8.0×5) → 0.8649점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0086,
+          "roic_penalty_after": 0.8649
+        }
+      ]
+    },
+    {
+      "ticker": "PEP",
+      "label_before": "FAIL",
+      "label_after": "FAIL",
+      "label_changed": false,
+      "total_score_before": 59.4,
+      "total_score_after": 58.41,
+      "total_score_delta": -0.99,
+      "moat_score_before": 79.29,
+      "moat_score_after": 77.88,
+      "moat_score_delta": -1.41,
+      "roic_score_before": 20.783,
+      "roic_score_after": 19.371,
+      "roic_score_delta": -1.412,
+      "roic_stdev": 0.022826,
+      "roic_stdev_before": 0.022826,
+      "coverage_before": 1.0,
+      "coverage_after": 1.0,
+      "coverage_low_after": false,
+      "quality_score_before": 79.29,
+      "quality_score_after": 77.88,
+      "valuation_score_before": 13.0,
+      "valuation_score_after": 13.0,
+      "safety_margin_before": -0.4368,
+      "safety_margin_after": -0.4368,
+      "price_before": 137.36,
+      "price_after": 137.36,
+      "reason_codes_before": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "reason_codes_after": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "warnings_before": [
+        "DECLINING_MARGIN"
+      ],
+      "warnings_after": [
+        "DECLINING_MARGIN"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.022826 → 감점 0.0143점(구: stdev/8.0×5) → 1.4266점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0143,
+          "roic_penalty_after": 1.4266
+        }
+      ]
+    },
+    {
+      "ticker": "PG",
+      "label_before": "WATCH",
+      "label_after": "WATCH",
+      "label_changed": false,
+      "total_score_before": 63.25,
+      "total_score_after": 60.84,
+      "total_score_delta": -2.41,
+      "moat_score_before": 88.58,
+      "moat_score_after": 85.14,
+      "moat_score_delta": -3.44,
+      "roic_score_before": 20.503,
+      "roic_score_after": 17.405,
+      "roic_score_delta": -3.098,
+      "roic_stdev": 0.05006,
+      "roic_stdev_before": 0.05006,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 88.58,
+      "quality_score_after": 85.14,
+      "valuation_score_before": 4.14,
+      "valuation_score_after": 4.14,
+      "safety_margin_before": -0.6967,
+      "safety_margin_after": -0.6967,
+      "price_before": 171.84,
+      "price_after": 171.84,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "warnings_before": [
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.050060 → 감점 0.0313점(구: stdev/8.0×5) → 3.1288점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0313,
+          "roic_penalty_after": 3.1288
+        }
+      ]
+    },
+    {
+      "ticker": "CL",
+      "label_before": "WATCH",
+      "label_after": "WATCH",
+      "label_changed": false,
+      "total_score_before": 64.19,
+      "total_score_after": 60.73,
+      "total_score_delta": -3.46,
+      "moat_score_before": 87.32,
+      "moat_score_after": 82.37,
+      "moat_score_delta": -4.95,
+      "roic_score_before": 24.947,
+      "roic_score_after": 20.0,
+      "roic_score_delta": -4.947,
+      "roic_stdev": 0.084231,
+      "roic_stdev_before": 0.084231,
+      "coverage_before": 1.0,
+      "coverage_after": 1.0,
+      "coverage_low_after": false,
+      "quality_score_before": 87.32,
+      "quality_score_after": 82.37,
+      "valuation_score_before": 10.22,
+      "valuation_score_after": 10.22,
+      "safety_margin_before": -0.3469,
+      "safety_margin_after": -0.3469,
+      "price_before": 94.74,
+      "price_after": 94.74,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "warnings_before": [
+        "DECLINING_MARGIN",
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "DECLINING_MARGIN",
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.084231 → 감점 0.0526점(구: stdev/8.0×5) → 5.0000점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0526,
+          "roic_penalty_after": 5.0
+        }
+      ]
+    },
+    {
+      "ticker": "KMB",
+      "label_before": "WATCH",
+      "label_after": "WATCH",
+      "label_changed": false,
+      "total_score_before": 65.66,
+      "total_score_after": 62.93,
+      "total_score_delta": -2.73,
+      "moat_score_before": 88.12,
+      "moat_score_after": 84.22,
+      "moat_score_delta": -3.9,
+      "roic_score_before": 24.961,
+      "roic_score_after": 21.069,
+      "roic_score_delta": -3.892,
+      "roic_stdev": 0.062902,
+      "roic_stdev_before": 0.062902,
+      "coverage_before": 1.0,
+      "coverage_after": 1.0,
+      "coverage_low_after": false,
+      "quality_score_before": 88.12,
+      "quality_score_after": 84.22,
+      "valuation_score_before": 13.27,
+      "valuation_score_after": 13.27,
+      "safety_margin_before": -0.4268,
+      "safety_margin_after": -0.4268,
+      "price_before": 103.66,
+      "price_after": 103.66,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "warnings_before": [
+        "DECLINING_MARGIN",
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "DECLINING_MARGIN",
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.062902 → 감점 0.0393점(구: stdev/8.0×5) → 3.9314점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0393,
+          "roic_penalty_after": 3.9314
+        }
+      ]
+    },
+    {
+      "ticker": "MDLZ",
+      "label_before": "FAIL",
+      "label_after": "FAIL",
+      "label_changed": false,
+      "total_score_before": 41.61,
+      "total_score_after": 40.77,
+      "total_score_delta": -0.84,
+      "moat_score_before": 56.06,
+      "moat_score_after": 54.86,
+      "moat_score_delta": -1.2,
+      "roic_score_before": 5.531,
+      "roic_score_after": 4.33,
+      "roic_score_delta": -1.201,
+      "roic_stdev": 0.019411,
+      "roic_stdev_before": 0.019411,
+      "coverage_before": 1.0,
+      "coverage_after": 1.0,
+      "coverage_low_after": false,
+      "quality_score_before": 56.06,
+      "quality_score_after": 54.86,
+      "valuation_score_before": 7.91,
+      "valuation_score_after": 7.91,
+      "safety_margin_before": -0.2477,
+      "safety_margin_after": -0.2477,
+      "price_before": 63.32,
+      "price_after": 63.32,
+      "reason_codes_before": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "reason_codes_after": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "warnings_before": [
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.019411 → 감점 0.0121점(구: stdev/8.0×5) → 1.2132점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0121,
+          "roic_penalty_after": 1.2132
+        }
+      ]
+    },
+    {
+      "ticker": "GIS",
+      "label_before": "FAIL",
+      "label_after": "FAIL",
+      "label_changed": false,
+      "total_score_before": 61.57,
+      "total_score_after": 60.19,
+      "total_score_delta": -1.38,
+      "moat_score_before": 63.04,
+      "moat_score_after": 61.06,
+      "moat_score_delta": -1.98,
+      "roic_score_before": 8.851,
+      "roic_score_after": 7.07,
+      "roic_score_delta": -1.781,
+      "roic_stdev": 0.028785,
+      "roic_stdev_before": 0.028785,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 63.04,
+      "quality_score_after": 61.06,
+      "valuation_score_before": 58.15,
+      "valuation_score_after": 58.15,
+      "safety_margin_before": 0.1435,
+      "safety_margin_after": 0.1435,
+      "price_before": 30.68,
+      "price_after": 30.68,
+      "reason_codes_before": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "reason_codes_after": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "warnings_before": [
+        "DECLINING_MARGIN",
+        "LOW_ROIC",
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "DECLINING_MARGIN",
+        "LOW_ROIC",
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.028785 → 감점 0.0180점(구: stdev/8.0×5) → 1.7991점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.018,
+          "roic_penalty_after": 1.7991
+        }
+      ]
+    },
+    {
+      "ticker": "ADP",
+      "label_before": "WATCH",
+      "label_after": "WATCH",
+      "label_changed": false,
+      "total_score_before": 71.32,
+      "total_score_after": 67.51,
+      "total_score_delta": -3.81,
+      "moat_score_before": 97.23,
+      "moat_score_after": 91.79,
+      "moat_score_delta": -5.44,
+      "roic_score_before": 24.893,
+      "roic_score_after": 20.0,
+      "roic_score_delta": -4.893,
+      "roic_stdev": 0.171541,
+      "roic_stdev_before": 0.171541,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 97.23,
+      "quality_score_after": 91.79,
+      "valuation_score_before": 10.86,
+      "valuation_score_after": 10.86,
+      "safety_margin_before": -0.0687,
+      "safety_margin_after": -0.0687,
+      "price_before": 300.71,
+      "price_after": 300.71,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "warnings_before": [],
+      "warnings_after": [],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.171541 → 감점 0.1072점(구: stdev/8.0×5) → 5.0000점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.1072,
+          "roic_penalty_after": 5.0
+        }
+      ]
+    },
+    {
+      "ticker": "HSY",
+      "label_before": "WATCH",
+      "label_after": "WATCH",
+      "label_changed": false,
+      "total_score_before": 69.58,
+      "total_score_after": 67.55,
+      "total_score_delta": -2.03,
+      "moat_score_before": 84.87,
+      "moat_score_after": 81.97,
+      "moat_score_delta": -2.9,
+      "roic_score_before": 24.442,
+      "roic_score_after": 21.541,
+      "roic_score_delta": -2.901,
+      "roic_stdev": 0.046899,
+      "roic_stdev_before": 0.046899,
+      "coverage_before": 1.0,
+      "coverage_after": 1.0,
+      "coverage_low_after": false,
+      "quality_score_before": 84.87,
+      "quality_score_after": 81.97,
+      "valuation_score_before": 33.9,
+      "valuation_score_after": 33.9,
+      "safety_margin_before": 0.0898,
+      "safety_margin_after": 0.0898,
+      "price_before": 173.42,
+      "price_after": 173.42,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "warnings_before": [
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.046899 → 감점 0.0293점(구: stdev/8.0×5) → 2.9312점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0293,
+          "roic_penalty_after": 2.9312
+        }
+      ]
+    },
+    {
+      "ticker": "JNJ",
+      "label_before": "WATCH",
+      "label_after": "WATCH",
+      "label_changed": false,
+      "total_score_before": 59.75,
+      "total_score_after": 58.42,
+      "total_score_delta": -1.33,
+      "moat_score_before": 84.43,
+      "moat_score_after": 82.53,
+      "moat_score_delta": -1.9,
+      "roic_score_before": 21.456,
+      "roic_score_after": 19.553,
+      "roic_score_delta": -1.903,
+      "roic_stdev": 0.030755,
+      "roic_stdev_before": 0.030755,
+      "coverage_before": 1.0,
+      "coverage_after": 1.0,
+      "coverage_low_after": false,
+      "quality_score_before": 84.43,
+      "quality_score_after": 82.53,
+      "valuation_score_before": 2.16,
+      "valuation_score_after": 2.16,
+      "safety_margin_before": -1.166,
+      "safety_margin_after": -1.166,
+      "price_before": 255.67,
+      "price_after": 255.67,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "warnings_before": [
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.030755 → 감점 0.0192점(구: stdev/8.0×5) → 1.9222점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0192,
+          "roic_penalty_after": 1.9222
+        }
+      ]
+    },
+    {
+      "ticker": "ABT",
+      "label_before": "FAIL",
+      "label_after": "FAIL",
+      "label_changed": false,
+      "total_score_before": 40.61,
+      "total_score_after": 38.64,
+      "total_score_delta": -1.97,
+      "moat_score_before": 56.16,
+      "moat_score_after": 53.34,
+      "moat_score_delta": -2.82,
+      "roic_score_before": 7.55,
+      "roic_score_after": 5.016,
+      "roic_score_delta": -2.534,
+      "roic_stdev": 0.040949,
+      "roic_stdev_before": 0.040949,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 56.16,
+      "quality_score_after": 53.34,
+      "valuation_score_before": 4.33,
+      "valuation_score_after": 4.33,
+      "safety_margin_before": -0.1805,
+      "safety_margin_after": -0.1805,
+      "price_before": 103.45,
+      "price_after": 103.45,
+      "reason_codes_before": [
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "reason_codes_after": [
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "warnings_before": [
+        "LOW_ROIC",
+        "SLOW_DILUTION",
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "LOW_ROIC",
+        "SLOW_DILUTION",
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.040949 → 감점 0.0256점(구: stdev/8.0×5) → 2.5593점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0256,
+          "roic_penalty_after": 2.5593
+        }
+      ]
+    },
+    {
+      "ticker": "TMO",
+      "label_before": "FAIL",
+      "label_after": "FAIL",
+      "label_changed": false,
+      "total_score_before": 43.32,
+      "total_score_after": 42.45,
+      "total_score_delta": -0.87,
+      "moat_score_before": 61.39,
+      "moat_score_after": 60.15,
+      "moat_score_delta": -1.24,
+      "roic_score_before": 10.718,
+      "roic_score_after": 9.603,
+      "roic_score_delta": -1.115,
+      "roic_stdev": 0.018018,
+      "roic_stdev_before": 0.018018,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 61.39,
+      "quality_score_after": 60.15,
+      "valuation_score_before": 1.15,
+      "valuation_score_after": 1.15,
+      "safety_margin_before": -1.6045,
+      "safety_margin_after": -1.6045,
+      "price_before": 662.67,
+      "price_after": 662.67,
+      "reason_codes_before": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "reason_codes_after": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "warnings_before": [
+        "DECLINING_MARGIN",
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "DECLINING_MARGIN",
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.018018 → 감점 0.0113점(구: stdev/8.0×5) → 1.1261점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0113,
+          "roic_penalty_after": 1.1261
+        }
+      ]
+    },
+    {
+      "ticker": "MRK",
+      "label_before": "FAIL",
+      "label_after": "FAIL",
+      "label_changed": false,
+      "total_score_before": 50.22,
+      "total_score_after": 46.67,
+      "total_score_delta": -3.55,
+      "moat_score_before": 68.58,
+      "moat_score_after": 63.51,
+      "moat_score_delta": -5.07,
+      "roic_score_before": 15.076,
+      "roic_score_after": 10.514,
+      "roic_score_delta": -4.562,
+      "roic_stdev": 0.073734,
+      "roic_stdev_before": 0.073734,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 68.58,
+      "quality_score_after": 63.51,
+      "valuation_score_before": 7.39,
+      "valuation_score_after": 7.39,
+      "safety_margin_before": -0.8281,
+      "safety_margin_after": -0.8281,
+      "price_before": 135.94,
+      "price_after": 135.94,
+      "reason_codes_before": [
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "reason_codes_after": [
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "warnings_before": [
+        "LOW_ROIC",
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "LOW_ROIC",
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.073734 → 감점 0.0461점(구: stdev/8.0×5) → 4.6084점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0461,
+          "roic_penalty_after": 4.6084
+        }
+      ]
+    },
+    {
+      "ticker": "UNH",
+      "label_before": "WATCH",
+      "label_after": "WATCH",
+      "label_changed": false,
+      "total_score_before": 72.66,
+      "total_score_after": 71.46,
+      "total_score_delta": -1.2,
+      "moat_score_before": 78.0,
+      "moat_score_after": 76.28,
+      "moat_score_delta": -1.72,
+      "roic_score_before": 20.506,
+      "roic_score_after": 18.956,
+      "roic_score_delta": -1.55,
+      "roic_stdev": 0.025047,
+      "roic_stdev_before": 0.025047,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 78.0,
+      "quality_score_after": 76.28,
+      "valuation_score_before": 60.21,
+      "valuation_score_after": 60.21,
+      "safety_margin_before": 0.2439,
+      "safety_margin_after": 0.2439,
+      "price_before": 337.76,
+      "price_after": 337.76,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "GATE_PASSED",
+        "SCORE_BELOW_PASS"
+      ],
+      "warnings_before": [
+        "DECLINING_MARGIN"
+      ],
+      "warnings_after": [
+        "DECLINING_MARGIN"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.025047 → 감점 0.0157점(구: stdev/8.0×5) → 1.5654점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0157,
+          "roic_penalty_after": 1.5654
+        }
+      ]
+    },
+    {
+      "ticker": "MCD",
+      "label_before": "FAIL",
+      "label_after": "FAIL",
+      "label_changed": false,
+      "total_score_before": 63.25,
+      "total_score_after": 61.41,
+      "total_score_delta": -1.84,
+      "moat_score_before": 88.55,
+      "moat_score_after": 85.92,
+      "moat_score_delta": -2.63,
+      "roic_score_before": 24.98,
+      "roic_score_after": 23.01,
+      "roic_score_delta": -1.97,
+      "roic_stdev": 0.031843,
+      "roic_stdev_before": 0.031843,
+      "coverage_before": 0.75,
+      "coverage_after": 0.75,
+      "coverage_low_after": false,
+      "quality_score_before": 88.55,
+      "quality_score_after": 85.92,
+      "valuation_score_before": 4.23,
+      "valuation_score_after": 4.23,
+      "safety_margin_before": -0.6467,
+      "safety_margin_after": -0.6467,
+      "price_before": 282.71,
+      "price_after": 282.71,
+      "reason_codes_before": [
+        "NEGATIVE_EQUITY",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "reason_codes_after": [
+        "NEGATIVE_EQUITY",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "warnings_before": [
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.031843 → 감점 0.0199점(구: stdev/8.0×5) → 1.9902점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0199,
+          "roic_penalty_after": 1.9902
+        }
+      ]
+    },
+    {
+      "ticker": "SBUX",
+      "label_before": "FAIL",
+      "label_after": "FAIL",
+      "label_changed": false,
+      "total_score_before": 57.36,
+      "total_score_after": 53.7,
+      "total_score_delta": -3.66,
+      "moat_score_before": 81.28,
+      "moat_score_after": 76.05,
+      "moat_score_delta": -5.23,
+      "roic_score_before": 24.705,
+      "roic_score_after": 20.0,
+      "roic_score_delta": -4.705,
+      "roic_stdev": 0.471295,
+      "roic_stdev_before": 0.471295,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 81.28,
+      "quality_score_after": 76.05,
+      "valuation_score_before": 1.56,
+      "valuation_score_after": 1.56,
+      "safety_margin_before": -1.1709,
+      "safety_margin_after": -1.1709,
+      "price_before": 102.9,
+      "price_after": 102.9,
+      "reason_codes_before": [
+        "NEGATIVE_EQUITY",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "reason_codes_after": [
+        "NEGATIVE_EQUITY",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "warnings_before": [
+        "DECLINING_MARGIN",
+        "EQUITY_SHRED_BY_BUYBACKS",
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "DECLINING_MARGIN",
+        "EQUITY_SHRED_BY_BUYBACKS",
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.471295 → 감점 0.2946점(구: stdev/8.0×5) → 5.0000점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.2946,
+          "roic_penalty_after": 5.0
+        }
+      ]
+    },
+    {
+      "ticker": "NKE",
+      "label_before": "WATCH",
+      "label_after": "WATCH",
+      "label_changed": false,
+      "total_score_before": 63.49,
+      "total_score_after": 60.03,
+      "total_score_delta": -3.46,
+      "moat_score_before": 87.93,
+      "moat_score_after": 82.99,
+      "moat_score_delta": -4.94,
+      "roic_score_before": 24.939,
+      "roic_score_after": 20.0,
+      "roic_score_delta": -4.939,
+      "roic_stdev": 0.097919,
+      "roic_stdev_before": 0.097919,
+      "coverage_before": 1.0,
+      "coverage_after": 1.0,
+      "coverage_low_after": false,
+      "quality_score_before": 87.93,
+      "quality_score_after": 82.99,
+      "valuation_score_before": 6.46,
+      "valuation_score_after": 6.46,
+      "safety_margin_before": -0.9128,
+      "safety_margin_after": -0.9128,
+      "price_before": 33.8,
+      "price_after": 33.8,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "warnings_before": [
+        "DECLINING_MARGIN",
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "DECLINING_MARGIN",
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.097919 → 감점 0.0612점(구: stdev/8.0×5) → 5.0000점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0612,
+          "roic_penalty_after": 5.0
+        }
+      ]
+    },
+    {
+      "ticker": "DIS",
+      "label_before": "FAIL",
+      "label_after": "FAIL",
+      "label_changed": false,
+      "total_score_before": 35.45,
+      "total_score_after": 33.18,
+      "total_score_delta": -2.27,
+      "moat_score_before": 46.98,
+      "moat_score_after": 43.74,
+      "moat_score_delta": -3.24,
+      "roic_score_before": 5.87,
+      "roic_score_after": 2.962,
+      "roic_score_delta": -2.908,
+      "roic_stdev": 0.046998,
+      "roic_stdev_before": 0.046998,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 46.98,
+      "quality_score_after": 43.74,
+      "valuation_score_before": 8.54,
+      "valuation_score_after": 8.54,
+      "safety_margin_before": -0.4556,
+      "safety_margin_after": -0.4556,
+      "price_before": 129.72,
+      "price_after": 129.72,
+      "reason_codes_before": [
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "reason_codes_after": [
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "warnings_before": [
+        "DECLINING_MARGIN",
+        "LOW_ROIC",
+        "SLOW_DILUTION",
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "DECLINING_MARGIN",
+        "LOW_ROIC",
+        "SLOW_DILUTION",
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.046998 → 감점 0.0294점(구: stdev/8.0×5) → 2.9374점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0294,
+          "roic_penalty_after": 2.9374
+        }
+      ]
+    },
+    {
+      "ticker": "V",
+      "label_before": "PASS",
+      "label_after": "PASS",
+      "label_changed": false,
+      "total_score_before": 92.44,
+      "total_score_after": 88.6,
+      "total_score_delta": -3.84,
+      "moat_score_before": 89.2,
+      "moat_score_after": 83.72,
+      "moat_score_delta": -5.48,
+      "roic_score_before": 24.933,
+      "roic_score_after": 20.0,
+      "roic_score_delta": -4.933,
+      "roic_stdev": 0.106534,
+      "roic_stdev_before": 0.106534,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 89.2,
+      "quality_score_after": 83.72,
+      "valuation_score_before": 100.0,
+      "valuation_score_after": 100.0,
+      "safety_margin_before": 0.5643,
+      "safety_margin_after": 0.5643,
+      "price_before": 417.06,
+      "price_after": 417.06,
+      "reason_codes_before": [
+        "UNDERVALUED_QUALITY"
+      ],
+      "reason_codes_after": [
+        "UNDERVALUED_QUALITY"
+      ],
+      "warnings_before": [
+        "DECLINING_MARGIN",
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "DECLINING_MARGIN",
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.106534 → 감점 0.0666점(구: stdev/8.0×5) → 5.0000점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0666,
+          "roic_penalty_after": 5.0
+        }
+      ]
+    },
+    {
+      "ticker": "MA",
+      "label_before": "WATCH",
+      "label_after": "WATCH",
+      "label_changed": false,
+      "total_score_before": 67.65,
+      "total_score_after": 63.83,
+      "total_score_delta": -3.82,
+      "moat_score_before": 96.64,
+      "moat_score_after": 91.18,
+      "moat_score_delta": -5.46,
+      "roic_score_before": 24.917,
+      "roic_score_after": 20.0,
+      "roic_score_delta": -4.917,
+      "roic_stdev": 0.132481,
+      "roic_stdev_before": 0.132481,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 96.64,
+      "quality_score_after": 91.18,
+      "valuation_score_before": 0.02,
+      "valuation_score_after": 0.02,
+      "safety_margin_before": -0.5563,
+      "safety_margin_after": -0.5563,
+      "price_before": 639.88,
+      "price_after": 639.88,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "warnings_before": [],
+      "warnings_after": [],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.132481 → 감점 0.0828점(구: stdev/8.0×5) → 5.0000점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0828,
+          "roic_penalty_after": 5.0
+        }
+      ]
+    },
+    {
+      "ticker": "AXP",
+      "label_before": "FAIL",
+      "label_after": "FAIL",
+      "label_changed": false,
+      "total_score_before": 70.97,
+      "total_score_after": 67.5,
+      "total_score_delta": -3.47,
+      "moat_score_before": 87.42,
+      "moat_score_after": 82.47,
+      "moat_score_delta": -4.95,
+      "roic_score_before": 22.26,
+      "roic_score_after": 17.803,
+      "roic_score_delta": -4.457,
+      "roic_stdev": 0.072028,
+      "roic_stdev_before": 0.072028,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 87.42,
+      "quality_score_after": 82.47,
+      "valuation_score_before": 32.57,
+      "valuation_score_after": 32.57,
+      "safety_margin_before": 0.0121,
+      "safety_margin_after": 0.0121,
+      "price_before": 289.59,
+      "price_after": 289.59,
+      "reason_codes_before": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "reason_codes_after": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "warnings_before": [
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.072028 → 감점 0.0450점(구: stdev/8.0×5) → 4.5017점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.045,
+          "roic_penalty_after": 4.5017
+        }
+      ]
+    },
+    {
+      "ticker": "TXN",
+      "label_before": "WATCH",
+      "label_after": "WATCH",
+      "label_changed": false,
+      "total_score_before": 63.69,
+      "total_score_after": 60.24,
+      "total_score_delta": -3.45,
+      "moat_score_before": 90.5,
+      "moat_score_after": 85.57,
+      "moat_score_delta": -4.93,
+      "roic_score_before": 24.927,
+      "roic_score_after": 20.0,
+      "roic_score_delta": -4.927,
+      "roic_stdev": 0.116249,
+      "roic_stdev_before": 0.116249,
+      "coverage_before": 1.0,
+      "coverage_after": 1.0,
+      "coverage_low_after": false,
+      "quality_score_before": 90.5,
+      "quality_score_after": 85.57,
+      "valuation_score_before": 1.14,
+      "valuation_score_after": 1.14,
+      "safety_margin_before": -1.6079,
+      "safety_margin_after": -1.6079,
+      "price_before": 259.04,
+      "price_after": 259.04,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "warnings_before": [
+        "DECLINING_MARGIN",
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "DECLINING_MARGIN",
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.116249 → 감점 0.0727점(구: stdev/8.0×5) → 5.0000점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0727,
+          "roic_penalty_after": 5.0
+        }
+      ]
+    },
+    {
+      "ticker": "QCOM",
+      "label_before": "WATCH",
+      "label_after": "WATCH",
+      "label_changed": false,
+      "total_score_before": 71.28,
+      "total_score_after": 67.46,
+      "total_score_delta": -3.82,
+      "moat_score_before": 92.34,
+      "moat_score_after": 86.89,
+      "moat_score_delta": -5.45,
+      "roic_score_before": 24.908,
+      "roic_score_after": 20.0,
+      "roic_score_delta": -4.908,
+      "roic_stdev": 0.146943,
+      "roic_stdev_before": 0.146943,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 92.34,
+      "quality_score_after": 86.89,
+      "valuation_score_before": 22.14,
+      "valuation_score_after": 22.14,
+      "safety_margin_before": -0.0158,
+      "safety_margin_after": -0.0158,
+      "price_before": 145.98,
+      "price_after": 145.98,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "warnings_before": [
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.146943 → 감점 0.0918점(구: stdev/8.0×5) → 5.0000점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0918,
+          "roic_penalty_after": 5.0
+        }
+      ]
+    },
+    {
+      "ticker": "ADBE",
+      "label_before": "PASS",
+      "label_after": "PASS",
+      "label_changed": false,
+      "total_score_before": 97.63,
+      "total_score_after": 94.18,
+      "total_score_delta": -3.45,
+      "moat_score_before": 96.61,
+      "moat_score_after": 91.69,
+      "moat_score_delta": -4.92,
+      "roic_score_before": 24.921,
+      "roic_score_after": 20.0,
+      "roic_score_delta": -4.921,
+      "roic_stdev": 0.126208,
+      "roic_stdev_before": 0.126208,
+      "coverage_before": 1.0,
+      "coverage_after": 1.0,
+      "coverage_low_after": false,
+      "quality_score_before": 96.61,
+      "quality_score_after": 91.69,
+      "valuation_score_before": 100.0,
+      "valuation_score_after": 100.0,
+      "safety_margin_before": 0.6666,
+      "safety_margin_after": 0.6666,
+      "price_before": 198.12,
+      "price_after": 198.12,
+      "reason_codes_before": [
+        "UNDERVALUED_QUALITY"
+      ],
+      "reason_codes_after": [
+        "UNDERVALUED_QUALITY"
+      ],
+      "warnings_before": [
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.126208 → 감점 0.0789점(구: stdev/8.0×5) → 5.0000점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0789,
+          "roic_penalty_after": 5.0
+        }
+      ]
+    },
+    {
+      "ticker": "ORCL",
+      "label_before": "WATCH",
+      "label_after": "WATCH",
+      "label_changed": false,
+      "total_score_before": 55.43,
+      "total_score_after": 55.43,
+      "total_score_delta": 0.0,
+      "moat_score_before": 79.19,
+      "moat_score_after": 79.19,
+      "moat_score_delta": 0.0,
+      "roic_score_before": null,
+      "roic_score_after": null,
+      "roic_score_delta": null,
+      "roic_stdev": null,
+      "roic_stdev_before": null,
+      "coverage_before": 0.65,
+      "coverage_after": 0.65,
+      "coverage_low_after": false,
+      "quality_score_before": 79.19,
+      "quality_score_after": 79.19,
+      "valuation_score_before": 0.0,
+      "valuation_score_after": 0.0,
+      "safety_margin_before": null,
+      "safety_margin_after": null,
+      "price_before": 108.32,
+      "price_after": 108.32,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "QUALITY_ONLY_MARGIN_UNKNOWN",
+        "SCORE_BELOW_PASS",
+        "NEGATIVE_OWNER_EARNINGS"
+      ],
+      "reason_codes_after": [
+        "GATE_PASSED",
+        "QUALITY_ONLY_MARGIN_UNKNOWN",
+        "SCORE_BELOW_PASS",
+        "NEGATIVE_OWNER_EARNINGS"
+      ],
+      "warnings_before": [
+        "DECLINING_MARGIN",
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "DECLINING_MARGIN",
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "NO_CHANGE_DRIVER",
+          "detail": "ROIC 표준편차 감점 구간 밖이거나 ROIC 미산출(변동 없음)"
+        }
+      ]
+    },
+    {
+      "ticker": "CSCO",
+      "label_before": "WATCH",
+      "label_after": "WATCH",
+      "label_changed": false,
+      "total_score_before": 60.49,
+      "total_score_after": 57.88,
+      "total_score_delta": -2.61,
+      "moat_score_before": 86.26,
+      "moat_score_after": 82.53,
+      "moat_score_delta": -3.73,
+      "roic_score_before": 23.211,
+      "roic_score_after": 19.474,
+      "roic_score_delta": -3.737,
+      "roic_stdev": 0.060408,
+      "roic_stdev_before": 0.060408,
+      "coverage_before": 1.0,
+      "coverage_after": 1.0,
+      "coverage_low_after": false,
+      "quality_score_before": 86.26,
+      "quality_score_after": 82.53,
+      "valuation_score_before": 0.36,
+      "valuation_score_after": 0.36,
+      "safety_margin_before": -1.7531,
+      "safety_margin_after": -1.7531,
+      "price_before": 118.44,
+      "price_after": 118.44,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "warnings_before": [
+        "DECLINING_MARGIN",
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "DECLINING_MARGIN",
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.060408 → 감점 0.0378점(구: stdev/8.0×5) → 3.7755점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0378,
+          "roic_penalty_after": 3.7755
+        }
+      ]
+    },
+    {
+      "ticker": "CRM",
+      "label_before": "FAIL",
+      "label_after": "FAIL",
+      "label_changed": false,
+      "total_score_before": 58.45,
+      "total_score_after": 58.45,
+      "total_score_delta": 0.0,
+      "moat_score_before": 40.65,
+      "moat_score_after": 40.64,
+      "moat_score_delta": -0.01,
+      "roic_score_before": 0.009,
+      "roic_score_after": 0.0,
+      "roic_score_delta": -0.009,
+      "roic_stdev": 0.03659,
+      "roic_stdev_before": 0.03659,
+      "coverage_before": 1.0,
+      "coverage_after": 1.0,
+      "coverage_low_after": false,
+      "quality_score_before": 40.65,
+      "quality_score_after": 40.64,
+      "valuation_score_before": 100.0,
+      "valuation_score_after": 100.0,
+      "safety_margin_before": 0.5864,
+      "safety_margin_after": 0.5864,
+      "price_before": 161.1,
+      "price_after": 161.1,
+      "reason_codes_before": [
+        "NET_DEBT_OVER_5X_NI",
+        "SHARE_DILUTION",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "reason_codes_after": [
+        "NET_DEBT_OVER_5X_NI",
+        "SHARE_DILUTION",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "warnings_before": [
+        "LOW_ROIC",
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "LOW_ROIC",
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.036590 → 감점 0.0229점(구: stdev/8.0×5) → 2.2869점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0229,
+          "roic_penalty_after": 2.2869
+        }
+      ]
+    },
+    {
+      "ticker": "INTU",
+      "label_before": "PASS",
+      "label_after": "PASS",
+      "label_changed": false,
+      "total_score_before": 92.26,
+      "total_score_after": 88.74,
+      "total_score_delta": -3.52,
+      "moat_score_before": 88.94,
+      "moat_score_after": 83.92,
+      "moat_score_delta": -5.02,
+      "roic_score_before": 24.523,
+      "roic_score_after": 20.0,
+      "roic_score_delta": -4.523,
+      "roic_stdev": 0.76246,
+      "roic_stdev_before": 0.76246,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 88.94,
+      "quality_score_after": 83.92,
+      "valuation_score_before": 100.0,
+      "valuation_score_after": 100.0,
+      "safety_margin_before": 0.6423,
+      "safety_margin_after": 0.6423,
+      "price_before": 273.0,
+      "price_after": 273.0,
+      "reason_codes_before": [
+        "UNDERVALUED_QUALITY"
+      ],
+      "reason_codes_after": [
+        "UNDERVALUED_QUALITY"
+      ],
+      "warnings_before": [
+        "DECLINING_MARGIN",
+        "SLOW_DILUTION",
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "DECLINING_MARGIN",
+        "SLOW_DILUTION",
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.762460 → 감점 0.4765점(구: stdev/8.0×5) → 5.0000점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.4765,
+          "roic_penalty_after": 5.0
+        }
+      ]
+    },
+    {
+      "ticker": "AMAT",
+      "label_before": "WATCH",
+      "label_after": "WATCH",
+      "label_changed": false,
+      "total_score_before": 66.93,
+      "total_score_after": 64.08,
+      "total_score_delta": -2.85,
+      "moat_score_before": 95.61,
+      "moat_score_after": 91.54,
+      "moat_score_delta": -4.07,
+      "roic_score_before": 24.959,
+      "roic_score_after": 20.884,
+      "roic_score_delta": -4.075,
+      "roic_stdev": 0.06585,
+      "roic_stdev_before": 0.06585,
+      "coverage_before": 1.0,
+      "coverage_after": 1.0,
+      "coverage_low_after": false,
+      "quality_score_before": 95.61,
+      "quality_score_after": 91.54,
+      "valuation_score_before": 0.0,
+      "valuation_score_after": 0.0,
+      "safety_margin_before": -1.2251,
+      "safety_margin_after": -1.2251,
+      "price_before": 290.13,
+      "price_after": 290.13,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "warnings_before": [
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.065850 → 감점 0.0412점(구: stdev/8.0×5) → 4.1156점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0412,
+          "roic_penalty_after": 4.1156
+        }
+      ]
+    },
+    {
+      "ticker": "CAT",
+      "label_before": "WATCH",
+      "label_after": "FAIL",
+      "label_changed": true,
+      "total_score_before": 58.0,
+      "total_score_after": 54.84,
+      "total_score_delta": -3.16,
+      "moat_score_before": 79.25,
+      "moat_score_after": 74.74,
+      "moat_score_delta": -4.51,
+      "roic_score_before": 15.89,
+      "roic_score_after": 11.832,
+      "roic_score_delta": -4.058,
+      "roic_stdev": 0.065583,
+      "roic_stdev_before": 0.065583,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 79.25,
+      "quality_score_after": 74.74,
+      "valuation_score_before": 8.41,
+      "valuation_score_after": 8.41,
+      "safety_margin_before": -0.2334,
+      "safety_margin_after": -0.2334,
+      "price_before": 528.5,
+      "price_after": 528.5,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "warnings_before": [
+        "LOW_ROIC",
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "LOW_ROIC",
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.065583 → 감점 0.0410점(구: stdev/8.0×5) → 4.0989점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.041,
+          "roic_penalty_after": 4.0989
+        },
+        {
+          "code": "LABEL_CHANGED",
+          "detail": "WATCH → FAIL: 총점 58.0 → 54.84 (WATCH 기준 55점 미만으로 하락, 사유코드 ['GATE_PASSED', 'THIN_SAFETY_MARGIN', 'SCORE_BELOW_PASS'] → ['QUALITY_BELOW_THRESHOLD'])"
+        }
+      ]
+    },
+    {
+      "ticker": "DE",
+      "label_before": "FAIL",
+      "label_after": "FAIL",
+      "label_changed": false,
+      "total_score_before": 53.33,
+      "total_score_after": 51.84,
+      "total_score_delta": -1.49,
+      "moat_score_before": 74.57,
+      "moat_score_after": 72.44,
+      "moat_score_delta": -2.13,
+      "roic_score_before": 8.584,
+      "roic_score_after": 6.884,
+      "roic_score_delta": -1.7,
+      "roic_stdev": 0.027473,
+      "roic_stdev_before": 0.027473,
+      "coverage_before": 0.8,
+      "coverage_after": 0.8,
+      "coverage_low_after": false,
+      "quality_score_before": 74.57,
+      "quality_score_after": 72.44,
+      "valuation_score_before": 3.78,
+      "valuation_score_after": 3.78,
+      "safety_margin_before": -0.2181,
+      "safety_margin_after": -0.2181,
+      "price_before": 612.11,
+      "price_after": 612.11,
+      "reason_codes_before": [
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "reason_codes_after": [
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "warnings_before": [
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.027473 → 감점 0.0172점(구: stdev/8.0×5) → 1.7171점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0172,
+          "roic_penalty_after": 1.7171
+        }
+      ]
+    },
+    {
+      "ticker": "ITW",
+      "label_before": "WATCH",
+      "label_after": "FAIL",
+      "label_changed": true,
+      "total_score_before": 56.79,
+      "total_score_after": 54.25,
+      "total_score_delta": -2.54,
+      "moat_score_before": 79.27,
+      "moat_score_after": 75.65,
+      "moat_score_delta": -3.62,
+      "roic_score_before": 24.973,
+      "roic_score_after": 22.252,
+      "roic_score_delta": -2.721,
+      "roic_stdev": 0.043972,
+      "roic_stdev_before": 0.043972,
+      "coverage_before": 0.75,
+      "coverage_after": 0.75,
+      "coverage_low_after": false,
+      "quality_score_before": 79.27,
+      "quality_score_after": 75.65,
+      "valuation_score_before": 4.32,
+      "valuation_score_after": 4.32,
+      "safety_margin_before": -0.8547,
+      "safety_margin_after": -0.8547,
+      "price_before": 266.65,
+      "price_after": 266.65,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "warnings_before": [
+        "INSUFFICIENT_DATA"
+      ],
+      "warnings_after": [
+        "INSUFFICIENT_DATA"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.043972 → 감점 0.0275점(구: stdev/8.0×5) → 2.7482점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0275,
+          "roic_penalty_after": 2.7482
+        },
+        {
+          "code": "LABEL_CHANGED",
+          "detail": "WATCH → FAIL: 총점 56.79 → 54.25 (WATCH 기준 55점 미만으로 하락, 사유코드 ['GATE_PASSED', 'THIN_SAFETY_MARGIN', 'SCORE_BELOW_PASS'] → ['QUALITY_BELOW_THRESHOLD'])"
+        }
+      ]
+    },
+    {
+      "ticker": "MMM",
+      "label_before": "FAIL",
+      "label_after": "FAIL",
+      "label_changed": false,
+      "total_score_before": 50.44,
+      "total_score_after": 46.69,
+      "total_score_delta": -3.75,
+      "moat_score_before": 72.03,
+      "moat_score_after": 66.67,
+      "moat_score_delta": -5.36,
+      "roic_score_before": 16.192,
+      "roic_score_after": 11.364,
+      "roic_score_delta": -4.828,
+      "roic_stdev": 0.274268,
+      "roic_stdev_before": 0.274268,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 72.03,
+      "quality_score_after": 66.67,
+      "valuation_score_before": 0.08,
+      "valuation_score_after": 0.08,
+      "safety_margin_before": -1.8102,
+      "safety_margin_after": -1.8102,
+      "price_before": 178.25,
+      "price_after": 178.25,
+      "reason_codes_before": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "reason_codes_after": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "warnings_before": [
+        "DECLINING_MARGIN",
+        "EQUITY_SHRED_BY_BUYBACKS",
+        "LOW_ROIC",
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "DECLINING_MARGIN",
+        "EQUITY_SHRED_BY_BUYBACKS",
+        "LOW_ROIC",
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.274268 → 감점 0.1714점(구: stdev/8.0×5) → 5.0000점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.1714,
+          "roic_penalty_after": 5.0
+        }
+      ]
+    },
+    {
+      "ticker": "LMT",
+      "label_before": "WATCH",
+      "label_after": "WATCH",
+      "label_changed": false,
+      "total_score_before": 65.49,
+      "total_score_after": 62.03,
+      "total_score_delta": -3.46,
+      "moat_score_before": 82.13,
+      "moat_score_after": 77.19,
+      "moat_score_delta": -4.94,
+      "roic_score_before": 24.939,
+      "roic_score_after": 20.0,
+      "roic_score_delta": -4.939,
+      "roic_stdev": 0.097322,
+      "roic_stdev_before": 0.097322,
+      "coverage_before": 1.0,
+      "coverage_after": 1.0,
+      "coverage_low_after": false,
+      "quality_score_before": 82.13,
+      "quality_score_after": 77.19,
+      "valuation_score_before": 26.67,
+      "valuation_score_after": 26.67,
+      "safety_margin_before": -0.0024,
+      "safety_margin_after": -0.0024,
+      "price_before": 588.22,
+      "price_after": 588.22,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "warnings_before": [
+        "DECLINING_MARGIN"
+      ],
+      "warnings_after": [
+        "DECLINING_MARGIN"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.097322 → 감점 0.0608점(구: stdev/8.0×5) → 5.0000점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0608,
+          "roic_penalty_after": 5.0
+        }
+      ]
+    },
+    {
+      "ticker": "GD",
+      "label_before": "WATCH",
+      "label_after": "WATCH",
+      "label_changed": false,
+      "total_score_before": 62.64,
+      "total_score_after": 60.1,
+      "total_score_delta": -2.54,
+      "moat_score_before": 83.19,
+      "moat_score_after": 79.57,
+      "moat_score_delta": -3.62,
+      "roic_score_before": 20.151,
+      "roic_score_after": 16.895,
+      "roic_score_delta": -3.256,
+      "roic_stdev": 0.052617,
+      "roic_stdev_before": 0.052617,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 83.19,
+      "quality_score_after": 79.57,
+      "valuation_score_before": 14.68,
+      "valuation_score_after": 14.68,
+      "safety_margin_before": -0.2549,
+      "safety_margin_after": -0.2549,
+      "price_before": 363.65,
+      "price_after": 363.65,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "warnings_before": [
+        "DECLINING_MARGIN"
+      ],
+      "warnings_after": [
+        "DECLINING_MARGIN"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.052617 → 감점 0.0329점(구: stdev/8.0×5) → 3.2886점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0329,
+          "roic_penalty_after": 3.2886
+        }
+      ]
+    },
+    {
+      "ticker": "UPS",
+      "label_before": "WATCH",
+      "label_after": "WATCH",
+      "label_changed": false,
+      "total_score_before": 64.87,
+      "total_score_after": 61.9,
+      "total_score_delta": -2.97,
+      "moat_score_before": 78.04,
+      "moat_score_after": 73.8,
+      "moat_score_delta": -4.24,
+      "roic_score_before": 24.961,
+      "roic_score_after": 21.144,
+      "roic_score_delta": -3.817,
+      "roic_stdev": 0.061703,
+      "roic_stdev_before": 0.061703,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 78.04,
+      "quality_score_after": 73.8,
+      "valuation_score_before": 34.14,
+      "valuation_score_after": 34.14,
+      "safety_margin_before": 0.0305,
+      "safety_margin_after": 0.0305,
+      "price_before": 107.17,
+      "price_after": 107.17,
+      "reason_codes_before": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "reason_codes_after": [
+        "GATE_PASSED",
+        "THIN_SAFETY_MARGIN",
+        "SCORE_BELOW_PASS"
+      ],
+      "warnings_before": [
+        "DECLINING_MARGIN"
+      ],
+      "warnings_after": [
+        "DECLINING_MARGIN"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.061703 → 감점 0.0386점(구: stdev/8.0×5) → 3.8564점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0386,
+          "roic_penalty_after": 3.8564
+        }
+      ]
+    },
+    {
+      "ticker": "FDX",
+      "label_before": "FAIL",
+      "label_after": "FAIL",
+      "label_changed": false,
+      "total_score_before": 58.21,
+      "total_score_after": 57.11,
+      "total_score_delta": -1.1,
+      "moat_score_before": 52.05,
+      "moat_score_after": 50.48,
+      "moat_score_delta": -1.57,
+      "roic_score_before": 10.806,
+      "roic_score_after": 9.394,
+      "roic_score_delta": -1.412,
+      "roic_stdev": 0.02282,
+      "roic_stdev_before": 0.02282,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 52.05,
+      "quality_score_after": 50.48,
+      "valuation_score_before": 72.59,
+      "valuation_score_after": 72.59,
+      "safety_margin_before": 0.3727,
+      "safety_margin_after": 0.3727,
+      "price_before": 289.7,
+      "price_after": 289.7,
+      "reason_codes_before": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "reason_codes_after": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "warnings_before": [
+        "DECLINING_MARGIN"
+      ],
+      "warnings_after": [
+        "DECLINING_MARGIN"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.022820 → 감점 0.0143점(구: stdev/8.0×5) → 1.4263점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0143,
+          "roic_penalty_after": 1.4263
+        }
+      ]
+    },
+    {
+      "ticker": "CSX",
+      "label_before": "FAIL",
+      "label_after": "FAIL",
+      "label_changed": false,
+      "total_score_before": 54.13,
+      "total_score_after": 53.11,
+      "total_score_delta": -1.02,
+      "moat_score_before": 75.62,
+      "moat_score_after": 74.16,
+      "moat_score_delta": -1.46,
+      "roic_score_before": 15.641,
+      "roic_score_after": 14.328,
+      "roic_score_delta": -1.313,
+      "roic_stdev": 0.021224,
+      "roic_stdev_before": 0.021224,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 75.62,
+      "quality_score_after": 74.16,
+      "valuation_score_before": 4.0,
+      "valuation_score_after": 4.0,
+      "safety_margin_before": -0.3069,
+      "safety_margin_after": -0.3069,
+      "price_before": 47.01,
+      "price_after": 47.01,
+      "reason_codes_before": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "reason_codes_after": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "warnings_before": [
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.021224 → 감점 0.0133점(구: stdev/8.0×5) → 1.3265점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0133,
+          "roic_penalty_after": 1.3265
+        }
+      ]
+    },
+    {
+      "ticker": "VZ",
+      "label_before": "FAIL",
+      "label_after": "FAIL",
+      "label_changed": false,
+      "total_score_before": 67.29,
+      "total_score_after": 65.96,
+      "total_score_delta": -1.33,
+      "moat_score_before": 64.04,
+      "moat_score_after": 62.13,
+      "moat_score_delta": -1.91,
+      "roic_score_before": 12.623,
+      "roic_score_after": 10.898,
+      "roic_score_delta": -1.725,
+      "roic_stdev": 0.027883,
+      "roic_stdev_before": 0.027883,
+      "coverage_before": 0.9,
+      "coverage_after": 0.9,
+      "coverage_low_after": false,
+      "quality_score_before": 64.04,
+      "quality_score_after": 62.13,
+      "valuation_score_before": 74.89,
+      "valuation_score_after": 74.89,
+      "safety_margin_before": 0.274,
+      "safety_margin_after": 0.274,
+      "price_before": 47.8,
+      "price_after": 47.8,
+      "reason_codes_before": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "reason_codes_after": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD"
+      ],
+      "warnings_before": [
+        "DECLINING_MARGIN",
+        "LOW_FCF_CONVERSION",
+        "VOLATILE_MARGINS"
+      ],
+      "warnings_after": [
+        "DECLINING_MARGIN",
+        "LOW_FCF_CONVERSION",
+        "VOLATILE_MARGINS"
+      ],
+      "change_reasons": [
+        {
+          "code": "ROIC_STDEV_PENALTY_SCALE",
+          "detail": "ROIC 표준편차 0.027883 → 감점 0.0174점(구: stdev/8.0×5) → 1.7427점(신: stdev/0.08×5, 상한 5)",
+          "roic_penalty_before": 0.0174,
+          "roic_penalty_after": 1.7427
+        }
+      ]
+    }
+  ]
+}
