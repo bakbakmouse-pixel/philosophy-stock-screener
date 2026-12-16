@@ -26,7 +26,21 @@
       "extracted_at": "2026-12-16T07:27:04+00:00",
       "crosscheck": "mismatches 0 / 50"
     },
-    "written_at": "2026-12-16T07:28:05+00:00"
+    "written_at": "2026-12-16T07:28:53+00:00",
+    "crosscheck_vs_committed_before_scan": {
+      "available": true,
+      "artifact": "7c96c54:out/v3_3_screen.json",
+      "artifact_generated_at": "2026-12-15T10:41:26+00:00",
+      "artifact_labels": {
+        "PASS": 3,
+        "WATCH": 28,
+        "FAIL": 19
+      },
+      "label_mismatch_vs_rerun": [],
+      "total_diff_max": 1.7,
+      "total_diff_tickers_over_0_01": 35,
+      "note": "커밋된 7c96c54 산출은 2026-12-15T10:41Z 시세(전일 종가)로 만들어져 오늘 재실행과 가격이 다르다. 라벨은 50종목 전부 동일했고, 이번 비교의 수정 전 값은 전후 교란이 없도록 오늘 종가로 다시 산출했다."
+    }
   },
   "summary": {
     "universe_size": 50,

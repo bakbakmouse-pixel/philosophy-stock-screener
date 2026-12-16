@@ -3,8 +3,8 @@
     "purpose": "뮤즈 재검수 요청(셋톡 #185) 대응 — v3.3.2 수정 후 50종목 스캔 산출",
     "code_commit": "1e69d6a",
     "formula_version": "v3-math-1.2.0",
-    "generated_at": "2026-12-16T07:28:05+00:00",
-    "written_at": "2026-12-16T07:28:05+00:00",
+    "generated_at": "2026-12-16T07:28:53+00:00",
+    "written_at": "2026-12-16T07:28:53+00:00",
     "source_cache": "data/v3/cache (커밋 재배포 대상 아님·재생성 가능)",
     "cached": false,
     "note": "getRows 는 sort=score 내림차순. rows 는 50종목 전체, items 는 상위 50(=전체)."
@@ -20,7 +20,7 @@
     },
     "label_line": "PASS 3 / WATCH 25 / FAIL 22"
   },
-  "generated_at": "2026-12-16T07:28:05+00:00",
+  "generated_at": "2026-12-16T07:28:53+00:00",
   "formula_version": "v3-math-1.2.0",
   "universe": [
     "AAPL",
