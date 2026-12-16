@@ -208,22 +208,26 @@ def test_share_unit_normalization_for_millions():
     assert fin2["shares"]["diluted_latest"]["value"] == pytest.approx(14.7e9)
 
 
-def test_market_cap_uses_diluted_then_cover_fallback():
+def test_market_cap_uses_cover_then_diluted_proxy():
     diluted = {"diluted_latest": {"status": "ok", "value": 100.0, "tag": "us-gaap:Diluted",
                                   "period_end": "2025-12-31"},
                "cover_outstanding": {"status": "ok", "value": 90.0, "tag": "dei:Cover",
                                      "period_end": "2026-01-31"}}
     choice = data._market_cap_choice(diluted, 10.0, price_date="2026-02-15")
-    assert choice["value"] == pytest.approx(1000.0)
-    assert choice["basis"] == "latest_reported_diluted_shares"
-    assert choice["shares_age_days"] == 46
+    assert choice["value"] == pytest.approx(900.0)
+    assert choice["basis"] == "cover_shares_outstanding"
+    assert choice["shares_age_days"] == 15
+    proxy = data._market_cap_choice({"diluted_latest": diluted["diluted_latest"]}, 10.0,
+                                    price_date="2026-02-15")
+    assert proxy["value"] == pytest.approx(1000.0)
+    assert proxy["basis"] == "latest_reported_diluted_shares"
 
     cover_only = {"diluted_latest": {"status": "unavailable", "value": None},
                   "cover_outstanding": {"status": "ok", "value": 90.0, "tag": "dei:Cover",
                                         "period_end": "2026-01-31"}}
     fallback = data._market_cap_choice(cover_only, 10.0, price_date="2026-02-15")
     assert fallback["value"] == pytest.approx(900.0)
-    assert fallback["basis"] == "cover_shares_outstanding_fallback"
+    assert fallback["basis"] == "cover_shares_outstanding"
 
     # v3.3.3 P0-1: 기준일이 MAX_SHARES_AGE_DAYS(540일)보다 오래되면 시총 N/A
     stale = data._market_cap_choice(cover_only, 10.0, price_date="2028-01-01")

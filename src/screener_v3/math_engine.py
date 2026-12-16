@@ -296,14 +296,15 @@ def _market_lineage(company: dict[str, Any]) -> dict[str, Any]:
                  if (market.get("risk_free_10y") is not None or rf_source) else None)
     shares_basis = market.get("shares_basis") or {}
     diagnostics = (company.get("financials") or {}).get("shares") or {}
-    diluted_latest = diagnostics.get("diluted_latest") or {}
-    shares = (lineage_entry(tag=shares_basis.get("tag") or diluted_latest.get("tag"),
-                            accn=diluted_latest.get("accn"),
-                            form=diluted_latest.get("form") or shares_basis.get("form"),
-                            filed=diluted_latest.get("filed"),
-                            period_end=(shares_basis.get("as_of") or diluted_latest.get("period_end")
+    chosen = diagnostics.get("cover_outstanding" if shares_basis.get("basis") == "cover_shares_outstanding"
+                             else "diluted_latest") or {}
+    shares = (lineage_entry(tag=shares_basis.get("tag") or chosen.get("tag"),
+                            accn=shares_basis.get("accn") or chosen.get("accn"),
+                            form=shares_basis.get("form") or chosen.get("form"),
+                            filed=shares_basis.get("filed") or chosen.get("filed"),
+                            period_end=(shares_basis.get("as_of") or chosen.get("period_end")
                                         or market.get("shares_period_end")))
-              if (shares_basis or diluted_latest) else None)
+              if market.get("shares_used") is not None else None)
     return {"price": price, "risk_free": risk_free, "shares": shares}
 
 
@@ -329,6 +330,9 @@ def build_source_lineage(company: dict[str, Any], derived: list[dict[str, Any]],
     def bs_entries(*names: str) -> list[dict[str, Any]]:
         entries: list[dict[str, Any]] = []
         for name in names:
+            used_debt = (latest_bs or {}).get("debt_components_used")
+            if used_debt is not None and name in ("long_term_debt_noncurrent", "long_term_debt_current", "short_term_debt") and name not in used_debt:
+                continue
             entry = _bs_field_entry(latest_bs, name)
             if entry is None and window:
                 entry = _instant_block_row(financials, name, window[-1]["period_end"], latest_bs)
@@ -1004,57 +1008,49 @@ def _spread_score(spread: float | None) -> float | None:
 
 
 def verdict(gate: dict[str, Any], moat: dict[str, Any], val: dict[str, Any],
-            *, missing_core_inputs: list[str] | None = None) -> dict[str, Any]:
+            *, missing_core_inputs: list[str] | None = None,
+            evidence_mismatch: bool = False) -> dict[str, Any]:
     quality = moat.get("total_score")
     dcf = val.get("dcf", {})
     margin = (dcf.get("safety_margin") or {}).get("base")
     spread = val.get("owner_earnings_spread")
 
-    score_parts: list[tuple[float, float]] = []
-    if quality is not None:
-        score_parts.append((quality, 0.70))
+    # Do not reweight a partial valuation (or substitute quality for the total).
     m_score, s_score = _margin_score(margin), _spread_score(spread)
-    val_parts = [(s, w) for s, w in ((m_score, 0.20), (s_score, 0.10)) if s is not None]
-    if val_parts:
-        val_weight = sum(w for _, w in val_parts)
-        val_score = sum(s * w for s, w in val_parts) / val_weight
-        score_parts.append((val_score, 0.30))
-        val["valuation_score"] = _r(val_score, 2)
-    else:
-        val["valuation_score"] = None
-
-    if score_parts:
-        total_weight = sum(w for _, w in score_parts)
-        total_score = sum(s * w for s, w in score_parts) / total_weight
-    else:
-        total_score = None
+    cap_missing = "market_cap" in val and _num(val.get("market_cap")) is None
+    val_score = (m_score * 2 + s_score) / 3 if (
+        not cap_missing and m_score is not None and s_score is not None
+        and dcf.get("status") == "ok"
+    ) else None
+    val["valuation_score"] = _r(val_score, 2)
+    coverage = moat.get("coverage")
+    low_coverage = coverage is not None and coverage < config.MIN_MOAT_COVERAGE
+    core_missing = [str(f) for f in (missing_core_inputs or [])]
+    missing_gate_checks = [check["code"] for check in gate.get("checks", [])
+                           if check.get("status") == "UNAVAILABLE" and check.get("code")]
+    blocked = bool(core_missing or low_coverage or quality is None or val_score is None
+                   or evidence_mismatch or missing_gate_checks or gate.get("status") == "UNAVAILABLE")
+    total_score = quality * 0.70 + val_score * 0.30 if not blocked else None
 
     codes: list[str] = []
     warnings: list[str] = list(gate.get("warnings", [])) + list(moat.get("notes", []))
-    coverage = moat.get("coverage")
-    low_coverage = coverage is not None and coverage < config.MIN_MOAT_COVERAGE
-
-    if gate["status"] == "FAIL":
-        label = "FAIL"
-        codes.extend(gate["fail_codes"])
-        codes.append("QUALITY_BELOW_THRESHOLD")
-    elif total_score is None:
-        label = "FAIL"
+    if blocked:
+        label = "HOLD"
         codes.append("INSUFFICIENT_DATA")
-    elif total_score >= config.VERDICT_SCORE_PASS and (margin is None or margin >= config.SAFETY_MARGIN_TARGET):
-        if margin is None:
-            label = "WATCH"
-            codes.append("QUALITY_ONLY_MARGIN_UNKNOWN")
-        else:
-            label = "PASS"
-            codes.append("UNDERVALUED_QUALITY")
+        if gate["status"] == "FAIL":
+            codes.extend(gate.get("fail_codes", []))
+    elif gate["status"] == "FAIL":
+        label = "FAIL"
+        codes.extend(gate.get("fail_codes", []))
+        codes.append("QUALITY_BELOW_THRESHOLD")
+    elif total_score >= config.VERDICT_SCORE_PASS and margin >= config.SAFETY_MARGIN_TARGET:
+        label = "PASS"
+        codes.append("UNDERVALUED_QUALITY")
     elif total_score >= config.VERDICT_SCORE_WATCH:
         label = "WATCH"
         codes.append("GATE_PASSED")
-        if margin is not None and margin < config.SAFETY_MARGIN_TARGET:
+        if margin < config.SAFETY_MARGIN_TARGET:
             codes.append("THIN_SAFETY_MARGIN")
-        elif margin is None:
-            codes.append("QUALITY_ONLY_MARGIN_UNKNOWN")
         if total_score < config.VERDICT_SCORE_PASS:
             codes.append("SCORE_BELOW_PASS")
     else:
@@ -1065,33 +1061,20 @@ def verdict(gate: dict[str, Any], moat: dict[str, Any], val: dict[str, Any],
         codes.append(dcf.get("reason") or "INSUFFICIENT_DATA")
     elif margin is None:
         codes.append("MISSING_MARKET_PRICE")
-
-    def cap_pass(code: str) -> None:
-        """PASS 를 WATCH 로 내리고 사유 코드를 붙인다(점수는 그대로 둔다)."""
-        nonlocal label, codes
-        if label == "PASS":
-            label = "WATCH"
-            codes = [c for c in codes if c != "UNDERVALUED_QUALITY"]
-            if "GATE_PASSED" not in codes:
-                codes.append("GATE_PASSED")
-        codes.append(code)
-
-    # 커버리지 하한 미만이면 점수는 그대로 두되 PASS 를 막고 WATCH 이하로 제한한다.
-    # (NOT_EVALUABLE 은 verification_status 전용 값이므로 verdict.label 에 쓰지 않는다.)
+    if val_score is None:
+        codes.append("VALUATION_INCOMPLETE")
     if low_coverage:
-        cap_pass("LOW_COVERAGE")
-
-    # v3.3.3 P0-1: 시총·안전마진 N/A(오래된 주식수·다중 클래스 환산 불가·시세/주식수 결측) → PASS 차단
-    if "market_cap" in val and _num(val.get("market_cap")) is None:
+        codes.append("LOW_COVERAGE")
+    if cap_missing:
         if val.get("market_cap_reason") == "stale_shares":
-            cap_pass("STALE_SHARES")
-        cap_pass("MARKET_CAP_NA")
-
-    # v3.3.3 P0-2: 핵심 입력 결측 → PASS 보류(WATCH 상한 + MISSING_CORE_INPUT + 결측 목록)
-    core_missing = [str(f) for f in (missing_core_inputs or [])]
-    if missing_core_inputs is not None and core_missing:
-        cap_pass("MISSING_CORE_INPUT")
-
+            codes.append("STALE_SHARES")
+        codes.append("MARKET_CAP_NA")
+    if core_missing:
+        codes.append("MISSING_CORE_INPUT")
+    if evidence_mismatch:
+        codes.append("EVIDENCE_MISMATCH")
+    if missing_gate_checks:
+        codes.append("GATE_INPUT_MISSING")
     required_core = list(config.CORE_INPUT_FIELDS)
     core_present = [f for f in required_core if f not in core_missing]
     core_inputs = {
@@ -1113,6 +1096,7 @@ def verdict(gate: dict[str, Any], moat: dict[str, Any], val: dict[str, Any],
         "min_coverage": config.MIN_MOAT_COVERAGE,
         "low_coverage": low_coverage,
         "missing_core_inputs": core_missing,
+        "missing_gate_checks": missing_gate_checks,
         "core_inputs": core_inputs,
         "market_cap_na": ("market_cap" in val and _num(val.get("market_cap")) is None),
         "market_cap_reason": val.get("market_cap_reason"),
@@ -1370,11 +1354,18 @@ def build_evidence(financials: dict[str, Any], ttm: dict[str, Any],
 
     ltd_nc, ltd_c = field("long_term_debt_noncurrent"), field("long_term_debt_current")
     short = field("short_term_debt")
+    used_fields = bs.get("debt_components_used")
+    if used_fields is not None:
+        ltd_nc = ltd_nc if "long_term_debt_noncurrent" in used_fields else {}
+        ltd_c = ltd_c if "long_term_debt_current" in used_fields else {}
+        short = short if "short_term_debt" in used_fields else {}
     debt_value = _num(snap.get("debt"))
     long_term = (None if _num(ltd_nc.get("value")) is None and _num(ltd_c.get("value")) is None
                  else (_num(ltd_nc.get("value")) or 0.0) + (_num(ltd_c.get("value")) or 0.0))
     debt_expected = (None if long_term is None and _num(short.get("value")) is None
                      else (long_term or 0.0) + (_num(short.get("value")) or 0.0))
+    if snap.get("basis") != "latest_balance_sheet_snapshot":
+        debt_expected = None  # historical fallback does not use the latest snapshot components
     debt_tags = [t for t in (ltd_nc.get("tag"), ltd_c.get("tag"), short.get("tag")) if t]
     debt_entries = [
         lineage_entry(tag=fld.get("tag"), accn=fld.get("accn"),
@@ -1395,7 +1386,8 @@ def build_evidence(financials: dict[str, Any], ttm: dict[str, Any],
         ltd_nc.get("period_end") or ltd_c.get("period_end") or snap.get("as_of"),
         ltd_nc.get("filed"), ltd_nc.get("form") or snap.get("form"),
         {"long_term_debt": long_term,
-         "long_term_debt_noncurrent": _num(ltd_nc.get("value")),
+         "long_term_debt_noncurrent": (_num(ltd_nc.get("value")) if not bs.get("debt_base_is_total") else None),
+         "long_term_debt_aggregate": (_num(ltd_nc.get("value")) if bs.get("debt_base_is_total") else None),
          "long_term_debt_current": _num(ltd_c.get("value")),
          "short_term_debt": _num(short.get("value")),
          "long_term_debt_noncurrent_tag": ltd_nc.get("tag"),
@@ -1577,7 +1569,7 @@ def analyze(company: dict[str, Any]) -> dict[str, Any]:
             "valuation": None,
             "scores": {"total_score": None, "quality_score": None, "valuation_score": None,
                        "weights": {"quality": 0.70, "valuation": 0.30}},
-            "verdict": {"label": "FAIL", "total_score": None, "quality_score": None,
+            "verdict": {"label": "HOLD", "total_score": None, "quality_score": None,
                         "valuation_score": None, "safety_margin": None,
                         "reason_codes": ["INSUFFICIENT_DATA"],
                         "reasons": [config.REASON_CODES["INSUFFICIENT_DATA"]["label"]],
@@ -1635,13 +1627,13 @@ def analyze(company: dict[str, Any]) -> dict[str, Any]:
                      latest_bs=latest_bs)
     moat = moat_score(derived, ttm, gate, latest_bs=latest_bs)
     val = valuation(derived, ttm, company.get("market") or {}, latest_bs=latest_bs)
-    core_window = derived[-config.MAX_YEARS:]
     missing_core_inputs = [
-        field for field in config.CORE_INPUT_FIELDS
-        if not any(_num(row.get(field)) is not None for row in core_window)
+        field for field in config.CORE_INPUT_FIELDS if _num(derived[-1].get(field)) is None
     ]
-    verd = verdict(gate, moat, val, missing_core_inputs=missing_core_inputs)
     evidence = build_evidence(financials, ttm, latest_bs, derived, filed_cutoff=requested_as_of)
+    verd = verdict(gate, moat, val, missing_core_inputs=missing_core_inputs,
+                   evidence_mismatch=any(item["verification_status"] == "mismatch"
+                                         for item in evidence["metrics"].values()))
     lineage = build_source_lineage(company, derived, latest_bs)
     for key, block in (moat.get("components") or {}).items():
         block["source_lineage"] = lineage["components"].get(key, [])

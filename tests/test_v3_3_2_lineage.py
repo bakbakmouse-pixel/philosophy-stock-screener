@@ -71,25 +71,23 @@ def test_coverage_at_floor_allows_pass_and_exposes_thresholds():
     assert verdict["thresholds"]["min_coverage"] == pytest.approx(config.MIN_MOAT_COVERAGE)
 
 
-def test_coverage_below_floor_caps_label_at_watch_and_adds_low_coverage():
+def test_coverage_below_floor_holds_and_adds_low_coverage():
     below = config.MIN_MOAT_COVERAGE - 0.001
     verdict = _verdict_for_coverage(below)
-    assert verdict["label"] == "WATCH"
-    assert verdict["label"] in {"PASS", "WATCH", "FAIL"}
+    assert verdict["label"] == "HOLD"
+    assert verdict["label"] in {"PASS", "WATCH", "HOLD", "FAIL"}
     assert verdict["label"] != "NOT_EVALUABLE"
-    # 점수는 그대로 표시(하한과 같을 때의 점수와 동일)
-    at_floor = _verdict_for_coverage(config.MIN_MOAT_COVERAGE)
-    assert verdict["total_score"] == pytest.approx(at_floor["total_score"])
+    assert verdict["total_score"] is None
     assert verdict["quality_score"] == pytest.approx(90.0)
     assert "LOW_COVERAGE" in verdict["reason_codes"]
     assert "UNDERVALUED_QUALITY" not in verdict["reason_codes"]
-    assert "INSUFFICIENT_DATA" not in verdict["reason_codes"]
+    assert "INSUFFICIENT_DATA" in verdict["reason_codes"]
     assert verdict["thresholds"]["coverage"] == pytest.approx(below)
     assert verdict["thresholds"]["min_coverage"] == pytest.approx(config.MIN_MOAT_COVERAGE)
     assert config.REASON_CODES["LOW_COVERAGE"]["severity"] in {"fail", "warning", "info", "error"}
 
 
-def test_analyze_low_coverage_blocks_pass_but_keeps_score():
+def test_analyze_low_coverage_holds_but_keeps_quality_score():
     years = F.years(10)
     for row in years:
         row["operating_income"] = None
@@ -99,9 +97,10 @@ def test_analyze_low_coverage_blocks_pass_but_keeps_score():
     verdict = analysis["verdict"]
     assert moat["coverage"] == pytest.approx(0.50)
     assert moat["coverage_ok"] is False
-    assert analysis["verdict"]["label"] == "WATCH"
+    assert analysis["verdict"]["label"] == "HOLD"
     assert "LOW_COVERAGE" in verdict["reason_codes"]
-    assert verdict["total_score"] is not None
+    assert verdict["total_score"] is None
+    assert verdict["quality_score"] is not None
     assert verdict["thresholds"]["coverage"] == pytest.approx(0.50)
     assert verdict["thresholds"]["min_coverage"] == pytest.approx(config.MIN_MOAT_COVERAGE)
 

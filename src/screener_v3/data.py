@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import math
 from typing import Any
 
 from . import config, edgar, market
@@ -94,6 +95,22 @@ def build_latest_balance_sheet(gaap: dict[str, Any]) -> dict[str, Any]:
     for name in INSTANT_FIELDS:
         fields[name] = edgar.latest_instant_series(gaap, config.INSTANT_TAGS[name], "USD")
 
+    # Prefer the balance-sheet noncurrent tag when an aggregate and its
+    # noncurrent piece are both available for the same period (e.g. Intuit).
+    base = fields["long_term_debt_noncurrent"]
+    explicit = edgar.latest_instant_series(gaap, ("LongTermDebtNoncurrent",
+                                                   "LongTermDebtAndCapitalLeaseObligations"), "USD")
+    if (explicit.get("status") == "ok" and explicit.get("period_end")
+            and explicit["period_end"] >= (base.get("period_end") or "")):
+        fields["long_term_debt_noncurrent"] = base = explicit
+    # DebtCurrent is the consolidated current debt, so it supersedes an
+    # older component or an alternative covering only a subset of current debt.
+    current = fields["long_term_debt_current"]
+    current_total = edgar.latest_instant_series(gaap, ("DebtCurrent",), "USD")
+    if (current_total.get("status") == "ok" and current_total.get("period_end")
+            and current_total["period_end"] >= (current.get("period_end") or "")):
+        fields["long_term_debt_current"] = current_total
+
     anchor_fields = ("total_assets", "equity", "cash", "long_term_debt_noncurrent",
                      "long_term_debt_current", "short_term_debt")
     dated = [(fields[name].get("period_end"), name) for name in anchor_fields
@@ -120,9 +137,30 @@ def build_latest_balance_sheet(gaap: dict[str, Any]) -> dict[str, Any]:
             return None
         return block.get("value")
 
-    long_term, total_debt = _debt_totals(value("long_term_debt_noncurrent"),
-                                         value("long_term_debt_current"),
-                                         value("short_term_debt"))
+    # Fallback tag LongTermDebt is the aggregate, not its noncurrent portion.
+    # Keep raw facts for audit, but exclude the current portion from the sum.
+    current = fields["long_term_debt_current"]
+    separate_current = (
+        current.get("tag") == "DebtCurrent" and current.get("period_end") == base.get("period_end")
+        and bool(current.get("accn")) and current["accn"] == base.get("accn")
+    )
+    debt_base_is_total = base.get("tag") == "LongTermDebt" and not separate_current
+    if value("long_term_debt_noncurrent") is not None and debt_base_is_total:
+        current["included_in_long_term_total"] = True
+    # When the consolidated current-debt line is used, do not add shorter
+    # maturity components again. This also excludes an older short-term fact.
+    if value("long_term_debt_current") is not None and current.get("tag") == "DebtCurrent":
+        fields["short_term_debt"]["included_in_current_total"] = True
+    debt_components = [
+        name for name in ("long_term_debt_noncurrent", "long_term_debt_current", "short_term_debt")
+        if value(name) is not None and not fields[name].get("included_in_long_term_total")
+        and not fields[name].get("included_in_current_total")
+    ]
+    long_term, total_debt = _debt_totals(
+        value("long_term_debt_noncurrent"),
+        value("long_term_debt_current") if "long_term_debt_current" in debt_components else None,
+        value("short_term_debt") if "short_term_debt" in debt_components else None,
+    )
 
     fresh_dated = [(fields[name].get("period_end"), name) for name in anchor_fields
                    if value(name) is not None]
@@ -146,6 +184,8 @@ def build_latest_balance_sheet(gaap: dict[str, Any]) -> dict[str, Any]:
         "total_debt": total_debt,
         "fields": {name: block for name, block in fields.items()},
         "excluded_stale_fields": excluded,
+        "debt_components_used": debt_components,
+        "debt_base_is_total": debt_base_is_total,
     }
     mixed = {block.get("period_end") for block in fields.values()
              if block.get("status") == "ok" and block.get("snapshot_status") != "stale"}
@@ -205,7 +245,9 @@ def extract_financials(payload: dict[str, Any]) -> dict[str, Any]:
         if noncurrent is None and current is None:
             record["long_term_debt"] = None
         else:
-            record["long_term_debt"] = (noncurrent or 0.0) + (current or 0.0)
+            first_is_total = noncurrent is not None and instants["long_term_debt_noncurrent"]["tag"] == "LongTermDebt"
+            record["long_term_debt"] = (noncurrent or 0.0) + (0.0 if first_is_total else (current or 0.0))
+            record["long_term_debt_base_is_total"] = first_is_total
         years.append(record)
 
     latest_shares = edgar.latest_reported_shares(
@@ -341,30 +383,42 @@ def _price_reference_date(price: dict[str, Any] | None) -> str | None:
 def _market_cap_choice(shares: dict[str, Any], price: float | None,
                        *, price_date: str | None = None,
                        max_age_days: int | None = None) -> dict[str, Any]:
-    """시총 = 주가 × 최신 공시 희석주식수 (없으면 표지 발행주식수로 폴백, 근거 명시).
+    """시총은 확인된 발행주식수를 우선하고, 희석 평균은 대체 추정치로 명시한다.
 
     v3.3.3 P0-1: 주식수 기준일(end)이 가격 기준일보다 ``MAX_SHARES_AGE_DAYS``(잠정 540일)
     보다 오래됐거나, 같은 기준일 값이 갈리는 등 일부 클래스만 커버하는 것으로 보이면(다중
     클래스 환산 불가) 그 주식수로 시총을 계산하지 않고 ``None``(N/A)을 돌려준다.
     """
     limit = config.MAX_SHARES_AGE_DAYS if max_age_days is None else max_age_days
-    if price is None:
+    if price is None or not math.isfinite(price) or price <= 0:
         return {"value": None, "basis": None, "shares": None, "status": "unavailable",
                 "reason": "no_price", "price_date": price_date,
                 "max_shares_age_days": limit, "rejections": []}
     diluted = shares.get("diluted_latest") or {}
     cover = shares.get("cover_outstanding") or {}
     candidates = (
+        ("cover_shares_outstanding", cover,
+         "주가 × 공시 표지 발행주식수"),
         ("latest_reported_diluted_shares", diluted,
-         "주가 × 최근 공시 가중평균 희석주식수"),
-        ("cover_shares_outstanding_fallback", cover,
-         "주가 × 표지 발행주식수(희석주식수 미확인 폴백)"),
+         "추정: 주가 × 공시 가중평균 희석주식수(발행주식수 미확인)"),
     )
     rejections: list[dict[str, Any]] = []
     for basis, block, basis_note in candidates:
-        if block.get("status") != "ok" or not block.get("value"):
+        count = block.get("value")
+        if block.get("status") != "ok" or not isinstance(count, (int, float)) or not math.isfinite(count) or count <= 0:
             continue
         age_info = edgar.evaluate_shares_age(block, price_date, limit)
+        if age_info["age_days"] is None or age_info["age_days"] < 0:
+            rejections.append({"basis": basis, "reason": "invalid_shares_date", "tag": block.get("tag"),
+                               "period_end": block.get("period_end"), "price_date": price_date,
+                               "age_days": age_info["age_days"]})
+            continue
+        filed = block.get("filed")
+        if filed and str(filed)[:10] > age_info["price_date"]:
+            rejections.append({"basis": basis, "reason": "shares_filed_after_price", "tag": block.get("tag"),
+                               "period_end": block.get("period_end"), "price_date": price_date,
+                               "filed": filed})
+            continue
         if age_info.get("stale"):
             rejections.append({
                 "basis": basis, "reason": "stale_shares", "tag": block.get("tag"),
@@ -375,7 +429,10 @@ def _market_cap_choice(shares: dict[str, Any], price: float | None,
                         f"(허용 {limit}일 초과) → 시총 N/A",
             })
             continue
-        if block.get("multi_class_ambiguous"):
+        if block.get("multi_class_ambiguous") or (
+            basis == "latest_reported_diluted_shares"
+            and any(row["reason"] == "multi_class_unresolved" for row in rejections)
+        ):
             rejections.append({
                 "basis": basis, "reason": "multi_class_unresolved", "tag": block.get("tag"),
                 "period_end": block.get("period_end"),
@@ -393,6 +450,8 @@ def _market_cap_choice(shares: dict[str, Any], price: float | None,
             "shares_period_end": block.get("period_end"),
             "shares_tag": block.get("tag"),
             "shares_form": block.get("form"),
+            "shares_accn": block.get("accn"),
+            "shares_filed": block.get("filed"),
             "status": "ok",
             "price_date": age_info.get("price_date"),
             "shares_age_days": age_info.get("age_days"),
@@ -401,7 +460,8 @@ def _market_cap_choice(shares: dict[str, Any], price: float | None,
         }
     if rejections:
         reasons = [r["reason"] for r in rejections]
-        reason = "stale_shares" if "stale_shares" in reasons else "multi_class_unresolved"
+        reason = next(name for name in ("multi_class_unresolved", "invalid_shares_date",
+                                       "shares_filed_after_price", "stale_shares") if name in reasons)
         primary = next((r for r in rejections if r["reason"] == reason), rejections[0])
         stale = next((r for r in rejections if r["reason"] == "stale_shares"), None)
         return {"value": None, "basis": None, "shares": None, "status": "unavailable",
@@ -563,14 +623,16 @@ def build_company_data(
                 "value": cap.get("shares"),
                 "basis": cap.get("basis"),
                 "form": cap.get("shares_form"),
+                "accn": cap.get("shares_accn"),
+                "filed": cap.get("shares_filed"),
                 "used_for": "market_cap" if cap.get("value") is not None else None,
                 "status": cap.get("status"),
                 "rejected_reason": cap.get("reason"),
                 "rejections": cap.get("rejections") or [],
                 "alternative": {
-                    "tag": (fin["shares"].get("cover_outstanding") or {}).get("tag"),
-                    "value": (fin["shares"].get("cover_outstanding") or {}).get("value"),
-                    "as_of": (fin["shares"].get("cover_outstanding") or {}).get("period_end"),
+                    "tag": (fin["shares"].get("diluted_latest" if cap.get("basis") == "cover_shares_outstanding" else "cover_outstanding") or {}).get("tag"),
+                    "value": (fin["shares"].get("diluted_latest" if cap.get("basis") == "cover_shares_outstanding" else "cover_outstanding") or {}).get("value"),
+                    "as_of": (fin["shares"].get("diluted_latest" if cap.get("basis") == "cover_shares_outstanding" else "cover_outstanding") or {}).get("period_end"),
                 },
             },
             "risk_free_10y": risk_free.get("value"),

@@ -219,6 +219,29 @@ function run() {
              has_margin_untested: text.indexOf("미검증 가설") >= 0 };
   });
 
+  check("hold_screen_is_distinct_from_watch_and_total_is_na", function () {
+    const originalScreen = ui.state.screen;
+    const originalFilter = ui.state.screenFilter;
+    try {
+      ui.state.screen = { scanned: 2, items: [
+        { ticker: "WATCH_FIXTURE", label: "WATCH", total_score: 67.55 },
+        { ticker: "HOLD_FIXTURE", label: "HOLD", total_score: null, quality_score: 81.97 }
+      ] };
+      ui.state.screenFilter = "HOLD";
+      ui.renderScreen();
+      const html = elementFor("screen-body").innerHTML;
+      if (!html.includes("판정 보류") || !html.includes("HOLD_FIXTURE") ||
+          html.includes("WATCH_FIXTURE") || !html.includes(">N/A<")) {
+        throw new Error("Held row must be separately filterable with a missing total score");
+      }
+      return true;
+    } finally {
+      ui.state.screen = originalScreen;
+      ui.state.screenFilter = originalFilter;
+      ui.renderScreen();
+    }
+  });
+
   /* ② 분석 — 실제 HD 응답 */
   const analysis = responses["/api/analyze/HD"];
   ui.renderAnalysis(analysis);

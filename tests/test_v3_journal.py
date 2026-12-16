@@ -88,7 +88,7 @@ def test_create_entry_persists_snapshot_and_conditions(journal_file):
     assert saved["ticker"] == "TEST"
     assert saved["note"] == "금리 하락 시 재확인"
 
-    assert saved["verdict"]["label"] in {"PASS", "WATCH", "FAIL"}
+    assert saved["verdict"]["label"] in {"PASS", "WATCH", "HOLD", "FAIL"}
     assert saved["price"]["price"] == pytest.approx(100.0)
     assert set(saved["key_metrics"]) >= {"revenue_ttm", "operating_income_ttm", "net_income_ttm",
                                          "ocf_ttm", "capex_ttm", "owner_earnings_ttm",
@@ -293,3 +293,13 @@ def test_journal_analysis_uses_as_of_snapshot(monkeypatch, journal_file):
     client = _client(monkeypatch, bundle)
     created = client.post("/api/journal", json={"ticker": "TEST", "as_of": "2022-04-30"}).json()
     assert created["financial_basis"]["filed_cutoff"] == "2022-04-30"
+
+
+def test_hold_is_not_reported_as_intact_without_evidence():
+    analysis = _analysis()
+    entry = journal.create_entry(analysis)
+    analysis["verdict"]["label"] = "HOLD"
+    analysis["verdict"]["total_score"] = None
+    drift = journal.drift_check(entry, analysis)
+    assert drift["status"] == "unknown"
+    assert drift["current_label"] == "HOLD"

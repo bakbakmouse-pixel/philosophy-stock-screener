@@ -36,6 +36,7 @@ JOURNAL_SCHEMA = "journal-1.0.0"
 DRIFT_INTACT = "intact"
 DRIFT_WARNING = "warning"
 DRIFT_DISPROVED = "disproved"
+DRIFT_UNKNOWN = "unknown"
 
 STATE_TRIGGERED = "triggered"
 STATE_CLEAR = "clear"
@@ -598,14 +599,19 @@ def drift_check(entry: dict[str, Any], analysis: dict[str, Any]) -> dict[str, An
     if deltas["opm_ttm_relative"] is not None and deltas["opm_ttm_relative"] <= -0.10:
         deterioration.append("opm_down_10pct")
 
+    held = (current_snapshot.get("verdict") or {}).get("label") == "HOLD"
     if newly_triggered:
         status = DRIFT_DISPROVED
+    elif held:
+        status = DRIFT_UNKNOWN
     elif new_filings or deterioration or evidence_warnings:
         status = DRIFT_WARNING
     else:
         status = DRIFT_INTACT
 
     notes: list[str] = []
+    if held:
+        notes.append("현재 판정 보류 — 누락된 근거로 논지 유지를 확정할 수 없음")
     if newly_triggered:
         notes.append("판정 이후 반증 조건이 새로 성립했다 — 가설을 다시 검토해야 한다")
     if already_triggered:
@@ -651,7 +657,7 @@ def drift_check(entry: dict[str, Any], analysis: dict[str, Any]) -> dict[str, An
 def unknown_drift(reason: str) -> dict[str, Any]:
     """현재 분석을 구하지 못했을 때의 drift_check."""
     return {
-        "status": "unknown",
+        "status": DRIFT_UNKNOWN,
         "checked_at": _now_iso(),
         "reason": reason,
         "triggered_conditions": [],

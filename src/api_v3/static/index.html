@@ -92,6 +92,7 @@
   }
   .badge.PASS, .badge.verified, .badge.intact, .badge.met { background: rgba(46,160,67,.16); color: #3fb950; border-color: rgba(46,160,67,.5); }
   .badge.value_present { background: rgba(56,139,253,.16); color: #58a6ff; border-color: rgba(56,139,253,.5); }
+  .badge.HOLD { background: rgba(139,148,158,.18); color: #c9d1d9; border-color: rgba(139,148,158,.5); }
   .badge.WATCH, .badge.warning, .badge.partial, .badge.REANALYZE { background: rgba(210,153,34,.16); color: #e3b341; border-color: rgba(210,153,34,.5); }
   .badge.FAIL, .badge.disproved, .badge.not_met, .badge.mismatch { background: rgba(248,81,73,.16); color: #ff7b72; border-color: rgba(248,81,73,.5); }
   .badge.NOT_EVALUABLE, .badge.unknown, .badge.NONE, .badge.UNAVAILABLE, .badge.na {
@@ -186,6 +187,7 @@
         <button data-filter="ALL" class="active">전체 <span class="cnt"></span></button>
         <button data-filter="PASS">PASS <span class="cnt"></span></button>
         <button data-filter="WATCH">WATCH <span class="cnt"></span></button>
+        <button data-filter="HOLD">판정 보류 <span class="cnt"></span></button>
         <button data-filter="FAIL">FAIL <span class="cnt"></span></button>
       </div>
 
@@ -367,7 +369,7 @@ function fmtDateTime(iso) {
 
 function badge(text, extraClass) {
   const cls = (extraClass ? extraClass + " " : "") + String(text || "na").replace(/\s+/g, "_");
-  return '<span class="badge ' + esc(cls) + '">' + esc(text || NA) + "</span>";
+  return '<span class="badge ' + esc(cls) + '">' + esc(text === "HOLD" ? "판정 보류" : (text || NA)) + "</span>";
 }
 
 /* v3.3.3 P0-2: 검증 상태 3단계(+불일치)를 글자와 색으로 구분한다.
@@ -581,7 +583,7 @@ function renderScreen() {
   document.getElementById("screen-note").innerHTML =
     esc(body.disclaimer || "") + (body.as_of_note ? '<br><span class="meta">' + esc(body.as_of_note) + "</span>" : "");
 
-  const counts = { ALL: items.length, PASS: 0, WATCH: 0, FAIL: 0 };
+  const counts = { ALL: items.length, PASS: 0, WATCH: 0, HOLD: 0, FAIL: 0 };
   items.forEach(function (row) { if (counts[row.label] != null) counts[row.label] += 1; });
   document.querySelectorAll("#screen-filters button").forEach(function (button) {
     const filter = button.getAttribute("data-filter");
@@ -771,7 +773,7 @@ function coreInputNote(verdict) {
   if (!missing.length) return "";
   const required = core.required || [];
   const present = core.present || [];
-  return '<div class="note"><b>핵심 입력 결측 — PASS 보류</b>: <span class="meta">' + esc(missing.join(", ")) +
+  return '<div class="note"><b>핵심 입력 결측 — 판정 보류</b>: <span class="meta">' + esc(missing.join(", ")) +
     "</span> · 충족률 " + esc(fmtPct(core.coverage, 0)) + " (" + esc(present.length) + "/" + esc(required.length) + ")" +
     " · 결측을 0이나 평균으로 메우지 않습니다.</div>";
 }
@@ -787,7 +789,7 @@ function marketCapNote(valuation) {
         ? " (경과 " + esc(detail.shares_age_days) + "일, 허용 " + esc(detail.max_shares_age_days) + "일)"
         : "");
   }
-  return '<div class="note"><b>시총 N/A — PASS 차단</b>: <code>' + esc(valuation.market_cap_reason) +
+  return '<div class="note"><b>시총 N/A — 판정 보류</b>: <code>' + esc(valuation.market_cap_reason) +
     "</code>" + extra + " → 안전마진 N/A</div>";
 }
 
@@ -907,7 +909,7 @@ function renderAnalysis(analysis) {
       '<div class="note">가설 점수는 아래 breakdown 의 해당 항목 점수입니다(해자=ROIC·GP/A·마진, ROE, Owner Earnings·주주환원). 산출 불가 항목은 0점이 아니라 분모에서 빠집니다 — 재정규화 커버리지 ' +
         (isNum((analysis.moat || {}).coverage) ? fmtPct((analysis.moat || {}).coverage, 0) : NA) +
         (isNum((analysis.moat || {}).min_coverage) && isNum((analysis.moat || {}).coverage) && (analysis.moat || {}).coverage < (analysis.moat || {}).min_coverage
-          ? " (잠정 하한 " + fmtPct((analysis.moat || {}).min_coverage, 0) + " 미만 — PASS 제한·LOW_COVERAGE; 하한은 확정 기준이 아닙니다)"
+          ? " (잠정 하한 " + fmtPct((analysis.moat || {}).min_coverage, 0) + " 미만 — 판정 보류·LOW_COVERAGE; 하한은 확정 기준이 아닙니다)"
           : " (하한 " + (isNum((analysis.moat || {}).min_coverage) ? "잠정 " + fmtPct((analysis.moat || {}).min_coverage, 0) : NA) + ")") + ".</div>" +
       '<div class="table-wrap"><table><thead><tr><th>항목</th><th class="num">점수</th><th class="num">만점</th>' +
         '<th class="num">달성률</th><th class="num">가중치</th><th>상태</th><th>출처(tag·accn·기간)</th><th>산식</th></tr></thead><tbody>' +
@@ -1365,7 +1367,7 @@ function renderJournalDetail(entry, body) {
           "<dt>최근 공시</dt><dd>" + esc((entry.financial_basis || {}).latest_filed || NA) + "</dd>" +
         "</dl></div>" +
         "<div><h3>현재 분석 대조</h3><dl class=\"kv\">" +
-          "<dt>현재 판정</dt><dd>" + esc(drift.current_label || NA) + "</dd>" +
+          "<dt>현재 판정</dt><dd>" + esc(drift.current_label === "HOLD" ? "판정 보류" : (drift.current_label || NA)) + "</dd>" +
           "<dt>현재 총점</dt><dd>" + fmtScore(drift.current_total_score, 2) + "</dd>" +
           "<dt>현재 안전마진</dt><dd>" + fmtPct(drift.current_safety_margin) + "</dd>" +
           "<dt>현재 기준일</dt><dd>" + esc(drift.current_as_of || NA) + "</dd>" +
@@ -1427,9 +1429,9 @@ function renderWatch(body) {
       "<td><b>" + esc(item.ticker || NA) + "</b><div class=\"meta\">" + esc(item.baseline_source || "") + "</div></td>" +
       "<td>" + badge(item.recommended_action || "NONE") + "</td>" +
       "<td>" + (item.trigger_codes || []).map(function (code) { return badge(code, "code"); }).join(" ") + "</td>" +
-      "<td>" + esc(baseline.verdict_label || NA) + '<div class="meta">' + fmtScore(baseline.total_score, 2) +
+      "<td>" + esc(baseline.verdict_label === "HOLD" ? "판정 보류" : (baseline.verdict_label || NA)) + '<div class="meta">' + fmtScore(baseline.total_score, 2) +
         " · " + (isNum(baseline.price) ? fmtNum(baseline.price, 2) : NA) + "</div></td>" +
-      "<td>" + esc(current.verdict_label || NA) + '<div class="meta">' +
+      "<td>" + esc(current.verdict_label === "HOLD" ? "판정 보류" : (current.verdict_label || NA)) + '<div class="meta">' +
         (isNum(current.price) ? fmtNum(current.price, 2) : NA) +
         " · drift " + esc(current.drift_status || NA) + "</div></td>" +
       "<td>" + (item.reasons || []).map(function (reason) { return '<div class="meta">' + esc(reason) + "</div>"; }).join("") + "</td>" +

@@ -305,7 +305,7 @@ def test_snapshot_falls_back_per_field_when_partial():
 def test_verdict_labels_and_reason_codes_are_enum():
     for bundle in (F.company_bundle(), F.company_bundle(price=None), F.company_bundle(risk_free=None)):
         analysis = M.analyze(bundle)
-        assert analysis["verdict"]["label"] in {"PASS", "WATCH", "FAIL"}
+        assert analysis["verdict"]["label"] in {"PASS", "WATCH", "HOLD", "FAIL"}
         assert set(analysis["verdict"]["reason_codes"]) <= set(config.REASON_CODES)
         for code in analysis["verdict"]["reason_codes"]:
             assert config.REASON_CODES[code]["severity"] in {"fail", "warning", "info", "error"}
@@ -336,9 +336,9 @@ def test_contract_fields_present():
     walk(analysis)
 
 
-def test_insufficient_data_returns_fail_with_code():
+def test_insufficient_data_returns_hold_with_code():
     bundle = F.company_bundle([])
     analysis = M.analyze(bundle)
-    assert analysis["verdict"]["label"] == "FAIL"
+    assert analysis["verdict"]["label"] == "HOLD"
     assert analysis["verdict"]["reason_codes"] == ["INSUFFICIENT_DATA"]
     assert analysis["moat"] is None

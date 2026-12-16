@@ -198,7 +198,7 @@ def test_edgar_identity_status_missing_default_dummy_configured(monkeypatch):
     assert missing["status"] == "default"
     assert missing["using_default"] is True
     assert missing["configured"] is False
-    assert missing["identity"] == config.DEFAULT_SEC_IDENTITY
+    assert "identity" not in missing
     assert config.WRITE_TOKEN_ENV != "" and "실제 연락" in missing["warning"]
 
     monkeypatch.setenv(config.SEC_UA_ENV, "<이름> <이메일>")
@@ -211,6 +211,8 @@ def test_edgar_identity_status_missing_default_dummy_configured(monkeypatch):
     good = config.sec_identity_status()
     assert good["status"] == "configured"
     assert good["configured"] is True
+    assert "identity" not in good
+    assert config.sec_identity() not in repr(good)
     assert good["warning"] is None
 
 

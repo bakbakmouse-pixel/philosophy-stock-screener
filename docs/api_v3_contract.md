@@ -2,8 +2,8 @@
 
 | 항목 | 값 |
 |---|---|
-| 스키마 버전 | `3.3.3` (`schema_version`) — v3.3.2 + P0 2건(시총·PASS 입력 검증, verification_status `value_present` 분리·핵심 입력 결측) |
-| 수식 버전 | `v3-math-1.3.0` (`formula_version`) — 주식수 age(540일 잠정)·다중 클래스 환산 불가 시 시총 N/A, 핵심 입력 결측 PASS 보류 |
+| 스키마 버전 | `3.4.0` (`schema_version`) — 판정 `HOLD`(판정 보류) 추가 |
+| 수식 버전 | `v3-math-1.4.0` (`formula_version`) — 불완전 근거로 종합점수를 재가중하지 않음 |
 | 규칙 버전 | `v3-rules-1.0.2` (`rule_version`) — `STALE_SHARES`·`MARKET_CAP_NA`·`MISSING_CORE_INPUT` 사유 코드 |
 | 데이터 버전 | `v3-data-1.4.0` (`data_version`) — 1.4.0 은 `latest_instant_series`·shares 반환에 `accn` 추가 |
 | Journal 스키마 | `journal-1.0.0` (`journal_schema`) |
@@ -560,16 +560,17 @@ CORS 는 `SCREENER_CORS_ORIGINS` 로 제어한다(기본 `*` → 모든 origin �
 | `GATE_PASSED` | 하드 필터 통과(탈락 조건 없음) |
 | `UNDERVALUED_QUALITY` | `total_score ≥ 75` 이고 안전마진 ≥ 0.20 → **PASS** |
 | `THIN_SAFETY_MARGIN` | 질 점수는 좋지만 안전마진 < 0.20 → WATCH |
-| `QUALITY_ONLY_MARGIN_UNKNOWN` | 질 점수만 확인, 안전마진 미확인 → WATCH |
+| `VALUATION_INCOMPLETE` | 가격 근거 부족 → HOLD, 종합점수 N/A |
 | `SCORE_BELOW_PASS` | `55 ≤ total_score < 75` → WATCH |
 | `QUALITY_BELOW_THRESHOLD` | `total_score < 55` 또는 하드 필터 탈락 → FAIL |
 
-`verdict.label` 은 `PASS` / `WATCH` / `FAIL` 세 값뿐이다. 판정 우선순위:
-1. `gate.status == "FAIL"` → **FAIL**
-2. `total_score ≥ 75` **그리고** (`안전마진 ≥ 0.20` 또는 안전마진 계산 불가) → PASS(불가면 WATCH)
-3. `total_score ≥ 55` → **WATCH**
-4. 그 외 → **FAIL**
-5. 위 결과가 PASS 여도 `moat.coverage < MIN_MOAT_COVERAGE`(잠정 0.60)이면 **WATCH** 로 낮추고 `LOW_COVERAGE` 를 붙인다(점수는 그대로 표시). `thresholds.coverage`·`thresholds.min_coverage` 로 현재 커버리지와 잠정 하한을 함께 노출한다.
+`HOLD`(판정 보류)는 `WATCH`(근거가 갖춰진 관찰)와 구분한다.
+1. 필수 게이트를 평가할 수 없거나, 최신 회계연도 핵심 입력 결측, 낮은 커버리지, 내부 검산 불일치, 시총·안전마진·오너이익 스프레드 미확인 → **HOLD**. 종합점수는 `null`이고 질 점수는 별도로 표시한다. 확인된 하드 게이트 탈락 사유는 보류에서도 남긴다.
+2. 필수 근거가 갖춰진 경우, 하드 게이트 탈락 → **FAIL**.
+3. 종합점수 ≥ 75 및 안전마진 ≥ 20% → **PASS**.
+4. 나머지 종합점수 ≥ 55 → **WATCH**, 미만 → **FAIL**.
+
+시총은 유효한 공시 표지 발행주식수를 우선한다. 희석 평균을 쓰면 추정 경로를 명시한다. 가격/주식수 기준일이 없거나 미래·미공개 주식수이면 거부한다. 540일은 실증으로 확정된 기준이 아닌 기존 상한이다. 스캔에서는 HOLD가 종합점수 정렬 하단에 남으며 별도로 필터링할 수 있다.
 
 ---
 
@@ -589,7 +590,7 @@ CORS 는 `SCREENER_CORS_ORIGINS` 로 제어한다(기본 `*` → 모든 origin �
 
 가중 평균은 **산출 가능한 항목만**으로 재정규화한다. 예: GP/A 결측이면 분모가 90이 되고 `coverage = 0.9`. 결측을 0점으로 깎지 않는다.
 
-`moat.total_score` = 0~100. `scores.total_score` = 질 점수 ×0.70 + 밸류에이션 점수 ×0.30 (밸류에이션을 못 구하면 질 점수만으로 계산하고 그 사실이 `reason_codes` 에 남는다).
+`moat.total_score` = 0~100. `scores.total_score` = 질 점수 ×0.70 + 밸류에이션 점수 ×0.30 (필수 근거가 부족하면 `null`, 가중치 재정규화 없음).
 밸류에이션 점수는 `안전마진`(0.20/0.30 비중) 과 `Owner Earnings 스프레드`(0.10/0.30 비중) 로 구성된다.
 
 ---

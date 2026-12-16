@@ -30,15 +30,15 @@ from pathlib import Path
 #          시총/안전마진 N/A + PASS 차단(STALE_SHARES/MARKET_CAP_NA), ② evidence verification_status 를
 #          verified / value_present / mismatch / NOT_EVALUABLE 로 분리하고 핵심 입력 결측 시
 #          MISSING_CORE_INPUT + PASS 보류.
-SCHEMA_VERSION = "3.3.3"
+SCHEMA_VERSION = "3.4.0"
 # 1.1.0 — ① 같은 최신 시점이면 개념 우선순위(영업이익 > 세전이익)가 이기도록 태그 선택 교정
 #          ② 재무상태표 항목(EV·부채상환연수·자기자본)을 최신 10-Q 스냅샷 기준으로 계산
 # 1.2.0 — ROIC 표준편차 페널티를 소수 단위(0.08)로 바로잡고(기존 8.0 은 100배 축소),
 #          moat 커버리지 하한(잠정 0.60) 미만이면 PASS 를 막고 WATCH 이하로 제한.
-FORMULA_VERSION = "v3-math-1.3.0"
-RULE_VERSION = "v3-rules-1.0.2"
+FORMULA_VERSION = "v3-math-1.4.0"
+RULE_VERSION = "v3-rules-1.1.0"
 # 1.4.0 — latest_instant_series·shares 반환에 accn 추가(수치별 출처 계보 연결).
-DATA_VERSION = "v3-data-1.4.0"
+DATA_VERSION = "v3-data-1.5.0"
 # 공시 원문 인용 추출기 버전. 추출 규칙(섹션 탐색·발췌 절단)을 바꾸면 올린다(인용 캐시 무효화 키).
 SOURCE_EXTRACT_VERSION = "sources-extract-1.3.0"
 
@@ -118,7 +118,7 @@ TTL_CITATIONS = 30 * 24 * 3600         # 원문 인용(공시 내용은 바뀌�
 SEC_UA_ENV = "EDGAR_IDENTITY"
 # 환경변수가 없을 때 쓰는 기본 식별자. SEC 는 '실제 연락 가능한' 주소를 요구하므로
 # 이 저장소의 기존 관례(README·.env.example)와 같은 사용자 주소를 쓴다.
-DEFAULT_SEC_IDENTITY = "Junseo Screener v3 hanjo2952@gmail.com"
+DEFAULT_SEC_IDENTITY = "Investment Screener (configure EDGAR_IDENTITY)"
 SEC_MAX_REQUESTS_PER_SECOND = 8          # SEC 공지 상한 (초당 10 → 여유를 둔 8)
 SEC_MIN_INTERVAL_SEC = 1.0 / SEC_MAX_REQUESTS_PER_SECOND
 SEC_RETRY_ATTEMPTS = 4
@@ -279,8 +279,8 @@ BS_COMPONENT_MAX_AGE_DAYS = 400
 MAX_SHARES_AGE_DAYS = 540
 
 # v3.3.3 P0-2: 핵심 입력 필드 — 판정(가설 3개)의 주 지표를 계산하는 파생 입력.
-#   이 중 하나라도 최근 MAX_YEARS 창에서 값이 한 번도 산출되지 않으면 PASS 를 보류한다
-#   (WATCH 상한 + MISSING_CORE_INPUT + 결측 필드 목록). 결측을 0이나 평균으로 메우지 않는다.
+#   최신 회계연도에서 하나라도 산출하지 못하면 HOLD + MISSING_CORE_INPUT.
+#   과거에 값이 있더라도 최신 결측을 0이나 평균으로 메우지 않는다.
 #   필드 이름은 math_engine.derive_years() 의 연차 레코드 키와 같다.
 CORE_INPUT_FIELDS: tuple[str, ...] = (
     "roic",              # 가설 1 주 지표 — 세후영업이익 / 투하자본
@@ -417,7 +417,6 @@ def sec_identity_status() -> dict[str, object]:
     저장소 기본값은 배포 주체의 연락처가 아니므로 경고를 붙인다.
     """
     raw = os.environ.get(SEC_UA_ENV, "").strip()
-    identity = sec_identity()
     if not raw:
         status = "default"
     elif _identity_is_dummy(raw):
@@ -425,9 +424,9 @@ def sec_identity_status() -> dict[str, object]:
     else:
         status = "configured"
     warnings = {
-        "default": (f"{SEC_UA_ENV} 미설정 — 저장소 기본 식별자({DEFAULT_SEC_IDENTITY})로 요청합니다. "
+        "default": (f"{SEC_UA_ENV} 미설정 — 기본 요청자 이름만 전송합니다. "
                     "SEC 정책상 실제 연락 가능한 '이름 이메일'을 설정하세요."),
-        "dummy": (f"{SEC_UA_ENV} 가 예시·자리표시자 값으로 보입니다: {identity!r}. "
+        "dummy": (f"{SEC_UA_ENV} 가 예시·자리표시자 값으로 보입니다. "
                   "SEC 가 요청을 거부할 수 있으니 실제 연락처로 바꾸세요."),
     }
     return {
@@ -435,7 +434,6 @@ def sec_identity_status() -> dict[str, object]:
         "status": status,
         "configured": status == "configured",
         "using_default": status == "default",
-        "identity": identity,
         "contact_required": True,
         "warning": warnings.get(status),
     }
@@ -572,7 +570,11 @@ REASON_CODES: dict[str, dict[str, str]] = {
     # --- 데이터 부족 ---
     "INSUFFICIENT_DATA": {"severity": "error", "label": "분석 가능한 재무 시계열 부족",
                           "detail": "회계연도 5개 미만 또는 필수 항목 결측"},
-    "LOW_COVERAGE": {"severity": "error", "label": "해자 점수 커버리지 부족 — PASS 제한(WATCH 이하)",
+    "VALUATION_INCOMPLETE": {"severity": "warning", "label": "가격 평가 불완전 — 종합점수 N/A",
+                             "detail": "안전마진과 오너이익 스프레드를 모두 확인해야 종합점수 산출"},
+    "GATE_INPUT_MISSING": {"severity": "warning", "label": "필수 게이트 평가 불가 — 판정 보류",
+                          "detail": "확인하지 못한 게이트는 missing_gate_checks 참조"},
+    "LOW_COVERAGE": {"severity": "error", "label": "해자 점수 커버리지 부족 — 판정 보류",
                       "detail": "산출 가능한 moat 항목 배점 합 / 100 < MIN_MOAT_COVERAGE(잠정 0.60) → PASS 차단"},
     "MISSING_MARKET_PRICE": {"severity": "warning", "label": "시세 없음 — 안전마진 계산 불가",
                              "detail": "Yahoo 시세 조회 실패 또는 N/A"},
@@ -584,11 +586,11 @@ REASON_CODES: dict[str, dict[str, str]] = {
     "STALE_SHARES": {"severity": "warning",
                      "label": "주식수 기준일 오래됨 — 시총 N/A, PASS 차단",
                      "detail": "주식수 기준일(end)이 가격 기준일보다 MAX_SHARES_AGE_DAYS(잠정 540일)보다 오래됨"},
-    "MARKET_CAP_NA": {"severity": "warning", "label": "시총 N/A — PASS 차단(WATCH 상한)",
+    "MARKET_CAP_NA": {"severity": "warning", "label": "시총 N/A — 판정 보류",
                       "detail": "가격 × 신뢰 가능한 주식수 산출 불가(오래된 주식수·다중 클래스 환산 불가·시세/주식수 결측) → 안전마진 N/A"},
     # --- v3.3.3 P0-2: 핵심 입력 결측 ---
     "MISSING_CORE_INPUT": {"severity": "warning",
-                           "label": "핵심 입력 결측 — PASS 보류(WATCH 상한)",
+                           "label": "핵심 입력 결측 — 판정 보류",
                            "detail": "CORE_INPUT_FIELDS 중 값이 한 번도 산출되지 않은 필드 있음(0·평균으로 메우지 않음)"}, 
     "MISSING_OWNER_EARNINGS": {"severity": "warning", "label": "Owner Earnings 없음",
                                "detail": "OCF 또는 CapEx 결측"},
@@ -609,7 +611,7 @@ REASON_CODES: dict[str, dict[str, str]] = {
     "LOW_FCF_CONVERSION": {"severity": "warning", "label": "FCF 전환율 낮음",
                            "detail": "FCF/순이익 평균 < 0.6"},
     "EVIDENCE_MISMATCH": {"severity": "warning",
-                          "label": "evidence 내부 검증 불일치",
+                          "label": "근거 내부 검산 불일치 — 판정 보류",
                           "detail": "같은 값이 두 출처/산식에서 어긋남 (예: OCF − CapEx ≠ owner_earnings_ttm)"},
     # --- 판정 설명 ---
     "GATE_PASSED": {"severity": "info", "label": "하드 필터 통과", "detail": "탈락 조건 없음"},

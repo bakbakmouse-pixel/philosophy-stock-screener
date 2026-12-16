@@ -72,7 +72,7 @@ def test_analyze_contract_shape(client):
     assert body["gate"]["status"] in {"PASS", "FAIL"}
     assert 0 <= body["moat"]["total_score"] <= 100
     assert body["scores"]["total_score"] == body["verdict"]["total_score"]
-    assert body["verdict"]["label"] in {"PASS", "WATCH", "FAIL"}
+    assert body["verdict"]["label"] in {"PASS", "WATCH", "HOLD", "FAIL"}
     for component in body["moat"]["components"].values():
         assert set(("raw_value", "score", "max_score", "weight")) <= set(component)
 
@@ -156,3 +156,21 @@ def test_universe_endpoint(client):
     body = client.get("/api/universe").json()
     assert body["count"] == len(service.config.UNIVERSE_PRESET)
     assert "AAPL" in body["tickers"]
+
+
+def test_screen_ranks_hsy_like_hold_after_complete_candidate(client, monkeypatch):
+    complete = F.company_bundle()
+    complete["ticker"] = "FULL"
+    held = F.company_bundle()
+    held["ticker"] = "GAP"
+    held["market"]["market_cap"] = None
+    held["market"]["shares_used"] = None
+    bundles = {"GAP": held, "FULL": complete}
+    monkeypatch.setattr(service.config, "UNIVERSE_PRESET", tuple(bundles))
+    monkeypatch.setattr(service, "analyze_ticker",
+                        lambda ticker, **kw: math_engine.analyze(bundles[ticker]))
+    rows = client.get("/api/screen?limit=2&sort=score").json()["items"]
+    assert [r["ticker"] for r in rows] == ["FULL", "GAP"]
+    assert rows[1]["label"] == "HOLD"
+    assert rows[1]["total_score"] is None
+    assert rows[1]["quality_score"] is not None

@@ -48,8 +48,13 @@ def print_table(items: list[dict], title: str) -> None:
               f"{'ROIC':>7} {'OPM':>7} {'OEyield':>8} {'Price':>10}")
     print(header)
     print("-" * len(header))
-    for idx, row in enumerate(items, 1):
-        print(f"{idx:>2} {row['ticker']:<6} {str(row['label'] or 'null'):<7} "
+    rank = 0
+    for row in items:
+        placement = "-"
+        if row["total_score"] is not None:
+            rank += 1
+            placement = str(rank)
+        print(f"{placement:>2} {row['ticker']:<6} {str(row['label'] or 'null'):<7} "
               f"{_fmt(row['total_score'], 1):>6} {_fmt(row['quality_score'], 1):>7} "
               f"{_fmt(row['safety_margin'], 1, pct=True):>8} {_fmt(row['roic_mean'], 1, pct=True):>7} "
               f"{_fmt(row['opm_mean'], 1, pct=True):>7} {_fmt(row['owner_earnings_yield'], 2, pct=True):>8} "

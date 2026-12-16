@@ -101,7 +101,7 @@ def test_visa_like_2010_cover_shares_is_stale_and_market_cap_is_none():
     assert choice["value"] is None
     assert choice["status"] == "unavailable"
     assert choice["reason"] == "stale_shares"
-    assert choice["rejections"][0]["basis"] == "cover_shares_outstanding_fallback"
+    assert choice["rejections"][0]["basis"] == "cover_shares_outstanding"
     assert choice["rejections"][0]["age_days"] == expected_age
     assert choice["rejections"][0]["max_shares_age_days"] == config.MAX_SHARES_AGE_DAYS
 
@@ -110,7 +110,7 @@ def test_stale_shares_blocks_pass_and_sets_safety_margin_none():
     baseline = M.analyze(F.company_bundle())
     assert baseline["verdict"]["label"] == "PASS"   # 통제군: 시총이 있으면 PASS
 
-    rejections = [{"basis": "cover_shares_outstanding_fallback", "reason": "stale_shares",
+    rejections = [{"basis": "cover_shares_outstanding", "reason": "stale_shares",
                    "tag": "dei:EntityCommonStockSharesOutstanding", "period_end": "2010-01-27",
                    "price_date": "2026-12-15", "age_days": 6167, "max_shares_age_days": 540}]
     bundle = _bundle_with_market_cap_unavailable(reason="stale_shares", rejections=rejections,
@@ -119,13 +119,14 @@ def test_stale_shares_blocks_pass_and_sets_safety_margin_none():
     verdict = analysis["verdict"]
     assert analysis["valuation"]["market_cap"] is None
     assert verdict["safety_margin"] is None
-    assert verdict["label"] == "WATCH"
+    assert verdict["label"] == "HOLD"
     assert "STALE_SHARES" in verdict["reason_codes"]
     assert "MARKET_CAP_NA" in verdict["reason_codes"]
     assert "UNDERVALUED_QUALITY" not in verdict["reason_codes"]
     assert "PASS" != verdict["label"]
-    # 점수는 그대로 두고 PASS 만 막는다(질 점수 기반 총점 표시)
-    assert verdict["total_score"] is not None
+    # 질 점수만 남기고 종합점수를 보류한다.
+    assert verdict["total_score"] is None
+    assert verdict["quality_score"] is not None
     assert verdict["valuation_score"] is None
     assert verdict["market_cap_reason"] == "stale_shares"
 
@@ -189,15 +190,16 @@ def test_missing_gpa_core_input_blocks_pass_with_reason_and_list():
     assert "gpa" in verdict["missing_core_inputs"]
     assert "MISSING_CORE_INPUT" in verdict["reason_codes"]
     assert "UNDERVALUED_QUALITY" not in verdict["reason_codes"]
-    assert verdict["label"] == "WATCH"
+    assert verdict["label"] == "HOLD"
     assert verdict["label"] != "PASS"
     core = verdict["core_inputs"]
     assert core["missing"] == ["gpa"]
     assert core["required"] == list(config.CORE_INPUT_FIELDS)
     assert core["coverage"] == pytest.approx((len(config.CORE_INPUT_FIELDS) - 1)
                                              / len(config.CORE_INPUT_FIELDS), abs=1e-3)
-    # 점수는 그대로 표시된다(결측을 0으로 메우지 않음)
-    assert verdict["total_score"] is not None
+    # 핵심 입력이 없으면 종합점수를 보류한다.
+    assert verdict["total_score"] is None
+    assert verdict["quality_score"] is not None
 
 
 # ---------------------------------------------------------------------------
@@ -245,7 +247,7 @@ def test_class_labeled_cover_shares_is_unresolved_not_used_as_total():
 
 
 def test_multi_class_unresolved_blocks_pass_without_stale_code():
-    rejections = [{"basis": "cover_shares_outstanding_fallback",
+    rejections = [{"basis": "cover_shares_outstanding",
                    "reason": "multi_class_unresolved",
                    "tag": "dei:EntityCommonStockSharesOutstanding", "period_end": "2026-02-01",
                    "evidence": {"multi_class_ambiguous": True}}]
@@ -256,7 +258,7 @@ def test_multi_class_unresolved_blocks_pass_without_stale_code():
     verdict = analysis["verdict"]
     assert analysis["valuation"]["market_cap"] is None
     assert verdict["safety_margin"] is None
-    assert verdict["label"] == "WATCH"
+    assert verdict["label"] == "HOLD"
     assert "MARKET_CAP_NA" in verdict["reason_codes"]
     assert "STALE_SHARES" not in verdict["reason_codes"]
     assert "UNDERVALUED_QUALITY" not in verdict["reason_codes"]
