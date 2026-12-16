@@ -619,6 +619,11 @@ WATCH·evidence 9/9 `verified`·DCF `ok`, `/api/sources/HD` 6건 전부 `verifie
 `formula_version` `v3-math-1.3.0`, `rule_version` `v3-rules-1.0.2`, `data_version` `v3-data-1.4.0`, `schema_version` `3.3.3`.
 상세: [docs/api_v3_contract.md](docs/api_v3_contract.md) §0-7.
 
+**2026-12-16 실측(피클 실행)**: `pytest` **277 passed**(기존 266 + `tests/test_v3_3_3_p0.py` 11),
+`run_v3_3_live_check.sh` 성공(PASS 1 / WATCH 27 / FAIL 22, 실패 0), `run_v3_3_ui_render_check.js` ok(수익 보장 문구 0건).
+50종목 전후 diff(`d45b280`→`36119f9`): 라벨 변동 V·INTU(PASS→WATCH), 시총·안전마진 변동 V·HSY —
+[audit/v3_3_3_p0_diff.md](audit/v3_3_3_p0_diff.md).
+
 ```bash
 # 실동작 검증 ①: HTTP — 기본/목록 CORS 두 서버를 띄워 GET / · CORS · 전 엔드포인트 · 오류 envelope
 bash scripts/run_v3_3_live_check.sh          # → out/v3_3_live_check.json, out/v3_3_*.json
