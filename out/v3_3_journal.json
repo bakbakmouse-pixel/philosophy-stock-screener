@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-16T07:43:46+00:00",
- "journal_path": "/tmp/tmp.ITQ6mHEYJc/journal.json",
+ "generated_at": "2026-12-16T07:47:09+00:00",
+ "journal_path": "/tmp/tmp.Iiz4i1IM7R/journal.json",
  "journal_schema": "journal-1.0.0",
  "count": 2,
  "filter": {
@@ -20,9 +20,9 @@
  ],
  "entries": [
   {
-   "entry_id": "jrn_20261216T074346_LOW_3ec21a",
+   "entry_id": "jrn_20261216T074709_LOW_1a8639",
    "schema_version": "journal-1.0.0",
-   "created_at": "2026-12-16T07:43:46+00:00",
+   "created_at": "2026-12-16T07:47:09+00:00",
    "ticker": "LOW",
    "company_name": "LOWES COMPANIES INC",
    "cik": 60667,
@@ -370,7 +370,7 @@
    ],
    "drift_check": {
     "status": "intact",
-    "checked_at": "2026-12-16T07:43:46+00:00",
+    "checked_at": "2026-12-16T07:47:09+00:00",
     "current_label": "FAIL",
     "current_total_score": 68.13,
     "current_safety_margin": 0.0746,
@@ -675,9 +675,9 @@
    }
   },
   {
-   "entry_id": "jrn_20261216T074346_HD_f2c005",
+   "entry_id": "jrn_20261216T074709_HD_9f80c1",
    "schema_version": "journal-1.0.0",
-   "created_at": "2026-12-16T07:43:46+00:00",
+   "created_at": "2026-12-16T07:47:09+00:00",
    "ticker": "HD",
    "company_name": "HOME DEPOT, INC.",
    "cik": 354950,
@@ -1024,7 +1024,7 @@
    ],
    "drift_check": {
     "status": "intact",
-    "checked_at": "2026-12-16T07:43:46+00:00",
+    "checked_at": "2026-12-16T07:47:09+00:00",
     "current_label": "WATCH",
     "current_total_score": 60.83,
     "current_safety_margin": -0.4012,

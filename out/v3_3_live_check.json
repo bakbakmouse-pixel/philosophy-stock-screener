@@ -79,7 +79,7 @@
   "universe_index_size": 10348,
   "universe_api_status": "cached",
   "journal": {
-   "path": "/tmp/tmp.ITQ6mHEYJc/journal.json",
+   "path": "/tmp/tmp.Iiz4i1IM7R/journal.json",
    "entries": 0,
    "schema_version": "journal-1.0.0"
   }
@@ -95,7 +95,7 @@
   ]
  },
  "screen": {
-  "elapsed_s": 4.8,
+  "elapsed_s": 0.0,
   "scanned": 50,
   "failed": 0,
   "items": 50,
@@ -104,7 +104,7 @@
    "WATCH": 27,
    "FAIL": 22
   },
-  "cached": false
+  "cached": true
  },
  "analyze_HD": {
   "elapsed_s": 0.0,
@@ -181,17 +181,17 @@
  },
  "journal_empty": {
   "count": 0,
-  "journal_path": "/tmp/tmp.ITQ6mHEYJc/journal.json"
+  "journal_path": "/tmp/tmp.Iiz4i1IM7R/journal.json"
  },
  "journal_post_HD": {
-  "entry_id": "jrn_20261216T074346_HD_f2c005",
+  "entry_id": "jrn_20261216T074709_HD_9f80c1",
   "label": "WATCH",
   "conditions": 11,
   "drift": "intact",
   "error": null
  },
  "journal_post_LOW": {
-  "entry_id": "jrn_20261216T074346_LOW_3ec21a",
+  "entry_id": "jrn_20261216T074709_LOW_1a8639",
   "label": "FAIL",
   "conditions": 11,
   "drift": "intact",

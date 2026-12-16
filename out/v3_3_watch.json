@@ -1,6 +1,6 @@
 {
  "schema_version": "3.3.3",
- "generated_at": "2026-12-16T07:43:46+00:00",
+ "generated_at": "2026-12-16T07:47:09+00:00",
  "price_threshold": 0.05,
  "drift_check_mode": "forced",
  "trigger_codes": [
@@ -40,14 +40,14 @@
  "items": [
   {
    "ticker": "HD",
-   "entry_id": "jrn_20261216T074346_HD_f2c005",
+   "entry_id": "jrn_20261216T074709_HD_9f80c1",
    "baseline_source": "journal",
    "baseline": {
     "price": 330.34,
     "price_as_of": "2026-12-15T21:00:03+00:00",
     "latest_filed": "2026-11-20",
     "accession": "0001628280-26-075287",
-    "booked_at": "2026-12-16T07:43:46+00:00",
+    "booked_at": "2026-12-16T07:47:09+00:00",
     "verdict_label": "WATCH",
     "total_score": 60.83,
     "as_of": "2026-02-01"
@@ -142,14 +142,14 @@
   },
   {
    "ticker": "LOW",
-   "entry_id": "jrn_20261216T074346_LOW_3ec21a",
+   "entry_id": "jrn_20261216T074709_LOW_1a8639",
    "baseline_source": "journal",
    "baseline": {
     "price": 216.74,
     "price_as_of": "2026-12-15T21:02:38+00:00",
     "latest_filed": "2026-11-25",
     "accession": "0000060667-26-000130",
-    "booked_at": "2026-12-16T07:43:46+00:00",
+    "booked_at": "2026-12-16T07:47:09+00:00",
     "verdict_label": "FAIL",
     "total_score": 68.13,
     "as_of": "2026-01-30"

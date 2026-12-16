@@ -5,7 +5,7 @@
  "company_name": "HOME DEPOT, INC.",
  "cik": 354950,
  "as_of": null,
- "generated_at": "2026-12-16T07:43:46+00:00",
+ "generated_at": "2026-12-16T07:47:09+00:00",
  "sources_endpoint": "/api/sources/HD",
  "policy": {
   "primary_source": "SEC EDGAR submissions API (data.sec.gov) + 공시 원문 HTML(primary document)",
@@ -319,7 +319,7 @@
   "api_status": "cached",
   "source_url": "https://data.sec.gov/submissions/CIK0000354950.json",
   "fetched_at": "2026-12-16T07:19:51+00:00",
-  "observed_at": "2026-12-16T07:43:46+00:00",
+  "observed_at": "2026-12-16T07:47:09+00:00",
   "error": null
  },
  "api_status": "ok",
