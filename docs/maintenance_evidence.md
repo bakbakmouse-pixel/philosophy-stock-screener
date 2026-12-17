@@ -70,7 +70,7 @@
   `as_of` 이후면 그 레코드는 통째로 쓰지 않는다(`records_rejected`).
 - 거부 사유는 `financials.years[].maintenance_evidence.rejected[]`(또는 custom 개념이면
   `candidate_rejections[]`)에 `reason`·`reasons`·`labels` 로 남고, 회사 요약
-  `financials.oe_evidence.rejection_counts` 에 코드별 건수가 집계된다.
+  `financials.oe_evidence.rejection_counts` 에 코드별 건수가 집계된다(근거 자체가 없는 `not_reported` 는 제외).
 - 한 해라도 근거가 비면 5년 평균 OE가 `N/A`가 되어 PASS는 보류된다(3년 비교값은 별도 표시).
   하드 게이트로 **확인된 FAIL 은 근거가 비어 있어도 FAIL** 이다.
 

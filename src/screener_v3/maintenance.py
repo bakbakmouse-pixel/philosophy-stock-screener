@@ -440,14 +440,17 @@ def attach_evidence(years: list[dict[str, Any]], *, payload: dict[str, Any] | No
         "records_rejected": records_rejected,
         "years": {},
         "missing": [],
-        "rejection_counts": {},
+        "rejection_counts": {},   # 제시됐지만 검증에서 거부된 사유만(근거 없음은 제외)
         "note": ("유지 CapEx·유지 운전자본은 공시 근거(값·출처·접수번호·서식·제출일·USD 단위·"
                  "대상 회계연도)가 모두 확인될 때만 OE 에 넣는다. 없으면 0·추정치로 채우지 않고 OE=N/A."),
     }
     counts: dict[str, int] = {}
 
     def _count(reasons: Iterable[str]) -> None:
+        """거부 사유 집계. ``not_reported``(근거 자체가 없음)는 '거부'가 아니라 제외한다."""
         for reason in reasons:
+            if reason == "not_reported":
+                continue
             counts[reason] = counts.get(reason, 0) + 1
 
     index = concept_index(payload)
