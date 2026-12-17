@@ -52,11 +52,27 @@
 ```
 
 - 최상위 키는 **티커(대문자)** 또는 **CIK**(`354950`, `0000354950`) 이다.
-- `maintenance_capex`·`maintenance_working_capital` **둘 다** 있어야 그 해 OE를 계산한다.
-- 각 구성요소는 `value`(USD)와 `source`(원문 위치·문구)가 필수다. `form`·`accn`·`filed`는 계보 표시용이며,
-  `filed` 가 판정 기준일(`as_of`) 이후면 그 레코드는 쓰지 않는다(미래 공시 차단).
-- 숫자만 적은 레코드(`"maintenance_capex": 1200000000`)는 **근거로 인정하지 않는다**(`source_missing`).
+- `maintenance_capex`·`maintenance_working_capital` **둘 다** 검증을 통과해야 그 해 OE를 계산한다.
+- 각 구성요소는 아래를 모두 갖춰야 한다(하나라도 없거나 어긋나면 그 값은 계산에서 빠진다).
+
+| 항목 | 규칙 |
+|---|---|
+| `value` | 금액(USD 원값). 없으면 `value_missing` |
+| `source` | 원문 위치·문구. 숫자만 적은 레코드(`"maintenance_capex": 1200000000`)는 근거가 아니다(`source_missing`) |
+| `accn` | 원공시 접수번호. 구성요소에 없으면 같은 레코드(같은 공시)의 `accn` 을 상속한다. 없으면 `accn_missing` |
+| `form` | 공시서식(10-K 등). 없으면 `form_missing`(레코드 값 상속 가능) |
+| `filed` | 제출일 `YYYY-MM-DD`. 누락 `filed_missing`, 형식 오류 `filed_invalid`, 판정 기준일 이후 `filed_after_as_of` |
+| `unit` | **`"USD"` 필수**(상속 없음). `EUR`·`KRW`·`shares`·`USD/shares` 는 `unit_not_usd`, 없으면 `unit_missing` |
+| `period_end` | 그 해 회계연도 말과 같아야 한다(`period_mismatch`). 생략하면 레코드의 `period_end` |
+| `fiscal_year`/`fy` | (선택) 그 기간의 회계연도. 12월 결산은 `period_end` 연도와 같아야 하고, 1~6월 결산(소매 52/53주)은 전년도 라벨(FY2024 = 2025-02-02 종료)도 허용한다. 어긋나면 `fiscal_year_mismatch` |
+
+- 레코드 수준 `form`·`filed`·`accn` 은 같은 공시라는 전제로 구성요소에 상속된다. 다만 레코드의 `filed` 가
+  `as_of` 이후면 그 레코드는 통째로 쓰지 않는다(`records_rejected`).
+- 거부 사유는 `financials.years[].maintenance_evidence.rejected[]`(또는 custom 개념이면
+  `candidate_rejections[]`)에 `reason`·`reasons`·`labels` 로 남고, 회사 요약
+  `financials.oe_evidence.rejection_counts` 에 코드별 건수가 집계된다.
 - 한 해라도 근거가 비면 5년 평균 OE가 `N/A`가 되어 PASS는 보류된다(3년 비교값은 별도 표시).
+  하드 게이트로 **확인된 FAIL 은 근거가 비어 있어도 FAIL** 이다.
 
 ## 결과에서 확인하는 곳
 

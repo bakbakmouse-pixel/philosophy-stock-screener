@@ -190,6 +190,19 @@ def build_latest_balance_sheet(gaap: dict[str, Any]) -> dict[str, Any]:
     mixed = {block.get("period_end") for block in fields.values()
              if block.get("status") == "ok" and block.get("snapshot_status") != "stale"}
     snapshot["period_mix"] = sorted(p for p in mixed if p)
+    # 현금만 따로: 어느 공시(기간·서식·접수번호)의 값인지 소비자가 바로 확인하게 한다.
+    cash_field = fields.get("cash") or {}
+    cash_form = cash_field.get("form")
+    snapshot["cash_source"] = {
+        "period_end": cash_field.get("period_end"),
+        "form": cash_form,
+        "accn": cash_field.get("accn"),
+        "filed": cash_field.get("filed"),
+        "value": cash_field.get("value"),
+        "basis": ("annual" if cash_form in edgar.ANNUAL_FORMS
+                  else "quarterly" if cash_form else None),
+        "snapshot_status": cash_field.get("snapshot_status"),
+    }
     return snapshot
 
 
@@ -236,8 +249,11 @@ def extract_financials(payload: dict[str, Any]) -> dict[str, Any]:
             row = _instant_at(inst_map[name], period_end)
             if row:
                 record[name] = row["value"]
+                # 값·기간·제출일·접수번호·서식은 같은 사실 행에서만 가져온다(다른 공시 혼합 금지).
                 record[f"{name}__period_end"] = row["period_end"]
                 record[f"{name}__filed"] = row.get("filed")
+                record[f"{name}__accn"] = row.get("accn")
+                record[f"{name}__form"] = row.get("form")
             else:
                 record[name] = None
         shares_value, shares_scale = normalize_share_scale(record.get("diluted_shares"))

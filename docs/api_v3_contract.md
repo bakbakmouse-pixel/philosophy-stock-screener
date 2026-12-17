@@ -2,16 +2,29 @@
 
 | 항목 | 값 |
 |---|---|
-| 스키마 버전 | `3.5.0` (`schema_version`) — 1986 OE 근거·HOLD 범주·스트레스 5종 필드 추가 |
+| 스키마 버전 | `3.6.0` (`schema_version`) — OE 근거 거부 사유·현금 값-출처(lineage) 필드 추가 |
 | 수식 버전 | `v3-math-1.5.0` (`formula_version`) — DCF 입력을 1986 OE 5년 평균(공시 근거 있는 해만)으로 |
-| 규칙 버전 | `v3-rules-1.2.0` (`rule_version`) — PASS 는 base ≥ 20% + 스트레스 5종 ≥ 0% + A·B 교차검증 |
-| 데이터 버전 | `v3-data-1.6.0` (`data_version`) — 운전자본 구성·유지투자 근거(`maintenance_evidence`) 추가 |
+| 규칙 버전 | `v3-rules-1.3.0` (`rule_version`) — OE 근거 4중 검증(제출일·회계연도·USD 단위·필수 출처) 통과분만 사용 |
+| 데이터 버전 | `v3-data-1.7.0` (`data_version`) — 잔액 값-출처 짝(연간 공시 우선)·`{field}__accn/__form`·`cash_source` |
 | Journal 스키마 | `journal-1.0.0` (`journal_schema`) |
 | 인용 추출기 버전 | `sources-extract-1.3.0` (`extract_version`) — 섹션 탐색·발췌 규칙. 바뀌면 인용 캐시 무효화 |
 | 기준 저장소 | `bakbakmouse-pixel/philosophy-stock-screener` 브랜치 `v3-realtime-engine` |
 | 합의 근거 | 셋톡 #107 (뮤즈 요구 8항목) · #119 검산 지적 3건 · #131 뮤즈 보완 6건 · Loupist 클린룸 ADR §2 (3·5번) · #153 배포 문서 요구 · #155·#156 CORS·환경변수·UI 검증 요구 · #163·#164 뮤즈 독립검토(공개 배포 전 4대 보안 보강) |
 
 이 문서는 화면·분석 로직을 붙이는 쪽이 **숫자의 단위, 결측 표기, 사유 코드, 에러 규격, 어느 시점의 재무제표인지**를 다시 해석하지 않아도 되게 고정한 계약이다. 계약을 바꾸면 위 버전 중 하나를 올린다.
+
+### 0-9. v3.6.0 변경 요약 (2단계 Dot 검수 지적 2건)
+
+| # | 변경 | 내용 |
+|---|---|---|
+| 1 | OE 공시 근거 4중 검증 | 유지 CapEx·유지 운전자본 **각각**에 대해 ① `filed <= as_of`(누락·형식 오류도 거부) ② 대상 회계연도(`period_end`·`fiscal_year`/`fy`·연차 기간) ③ `unit == "USD"`(EUR·KRW·shares·USD/shares·누락 거부) ④ 필수 출처(`source`·`accn`·`form`·`filed`)를 검사한다. 두 경로(Company Facts custom 개념·근거 파일) 모두 같다 |
+| 2 | 거부는 계산 제외 | 검증을 통과한 근거가 없으면 `0`·추정치로 채우지 않고 `dcf.reason = "OE_UNVERIFIED"`, `dcf.oe.status = "missing"` → 발굴 후보는 `HOLD`(근거 부족). 하드 게이트 **확인된 FAIL 은 FAIL 유지** |
+| 3 | 거부 사유 노출 | `financials.years[].maintenance_evidence.rejected[]`(구성요소·경로·`reason`·`reasons`·`labels`) · `candidate_rejections[]`(Company Facts 후보 단위) · `financials.oe_evidence.records_rejected[]`·`rejection_counts{}`. 사유 코드: `filed_after_as_of`·`filed_missing`·`filed_invalid`·`fiscal_year_mismatch`·`fiscal_year_invalid`·`unit_not_usd`·`unit_missing`·`accn_missing`·`form_missing`·`source_missing`·`period_mismatch`·`period_invalid`·`period_not_annual`·`value_missing`·`not_reported`·`invalid_record` |
+| 4 | 근거 필드 필수화 | 근거 파일 구성요소는 `value`·`source`·`accn`·`form`·`filed`·`unit` 이 모두 필요하다(`accn`·`form`·`filed` 는 같은 레코드 값 상속 가능, `unit` 은 필수). `period_end` 는 대상 회계연도 말과 같아야 하고, `fiscal_year`/`fy` 는 그 기간의 회계연도와 맞아야 한다(1~6월 결산은 전년도 라벨 허용) |
+| 5 | 현금 값-출처 일치 | 분기 현금이 없어 연간(10-K) 현금으로 대체할 때도 값·`period`·`filed`·`form`·`accn` 을 **같은 연간 공시 한 건**에서 고른다. 같은 기간 말 잔액이 나중 10-Q 비교 열에 다시 실려도 연간 값의 출처는 10-K(정정 포함) 행이며, 10-Q 접수번호를 덮어쓰지 않는다 |
+| 6 | 현금 계보 노출 | `evidence.metrics.cash.lineage_status`(`same_filing`/`incomplete`)·`source_basis`(`latest_balance_sheet_snapshot`/`annual_fiscal_year_end_fallback`/`latest_fiscal_year_end`/`unidentified`)·`raw_inputs.lineage{status,basis,missing,snapshot_as_of,snapshot_form}`·`raw_inputs.cash_as_of`, `financials.latest_bs.cash_source{period_end,form,accn,filed,value,basis,snapshot_status}`, 연차 레코드 `{field}__period_end/__filed/__accn/__form` |
+
+> 값이 어느 공시에서 왔는지 특정할 수 없으면 `accn`·`period`·`form` 을 다른 공시에서 빌려오지 않고 비워 둔다(`lineage_status = "incomplete"`).
 
 ### 0-8. v3.5.0 변경 요약 (2단계 PASS 신뢰성 — 1986 Owner Earnings)
 

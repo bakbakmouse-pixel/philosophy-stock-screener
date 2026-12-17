@@ -274,7 +274,33 @@ def _newer(candidate: dict[str, Any], incumbent: dict[str, Any]) -> bool:
     return abs(candidate.get("duration_days", 365) - 365) < abs(incumbent.get("duration_days", 365) - 365)
 
 
+#: 회계연도 말 잔액을 '연간 공시'로 인정하는 서식.
+ANNUAL_FORMS: tuple[str, ...] = ("10-K", "10-K/A")
+
+
+def _prefer_instant(candidate: dict[str, Any], incumbent: dict[str, Any]) -> bool:
+    """같은 기간 말 잔액이 여러 공시에 실렸을 때 그 한 행을 고르는 순서.
+
+    ① 연간 공시(10-K·10-K/A) 행 → ② 최근 제출본.
+
+    분기 10-Q 는 비교 열에 **직전 회계연도 말** 잔액을 다시 싣는다. 최근 제출본을 먼저 고르면
+    연간 현금 300(10-K) 의 출처가 그 180(10-Q) 을 담은 10-Q 의 접수번호로 바뀐다(값과 출처가
+    다른 공시에서 오는 경로 — 2단계 Dot 검수 지적 2). 연간 공시가 그 기간의 원공시이므로
+    먼저 고르고, 정정(10-K/A)·재공시는 제출일 순서로 마지막 것을 쓴다.
+    """
+    candidate_annual = (candidate.get("form") or "") in ANNUAL_FORMS
+    incumbent_annual = (incumbent.get("form") or "") in ANNUAL_FORMS
+    if candidate_annual != incumbent_annual:
+        return candidate_annual
+    return (candidate.get("filed") or "") > (incumbent.get("filed") or "")
+
+
 def _annual_instant(entries: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+    """회계연도 말(과 분기 말) 잔액 사실을 기간별로 하나씩 고른다(값·출처 같은 행).
+
+    같은 ``end`` 에 여러 공시가 실린 값이 있으면 ``_prefer_instant`` 순서로 하나만 남긴다.
+    남은 행의 ``value``·``period_end``·``filed``·``form``·``accn`` 은 모두 그 한 행에서 온다.
+    """
     best: dict[str, dict[str, Any]] = {}
     for row in entries:
         end = row.get("end")
@@ -291,7 +317,7 @@ def _annual_instant(entries: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
             "fp": row.get("fp"),
         }
         prev = best.get(end)
-        if prev is None or (item.get("filed") or "") > (prev.get("filed") or ""):
+        if prev is None or _prefer_instant(item, prev):
             best[end] = item
     return sorted(best.values(), key=lambda r: r["period_end"])
 

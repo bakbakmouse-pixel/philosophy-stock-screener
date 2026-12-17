@@ -144,9 +144,10 @@ def test_evidence_filed_after_as_of_is_ignored():
         "period_end": "2025-12-31",
         "filed": "2026-02-01",
         "maintenance_capex": {"value": 1e9, "source": "10-K MD&A", "form": "10-K",
-                              "accn": "0000000000-26-000001", "filed": "2026-02-01"},
+                              "accn": "0000000000-26-000001", "filed": "2026-02-01", "unit": "USD"},
         "maintenance_working_capital": {"value": 0, "source": "10-K 주석", "form": "10-K",
-                                        "accn": "0000000000-26-000001", "filed": "2026-02-01"},
+                                        "accn": "0000000000-26-000001", "filed": "2026-02-01",
+                                        "unit": "USD"},
     }]
     cutoff_before = maintenance.attach_evidence(years, records=records, as_of="2026-01-31")
     assert cutoff_before["status"] == "missing"

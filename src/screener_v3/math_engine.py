@@ -16,7 +16,7 @@ from __future__ import annotations
 import datetime as dt
 from typing import Any, Iterable
 
-from . import config
+from . import config, maintenance
 
 FORMULA_VERSION = config.FORMULA_VERSION
 RULE_VERSION = config.RULE_VERSION
@@ -132,6 +132,9 @@ def balance_sheet_snapshot(derived: list[dict[str, Any]],
         "debt": _num(latest.get("total_debt")),
         "cash": _num(latest.get("cash")),
         "total_assets": _num(latest.get("total_assets")),
+        # 값마다 어느 공시에서 왔는지(최신 잔액 / 회계연도 말 대체)를 남긴다.
+        "value_sources": {key: "latest_fiscal_year"
+                          for key in ("equity", "debt", "cash", "total_assets")},
     }
     block = latest_bs or {}
     if block.get("status") == "ok":
@@ -139,8 +142,10 @@ def balance_sheet_snapshot(derived: list[dict[str, Any]],
                                                         "total_assets")}
         if any(v is not None for v in values.values()):
             for key, value in values.items():
+                name = "debt" if key == "total_debt" else key
                 if value is not None:
-                    snapshot["debt" if key == "total_debt" else key] = value
+                    snapshot[name] = value
+                    snapshot["value_sources"][name] = "latest_balance_sheet_snapshot"
             snapshot.update({
                 "as_of": block.get("as_of") or snapshot["as_of"],
                 "form": block.get("form") or snapshot["form"],
@@ -472,17 +477,38 @@ def derive_years(years: list[dict[str, Any]], flows: dict[str, Any]) -> list[dic
         components = oe_evidence.get("components") or {}
 
         def _evidenced(name: str) -> tuple[float | None, dict[str, Any]]:
+            """공시 근거 구성요소 — 값·출처·접수번호·서식·제출일·USD 단위·대상 기간을 다시 확인한다.
+
+            maintenance 모듈이 이미 검증하지만, 다른 경로(테스트 팩토리·저장된 번들)로 들어온
+            값도 같은 규칙을 통과해야 OE 에 들어간다(방어적 재검증).
+            """
             item = components.get(name) or {}
-            if item.get("status") != "ok" or not (item.get("source") or "").strip():
-                return None, {"status": "missing", "reason": "no_disclosure_evidence"}
+            if item.get("status") != "ok":
+                return None, {"status": "missing", "reason": item.get("reason") or "no_disclosure_evidence"}
+            reasons: list[str] = []
             value = _num(item.get("value"))
             if value is None:
-                return None, {"status": "missing", "reason": "value_missing"}
+                reasons.append("value_missing")
+            for key in ("source", "accn", "form", "filed"):
+                if not str(item.get(key) or "").strip():
+                    reasons.append(f"{key}_missing")
+            if str(item.get("unit") or "").strip().upper() != "USD":
+                reasons.append("unit_not_usd")
+            evidence_period = str(item.get("period_end") or "")[:10]
+            if not evidence_period or evidence_period != str(year.get("period_end") or "")[:10]:
+                reasons.append("period_mismatch")
+            fiscal_year = item.get("fiscal_year")
+            if fiscal_year not in (None, ""):
+                fiscal_ok, fiscal_reason = maintenance.fiscal_year_consistent(fiscal_year, evidence_period)
+                if not fiscal_ok and fiscal_reason:
+                    reasons.append(fiscal_reason)
+            if reasons:
+                return None, {"status": "rejected", "reason": reasons[0], "reasons": reasons}
             return value, {
                 "status": "ok", "value": value, "source": item.get("source"),
                 "form": item.get("form"), "accn": item.get("accn"),
-                "filed": item.get("filed"), "period_end": item.get("period_end") or year["period_end"],
-                "unit": item.get("unit") or "USD",
+                "filed": item.get("filed"), "period_end": evidence_period,
+                "unit": "USD",
             }
 
         maint_capex, maint_capex_provenance = _evidenced("maintenance_capex")
@@ -535,6 +561,11 @@ def derive_years(years: list[dict[str, Any]], flows: dict[str, Any]) -> list[dic
             "depreciation": depreciation,
             "maintenance_capex": maint_capex,
             "maintenance_working_capital": maint_wc,
+            # 현금(연간 대체 포함)의 값-출처 짝 — 연차 레코드에서 그대로 물려받는다.
+            "cash_period_end": year.get("cash__period_end"),
+            "cash_accn": year.get("cash__accn"),
+            "cash_form": year.get("cash__form"),
+            "cash_filed": year.get("cash__filed"),
             "oe_1986": oe_1986,
             "oe_evidence": {
                 "status": ("complete" if oe_1986 is not None else
@@ -1675,24 +1706,85 @@ def build_evidence(financials: dict[str, Any], ttm: dict[str, Any],
         source_lineage=debt_entries,
     )
 
+    # --- 현금: 값과 출처(기간·접수번호·서식·제출일)를 **같은 공시**에서만 고른다 ---------
+    #  분기 현금이 없어 연간(10-K) 현금으로 대체되는 경우에도, 그 300 이 들어 있는 연간 공시의
+    #  기간·accn·form·filed 만 붙인다. 다른 분기 공시(10-Q)의 accn 을 값에 덮어쓰지 않는다.
     cash_field = field("cash")
     instants_cash = instants.get("cash") or {}
-    cash_period = cash_field.get("period_end") or snap.get("as_of")
-    cash_accn = _inst_accn(cash_field, instants_cash, cash_period)
+    cash_value = _num(snap.get("cash"))
     cash_tag = cash_field.get("tag") or instants_cash.get("tag")
-    cash_form = cash_field.get("form") or snap.get("form")
+    last_year = derived[-1] if derived else {}
+    annual_cash = _num(last_year.get("cash"))
+
+    def _cash_row(period: Any, value: Any) -> dict[str, Any]:
+        """연차 시계열에서 그 기간·그 값을 가진 사실 한 행(계보 전부 포함)을 찾는다."""
+        for row in instants_cash.get("annual") or []:
+            if (str(row.get("period_end") or "")[:10] == str(period or "")[:10]
+                    and _num(row.get("value")) == value):
+                return row
+        return {}
+
+    provenance: dict[str, Any] = {}
+    cash_basis: str | None = None
+    if cash_value is not None:
+        if _num(cash_field.get("value")) == cash_value and cash_field.get("period_end"):
+            provenance = {"value": cash_value, "tag": cash_field.get("tag") or cash_tag,
+                          "period_end": str(cash_field.get("period_end"))[:10],
+                          "filed": cash_field.get("filed"), "form": cash_field.get("form"),
+                          "accn": cash_field.get("accn"),
+                          "source_basis": "latest_balance_sheet_snapshot"}
+        elif annual_cash == cash_value:
+            period = (str(last_year.get("cash_period_end") or last_year.get("period_end") or "")[:10])
+            row = _cash_row(period, cash_value) if instants_cash else {}
+            provenance = {
+                "value": cash_value, "tag": cash_tag, "period_end": period,
+                "filed": row.get("filed") or last_year.get("cash_filed"),
+                "form": row.get("form") or last_year.get("cash_form"),
+                "accn": row.get("accn") or last_year.get("cash_accn"),
+                "source_basis": ("annual_fiscal_year_end_fallback"
+                                   if snap.get("basis") == "latest_balance_sheet_snapshot"
+                                   else "latest_fiscal_year_end"),
+            }
+        else:
+            provenance = {"value": cash_value, "tag": cash_tag, "period_end": None,
+                          "filed": None, "form": None, "accn": None,
+                          "source_basis": "unidentified"}
+    cash_period = provenance.get("period_end")
+    cash_form = provenance.get("form")
+    cash_accn = provenance.get("accn")
+    cash_filed = provenance.get("filed")
+    cash_basis = provenance.get("source_basis")
+    lineage_missing = [key for key in ("period_end", "accn", "form", "filed")
+                       if provenance.get(key) in (None, "")] if provenance else []
+    cash_lineage = ({
+        "status": "same_filing" if not lineage_missing else "incomplete",
+        "basis": cash_basis,
+        "missing": lineage_missing,
+        "snapshot_as_of": snap.get("as_of"),
+        "snapshot_form": snap.get("form"),
+        "note": ("값·기간·접수번호·서식·제출일을 같은 공시에서 고른다"
+                 if provenance else "현금 값 없음"),
+    } if provenance else None)
     instant_item(
-        "cash", "현금성자산 — CashAndCashEquivalentsAtCarryingValue (최신 공시 잔액)",
-        _num(snap.get("cash")), cash_tag, cash_period, cash_field.get("filed"),
-        cash_form,
-        {"basis": snap.get("basis") or "latest_balance_sheet_snapshot",
+        "cash", "현금성자산 — CashAndCashEquivalentsAtCarryingValue (최신 공시 잔액, 없으면 연간 공시)",
+        cash_value, provenance.get("tag") if provenance else cash_tag,
+        cash_period, cash_filed, cash_form,
+        {"basis": cash_basis or snap.get("basis") or "latest_balance_sheet_snapshot",
+         "cash_as_of": cash_period,
+         "snapshot_as_of": snap.get("as_of"),
+         "snapshot_form": snap.get("form"),
+         "lineage": cash_lineage,
          "field_status": cash_field.get("status"),
          "note": "EV(기업가치) = 시총 + 총부채 − 현금"},
-        reason=("balance_sheet_unavailable" if bs_status != "ok" else "no_cash_field"),
+        reason=("balance_sheet_unavailable" if bs_status != "ok"
+                else "cash_source_unidentified"),
         accn=cash_accn,
-        source_lineage=[lineage_entry(tag=cash_tag, accn=cash_accn, form=cash_form,
-                                      filed=cash_field.get("filed"), period_end=cash_period)],
+        source_lineage=([lineage_entry(tag=provenance.get("tag"), accn=cash_accn, form=cash_form,
+                                       filed=cash_filed, period_end=cash_period)]
+                        if provenance else []),
     )
+    metrics["cash"]["lineage_status"] = (cash_lineage or {}).get("status")
+    metrics["cash"]["source_basis"] = cash_basis
 
     mismatches = [{"code": "EVIDENCE_MISMATCH", "metric": name,
                    "detail": "; ".join(c["check"] for c in item["checks"] if c["status"] == "fail")}

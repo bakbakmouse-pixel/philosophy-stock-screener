@@ -34,7 +34,11 @@ from pathlib import Path
 #          있는 유지 CapEx·유지 운전자본)로 바꾸고, 근거가 없으면 OE=N/A → PASS 보류(HOLD).
 #          판정에 HOLD 범주(근거 부족/가정 민감도)·스트레스 5종·A·B 교차검증·기간 비교를 노출하고
 #          dcf.oe·stress_checks·cross_check·period_checks·hold_category 필드를 더했다.
-SCHEMA_VERSION = "3.5.0"
+# 3.6.0 — 2단계 Dot 검수 지적 2건: ① OE 공시 근거 4중 검증(제출일·회계연도·단위 USD·필수 출처)과
+#          거부 사유 필드(financials.years[].maintenance_evidence.rejected/reasons,
+#          financials.oe_evidence.rejection_counts) ② 현금 값-출처 일치(evidence.metrics.cash 의
+#          lineage_status·source_basis, latest_bs.cash_source, 연차 레코드의 {field}__accn/__form).
+SCHEMA_VERSION = "3.6.0"
 # 1.1.0 — ① 같은 최신 시점이면 개념 우선순위(영업이익 > 세전이익)가 이기도록 태그 선택 교정
 #          ② 재무상태표 항목(EV·부채상환연수·자기자본)을 최신 10-Q 스냅샷 기준으로 계산
 # 1.2.0 — ROIC 표준편차 페널티를 소수 단위(0.08)로 바로잡고(기존 8.0 은 100배 축소),
@@ -44,11 +48,16 @@ SCHEMA_VERSION = "3.5.0"
 FORMULA_VERSION = "v3-math-1.5.0"
 # 1.2.0 — PASS: base ≥ 20% + 스트레스 5종 ≥ 0% + A·B 교차검증. HOLD: 근거 부족/가정 민감도 분류.
 #          확인된 게이트 FAIL 은 근거가 비어 있어도 FAIL 유지.
-RULE_VERSION = "v3-rules-1.2.0"
+# 1.3.0 — OE 근거는 제출일(as_of 이전)·대상 회계연도·USD 단위·필수 출처(accn/form/filed/source)를
+#          모두 통과해야 계산에 넣는다(하나라도 어긋나면 OE=N/A, FAIL 은 FAIL 유지).
+RULE_VERSION = "v3-rules-1.3.0"
 # 1.4.0 — latest_instant_series·shares 반환에 accn 추가(수치별 출처 계보 연결).
 # 1.6.0 — 운전자본 구성(매출채권·재고·매입채무) 잔액과 유지투자 근거(maintenance_evidence)를
 #          연차 레코드에 붙인다. 근거 파일(SCREENER_MAINTENANCE_EVIDENCE)은 선택 입력이다.
-DATA_VERSION = "v3-data-1.6.0"
+# 1.7.0 — 잔액 값-출처 짝: 같은 기간 말 잔액이 여러 공시에 실리면 연간 공시(10-K·10-K/A)를 먼저
+#          고르고(_prefer_instant), 연차 레코드에 {field}__period_end/__filed/__accn/__form 을 남긴다.
+#          latest_bs.cash_source 로 현금 값의 공시(기간·서식·접수번호)를 노출한다.
+DATA_VERSION = "v3-data-1.7.0"
 # 공시 원문 인용 추출기 버전. 추출 규칙(섹션 탐색·발췌 절단)을 바꾸면 올린다(인용 캐시 무효화 키).
 SOURCE_EXTRACT_VERSION = "sources-extract-1.3.0"
 
