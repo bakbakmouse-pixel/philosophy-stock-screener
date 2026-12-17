@@ -246,7 +246,7 @@ git show origin/repro/stage3-frozen-inputs:stage3-frozen-inputs-238ca5d.zip > /t
 
 ## 8. Dot 지적 4건 수정 (4-4, `a85a53631aaa80f33c4513d7163682aa014ca23d`)
 
-Dot 이 `a6e86c4` 에서 지적한 **4건만** 고쳤다. 점수·PASS/HOLD/FAIL/WATCH 로직, DCF, 화면·메뉴, API 계약 필드는 그대로다(§8-4 재확인).
+Dot 이 `a6e86c4` 에서 지적한 **4건만** 고쳤다. 점수·PASS/HOLD/FAIL/WATCH 로직, DCF, 화면·메뉴, API 계약 필드는 그대로다(§8-5 재확인).
 
 | 지적 | 수정 내용 | 증거 |
 |---|---|---|
