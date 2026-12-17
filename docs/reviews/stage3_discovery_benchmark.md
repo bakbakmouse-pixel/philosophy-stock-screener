@@ -5,8 +5,10 @@
 - 설계 SHA(뮤즈 비교 설계): `00d63b135bb9ee0e3115f769b59b2205c3ca5703` — `docs/reviews/stage3_discovery_design.md`
 - 1차 푸시(25종목 고정, 결과 산출 전): `28fdceeea9d8879bc156c2a231dbb9a91d76e9f0`
 - 2차 푸시(방식 A/B 실행·블라인드 공시 평가): `238ca5dfe78b915c06368d95f7a2025b1677a0b3` ← **이 실행의 고정 SHA**
-- `238ca5d` 이후 커밋(고정 입력 번들·오프라인 재현 명령·HSY 채점 보완): 이 문서를 포함하는 브랜치 HEAD 커밋. 고정 링크는 §7에 브랜치 기준으로 적었고, 최종 SHA는 푸시 직후 보고에 `git rev-parse HEAD` 값으로 기재한다.
-- 25종목 명단과 A/B 결과는 2차 푸시 그대로이며, 이후 커밋에서 **다시 만들거나 새로 조회하지 않았다**(재현 자료·표기 보완만).
+- 3차 커밋(고정 입력 번들·오프라인 재현 명령·HSY 채점 보완): 재현 자료·표기 보완만, 결과 다시 만들지 않음.
+- **4차 커밋(`2406235`, 2026-12-17)**: **방식 B 차입금 처리 수정** — '태그 못 찾으면 0' 경로 제거.
+  방식 B 결과(`method_b.json`)만 다시 계산했고, 25종목 명단·방식 A 결과·고정 입력 번들은 그대로다. 상세 §8.
+- 최종 SHA는 푸시 직후 보고에 `git rev-parse HEAD` 값으로 기재한다(고정 링크는 §7, 브랜치 기준).
 - 담당: 피클(실행·기록) / 설계: 뮤즈 / 독립 검수: Dot / 최종 승인: 준서
 - 작업 시각: 2026-12-17 22:44~ (KST)
 - 고정 기준일: **2026-12-16 미국장 마감**(직전 완료 거래일). 2026-12-17 종가는 쓰지 않았다.
@@ -29,6 +31,7 @@
 | 9 | 피클 | 고정 입력 번들·오프라인 재현 명령·HSY 채점 보완 | zip 9.2MB(78개 URL 응답·25종목 공시 캐시·채점 원문·체크섬) · 네트워크 0 재실행에서 A/B stable 다이제스트 **100% 일치** | §7.4 | 통과 |
 | 5 | 피클 | 성공 조건 4개 판정·문서화·재현 번들·고정 링크(HTTP 200) | 조건 ①·② **판정 안 함(보류)**, ③ 대상 없음, ④ 통과 → **우위 결론 보류** | §6 · §7 | 통과 |
 | 6 | 피클 | 최종 SHA에서 `pytest`·재현 스크립트 재실행 일치 | `pytest` 396 passed, 방법 A·B 재실행 결과 체크섬 동일 | §7.3 | 통과 |
+| 10 | 피클 | 방식 B 차입금 처리 수정(0 대입 경로 제거)·6종목 회귀·25종목 원공시 대조 | 100시점 대조 완료(수정 전 불일치 39 → 수정 후 1, 그 1건은 원공시 주석으로 설명), 회귀 테스트 37 passed, 오프라인 재실행 A 불변·B `13d2f97…`, 네트워크 차단 0건 | §8 · `DEBT_AUDIT_25.md` · `tests/test_method_b_debt.py` | 통과(단 우위 판정은 보류 유지) |
 | 7 | Dot | 독립 검수·필요 시 재실행 | 미실시(피클 작업 범위 밖) | — | 미검증 |
 | 8 | 준서 | 최종 승인 | 미실시 | — | 미검증 |
 
@@ -350,6 +353,8 @@ method_b.json   13d2f97ef34f96dea8517414d43ec5867d25954dfa263b512817bf96e88141f7
 - 방식 A 결과: `https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/review/stage3-discovery-benchmark/docs/reviews/repro_stage3/results/method_a.json`
 - 방식 B 결과: `…/blob/review/stage3-discovery-benchmark/docs/reviews/repro_stage3/results/method_b.json`
 - 공시 채점표: `…/blob/review/stage3-discovery-benchmark/docs/reviews/repro_stage3/results/disclosure_scores.json`
+- 차입금 원공시 대조표: `…/blob/review/stage3-discovery-benchmark/docs/reviews/repro_stage3/DEBT_AUDIT_25.md` · 원자료 `…/results/debt_audit_25.json`
+- 수정 전 방식 B 결과 사본: `…/blob/review/stage3-discovery-benchmark/docs/reviews/repro_stage3/results/method_b_fb73b61.json`
 - raw(내려받기): `https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/review/stage3-discovery-benchmark/docs/reviews/repro_stage3/results/method_b.json`
 - 고정 입력 번들(zip·raw, HTTP 200 확인): `https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/repro/stage3-frozen-inputs/stage3-frozen-inputs-238ca5d.zip`
 - 입력 체크섬: `https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/repro/stage3-frozen-inputs/input_checksums.txt`
