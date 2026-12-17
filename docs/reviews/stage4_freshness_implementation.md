@@ -7,7 +7,7 @@
 | 기준 SHA | `d83f3b566c7d65fda1ae6f03a0452bbf59a8c92c` (승인된 2단계 엔진) |
 | 설계 SHA | `daff7554fe860057e46b1674fa8e29e82108f066` (`docs/reviews/stage4_freshness_design.md`) |
 | 작업 브랜치 | `stage4/freshness-timestamps` (기준 SHA 에서 생성) |
-| 최종 SHA | `9754651fde5e37c7d66613d2338768194751bce3` (코드·증거 커밋) |
+| 최종 SHA | 코드·증거 `9754651fde5e37c7d66613d2338768194751bce3` · 문서·링크 `46e4f48622f98afe5c07ab2ce5193d3c9be00f07` (브랜치 HEAD 는 [branch blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/tree/stage4/freshness-timestamps) 참조) |
 | 스키마 | `3.6.0 → 3.7.0` (`freshness` 블록 추가, 수식·규칙·데이터 버전 불변) |
 | 금지 준수 | `main` 병합·배포·5단계 착수·`review/*` 브랜치 수정·`--amend`·`--force` 없음. 점수·PASS/HOLD/FAIL/WATCH·DCF 계산·화면 메뉴 구조 변경 없음 |
 
@@ -72,7 +72,7 @@
 | 4-3-1 | 피클 | 고정 입력 6 시나리오(정상·주말·캐시·날짜만·하나만 오래됨·시각 누락) 재현 테스트 실제 실행 | `tests/test_stage4_freshness.py` **10 passed** (6 시나리오 + 캐시 시각 분리 + is_delayed 계약 + 점수 불변) | §3 실행 출력 | 통과 |
 | 4-3-2 | 피클 | 수정 전(`d83f3b5`) vs 수정 후 점수·판정·DCF 100% 동일 | 3단계 고정 입력 **25종목** + 가상 고정 입력 5종, 비교 **645개 값**, 차이 **0건** | `docs/reviews/stage4_before_after.md`, `out/stage4_after_scores.json` | 통과 |
 | 4-3-3 | 피클 | PC·모바일 스크린샷을 저장소에 커밋하고 raw/blob 링크 HTTP 200 | 17장 커밋(`docs/reviews/stage4_screenshots/`), 링크 확인 결과 §5 | §5 표·`capture_report_*.json` | 통과 |
-| 4-3-4 | 피클 | 스크린샷에 개인 이메일 등 민감정보 없음 | 캡처 스크립트가 화면 텍스트에서 이메일 패턴을 검사 → **검출 0건**(허용: 데모용 `demo@example.com` 표기 없음) | `capture_report_*.json` 의 `sensitive_emails: []` | 통과 |
+| 4-3-4 | 피클 | 스크린샷에 개인 이메일 등 민감정보 없음 | 캡처 스크립트가 렌더된 화면 텍스트에서 이메일 패턴(`[\w.+-]+@[\w-]+\.[\w.]+`)을 검사 → **검출 0건** | `capture_report_*.json` 의 `sensitive_emails: []` | 통과 |
 
 ## 3. 재현 절차와 실제 출력
 
