@@ -1,6 +1,9 @@
-# 3단계 재현 번들 — 25종목 고정 입력 · A/B 실행 · 블라인드 공시 채점
+# 3단계 재현 번들 — 25종목 고정 입력 · A/B 실행 · 공시 평가(참고, 블라인드 준수 `미검증`)
 
 이 폴더는 3단계 '발굴 성능 검증'의 **재현 가능한 입력·스크립트·결과**다. 승인 엔진(`src/screener_v3/`)은 건드리지 않았다(0줄 변경).
+
+- 실행 기준 SHA: `238ca5dfe78b915c06368d95f7a2025b1677a0b3` (`review/stage3-discovery-benchmark`, 2차 푸시)
+- 25종목 명단·A/B 결과는 이 SHA 그대로이며, 이후 커밋(3차)은 **재현 자료·표기 보완만** 한다(결과 다시 만들지 않음).
 
 ## 내용
 
@@ -16,16 +19,43 @@
 | `tools/run_method_b.py` | 방식 B — ROIC·FCF 필터(설계 §2.2, 보고서 §7.2 구현 규칙) |
 | `tools/fetch_filings.py` | 공시 평가용 최신 10-K·최근 10-Q 원문 내려받기 |
 | `tools/verify_results.py` | 실행 시각 필드를 뺀 실질 결과 다이제스트(재현 확인용) |
+| `tools/replay_offline.py` | **고정 입력 번들만으로 네트워크 0 재실행**(A·B) + 기대 다이제스트 대조 |
+| `input_checksums.txt` | 고정 입력 번들 파일별 SHA256·바이트 크기(120개) |
 | `selection/` | 선정 입력·출력 JSON + `selection_checksums.txt`(sha256) |
 | `results/method_a.json` | 25종목 엔진 결과(라벨·사유·가격·기준일 메타) |
 | `results/method_b.json` | 25종목 ROIC/FCF 계산·결측 사유·순위 |
-| `results/disclosure_scores.json` | 8항목 채점표(점수·근거·accession·위치·미확인) |
+| `results/disclosure_scores.json` | 8항목 채점표(점수·근거·accession·위치·미확인) — 참고 평가·블라인드 `미검증` 표기 |
 | `results/filings_index.json` | 채점에 쓴 10-K/10-Q accession·URL·글자수 |
 | `results/results_checksums.txt` | 결과 체크섬(stable = 실행 시각 제외) |
 
 ## 재현
 
-`docs/reviews/stage3_discovery_benchmark.md` §7 참고. 요약:
+### 1) 오프라인 재현(권장 — 네트워크 0, 새 조회 없음)
+
+`repro/stage3-frozen-inputs` 브랜치의 번들에 **238ca5d 실행이 실제로 읽은 입력**(25종목 공시 캐시, SEC 티커 인덱스,
+2026-12-16 종가·시총 스냅샷, 무위험수익률, 엔진이 요청한 78개 URL 응답 기록)이 들어 있다.
+
+```bash
+git checkout 238ca5dfe78b915c06368d95f7a2025b1677a0b3
+curl -fL -o stage3-frozen-inputs-238ca5d.zip \
+  https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/repro/stage3-frozen-inputs/stage3-frozen-inputs-238ca5d.zip
+python3 docs/reviews/repro_stage3/tools/replay_offline.py --bundle stage3-frozen-inputs-238ca5d.zip
+```
+
+기대 출력(stable 다이제스트):
+
+```
+method_a.json   74f7905289a487644e77a4df47004dd6a79c23975ef3d940b381b2e4abdb9cde  → 일치
+method_b.json   e556bf5c6d5ba0a935c352c079d244891af3e88d6b41035755362cdb193ef96b  → 일치
+차단된 네트워크 시도: 0건
+판정: 재현 성공 — 238ca5d 결과와 100% 동일(stable)
+```
+
+`replay_offline.py` 는 `socket.create_connection`·`socket.socket.connect`·`urllib.request.urlopen` 을 차단하고,
+엔진이 요청하는 HTTP 만 번들의 `http/` 기록으로 응답한다(기록에 없는 URL 이면 즉시 중단, exit 2).
+엔진 소스는 고치지 않는다(프로세스 안에서만 monkeypatch).
+
+### 2) 원래 실행 순서(새 조회 — 선정부터 다시 하려면)
 
 ```bash
 export SCREENER_REPO=<승인 엔진 저장소, d83f3b5>
@@ -43,10 +73,11 @@ python3 tools/fetch_filings.py       # -> out/filings_index.json (채점 대상 
 python3 tools/verify_results.py      # -> out/results_checksums.txt
 ```
 
-재현 확인: 두 번 실행했을 때 `results/results_checksums.txt` 의 **stable** 값이 같으면 결과가 재현된 것이다(raw 값은 실행 시각 때문에 달라진다).
+두 번 실행했을 때 `results/results_checksums.txt` 의 **stable** 값이 같으면 결과가 재현된 것이다(raw 값은 실행 시각 때문에 달라진다).
 
 ## 하지 않은 것
 
 - 승인 엔진 코드·판정 문턱 수정(0줄)
 - 2026-12-17 종가 사용(기준일은 2026-12-16 마감), 조회 실패 시 이전 날짜 종가로 대체·종목 교체 없음
 - 결과 확인 후 종목·업종·규칙 변경
+- 공시 평가를 우위 판정 근거로 사용(참고 평가), 블라인드 준수를 확인했다고 주장(→ `미검증`)

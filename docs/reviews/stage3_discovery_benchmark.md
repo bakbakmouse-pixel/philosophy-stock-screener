@@ -1,10 +1,12 @@
-# 3단계 발굴 성능 검증 — 25종목 선정·비교 실행·블라인드 공시 평가
+# 3단계 발굴 성능 검증 — 25종목 선정·비교 실행·공시 평가(참고, 블라인드 준수 `미검증`)
 
 - 브랜치: `review/stage3-discovery-benchmark`
 - 기준 SHA(승인된 2단계): `d83f3b566c7d65fda1ae6f03a0452bbf59a8c92c`
 - 설계 SHA(뮤즈 비교 설계): `00d63b135bb9ee0e3115f769b59b2205c3ca5703` — `docs/reviews/stage3_discovery_design.md`
 - 1차 푸시(25종목 고정, 결과 산출 전): `28fdceeea9d8879bc156c2a231dbb9a91d76e9f0`
-- **최종 SHA: 이 문서를 포함한 2차(최종) 푸시 커밋** — 브랜치 HEAD. 고정 링크는 §7에 브랜치 기준으로 적었고, 커밋 SHA는 푸시 직후 보고에 기재한다.
+- 2차 푸시(방식 A/B 실행·블라인드 공시 평가): `238ca5dfe78b915c06368d95f7a2025b1677a0b3` ← **이 실행의 고정 SHA**
+- 3차 푸시(고정 입력 번들·오프라인 재현 명령·HSY 채점 보완): 이 문서를 포함하는 브랜치 HEAD 커밋. 고정 링크는 §7에 브랜치 기준으로 적었고, 커밋 SHA는 푸시 직후 보고에 기재한다.
+- 25종목 명단과 A/B 결과는 2차 푸시 그대로이며 3차에서 **다시 만들거나 새로 조회하지 않았다**(3차는 재현 자료·표기 보완만).
 - 담당: 피클(실행·기록) / 설계: 뮤즈 / 독립 검수: Dot / 최종 승인: 준서
 - 작업 시각: 2026-12-17 22:44~ (KST)
 - 고정 기준일: **2026-12-16 미국장 마감**(직전 완료 거래일). 2026-12-17 종가는 쓰지 않았다.
@@ -23,7 +25,8 @@
 | 1-4 | 피클 | 기존 50종목 밖 기업 최소 15개 | **20개**(50 안은 KO·PEP·MDLZ·HSY·GIS) → 교체 규칙 미발동 | §1.5 | 통과 |
 | 2 | 피클 | 방식 A(승인 엔진 `d83f3b5`) 25종목 실행 | 25/25 실행 완료(첫 실행 2.8초, 캐시 재실행 0.1초). **FAIL 17 · HOLD 8 · PASS 0 · WATCH 0**, 총점 산출 **0개** → top 5 **0개(부족분 5)** | §2 · `repro_stage3/results/method_a.json` | 통과 |
 | 3 | 피클 | 방식 B(ROIC·FCF 필터) 25종목 계산 | 25종목 중 **16개 계산·9개 결측**, top 5 = **MNST·HSY·PPC·DAR·GIS** | §3 · `repro_stage3/results/method_b.json` | 통과 |
-| 4 | 피클 | 블라인드 공시 평가(top 5 합집합, 8항목 16점) | 합집합 **5종목**(A 기여 0) 중 평가 완료 3(MNST 11·HSY 9·PPC 9), **평가 보류 2**(DAR·GIS — 항목 7 미확인) | §5 · `disclosure_scores.json` | 통과 |
+| 4 | 피클 | 공시 평가(top 5 합집합, 8항목 16점) — **참고 평가** | 합집합 **5종목**(A 기여 0) 중 평가 완료 3(MNST 11·HSY 9·PPC 9), **평가 보류 2**(DAR·GIS — 항목 7 미확인). 블라인드(10-K·10-Q만) 준수는 **별도 기록 없음 → `미검증`** | §5 · `disclosure_scores.json` | 통과(단 블라인드 준수는 미검증) |
+| 9 | 피클 | 고정 입력 번들·오프라인 재현 명령·HSY 채점 보완 | zip 7.2MB(78개 URL 응답·25종목 공시 캐시·체크섬) · 네트워크 0 재실행에서 A/B stable 다이제스트 **100% 일치** | §7.5 | 통과 |
 | 5 | 피클 | 성공 조건 4개 판정·문서화·재현 번들·고정 링크(HTTP 200) | 조건 ①·② **판정 안 함(보류)**, ③ 대상 없음, ④ 통과 → **우위 결론 보류** | §6 · §7 | 통과 |
 | 6 | 피클 | 최종 SHA에서 `pytest`·재현 스크립트 재실행 일치 | `pytest` 396 passed, 방법 A·B 재실행 결과 체크섬 동일 | §7.3 | 통과 |
 | 7 | Dot | 독립 검수·필요 시 재실행 | 미실시(피클 작업 범위 밖) | — | 미검증 |
@@ -189,10 +192,15 @@ bulk submissions 1,002,974개 회사 JSON을 **전수** 훑어 `sic` 이 2000~20
 
 ---
 
-## 5. 블라인드 공시 평가(8항목 × 5종목, 16점)
+## 5. 공시 평가(8항목 × 5종목, 16점) — 참고 평가
+
+> **이 절의 위치(3차 보완)**
+> - 이 채점은 **방식 B 후보 5개에 대한 참고 평가**이며, A·B **우위 판정에는 쓰지 않았다**(§6의 ①·② 판정 보류는 A top 5가 없다는 사실만으로 결정됐다. 채점표는 그 판정의 근거가 아니다).
+> - 채점은 **10-K·10-Q 원문만** 보고 하도록 설계했으나, 블라인드(주가·엔진 점수·필터 순위를 보지 않음)를 **확인할 별도 기록이 없다 → 블라인드 준수는 `미검증`**이다. 채점자 1인·기록 미비라는 한계를 인정한다.
+> - 채점 근거에서 **시장 주가 언급을 제거**했다(HSY 항목 6의 "현 주가 $167.28" → 10-K 원문 근거 $239.91만 남김). 점수·종목·총점은 바꾸지 않았다(MNST 11 · HSY 9 · PPC 9 · DAR/GIS 보류).
 
 - 대상: 양쪽 top 5 **합집합(중복 제거)** = `MNST·HSY·PPC·DAR·GIS` (A가 후보를 내지 못해 5개 전부 B 기여).
-- 방법: 각 기업 **최신 10-K와 최근 10-Q 원문만** 보고 채점(주가·엔진 점수·필터 순위 참조 없음). 점수마다 `accession`과 항목 위치를 붙였다. 근거를 못 찾은 항목은 `미확인`(0점과 구분), 하나라도 있으면 **평가 보류**로 총점에서 제외(0점·비례 환산 없음).
+- 방법: 각 기업 **최신 10-K와 최근 10-Q 원문만** 보고 채점하도록 했다(주가·엔진 점수·필터 순위는 채점 기준에서 제외). 점수마다 `accession`과 항목 위치를 붙였다. 근거를 못 찾은 항목은 `미확인`(0점과 구분), 하나라도 있으면 **평가 보류**로 총점에서 제외(0점·비례 환산 없음). **블라인드 준수의 증빙 기록은 없다(`미검증`).**
 - 원문: `repro_stage3/results/filings_index.json`(accession·URL·글자수), 채점 원문 텍스트는 `filings/`(저장소에는 넣지 않고 accession·URL만 고정).
 
 | 항목 | MNST | HSY | PPC | DAR | GIS |
@@ -211,7 +219,7 @@ bulk submissions 1,002,974개 회사 JSON을 **전수** 훑어 `sic` 이 2000~20
 핵심 근거(전문 인용은 `repro_stage3/results/disclosure_scores.json`):
 
 - **MNST 11점** — 10-K `0001104659-26-020831`: Item 1 "Distribution Agreements"(병입사와 최대 20년 계약), Item 7 "Pricing Actions"(가격 인상 후 케이스 물량 +13.3%·매출총이익률 55.8%), Coca-Cola Consolidated가 순매출 약 10%(집중), 차입금 0·리볼버 $500M(2029-05), 비GAAP gross billings·Alcohol Brands 손상 $53.7M, TCCC 20% 초과 지분 관련 변경지배 조항.
-- **HSY 9점** — 10-K `0001628280-26-008586`: Item 7 가격실현 +6%·물량 −1%(탄력성), Item 1 McLane 27%(도매 유통), 노트 2028/2030/2032/2035 분산, 상품파생 평가손실 $491.0M, 2023년 Hershey Trust 관련자 매입 $239.91/주(현 주가 $167.28), Class B 54.6백만주(Trust).
+- **HSY 9점** — 10-K `0001628280-26-008586`: Item 7 가격실현 +6%·물량 −1%(탄력성), Item 1 McLane 27%(도매 유통), 노트 2028/2030/2032/2035 분산, 상품파생 평가손실 $491.0M, 2023년 Hershey Trust로부터 100만주를 $239.91에 매입한 관련자 거래(10-K Item 5·Item 7 원문 근거), Class B 54.6백만주(Trust).
 - **PPC 9점** — 10-K `0000802481-26-000011`: 미국 부문 파운드당 가격 +0.1%p로 가격 인상 효과 없음 + 고객이 "opposing price increases"(2=0점), 최대 2개 고객 16.8%(집중 낮음, 3=2점), 노트 2031/2034·리볼버 2027/2028, 특별배당 $1.5B(6=2점), **JBS 82.28% 지배 + 최종 지배주주 leniency agreement(2009~2015 불법 지급, 벌금 R$3.5B)**(7=0점).
 - **DAR 보류** — 10-K `0000916540-26-000008`: 미국 원료 91% 다년 formula 계약, 상위 10개 고객 40%, 총차입금 $3.9B·노트 2027/2030/2032, Adjusted EBITDA 조정, 1989년 이후 배당 없음. **항목 7은 Part III(Item 10~12)가 위임장 참조로 편입돼 10-K·10-Q에 보유·보상 공시가 없어 `미확인`** → 총점 제외.
 - **GIS 보류** — 10-K `0001628280-26-046466`: 유기적 순매출 −2%·가격실현 긍정적(2=1점), 상위 5개 고객 54~66%·Walmart 10% 이상, 노트 2027~2032 분산, **North America Pet 영업권 $1,500M + 브랜드 $303M 손상(6=0점)**, 항목 7 `미확인` → 총점 제외.
@@ -231,7 +239,7 @@ bulk submissions 1,002,974개 회사 JSON을 **전수** 훑어 `sic` 이 2000~20
 
 **결론: "발굴 성능이 단순 필터보다 낫다"고 말할 수 없다 — 판정 보류.** 이유는 방식 A가 이 유니버스에서 **비교 가능한 후보를 하나도 내지 못했기 때문**이다(승인 엔진은 유지투자 공시 근거가 없으면 OE=N/A → HOLD·종합점수 N/A). 방식 A의 성능이 나쁘다는 뜻도, 방식 B가 우월하다는 뜻도 아니며, **A로 순위를 매길 수 있는 입력이 없었다**는 사실만 확정된다.
 
-해석 한계: 한 업종(SIC 2000~2099)·한 기준일(2026-12-16) 스냅샷이다. 수익률 백테스트가 아니며 전체 시장에서의 우월성을 주장하지 않는다. 공시 평가는 10-K·10-Q 원문만 사용했고 위임장·8-K는 보지 않았다.
+해석 한계: 한 업종(SIC 2000~2099)·한 기준일(2026-12-16) 스냅샷이다. 수익률 백테스트가 아니며 전체 시장에서의 우월성을 주장하지 않는다. 공시 평가는 10-K·10-Q 원문만 사용했고 위임장·8-K는 보지 않았다(다만 **블라인드 준수를 확인할 별도 기록이 없어 `미검증`**이며, 이 채점은 우위 판정에 쓰지 않은 **참고 평가**다).
 
 ---
 
@@ -246,9 +254,11 @@ bulk submissions 1,002,974개 회사 JSON을 **전수** 훑어 `sic` 이 2000~20
 | `docs/reviews/repro_stage3/tools/` | 선정·실행·채점 스크립트(collect_sic20xx·select_step1·fetch_facts·compute_mcap·freeze_25·run_method_a·run_method_b·fetch_filings·multifile) |
 | `docs/reviews/repro_stage3/results/method_a.json` | 25종목 엔진 결과(라벨·사유·가격·기준일 메타) |
 | `docs/reviews/repro_stage3/results/method_b.json` | 25종목 ROIC/FCF 계산·결측 사유·순위 |
-| `docs/reviews/repro_stage3/results/disclosure_scores.json` | 8항목 채점표(점수·근거·accession·위치·미확인) |
+| `docs/reviews/repro_stage3/results/disclosure_scores.json` | 8항목 채점표(점수·근거·accession·위치·미확인) — **참고 평가·블라인드 `미검증` 표기 포함** |
 | `docs/reviews/repro_stage3/results/filings_index.json` | 채점에 쓴 10-K/10-Q accession·URL·글자수 |
 | `docs/reviews/repro_stage3/results/results_checksums.txt` | 결과·입력 sha256 |
+| `docs/reviews/repro_stage3/tools/replay_offline.py` | **고정 입력 번들만으로 네트워크 0 재실행 + A/B 다이제스트 대조** |
+| `docs/reviews/repro_stage3/input_checksums.txt` | 번들 입력별 SHA256(바이트 크기 포함, 120행) |
 
 ### 7.2 방식 B 구현 규칙(설계 §2.2 대응)
 
@@ -261,6 +271,54 @@ bulk submissions 1,002,974개 회사 JSON을 **전수** 훑어 `sic` 이 2000~20
 
 - `python3 -m pytest -q` → **396 passed**(`src/`·`tests/` 변경 0줄).
 - 재현: `run_method_a.py` → `method_a.json`, `run_method_b.py` → `method_b.json` 재실행 시 체크섬 동일(§7.1 `results_checksums.txt`).
+- **오프라인 재현(3차 추가)**: 고정 입력 번들만으로 네트워크를 코드로 차단한 재실행에서
+  A `74f7905289a487644e77a4df47004dd6a79c23975ef3d940b381b2e4abdb9cde`,
+  B `e556bf5c6d5ba0a935c352c079d244891af3e88d6b41035755362cdb193ef96b` — §7.5.
+
+### 7.5 고정 입력 번들·오프라인 실행(네트워크 0)
+
+**번들**(`238ca5d` 실행에 실제로 쓰인 바이트):
+
+- zip: `https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/repro/stage3-frozen-inputs/stage3-frozen-inputs-238ca5d.zip`
+- 체크섬: `…/repro/stage3-frozen-inputs/input_checksums.txt`(입력별 SHA256) · `…/stage3-frozen-inputs-238ca5d.zip.sha256`(zip 전체)
+- 내용: `cache/screener/companyfacts/CIK*.json`(25종목 공시 캐시 + `.meta.json`), `cache/screener/company_tickers.json`,
+  `out/frozen_25.json`·`out/mcap.json`(2026-12-16 종가·시총 스냅샷)·`out/sic20xx_all.json`·`out/universe_steps.json`,
+  `selection/company_tickers_exchange.json`, `inputs/price_snapshot_2026-12-16.json`, `inputs/risk_free_2026-12-16.json`,
+  `http/`(엔진이 요청한 **78개 URL** 응답 기록 — SEC 26 + Yahoo 시세 25·분할 25·^TNX 1 + 미 재무부 CSV 1), `tools/`
+- 포함하지 않은 것: SEC bulk submissions 원본(1,586,190,968B, 4조각). 선정 재실행에만 필요하고 A/B 재현에는 쓰이지 않는다.
+  조각 sha256 은 `out/selection_checksums.txt` 에 있다.
+
+**실행 명령**(clon 뒤 그대로):
+
+```bash
+# 1) 기준 SHA 체크아웃
+git clone https://github.com/bakbakmouse-pixel/philosophy-stock-screener.git && cd philosophy-stock-screener
+git checkout 238ca5dfe78b915c06368d95f7a2025b1677a0b3
+# 2) 번들 내려받기(주소는 위 raw)
+curl -fL -o stage3-frozen-inputs-238ca5d.zip \
+  https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/repro/stage3-frozen-inputs/stage3-frozen-inputs-238ca5d.zip
+# 3) 오프라인 재실행(A·B) — socket·urlopen 차단, 종료 조건은 3-1) 의 stable 다이제스트 일치
+python3 docs/reviews/repro_stage3/tools/replay_offline.py --bundle stage3-frozen-inputs-238ca5d.zip
+```
+
+**내가 실제로 돌린 출력(원문확인, 2026-12-17 KST)**:
+
+```
+method_a.json   74f7905289a487644e77a4df47004dd6a79c23975ef3d940b381b2e4abdb9cde
+                기대 74f7905289a487644e77a4df47004dd6a79c23975ef3d940b381b2e4abdb9cde  → 일치
+method_b.json   e556bf5c6d5ba0a935c352c079d244891af3e88d6b41035755362cdb193ef96b
+                기대 e556bf5c6d5ba0a935c352c079d244891af3e88d6b41035755362cdb193ef96b  → 일치
+기록 응답 사용: 52~58건 / 서로 다른 URL 52개  ← 호출 건수는 스레드 메모리 캐시 경합으로 달라진다(URL 52개는 고정)
+차단된 네트워크 시도: 0건
+판정: 재현 성공 — 238ca5d 결과와 100% 동일(stable)
+```
+
+- 캐시 유효기간(TTL 7일)이 지난 뒤에도 같은 결과가 나오는지 확인하려고, 공시 캐시의 `fetched_at` 을 2026-01-01 로 되돌린
+  변형 실행을 따로 돌렸다 → 기록 응답 **78개 URL 전부** 사용, 차단된 네트워크 시도 0건, A/B 다이제스트 **동일**.
+- 음성 대조: 번들 기록에서 분할 응답 1개를 빼고 돌리면 `OFFLINE: 번들에 없는 URL 요청 — …MNST…events=split` 로
+  **중단(exit 2)** — 기록에 없는 응답을 임의로 대체하지 않는다는 것을 확인했다.
+- 기록된 Yahoo 종가 25개는 `inputs/price_snapshot_2026-12-16.json` 의 값과 25/25 일치(±1e-6).
+- 개인 이메일: 보고서·스크립트·번들 안 어떤 파일에도 넣지 않았다(`"<YOUR_NAME> <YOUR_EMAIL>"` 자리표시자 유지).
 
 ### 7.4 고정 링크(브랜치 기준, 2차 푸시 후 HTTP 200 확인)
 
@@ -269,3 +327,5 @@ bulk submissions 1,002,974개 회사 JSON을 **전수** 훑어 `sic` 이 2000~20
 - 방식 B 결과: `…/blob/review/stage3-discovery-benchmark/docs/reviews/repro_stage3/results/method_b.json`
 - 공시 채점표: `…/blob/review/stage3-discovery-benchmark/docs/reviews/repro_stage3/results/disclosure_scores.json`
 - raw(내려받기): `https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/review/stage3-discovery-benchmark/docs/reviews/repro_stage3/results/method_b.json`
+- 고정 입력 번들(zip·raw, HTTP 200 확인): `https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/repro/stage3-frozen-inputs/stage3-frozen-inputs-238ca5d.zip`
+- 입력 체크섬: `https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/repro/stage3-frozen-inputs/input_checksums.txt`
