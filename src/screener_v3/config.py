@@ -38,7 +38,11 @@ from pathlib import Path
 #          거부 사유 필드(financials.years[].maintenance_evidence.rejected/reasons,
 #          financials.oe_evidence.rejection_counts) ② 현금 값-출처 일치(evidence.metrics.cash 의
 #          lineage_status·source_basis, latest_bs.cash_source, 연차 레코드의 {field}__accn/__form).
-SCHEMA_VERSION = "3.6.0"
+# 3.7.0 — 4단계 최신화(피클 단독 구현, 뮤즈 설계 daff755): 응답에 `freshness` 블록을 더해
+#          가격 거래 시각(price_as_of)·공시 기간/제출일(period_end/filed)·계산 시각(generated_at)을
+#          서로 대체하지 않고 따로 표시하고, 항목별 stale(기존 TTL 상수·거래일 비교만)과
+#          시각 누락 미확인 배지를 구분한다. 판정·점수·DCF 계산은 바꾸지 않는다.
+SCHEMA_VERSION = "3.7.0"
 # 1.1.0 — ① 같은 최신 시점이면 개념 우선순위(영업이익 > 세전이익)가 이기도록 태그 선택 교정
 #          ② 재무상태표 항목(EV·부채상환연수·자기자본)을 최신 10-Q 스냅샷 기준으로 계산
 # 1.2.0 — ROIC 표준편차 페널티를 소수 단위(0.08)로 바로잡고(기존 8.0 은 100배 축소),

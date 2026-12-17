@@ -10,7 +10,7 @@ import datetime as dt
 import json
 from typing import Any, Iterable
 
-from . import cache, config, data, edgar, journal, market, math_engine, sources, watch
+from . import cache, config, data, edgar, freshness, journal, market, math_engine, sources, watch
 
 
 class ServiceError(Exception):
@@ -71,6 +71,30 @@ def _validate_as_of(as_of: str | None) -> str | None:
     return parsed.isoformat()
 
 
+def _with_compute_state(analysis: dict[str, Any], *, hit: bool, age: float | None,
+                        ttl: int, kind: str, recompute_failed: bool = False,
+                        error: str | None = None) -> dict[str, Any]:
+    """캐시 응답 표시를 붙인다 — **원래 generated_at 은 그대로 둔다**(새로 계산한 것으로 꾸미지 않는다).
+
+    4단계: 캐시 적중은 ``cached``·``cache``·``freshness.compute`` 로만 구분하고,
+    TTL 경과 후 재계산까지 실패하면 그 사실(``recompute_failed``)을 남겨 ``계산 결과 오래됨``
+    배지를 그리게 한다. 점수·판정 필드는 손대지 않는다.
+    """
+    expired = bool(age is not None and ttl > 0 and age > ttl)
+    cache_info = {"kind": "analyze_cache" if kind == "analyze" else "screen_cache",
+                  "hit": hit, "age_seconds": round(age, 1) if age is not None else None,
+                  "ttl_seconds": ttl, "expired": expired,
+                  "recompute_failed": recompute_failed}
+    if error:
+        cache_info["recompute_error"] = error
+    compute = freshness.compute_freshness(analysis.get("generated_at"),
+                                          ttl_seconds=ttl, kind=kind, cache=cache_info)
+    block = dict(analysis.get("freshness") or {})
+    block["compute"] = compute
+    block.setdefault("schema", freshness.FRESHNESS_SCHEMA)
+    return {**analysis, "cached": hit, "cache": cache_info, "freshness": block}
+
+
 # ---------------------------------------------------------------------------
 # 단일 종목 분석
 # ---------------------------------------------------------------------------
@@ -99,9 +123,25 @@ def analyze_ticker(ticker: str, *, refresh: bool = False,
         cached = cache.analyze_cache.get(cache_key, config.TTL_ANALYZE)
         if (cached is not None and cached.get("formula_version") == config.FORMULA_VERSION
                 and cached.get("schema_version") == config.SCHEMA_VERSION):
-            return cached
+            # 캐시 적중: 원래 generated_at 유지 + `캐시` 표시(TTL 은 기존 TTL_ANALYZE).
+            return _with_compute_state(
+                cached, hit=True, age=freshness.age_seconds(cached.get("generated_at")),
+                ttl=config.TTL_ANALYZE, kind="analyze")
 
-    analysis = _compute_analysis(symbol, refresh=refresh, as_of=as_of)
+    try:
+        analysis = _compute_analysis(symbol, refresh=refresh, as_of=as_of)
+    except ServiceError as exc:
+        # TTL 경과 후 **재계산 실패** — 예전 결과가 있으면 `계산 결과 오래됨`으로 표시해 돌려준다.
+        if exc.code == "UPSTREAM_FAILED":
+            getter = getattr(cache.analyze_cache, "get_any", None)
+            stale, age = getter(cache_key) if getter else (None, None)
+            if (stale is not None
+                    and stale.get("formula_version") == config.FORMULA_VERSION
+                    and stale.get("schema_version") == config.SCHEMA_VERSION):
+                return _with_compute_state(
+                    stale, hit=True, age=age, ttl=config.TTL_ANALYZE, kind="analyze",
+                    recompute_failed=True, error=f"{exc.code}: {exc.message}")
+        raise
     cache.analyze_cache.set(cache_key, analysis)
     return analysis
 
@@ -123,8 +163,50 @@ def attach_sources_summary(analysis: dict[str, Any], *, as_of: str | None = None
                    "latest_10k": None, "latest_10q": None, "citation_count": None,
                    "verified_count": None, "not_evaluable_count": None,
                    "citations_status": "error", "submissions_api_status": "error",
+                   "submissions_fetched_at": None, "submissions_observed_at": None,
+                   "submissions_ttl_seconds": config.TTL_SUBMISSIONS,
                    "note": f"공시 요약 생성 실패: {type(exc).__name__}: {exc}"}
-    return {**analysis, "sources_summary": summary}
+    return {**analysis, "sources_summary": summary,
+            "freshness": _with_submissions_freshness(analysis.get("freshness"), summary)}
+
+
+def _with_submissions_freshness(block: dict[str, Any] | None,
+                                summary: dict[str, Any]) -> dict[str, Any]:
+    """분석 응답의 ``freshness.filings`` 에 submissions(6시간 TTL) 캐시 상태를 더한다.
+
+    companyfacts(7일)와 submissions(6시간)는 TTL 이 다르므로 **따로** 표시한다.
+    오래됨(``공시 캐시 오래됨``)은 TTL 경과 후 재조회 실패(``stale_cache``)에만 붙는다.
+    """
+    merged = dict(block or {})
+    filings = dict(merged.get("filings") or {})
+    status = {"api_status": summary.get("submissions_api_status"),
+              "observed_at": summary.get("submissions_observed_at"),
+              "fetched_at": summary.get("submissions_fetched_at")}
+    filings["submissions"] = freshness.filing_cache_freshness(
+        status, config.TTL_SUBMISSIONS, label="submissions")
+    items = list(filings.get("items") or [])
+    for slot in ("latest_10k", "latest_10q"):
+        filing = summary.get(slot) or {}
+        if not filing.get("accession"):
+            continue
+        items.append({
+            "form": filing.get("form"),
+            "accn": filing.get("accession"),
+            "period_end": filing.get("report_date"),
+            "filed": filing.get("filing_date"),
+            "period_display": filing.get("period_display")
+                              or freshness.period_display(filing.get("report_date")),
+            "filed_display": filing.get("filed_display")
+                             or freshness.filed_display(filing.get("filing_date")),
+            "source_display": freshness.filing_text(filing.get("report_date"),
+                                                    filing.get("filing_date"),
+                                                    filing.get("form"),
+                                                    filing.get("accession")),
+            "slot": slot,
+        })
+    filings["items"] = items
+    merged["filings"] = filings
+    return merged
 
 
 def _compute_analysis(symbol: str, *, refresh: bool,
@@ -202,6 +284,12 @@ def _row_from_analysis(analysis: dict[str, Any]) -> dict[str, Any]:
         "balance_sheet_as_of": meta.get("balance_sheet_as_of"),
         "balance_sheet_form": meta.get("balance_sheet_form"),
         "api_status": meta.get("api_status"),
+        # 4단계: 순위표 행에도 세 시각(가격 거래 시각·공시·계산)과 항목별 배지를 싣는다.
+        "generated_at": analysis.get("generated_at"),
+        "price_as_of": (analysis.get("market") or {}).get("price_as_of"),
+        "price_is_delayed": (analysis.get("market") or {}).get("price_is_delayed"),
+        "filed_latest": ((analysis.get("freshness") or {}).get("filings") or {}).get("items") or [],
+        "freshness": freshness.compact(analysis.get("freshness")),
         "reason_codes": verdict.get("reason_codes", []),
         # 2단계: HOLD 를 근거 부족 / 가정 민감도로 나눠 보여 준다.
         "hold_category": verdict.get("hold_category"),
@@ -256,8 +344,11 @@ def screen_universe(
         if (cached is not None and cached.get("universe") == universe
                 and cached.get("formula_version") == config.FORMULA_VERSION):
             rows = cached.get("rows") or []
-            return {**cached, "cached": True,
-                    "items": _sort_rows(rows, sort)[:limit]}
+            # 30분 캐시 적중 — 원래 generated_at 유지 + `캐시` 표시
+            return _with_compute_state(
+                {**cached, "items": _sort_rows(rows, sort)[:limit]},
+                hit=True, age=freshness.age_seconds(cached.get("generated_at")),
+                ttl=config.TTL_SCREEN, kind="screen")
 
     rows: list[dict[str, Any]] = []
     failures: list[dict[str, Any]] = []
@@ -291,9 +382,22 @@ def screen_universe(
                        "재무상태표(EV·부채·자기자본)는 최신 분기(10-Q) 잔액 기준, "
                        "가격은 조회 시점의 마지막 체결가 · 모든 비율은 소수(0.15 = 15%)"),
         "disclaimer": config.SCREEN_DISCLAIMER,
+        "freshness": {"schema": freshness.FRESHNESS_SCHEMA,
+                      "compute": freshness.compute_freshness(generated_at, ttl_seconds=config.TTL_SCREEN,
+                                                             kind="screen")},
     }
     cache.screen_cache.set(cache_key, payload)
     _write_last_batch(payload, sort)
+
+    if not rows:
+        # 30분 TTL 경과 후 재스캔이 **전부 실패**했다면 예전 결과를 `계산 결과 오래됨`으로 돌려준다.
+        getter = getattr(cache.screen_cache, "get_any", None)
+        stale, age = getter(cache_key) if getter else (None, None)
+        if stale and stale.get("rows"):
+            return _with_compute_state(
+                {**stale, "failed": failures, "items": _sort_rows(stale.get("rows") or [], sort)[:limit]},
+                hit=True, age=age, ttl=config.TTL_SCREEN, kind="screen", recompute_failed=True,
+                error=f"ROWS_FAILED: 재스캔 {len(failures)}건 실패")
 
     return {**payload, "cached": False, "items": _sort_rows(rows, sort)[:limit]}
 

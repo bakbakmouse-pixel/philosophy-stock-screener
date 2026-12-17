@@ -16,7 +16,7 @@ from __future__ import annotations
 import datetime as dt
 from typing import Any, Iterable
 
-from . import config, maintenance
+from . import config, freshness, maintenance
 
 FORMULA_VERSION = config.FORMULA_VERSION
 RULE_VERSION = config.RULE_VERSION
@@ -1857,6 +1857,10 @@ def build_meta(company: dict[str, Any], years: list[dict[str, Any]],
                 "balance_sheet_as_of": bs.get("as_of"),
                 "balance_sheet_form": bs.get("form"),
                 "observed_at": sec.get("observed_at"),
+                # 4단계: 원본을 받은 시각(fetched_at)과 TTL — 7일 캐시가 방금 조회된 것처럼
+                # 보이지 않도록 observed_at 과 분리해 노출한다.
+                "fetched_at": sec.get("fetched_at"),
+                "ttl_seconds": config.TTL_COMPANY_FACTS,
                 "is_delayed": False,
                 "api_status": sec.get("api_status"),
                 "error": sec.get("error"),
@@ -1908,6 +1912,33 @@ def build_meta(company: dict[str, Any], years: list[dict[str, Any]],
 # ---------------------------------------------------------------------------
 # 전체 분석
 # ---------------------------------------------------------------------------
+def _filing_entries(ttm: dict[str, Any], latest_bs: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """화면에 제출일·기간을 함께 보여 줄 공시 목록(값의 출처가 되는 공시만).
+
+    새로 조회한 값이 아니라 **이번 계산이 실제로 쓴 공시**를 그대로 옮긴다.
+    """
+    entries: list[dict[str, Any]] = []
+    seen: set[tuple] = set()
+    bs = latest_bs or {}
+    candidates = [
+        {"form": bs.get("form"), "filed": bs.get("filed"), "period_end": bs.get("as_of"),
+         "accession": ((bs.get("cash_source") or {}).get("accn"))},
+    ]
+    per_metric = (ttm or {}).get("per_metric") or {}
+    for name in ("ocf", "net_income", "revenue"):
+        block = per_metric.get(name) or {}
+        candidates.append({"form": block.get("form"), "filed": block.get("filed"),
+                           "period_end": block.get("period_end"),
+                           "accession": block.get("accn")})
+    for entry in candidates:
+        key = (entry.get("form"), entry.get("filed"), entry.get("period_end"))
+        if not entry.get("period_end") or key in seen:
+            continue
+        seen.add(key)
+        entries.append(entry)
+    return entries
+
+
 def analyze(company: dict[str, Any]) -> dict[str, Any]:
     """data.build_company_data() 결과 → 판정까지 포함한 완전한 분석 JSON."""
     generated_at = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
@@ -1931,9 +1962,14 @@ def analyze(company: dict[str, Any]) -> dict[str, Any]:
 
     if not years:
         empty_latest_bs = financials.get("latest_bs") or {}
+        empty_meta = build_meta(company, [], empty_latest_bs)
         return {
             **base,
-            "meta": build_meta(company, [], empty_latest_bs),
+            "meta": empty_meta,
+            # 4단계: 세 시각(가격/공시/계산) — 표시 전용, 판정·점수 불변.
+            "freshness": freshness.build_freshness(
+                company, generated_at, as_of=requested_as_of,
+                meta_is_delayed=empty_meta.get("is_delayed")),
             "periods": {"annual_years": 0, "first": None, "last": None,
                         "covers_5y": False, "covers_10y": False},
             "gate": {"status": "FAIL", "checks": [], "fail_codes": ["INSUFFICIENT_DATA"],
@@ -2061,9 +2097,17 @@ def analyze(company: dict[str, Any]) -> dict[str, Any]:
         "safety_margin": verd.get("safety_margin"),
     }
 
+    meta_block = build_meta(company, years, latest_bs)
+    # 4단계: 세 시각 블록. 원본 날짜·계산 시각은 그대로 두고 표시·상태만 계산한다.
+    freshness_block = freshness.build_freshness(
+        company, generated_at, as_of=requested_as_of,
+        meta_is_delayed=meta_block.get("is_delayed"),
+        filings=_filing_entries(ttm, latest_bs))
+
     return {
         **base,
-        "meta": build_meta(company, years, latest_bs),
+        "meta": meta_block,
+        "freshness": freshness_block,
         "periods": years_summary,
         "financials": {
             "years": years,

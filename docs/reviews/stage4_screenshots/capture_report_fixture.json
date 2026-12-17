@@ -1,0 +1,710 @@
+{
+ "mode": "fixture",
+ "base_url": "http://127.0.0.1:52913",
+ "shots": [
+  {
+   "file": "docs/reviews/stage4_screenshots/pc_1280_screen_states.png",
+   "bytes": 258294,
+   "viewport": "1280x800",
+   "full_page": true,
+   "scrolled_to": null,
+   "expected_text_missing": [],
+   "horizontal_overflow": false,
+   "clipped_elements": [],
+   "clock_cards": [
+    {
+     "text": "계산 (스캔 30분 TTL) 확인계산 12-18 00:25 KST신규 스캔 · TTL 30분",
+     "width": 297,
+     "height": 102
+    },
+    {
+     "text": "가격 · 거래 시각 (행별) 오래됨가격 2026-12-16 16:00 ET (지연/종가)확인 3 · 오래됨 ",
+     "width": 297,
+     "height": 102
+    },
+    {
+     "text": "공시 · companyfacts (7일 TTL) 오래됨companyfacts 수신 12-17 20:25 KS",
+     "width": 297,
+     "height": 102
+    },
+    {
+     "text": "금리(보조) · 10년물 확인10년물 2026-12-16 고시조회 12-18 00:25 KST · 신규",
+     "width": 297,
+     "height": 102
+    }
+   ],
+   "table_wrap": [
+    {
+     "scrollWidth": 1218,
+     "clientWidth": 1218
+    },
+    {
+     "scrollWidth": 0,
+     "clientWidth": 0
+    }
+   ],
+   "sensitive_emails": [],
+   "ok": true
+  },
+  {
+   "file": "docs/reviews/stage4_screenshots/mobile_390_screen_states.png",
+   "bytes": 130099,
+   "viewport": "390x844",
+   "full_page": true,
+   "scrolled_to": null,
+   "expected_text_missing": [],
+   "horizontal_overflow": false,
+   "clipped_elements": [],
+   "clock_cards": [
+    {
+     "text": "계산 (스캔 30분 TTL) 확인계산 12-18 00:25 KST신규 스캔 · TTL 30분",
+     "width": 340,
+     "height": 83
+    },
+    {
+     "text": "가격 · 거래 시각 (행별) 오래됨가격 2026-12-16 16:00 ET (지연/종가)확인 3 · 오래됨 ",
+     "width": 340,
+     "height": 99
+    },
+    {
+     "text": "공시 · companyfacts (7일 TTL) 오래됨companyfacts 수신 12-17 20:25 KS",
+     "width": 340,
+     "height": 83
+    },
+    {
+     "text": "금리(보조) · 10년물 확인10년물 2026-12-16 고시조회 12-18 00:25 KST · 신규",
+     "width": 340,
+     "height": 83
+    }
+   ],
+   "table_wrap": [
+    {
+     "scrollWidth": 1400,
+     "clientWidth": 340
+    },
+    {
+     "scrollWidth": 0,
+     "clientWidth": 0
+    }
+   ],
+   "sensitive_emails": [],
+   "ok": true
+  },
+  {
+   "file": "docs/reviews/stage4_screenshots/pc_1280_analyze_oldpx.png",
+   "bytes": 125600,
+   "viewport": "1280x800",
+   "full_page": false,
+   "scrolled_to": "#analyze-body .clocks",
+   "expected_text_missing": [],
+   "horizontal_overflow": false,
+   "clipped_elements": [],
+   "clock_cards": [
+    {
+     "text": "계산 (스캔 30분 TTL) 확인계산 12-18 00:25 KST캐시 응답(원래 계산 시각 유지) · TTL",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "가격 · 거래 시각 (행별) 오래됨가격 2026-12-16 16:00 ET (지연/종가)확인 3 · 오래됨 ",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "공시 · companyfacts (7일 TTL) 오래됨companyfacts 수신 12-17 20:25 KS",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "금리(보조) · 10년물 확인10년물 2026-12-16 고시조회 12-18 00:25 KST · 신규",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "가격 · 거래 시각 오래됨가격 2026-12-06 16:00 ET (지연/종가)조회 12-18 00:25 K",
+     "width": 297,
+     "height": 118
+    },
+    {
+     "text": "공시 · companyfacts (7일 TTL) 확인companyfacts 수신 12-17 20:25 KST",
+     "width": 297,
+     "height": 118
+    },
+    {
+     "text": "계산 · 분석(6시간 TTL) 확인계산 12-18 00:25 KST캐시 · 경과 5초",
+     "width": 297,
+     "height": 118
+    },
+    {
+     "text": "금리(보조) · 10년물 (6시간 TTL) 확인10년물 2026-12-16 고시조회 12-18 00:25 K",
+     "width": 297,
+     "height": 118
+    }
+   ],
+   "table_wrap": [
+    {
+     "scrollWidth": 0,
+     "clientWidth": 0
+    },
+    {
+     "scrollWidth": 1218,
+     "clientWidth": 1218
+    },
+    {
+     "scrollWidth": 1218,
+     "clientWidth": 1218
+    },
+    {
+     "scrollWidth": 1218,
+     "clientWidth": 1218
+    },
+    {
+     "scrollWidth": 0,
+     "clientWidth": 0
+    }
+   ],
+   "sensitive_emails": [],
+   "ok": true
+  },
+  {
+   "file": "docs/reviews/stage4_screenshots/mobile_390_analyze_oldpx.png",
+   "bytes": 71814,
+   "viewport": "390x844",
+   "full_page": false,
+   "scrolled_to": "#analyze-body .clocks",
+   "expected_text_missing": [],
+   "horizontal_overflow": false,
+   "clipped_elements": [],
+   "clock_cards": [
+    {
+     "text": "계산 (스캔 30분 TTL) 확인계산 12-18 00:25 KST캐시 응답(원래 계산 시각 유지) · TTL",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "가격 · 거래 시각 (행별) 오래됨가격 2026-12-16 16:00 ET (지연/종가)확인 3 · 오래됨 ",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "공시 · companyfacts (7일 TTL) 오래됨companyfacts 수신 12-17 20:25 KS",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "금리(보조) · 10년물 확인10년물 2026-12-16 고시조회 12-18 00:25 KST · 신규",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "가격 · 거래 시각 오래됨가격 2026-12-06 16:00 ET (지연/종가)조회 12-18 00:25 K",
+     "width": 340,
+     "height": 106
+    },
+    {
+     "text": "공시 · companyfacts (7일 TTL) 확인companyfacts 수신 12-17 20:25 KST",
+     "width": 340,
+     "height": 83
+    },
+    {
+     "text": "계산 · 분석(6시간 TTL) 확인계산 12-18 00:25 KST캐시 · 경과 5초",
+     "width": 340,
+     "height": 83
+    },
+    {
+     "text": "금리(보조) · 10년물 (6시간 TTL) 확인10년물 2026-12-16 고시조회 12-18 00:25 K",
+     "width": 340,
+     "height": 83
+    }
+   ],
+   "table_wrap": [
+    {
+     "scrollWidth": 0,
+     "clientWidth": 0
+    },
+    {
+     "scrollWidth": 579,
+     "clientWidth": 340
+    },
+    {
+     "scrollWidth": 487,
+     "clientWidth": 340
+    },
+    {
+     "scrollWidth": 340,
+     "clientWidth": 340
+    },
+    {
+     "scrollWidth": 0,
+     "clientWidth": 0
+    }
+   ],
+   "sensitive_emails": [],
+   "ok": true
+  },
+  {
+   "file": "docs/reviews/stage4_screenshots/pc_1280_analyze_nopx.png",
+   "bytes": 123545,
+   "viewport": "1280x800",
+   "full_page": false,
+   "scrolled_to": "#analyze-body .clocks",
+   "expected_text_missing": [],
+   "horizontal_overflow": false,
+   "clipped_elements": [],
+   "clock_cards": [
+    {
+     "text": "계산 (스캔 30분 TTL) 확인계산 12-18 00:25 KST캐시 응답(원래 계산 시각 유지) · TTL",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "가격 · 거래 시각 (행별) 오래됨가격 2026-12-16 16:00 ET (지연/종가)확인 3 · 오래됨 ",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "공시 · companyfacts (7일 TTL) 오래됨companyfacts 수신 12-17 20:25 KS",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "금리(보조) · 10년물 확인10년물 2026-12-16 고시조회 12-18 00:25 KST · 신규",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "가격 · 거래 시각 미확인가격 시각 미확인조회 12-18 00:25 KST · 신규가격 시각 미확인",
+     "width": 297,
+     "height": 118
+    },
+    {
+     "text": "공시 · companyfacts (7일 TTL) 확인companyfacts 수신 12-17 20:25 KST",
+     "width": 297,
+     "height": 118
+    },
+    {
+     "text": "계산 · 분석(6시간 TTL) 확인계산 12-18 00:25 KST캐시 · 경과 9초",
+     "width": 297,
+     "height": 118
+    },
+    {
+     "text": "금리(보조) · 10년물 (6시간 TTL) 확인10년물 2026-12-16 고시조회 12-18 00:25 K",
+     "width": 297,
+     "height": 118
+    }
+   ],
+   "table_wrap": [
+    {
+     "scrollWidth": 0,
+     "clientWidth": 0
+    },
+    {
+     "scrollWidth": 1218,
+     "clientWidth": 1218
+    },
+    {
+     "scrollWidth": 1218,
+     "clientWidth": 1218
+    },
+    {
+     "scrollWidth": 1218,
+     "clientWidth": 1218
+    },
+    {
+     "scrollWidth": 0,
+     "clientWidth": 0
+    }
+   ],
+   "sensitive_emails": [],
+   "ok": true
+  },
+  {
+   "file": "docs/reviews/stage4_screenshots/mobile_390_analyze_nopx.png",
+   "bytes": 71453,
+   "viewport": "390x844",
+   "full_page": false,
+   "scrolled_to": "#analyze-body .clocks",
+   "expected_text_missing": [],
+   "horizontal_overflow": false,
+   "clipped_elements": [],
+   "clock_cards": [
+    {
+     "text": "계산 (스캔 30분 TTL) 확인계산 12-18 00:25 KST캐시 응답(원래 계산 시각 유지) · TTL",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "가격 · 거래 시각 (행별) 오래됨가격 2026-12-16 16:00 ET (지연/종가)확인 3 · 오래됨 ",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "공시 · companyfacts (7일 TTL) 오래됨companyfacts 수신 12-17 20:25 KS",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "금리(보조) · 10년물 확인10년물 2026-12-16 고시조회 12-18 00:25 KST · 신규",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "가격 · 거래 시각 미확인가격 시각 미확인조회 12-18 00:25 KST · 신규가격 시각 미확인",
+     "width": 340,
+     "height": 106
+    },
+    {
+     "text": "공시 · companyfacts (7일 TTL) 확인companyfacts 수신 12-17 20:25 KST",
+     "width": 340,
+     "height": 83
+    },
+    {
+     "text": "계산 · 분석(6시간 TTL) 확인계산 12-18 00:25 KST캐시 · 경과 9초",
+     "width": 340,
+     "height": 83
+    },
+    {
+     "text": "금리(보조) · 10년물 (6시간 TTL) 확인10년물 2026-12-16 고시조회 12-18 00:25 K",
+     "width": 340,
+     "height": 83
+    }
+   ],
+   "table_wrap": [
+    {
+     "scrollWidth": 0,
+     "clientWidth": 0
+    },
+    {
+     "scrollWidth": 579,
+     "clientWidth": 340
+    },
+    {
+     "scrollWidth": 487,
+     "clientWidth": 340
+    },
+    {
+     "scrollWidth": 340,
+     "clientWidth": 340
+    },
+    {
+     "scrollWidth": 0,
+     "clientWidth": 0
+    }
+   ],
+   "sensitive_emails": [],
+   "ok": true
+  },
+  {
+   "file": "docs/reviews/stage4_screenshots/pc_1280_analyze_oldfl.png",
+   "bytes": 122968,
+   "viewport": "1280x800",
+   "full_page": false,
+   "scrolled_to": "#analyze-body .clocks",
+   "expected_text_missing": [],
+   "horizontal_overflow": false,
+   "clipped_elements": [],
+   "clock_cards": [
+    {
+     "text": "계산 (스캔 30분 TTL) 확인계산 12-18 00:25 KST캐시 응답(원래 계산 시각 유지) · TTL",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "가격 · 거래 시각 (행별) 오래됨가격 2026-12-16 16:00 ET (지연/종가)확인 3 · 오래됨 ",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "공시 · companyfacts (7일 TTL) 오래됨companyfacts 수신 12-17 20:25 KS",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "금리(보조) · 10년물 확인10년물 2026-12-16 고시조회 12-18 00:25 KST · 신규",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "가격 · 거래 시각 확인가격 2026-12-16 16:00 ET (지연/종가)조회 12-18 00:25 KS",
+     "width": 297,
+     "height": 140
+    },
+    {
+     "text": "공시 · companyfacts (7일 TTL) 오래됨companyfacts 수신 12-10 00:25 KS",
+     "width": 297,
+     "height": 140
+    },
+    {
+     "text": "계산 · 분석(6시간 TTL) 확인계산 12-18 00:25 KST캐시 · 경과 12초",
+     "width": 297,
+     "height": 140
+    },
+    {
+     "text": "금리(보조) · 10년물 (6시간 TTL) 확인10년물 2026-12-16 고시조회 12-18 00:25 K",
+     "width": 297,
+     "height": 140
+    }
+   ],
+   "table_wrap": [
+    {
+     "scrollWidth": 0,
+     "clientWidth": 0
+    },
+    {
+     "scrollWidth": 1218,
+     "clientWidth": 1218
+    },
+    {
+     "scrollWidth": 1218,
+     "clientWidth": 1218
+    },
+    {
+     "scrollWidth": 1218,
+     "clientWidth": 1218
+    },
+    {
+     "scrollWidth": 0,
+     "clientWidth": 0
+    }
+   ],
+   "sensitive_emails": [],
+   "ok": true
+  },
+  {
+   "file": "docs/reviews/stage4_screenshots/mobile_390_analyze_oldfl.png",
+   "bytes": 70679,
+   "viewport": "390x844",
+   "full_page": false,
+   "scrolled_to": "#analyze-body .clocks",
+   "expected_text_missing": [],
+   "horizontal_overflow": false,
+   "clipped_elements": [],
+   "clock_cards": [
+    {
+     "text": "계산 (스캔 30분 TTL) 확인계산 12-18 00:25 KST캐시 응답(원래 계산 시각 유지) · TTL",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "가격 · 거래 시각 (행별) 오래됨가격 2026-12-16 16:00 ET (지연/종가)확인 3 · 오래됨 ",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "공시 · companyfacts (7일 TTL) 오래됨companyfacts 수신 12-17 20:25 KS",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "금리(보조) · 10년물 확인10년물 2026-12-16 고시조회 12-18 00:25 KST · 신규",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "가격 · 거래 시각 확인가격 2026-12-16 16:00 ET (지연/종가)조회 12-18 00:25 KS",
+     "width": 340,
+     "height": 83
+    },
+    {
+     "text": "공시 · companyfacts (7일 TTL) 오래됨companyfacts 수신 12-10 00:25 KS",
+     "width": 340,
+     "height": 125
+    },
+    {
+     "text": "계산 · 분석(6시간 TTL) 확인계산 12-18 00:25 KST캐시 · 경과 12초",
+     "width": 340,
+     "height": 83
+    },
+    {
+     "text": "금리(보조) · 10년물 (6시간 TTL) 확인10년물 2026-12-16 고시조회 12-18 00:25 K",
+     "width": 340,
+     "height": 83
+    }
+   ],
+   "table_wrap": [
+    {
+     "scrollWidth": 0,
+     "clientWidth": 0
+    },
+    {
+     "scrollWidth": 579,
+     "clientWidth": 340
+    },
+    {
+     "scrollWidth": 487,
+     "clientWidth": 340
+    },
+    {
+     "scrollWidth": 340,
+     "clientWidth": 340
+    },
+    {
+     "scrollWidth": 0,
+     "clientWidth": 0
+    }
+   ],
+   "sensitive_emails": [],
+   "ok": true
+  },
+  {
+   "file": "docs/reviews/stage4_screenshots/pc_1280_analyze_stalec.png",
+   "bytes": 127073,
+   "viewport": "1280x800",
+   "full_page": false,
+   "scrolled_to": "#analyze-body .clocks",
+   "expected_text_missing": [],
+   "horizontal_overflow": false,
+   "clipped_elements": [],
+   "clock_cards": [
+    {
+     "text": "계산 (스캔 30분 TTL) 확인계산 12-18 00:25 KST캐시 응답(원래 계산 시각 유지) · TTL",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "가격 · 거래 시각 (행별) 오래됨가격 2026-12-16 16:00 ET (지연/종가)확인 3 · 오래됨 ",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "공시 · companyfacts (7일 TTL) 오래됨companyfacts 수신 12-17 20:25 KS",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "금리(보조) · 10년물 확인10년물 2026-12-16 고시조회 12-18 00:25 KST · 신규",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "가격 · 거래 시각 확인가격 2026-12-16 16:00 ET (지연/종가)조회 12-18 00:25 KS",
+     "width": 297,
+     "height": 118
+    },
+    {
+     "text": "공시 · companyfacts (7일 TTL) 확인companyfacts 수신 12-17 20:25 KST",
+     "width": 297,
+     "height": 118
+    },
+    {
+     "text": "계산 · 분석(6시간 TTL) 오래됨계산 12-16 00:25 KST캐시(재계산 실패) · 경과 172820",
+     "width": 297,
+     "height": 118
+    },
+    {
+     "text": "금리(보조) · 10년물 (6시간 TTL) 확인10년물 2026-12-16 고시조회 12-18 00:25 K",
+     "width": 297,
+     "height": 118
+    }
+   ],
+   "table_wrap": [
+    {
+     "scrollWidth": 0,
+     "clientWidth": 0
+    },
+    {
+     "scrollWidth": 1218,
+     "clientWidth": 1218
+    },
+    {
+     "scrollWidth": 1218,
+     "clientWidth": 1218
+    },
+    {
+     "scrollWidth": 1218,
+     "clientWidth": 1218
+    },
+    {
+     "scrollWidth": 0,
+     "clientWidth": 0
+    }
+   ],
+   "sensitive_emails": [],
+   "ok": true
+  },
+  {
+   "file": "docs/reviews/stage4_screenshots/mobile_390_analyze_stalec.png",
+   "bytes": 73786,
+   "viewport": "390x844",
+   "full_page": false,
+   "scrolled_to": "#analyze-body .clocks",
+   "expected_text_missing": [],
+   "horizontal_overflow": false,
+   "clipped_elements": [],
+   "clock_cards": [
+    {
+     "text": "계산 (스캔 30분 TTL) 확인계산 12-18 00:25 KST캐시 응답(원래 계산 시각 유지) · TTL",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "가격 · 거래 시각 (행별) 오래됨가격 2026-12-16 16:00 ET (지연/종가)확인 3 · 오래됨 ",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "공시 · companyfacts (7일 TTL) 오래됨companyfacts 수신 12-17 20:25 KS",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "금리(보조) · 10년물 확인10년물 2026-12-16 고시조회 12-18 00:25 KST · 신규",
+     "width": 0,
+     "height": 0
+    },
+    {
+     "text": "가격 · 거래 시각 확인가격 2026-12-16 16:00 ET (지연/종가)조회 12-18 00:25 KS",
+     "width": 340,
+     "height": 83
+    },
+    {
+     "text": "공시 · companyfacts (7일 TTL) 확인companyfacts 수신 12-17 20:25 KST",
+     "width": 340,
+     "height": 83
+    },
+    {
+     "text": "계산 · 분석(6시간 TTL) 오래됨계산 12-16 00:25 KST캐시(재계산 실패) · 경과 172820",
+     "width": 340,
+     "height": 106
+    },
+    {
+     "text": "금리(보조) · 10년물 (6시간 TTL) 확인10년물 2026-12-16 고시조회 12-18 00:25 K",
+     "width": 340,
+     "height": 83
+    }
+   ],
+   "table_wrap": [
+    {
+     "scrollWidth": 0,
+     "clientWidth": 0
+    },
+    {
+     "scrollWidth": 579,
+     "clientWidth": 340
+    },
+    {
+     "scrollWidth": 487,
+     "clientWidth": 340
+    },
+    {
+     "scrollWidth": 340,
+     "clientWidth": 340
+    },
+    {
+     "scrollWidth": 0,
+     "clientWidth": 0
+    }
+   ],
+   "sensitive_emails": [],
+   "ok": true
+  }
+ ],
+ "dom": {
+  "screen_states_text": "계산 (스캔 30분 TTL)\n확인\n계산 12-18 00:25 KST\n신규 스캔 · TTL 30분\n가격 · 거래 시각 (행별)\n오래됨\n가격 2026-12-16 16:00 ET (지연/종가)\n확인 3 · 오래됨 1 · 미확인 1 · 기준 거래일 2026-12-16\n공시 · companyfacts (7일 TTL)\n오래됨\ncompanyfacts 수신 12-17 20:25 KST · 캐시\n확인 4 · 오래됨 1 · 미확인 0\n금리(보조) · 10년물\n확인\n10년물 2026-12-16 고시\n조회 12-18 00:25 KST · 신규",
+  "clocks_OLDPX": "가격 · 거래 시각\n오래됨\n가격 2026-12-06 16:00 ET (지연/종가)\n조회 12-18 00:25 KST · 신규\n가격 오래됨\n공시 · companyfacts (7일 TTL)\n확인\ncompanyfacts 수신 12-17 20:25 KST · 캐시\nsubmissions 조회 12-18 00:25 KST · 조회 안 함\n계산 · 분석(6시간 TTL)\n확인\n계산 12-18 00:25 KST\n캐시 · 경과 5초\n금리(보조) · 10년물 (6시간 TTL)\n확인\n10년물 2026-12-16 고시\n조회 12-18 00:25 KST · 신규",
+  "clocks_NOPX": "가격 · 거래 시각\n미확인\n가격 시각 미확인\n조회 12-18 00:25 KST · 신규\n가격 시각 미확인\n공시 · companyfacts (7일 TTL)\n확인\ncompanyfacts 수신 12-17 20:25 KST · 캐시\nsubmissions 조회 12-18 00:25 KST · 조회 안 함\n계산 · 분석(6시간 TTL)\n확인\n계산 12-18 00:25 KST\n캐시 · 경과 9초\n금리(보조) · 10년물 (6시간 TTL)\n확인\n10년물 2026-12-16 고시\n조회 12-18 00:25 KST · 신규",
+  "clocks_OLDFL": "가격 · 거래 시각\n확인\n가격 2026-12-16 16:00 ET (지연/종가)\n조회 12-18 00:25 KST · 신규\n공시 · companyfacts (7일 TTL)\n오래됨\ncompanyfacts 수신 12-10 00:25 KST · 캐시(오래됨)\nsubmissions 조회 12-18 00:25 KST · 조회 안 함\n공시 캐시 오래됨\n계산 · 분석(6시간 TTL)\n확인\n계산 12-18 00:25 KST\n캐시 · 경과 12초\n금리(보조) · 10년물 (6시간 TTL)\n확인\n10년물 2026-12-16 고시\n조회 12-18 00:25 KST · 신규",
+  "clocks_STALEC": "가격 · 거래 시각\n확인\n가격 2026-12-16 16:00 ET (지연/종가)\n조회 12-18 00:25 KST · 신규\n공시 · companyfacts (7일 TTL)\n확인\ncompanyfacts 수신 12-17 20:25 KST · 캐시\nsubmissions 조회 12-18 00:25 KST · 조회 안 함\n계산 · 분석(6시간 TTL)\n오래됨\n계산 12-16 00:25 KST\n캐시(재계산 실패) · 경과 172820초\n계산 결과 오래됨\n금리(보조) · 10년물 (6시간 TTL)\n확인\n10년물 2026-12-16 고시\n조회 12-18 00:25 KST · 신규"
+ },
+ "ok": true
+}

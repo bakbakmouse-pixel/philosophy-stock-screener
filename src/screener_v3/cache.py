@@ -84,6 +84,27 @@ class DiskCache:
             return None
         return max(0.0, time.time() - path.stat().st_mtime)
 
+    def get_any(self, key: str) -> tuple[dict[str, Any] | None, float | None]:
+        """TTL 을 무시하고 저장된 결과를 돌려준다 — (payload, age_seconds).
+
+        4단계: 분석 캐시 TTL(6시간)·스캔 캐시 TTL(30분)이 지난 뒤 **재계산이 실패**했을 때
+        예전 결과를 **오래됨으로 표시**해 돌려주기 위해서만 쓴다(새 결과처럼 꾸미지 않는다).
+        """
+        with _lock:
+            hit = self._memory.get(key)
+        payload = hit
+        if payload is None:
+            path = self._path(key)
+            if not path.exists():
+                return None, None
+            try:
+                payload = json.loads(path.read_text(encoding="utf-8"))
+            except Exception:  # noqa: BLE001
+                return None, None
+        stamp = _parse(payload.get("generated_at"))
+        age = max(0.0, (_now() - stamp).total_seconds()) if stamp else None
+        return {**payload, "cached": True}, age
+
     def clear(self) -> None:
         with _lock:
             self._memory.clear()

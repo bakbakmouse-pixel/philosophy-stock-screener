@@ -2,7 +2,7 @@
 
 | 항목 | 값 |
 |---|---|
-| 스키마 버전 | `3.6.0` (`schema_version`) — OE 근거 거부 사유·현금 값-출처(lineage) 필드 추가 |
+| 스키마 버전 | `3.7.0` (`schema_version`) — 4단계 `freshness`(세 시각·항목별 stale·누락 미확인) 추가 |
 | 수식 버전 | `v3-math-1.5.0` (`formula_version`) — DCF 입력을 1986 OE 5년 평균(공시 근거 있는 해만)으로 |
 | 규칙 버전 | `v3-rules-1.3.0` (`rule_version`) — OE 근거 4중 검증(제출일·회계연도·USD 단위·필수 출처) 통과분만 사용 |
 | 데이터 버전 | `v3-data-1.7.0` (`data_version`) — 잔액 값-출처 짝(연간 공시 우선)·`{field}__accn/__form`·`cash_source` |
@@ -12,6 +12,16 @@
 | 합의 근거 | 셋톡 #107 (뮤즈 요구 8항목) · #119 검산 지적 3건 · #131 뮤즈 보완 6건 · Loupist 클린룸 ADR §2 (3·5번) · #153 배포 문서 요구 · #155·#156 CORS·환경변수·UI 검증 요구 · #163·#164 뮤즈 독립검토(공개 배포 전 4대 보안 보강) |
 
 이 문서는 화면·분석 로직을 붙이는 쪽이 **숫자의 단위, 결측 표기, 사유 코드, 에러 규격, 어느 시점의 재무제표인지**를 다시 해석하지 않아도 되게 고정한 계약이다. 계약을 바꾸면 위 버전 중 하나를 올린다.
+
+### 0-10. v3.7.0 변경 요약 (4단계 최신화 — 세 시각)
+
+| # | 변경 | 내용 |
+|---|---|---|
+| 1 | `freshness` 블록 | `GET /api/analyze` 최상위·`GET /api/screen` 행마다 `freshness` 추가 — 가격 거래 시각 · 공시 기간/제출일 · 계산 시각을 서로 대체하지 않고 따로 표시(§19) |
+| 2 | 항목별 stale | 하나만 오래되면 **그 항목에만** 배지. 기존 상수(`TTL_PRICE`·`TTL_TREASURY`·`TTL_ANALYZE`·`TTL_SCREEN`·`TTL_COMPANY_FACTS`·`TTL_SUBMISSIONS`)와 거래일 비교만 쓰고 새 일수 문턱을 만들지 않는다 |
+| 3 | 누락 미확인 | 시각이 없으면 `가격 시각 미확인`·`계산 시각 미확인` 등 **미확인** 배지(오래됨과 다른 배지). 다른 시각으로 대체 금지. 날짜만 있는 제출일은 `제출 YYYY-MM-DD (시각 미제공)` |
+| 4 | 캐시 구분 | `cached: true` + `cache{...}` + `freshness.compute.cache_label`. TTL 경과 후 재계산 실패는 `계산 결과 오래됨`. companyfacts `fetched_at`(7일)과 `observed_at`(이번 조회)을 분리 노출 |
+| 5 | 판정 불변 | 점수·PASS/HOLD/FAIL/WATCH·DCF 계산·화면 메뉴 구조는 바꾸지 않는다(고정 25종목 재실행으로 확인 — [stage4_before_after.md](reviews/stage4_before_after.md)) |
 
 ### 0-9. v3.6.0 변경 요약 (2단계 Dot 검수 지적 2건)
 
@@ -1344,3 +1354,68 @@ python scripts/check_watch_triggers.py --json out/v3_2_watch.json
 | 목록 허용 | `SCREENER_CORS_ORIGINS="https://muse.example,https://app.example"` 에서 `GET /api/universe` + `Origin: https://app.example` | `200`, `access-control-allow-origin: https://app.example` |
 | 목록 차단(단순 요청) | 같은 서버 `GET /api/universe` + `Origin: https://evil.example` | `200` 이지만 `access-control-*` 헤더 없음 → 브라우저가 본문을 읽지 못한다 |
 | 목록 차단(프리플라이트) | 같은 서버 `OPTIONS /api/analyze/HD` + `Origin: https://evil.example` | `400 Bad Request` |
+
+## 19. `freshness` — 세 시각(가격 거래 시각 · 공시 기간/제출일 · 계산 시각) 구분 (v3.7.0 · 4단계)
+
+가격 거래 시각과 조회 시각, 공시 대상 기간과 제출일, 실제 계산 시각은 **서로 대체하지 않는다**. 새로 조회했다고 원본 날짜(`price_as_of`·`filed`)나 계산 시각(`generated_at`)을 갱신하지 않으며, 표시도 판정도 하지 않는다. 판정·점수·DCF 계산은 이 블록 때문에 바뀌지 않는다.
+
+`GET /api/analyze/{ticker}` 응답 최상위에 `freshness` 가 붙고, `GET /api/screen` 은 응답 최상위(`freshness.compute`)와 **행마다**(`items[].freshness`, 축약형) 붙는다. 설계 근거는 [stage4_freshness_design.md](reviews/stage4_freshness_design.md) §1~§3, 구현·증거는 [stage4_freshness_implementation.md](reviews/stage4_freshness_implementation.md).
+
+### 19-1. `freshness` 구조
+
+| 키 | 내용 |
+|---|---|
+| `schema` | `stage4.1` |
+| `as_of_mode` | 재현 요청이면 `YYYY-MM-DD`, 아니면 `null` |
+| `now` | 이 응답을 만들 때의 서버 시각(UTC ISO) |
+| `price` | 가격 항목(아래 19-2) |
+| `filings` | `companyfacts`(7일 TTL) · `submissions`(6시간 TTL) · `items[]`(화면용 기간·제출일 문자열) |
+| `compute` | 계산 시각과 캐시 응답 구분(아래 19-3) |
+| `treasury` | 10년물 고시일(보조, 6시간 TTL) |
+| `is_delayed` | `price_is_delayed` · `risk_free_is_delayed` · `combined_is_delayed` · `meta_is_delayed` · `contract_match` |
+| `calendar_source` | `weekday_rule_no_holiday_calendar` — **휴장일 달력 원천 미확인**(설계 §3). 휴장일에는 거래일 비교가 오탐일 수 있다 |
+| `principles` | 이 블록의 규칙 4줄(대체 금지·갱신 금지·임의 문턱 금지·항목별 배지) |
+
+### 19-2. `freshness.price`
+
+| 필드 | 내용 |
+|---|---|
+| `price_as_of` | **거래 시각**(Yahoo `regularMarketTime`/마지막 종가 timestamp) — 원본 값 그대로 |
+| `trade_date` · `trade_time_et` | 거래일(ET) · 거래 시각(ET) |
+| `trade_display` | `가격 2026-12-16 16:00 ET (지연/종가)` 또는 일별 종가 입력이면 `가격 2026-12-16 종가 ET (지연)`. **시각이 없으면 `가격 시각 미확인`**(조회 시각으로 대체하지 않는다) |
+| `observed_at` · `observed_display` | **조회 시각**과 보조 표기 `조회 12-18 00:25 KST · 신규/캐시/캐시(오래됨)` |
+| `cache` | `api_status` · `fetched_at` · `age_seconds` · `ttl_seconds`(=`TTL_PRICE` 600) · `expired` · `label` |
+| `expected_trade_date` | 가장 최근 **완료** 거래일(평일 16:00 ET). `stale` 은 `trade_date < expected_trade_date` 일 때만 참이고, 기존 휴장 문구(`휴장`/`직전 거래일`)가 있으면 거짓이다 |
+| `stale` · `stale_reason` | 오래됨 여부·사유 |
+| `unverified` · `unverified_reason` | 시각 누락 여부·사유 |
+| `badges[]` | `{kind: stale|unverified|error, text}` — **오래됨과 미확인은 다른 배지** |
+
+### 19-3. `freshness.compute`
+
+| 필드 | 내용 |
+|---|---|
+| `generated_at` | 계산 시각(원본). 캐시 응답이면 **원래 값 유지** |
+| `display` | `계산 12-18 00:25 KST` — 없으면 `계산 시각 미확인` |
+| `cache_label` | `신규` / `캐시` / `캐시(재계산 실패)` |
+| `ttl_seconds` | `TTL_ANALYZE`(21600) 또는 `TTL_SCREEN`(1800) |
+| `expired` · `recompute_failed` · `stale` | TTL 경과 여부 · 재계산 실패 여부 · `계산 결과 오래됨` |
+
+`cached: true` 응답은 `cache{kind,hit,age_seconds,ttl_seconds,expired,recompute_failed}` 도 함께 온다. 분석 캐시 TTL(6시간)·스캔 캐시 TTL(30분)이 지난 뒤 **재계산이 실패**하면 예전 결과를 200 으로 돌려주되 `freshness.compute.stale = true`(배지 `계산 결과 오래됨`)로 표시한다(새 결과처럼 보이지 않게).
+
+### 19-4. `freshness.filings`
+
+| 필드 | 내용 |
+|---|---|
+| `companyfacts` / `submissions` | `api_status` · `fetched_at`(원본 수신 시각) · `observed_at`(이번 조회 시각) · `fetched_display` · `observed_display` · `cache.expired` · `stale` · `badges[]` |
+| `items[]` | `form` · `accn` · `period_end` · `filed` · `period_display`(`기간 2026-09-30`) · `filed_display`(`제출 2026-11-20 (시각 미제공)`) · `source_display` |
+
+- 오래됨(`공시 캐시 오래됨`)은 **TTL(7일/6시간) 경과 후 재조회 실패(`stale_cache`)** 에만 붙는다. 제출일이 오래된 것만으로는 stale 이 아니다.
+- `filed` 가 날짜만 있으면 `제출 YYYY-MM-DD (시각 미제공)` 로 표기하고 **`00:00` 같은 시각을 지어내지 않는다**(SEC companyfacts 의 `filed` 는 날짜만 준다).
+- 대상 기간(`period_end`)과 제출일(`filed`)은 한 날짜로 합치지 않는다. 잔액 스냅샷의 기존 `snapshot_status = stale` 규칙은 그대로 둔다.
+
+### 19-5. 화면 표기 (PC 1280×800 · 모바일 390×844)
+
+- 헤더의 `서버시각`·`관측` 중복 표기를 없애고, `계산 MM-DD HH:MM KST` + 캐시 라벨을 판정 옆에 둔다.
+- 탭① 순위표: 행에 `가격 … ET (지연/종가)` · `조회 … KST · 신규/캐시`, `손익 기간` · `공시 기간` · `제출 … (시각 미제공)` · `계산 …` 을 나눠 싣고, 배지는 **그 항목 칸에만** 붙인다. 표 위에 세 시각 요약 카드 4개(계산·가격·공시·금리)를 둔다.
+- 탭②: 요약 헤더 아래 `세 시각 — 가격 / 공시 / 계산` 카드(모바일에서는 1열로 쌓임), 수치별 출처는 `기간 … · 제출 … (시각 미제공) · form · accn` 로 분리 표기.
+- 표(.table-wrap)는 기존 설계대로 가로 스크롤이며, 모바일에서는 표 안의 긴 출처 문장을 숨겨 시각·배지가 한 칸에서 읽히게 한다(수치별 출처는 탭②에 그대로).

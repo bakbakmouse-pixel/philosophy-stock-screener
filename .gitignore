@@ -11,5 +11,8 @@ data/prices/raw/
 # v3: SEC companyfacts 원본·분석 캐시는 재배포하지 않는다(재생성 가능).
 data/v3/cache/
 
+# 4단계 화면 증거용 데모 서버 캐시(고정 입력 복사본 — 재생성 가능).
+out/stage4_demo_cache/
+
 # v3.1: 투자 Journal 저장 파일은 개인 판정 기록이라 재배포하지 않는다(테스트는 SCREENER_JOURNAL_PATH).
 data/v3/journal.json

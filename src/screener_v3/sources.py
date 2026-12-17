@@ -33,7 +33,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable
 
-from . import config, edgar
+from . import config, edgar, freshness
 
 CENTRAL = dt.timezone.utc
 
@@ -739,11 +739,16 @@ def _filing_block(cik: int, row: dict[str, Any] | None,
     if row is None:
         return None
     urls = filing_urls(cik, row)
+    filed = row.get("filing_date") or row.get("filingDate")
+    period = row.get("report_date") or row.get("reportDate")
     return {
         "accession": urls["accession"],
         "form": row.get("form"),
-        "filing_date": row.get("filing_date") or row.get("filingDate"),
-        "report_date": row.get("report_date") or row.get("reportDate"),
+        "filing_date": filed,
+        "report_date": period,
+        # 4단계: 제출일과 대상 기간을 화면에서 분리 표시한다(날짜만이면 시각을 지어내지 않는다).
+        "filed_display": freshness.filed_display(filed),
+        "period_display": freshness.period_display(period),
         "primary_document": urls["primary_document"],
         "sec_url": urls["sec_url"],
         "filing_index_url": urls["filing_index_url"],
@@ -895,6 +900,11 @@ def summary_for(ticker: str, cik: int, *, as_of: str | None = None,
         "citations_status": citations_status,
         "primary_source": "SEC EDGAR submissions API + 공시 원문 HTML",
         "submissions_api_status": status.get("api_status"),
+        # 4단계: submissions(6시간 TTL) 캐시 시각 — 분석 응답의 "방금 조회"와 구분한다.
+        "submissions_fetched_at": status.get("fetched_at"),
+        "submissions_observed_at": status.get("observed_at"),
+        "submissions_ttl_seconds": config.TTL_SUBMISSIONS,
+        "submissions_source_url": status.get("source_url"),
         "note": ("인용 건수는 /api/sources 로 원문 발췌를 만들어 둔 경우에만 채운다"
                  "(분석 요청마다 원문 HTML 을 받지 않는다). 발췌 원문은 sources_endpoint 에서 조회."),
     }

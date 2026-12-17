@@ -99,6 +99,19 @@
     background: rgba(139,152,165,.14); color: #9aa7b4; border-color: rgba(139,152,165,.4);
   }
   .badge.code { font-family: var(--mono); font-weight: 600; background: #1b2735; color: #cdd7e1; border-color: var(--line); }
+  /* 4단계 세 시각 — 오래됨(stale)과 미확인(unverified)은 다른 배지다. */
+  .badge.stale { background: rgba(210,153,34,.18); color: #e3b341; border-color: rgba(210,153,34,.65); }
+  .badge.unverified { background: rgba(139,152,165,.12); color: #9aa7b4; border-color: rgba(139,152,165,.6); border-style: dashed; }
+  .badge.clock-ok { background: rgba(46,160,67,.14); color: #3fb950; border-color: rgba(46,160,67,.45); }
+  .badge.clock-error { background: rgba(248,81,73,.16); color: #ff7b72; border-color: rgba(248,81,73,.5); }
+  .clocks { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); margin: 4px 0 2px; }
+  .clock { border: 1px solid var(--line); border-radius: 8px; padding: 10px 11px; background: var(--panel-2); min-width: 0; }
+  .clock .kicker { font-size: 11px; color: var(--muted); letter-spacing: .3px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .clock .main { font-family: var(--mono); font-size: 13px; margin: 4px 0 2px; overflow-wrap: anywhere; word-break: break-word; }
+  .clock .sub { font-size: 11px; color: var(--muted); font-family: var(--mono); overflow-wrap: anywhere; word-break: break-word; }
+  .ts { font-size: 11px; color: var(--muted); font-family: var(--mono); overflow-wrap: anywhere; word-break: break-word; }
+  .ts.warnline { color: #e3b341; }
+  .badges { display: inline-flex; gap: 5px; flex-wrap: wrap; margin-top: 3px; }
   .grid { display: grid; gap: 12px; }
   .grid.h3 { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
   .grid.h2 { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
@@ -131,6 +144,23 @@
   .section-title h2 { margin: 0; }
   .tag { font-size: 11px; color: var(--watch); border: 1px solid rgba(210,153,34,.5);
          background: rgba(210,153,34,.12); border-radius: 4px; padding: 1px 6px; }
+  /* PC(1280)와 모바일(390) 모두에서 세 시각·배지가 겹치거나 잘리지 않게 한다. */
+  @media (max-width: 760px) {
+    .clocks { grid-template-columns: 1fr; }
+    .kv { grid-template-columns: 1fr; gap: 1px 0; }
+    .kv dt { margin-top: 4px; }
+    .kv dd { overflow-wrap: anywhere; }
+    .topbar { padding: 10px 12px 6px; }
+    main { padding: 12px; }
+    .card { padding: 12px; }
+    .badge { white-space: normal; }
+    /* 표는 가로 스크롤을 유지하되, 모바일에서는 긴 출처 문장을 표에서 숨겨
+       시각·배지가 한 칸 안에서 읽히게 한다(수치별 출처는 ② 종목 분석에 그대로 있다). */
+    #screen-table .lineage, #screen-table .lineage-details { display: none; }
+    #screen-table td, #screen-table th { min-width: 92px; }
+    #screen-table td.num { min-width: 132px; }
+  }
+  .lineage, .ts { word-break: normal; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -192,6 +222,7 @@
       </div>
 
       <div class="note" id="screen-note">아래 표는 <code>/api/screen</code> 응답을 그대로 표시합니다. 값이 <code>null</code> 이면 <b>N/A</b> 입니다(추정치를 채우지 않습니다).</div>
+      <div class="clocks" id="screen-clocks"></div>
       <div id="screen-status"></div>
       <div class="table-wrap">
         <table id="screen-table">
@@ -401,9 +432,9 @@ function lineageText(entry) {
   const parts = [
     "tag: " + esc(entry.tag || NA),
     "accn: " + esc(entry.accn || NA),
-    "period: " + esc(entry.period_end || NA),
-    "form: " + esc(entry.form || NA),
-    "filed: " + esc(entry.filed || NA)
+    esc(periodText(entry.period_end)),
+    esc(filedText(entry.filed)),
+    "form: " + esc(entry.form || NA)
   ];
   if (entry.source) parts.push("source: " + esc(entry.source));
   return parts.join(" · ");
@@ -441,6 +472,93 @@ function numCellWithLineage(valueHtml, entries) {
 
 function badgeClass(text) {
   return String(text || "na").replace(/\s+/g, "_");
+}
+
+/* ------------------------------------------------------------------------- */
+/* 4단계 — 세 시각(가격·공시·계산) 표기 도우미                                 */
+/* 서버가 준 표시 문자열(freshness)을 그대로 쓰고, 없으면 N/A 로 둔다.          */
+/* 날짜만 있는 공시 제출일에 00:00 같은 시각을 지어내지 않는다.                 */
+/* ------------------------------------------------------------------------- */
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
+function periodText(value) {
+  if (!value) return "기간 미확인";
+  return "기간 " + String(value).slice(0, 10);
+}
+
+function filedText(value) {
+  if (!value) return "제출 시각 미확인";
+  const text = String(value);
+  if (DATE_ONLY.test(text.trim())) return "제출 " + text.trim() + " (시각 미제공)";
+  return "제출 " + text;
+}
+
+function freshBadges(badges) {
+  const rows = Array.isArray(badges) ? badges : [];
+  if (!rows.length) return "";
+  return '<span class="badges">' + rows.map(function (item) {
+    const kind = item && item.kind ? item.kind : "unverified";
+    return '<span class="badge ' + esc(kind === "stale" ? "stale" : (kind === "error" ? "clock-error" : "unverified")) +
+      '">' + esc(item && item.text ? item.text : (kind === "stale" ? "오래됨" : "미확인")) + "</span>";
+  }).join("") + "</span>";
+}
+
+function stateBadge(state) {
+  if (!state || state === "ok") return '<span class="badge clock-ok">확인</span>';
+  if (state === "stale") return '<span class="badge stale">오래됨</span>';
+  if (state === "unverified") return '<span class="badge unverified">미확인</span>';
+  if (state === "error") return '<span class="badge clock-error">실패</span>';
+  return badge(state);
+}
+
+function clockCard(kicker, main, sub, state, badges) {
+  return '<div class="clock">' +
+    '<div class="kicker">' + esc(kicker) + " " + stateBadge(state) + "</div>" +
+    '<div class="main">' + esc(main || NA) + "</div>" +
+    (sub ? '<div class="sub">' + esc(sub) + "</div>" : "") +
+    freshBadges(badges) +
+    "</div>";
+}
+
+function freshnessOf(body) {
+  return (body && body.freshness) || {};
+}
+
+/* 종목 상세 상단의 세 시각 카드 — 가격(거래시각/조회시각) · 공시 · 계산 + 금리 보조 */
+function threeClocksCard(freshness) {
+  const block = freshness || {};
+  const price = block.price || {};
+  const filings = block.filings || {};
+  const companyfacts = filings.companyfacts || {};
+  const submissions = filings.submissions || {};
+  const compute = block.compute || {};
+  const treasury = block.treasury || {};
+  const delay = block.is_delayed || {};
+  const cards = [
+    clockCard("가격 · 거래 시각", price.trade_display || "가격 시각 미확인",
+      price.observed_display || "조회 시각 미확인", price.state, price.badges),
+    clockCard("공시 · companyfacts (7일 TTL)", companyfacts.source_display || "공시 원본 시각 미확인",
+      (submissions.source_display ? submissions.source_display : "submissions: 캐시 시각 미확인"),
+      companyfacts.state, (companyfacts.badges || []).concat(submissions.badges || [])),
+    clockCard("계산 · " + (compute.kind === "screen" ? "스캔(30분 TTL)" : "분석(6시간 TTL)"),
+      compute.display || "계산 시각 미확인",
+      (compute.cache_label || NA) +
+        (compute.age_seconds != null ? " · 경과 " + Math.round(compute.age_seconds) + "초" : ""),
+      compute.state, compute.badges),
+    clockCard("금리(보조) · 10년물 (6시간 TTL)", treasury.quote_display || "10년물 고시일 미확인",
+      treasury.observed_display || "조회 시각 미확인", treasury.state, treasury.badges)
+  ];
+  const delayNote = (delay.combined_is_delayed ? "지연/종가" : "실시간") +
+    " (시세 " + (delay.price_is_delayed === true ? "지연" : delay.price_is_delayed === false ? "실시간" : NA) +
+    " · 금리 " + (delay.risk_free_is_delayed === true ? "지연" : delay.risk_free_is_delayed === false ? "실시간" : NA) + ")" +
+    (delay.contract_match === false ? " · ⚠ 계약 is_delayed(" + esc(String(delay.meta_is_delayed)) + ")와 불일치(판정 불변)" : "");
+  return '<div class="card">' +
+    '<div class="section-title"><h2>세 시각 — 가격 / 공시 / 계산</h2>' +
+      '<span class="meta">서로 대체하지 않습니다 · 오래됨은 항목별로만 · 시각 누락은 미확인</span></div>' +
+    '<div class="clocks">' + cards.join("") + '</div>' +
+    '<div class="note"><b>지연 여부</b>: ' + delayNote + '</div>' +
+    '<div class="ts">' + esc((block.calendar_note || "")) + "</div>" +
+    "</div>";
 }
 
 function errorText(err) {
@@ -542,8 +660,7 @@ async function loadHealth() {
       " · 유니버스 " + esc(health.universe_preset_size) + "종목" +
       " · Journal " + esc(journalCount) + "건" +
       " · 쓰기 " + esc(writeLabel) +
-      " · 서버시각 " + esc(fmtDateTime(health.server_time)) +
-      " · 관측 " + esc(fmtDateTime(health.server_time));
+      " · 서버시각 " + esc(fmtDateTime(health.server_time));
     renderWriteMode();
   } catch (error) {
     node.innerHTML = '<span class="bad">서버 상태 조회 실패</span> ' + esc(errorText(error));
@@ -573,15 +690,59 @@ async function loadScreen() {
   }
 }
 
+/* 순위표 상단 — 표에 보이는 종목들 기준으로 세 시각 상태를 요약한다(임의 집계 없음). */
+function renderScreenClocks(body, items) {
+  const node = document.getElementById("screen-clocks");
+  if (!node) return;
+  const block = freshnessOf(body);
+  const compute = block.compute || {};
+  const rows = items || [];
+  const count = function (pick) {
+    const out = { ok: 0, stale: 0, unverified: 0, error: 0, none: 0 };
+    rows.forEach(function (row) {
+      const state = pick(row);
+      if (out[state] != null) out[state] += 1; else out.none += 1;
+    });
+    return out;
+  };
+  const priceCounts = count(function (row) { return ((row.freshness || {}).price || {}).state; });
+  const filingCounts = count(function (row) { return ((row.freshness || {}).filings || {}).state; });
+  const first = (rows[0] || {}).freshness || {};
+  const priceSample = (first.price || {});
+  const filingsSample = (first.filings || {});
+  const treasurySample = (first.treasury || {});
+  const summary = function (counts) {
+    return "확인 " + counts.ok + " · 오래됨 " + counts.stale + " · 미확인 " + counts.unverified +
+      (counts.error ? " · 실패 " + counts.error : "");
+  };
+  node.innerHTML = [
+    clockCard("계산 (스캔 30분 TTL)", compute.display || "계산 시각 미확인",
+      (body.cached ? "캐시 응답(원래 계산 시각 유지)" : "신규 스캔") +
+        (compute.ttl_seconds ? " · TTL " + Math.round(compute.ttl_seconds / 60) + "분" : ""),
+      compute.state, compute.badges),
+    clockCard("가격 · 거래 시각 (행별)", priceSample.trade_display || "가격 시각 미확인",
+      summary(priceCounts) + (priceSample.expected_trade_date
+        ? " · 기준 거래일 " + priceSample.expected_trade_date : ""),
+      priceCounts.stale ? "stale" : (priceCounts.unverified ? "unverified" : "ok"), []),
+    clockCard("공시 · companyfacts (7일 TTL)", filingsSample.source_display || "공시 원본 시각 미확인",
+      summary(filingCounts), filingCounts.stale ? "stale" : (filingCounts.unverified ? "unverified" : "ok"),
+      (filingsSample.badges || [])),
+    clockCard("금리(보조) · 10년물", treasurySample.quote_display || "10년물 고시일 미확인",
+      treasurySample.observed_display || "조회 시각 미확인", treasurySample.state, treasurySample.badges)
+  ].join("");
+}
+
 function renderScreen() {
   const body = state.screen;
   if (!body) return;
   const items = body.items || [];
+  const screenFreshness = freshnessOf(body);
   document.getElementById("screen-meta").textContent =
     "생성 " + fmtDateTime(body.generated_at) + " · 스캔 " + (body.scanned != null ? body.scanned : NA) +
     "종목 · 실패 " + ((body.failed || []).length) + " · " + (body.cached ? "캐시 응답" : "신규 스캔");
   document.getElementById("screen-note").innerHTML =
     esc(body.disclaimer || "") + (body.as_of_note ? '<br><span class="meta">' + esc(body.as_of_note) + "</span>" : "");
+  renderScreenClocks(body, items);
 
   const counts = { ALL: items.length, PASS: 0, WATCH: 0, HOLD: 0, FAIL: 0 };
   items.forEach(function (row) { if (counts[row.label] != null) counts[row.label] += 1; });
@@ -602,6 +763,11 @@ function renderScreen() {
   } else {
     tbody.innerHTML = rows.map(function (row) {
       const lineage = row.source_lineage || {};
+      const rowFresh = row.freshness || {};
+      const rowPrice = rowFresh.price || {};
+      const rowFilings = rowFresh.filings || {};
+      const rowCompute = rowFresh.compute || {};
+      const filed = (rowFilings.items || [])[0] || {};
       return '<tr class="clickable" data-ticker="' + esc(row.ticker) + '" tabindex="0">' +
         "<td><b>" + esc(row.ticker || NA) + "</b></td>" +
         "<td>" + esc(row.company_name || NA) + "</td>" +
@@ -612,8 +778,18 @@ function renderScreen() {
         numCellWithLineage(fmtPct(row.safety_margin), lineage.safety_margin) +
         numCellWithLineage(fmtPct(row.roic_mean), lineage.roic_mean) +
         numCellWithLineage(fmtPct(row.owner_earnings_yield, 2), lineage.owner_earnings_yield) +
-        numCellWithLineage(isNum(row.price) ? fmtNum(row.price, 2) : NA, lineage.price) +
-        "<td>" + esc(row.as_of || NA) + "</td>" +
+        '<td class="num">' + (isNum(row.price) ? fmtNum(row.price, 2) : NA) +
+          lineageCompact(lineage.price) +
+          '<div class="ts">' + esc(rowPrice.trade_display || "가격 시각 미확인") + "</div>" +
+          '<div class="ts">' + esc(rowPrice.observed_display || "조회 시각 미확인") + "</div>" +
+          freshBadges(rowPrice.badges) + "</td>" +
+        '<td>' +
+          '<div class="ts">손익 기간 ' + esc(row.as_of || NA) + "</div>" +
+          (filed.period_end ? '<div class="ts">공시 기간 ' + esc(filed.period_end) + "</div>" : "") +
+          (filed.filed ? '<div class="ts">' + esc(filedText(filed.filed)) + "</div>" : "") +
+          '<div class="ts">' + esc(rowCompute.display || "계산 시각 미확인") +
+            (rowCompute.cache_label ? " · " + esc(rowCompute.cache_label) : "") + "</div>" +
+          freshBadges(rowFilings.badges) + freshBadges(rowCompute.badges) + "</td>" +
         "<td>" + esc(row.api_status || NA) + "</td>" +
         "</tr>";
     }).join("");
@@ -804,11 +980,18 @@ function renderAnalysis(analysis) {
 
   /* --- 요약 헤더 --- */
   const priceSource = ((meta.sources || {}).price || {});
+  const freshBlock = freshnessOf(analysis);
+  const priceFresh = freshBlock.price || {};
+  const computeFresh = freshBlock.compute || {};
   parts.push(
     '<div class="card">' +
       '<div class="section-title">' +
         "<h2>" + esc(analysis.ticker || NA) + " · " + esc(analysis.company_name || NA) + "</h2>" +
         badge(verdict.label || NA) +
+        stateBadge(computeFresh.state) +
+        '<span class="meta">' + esc(computeFresh.display || "계산 시각 미확인") +
+          (computeFresh.cache_label ? " · " + esc(computeFresh.cache_label) : "") + "</span>" +
+        freshBadges(computeFresh.badges) +
         '<span class="meta">CIK ' + esc(analysis.cik || NA) + " · schema " + esc(analysis.schema_version || NA) +
         " · " + esc(analysis.formula_version || NA) + "</span>" +
       "</div>" +
@@ -819,11 +1002,16 @@ function renderAnalysis(analysis) {
             "<dt>질 점수</dt><dd>" + fmtScore(verdict.quality_score, 2) + "</dd>" +
             "<dt>밸류에이션 점수</dt><dd>" + fmtScore(verdict.valuation_score, 2) + "</dd>" +
             "<dt>안전마진</dt><dd>" + fmtPct(verdict.safety_margin) + "</dd>" +
-            "<dt>현재가</dt><dd>" + (isNum((analysis.market || {}).price) ? fmtNum((analysis.market || {}).price, 2) + " " + esc((analysis.market || {}).price_currency || "") : NA) + "</dd>" +
+            "<dt>현재가</dt><dd>" + (isNum((analysis.market || {}).price) ? fmtNum((analysis.market || {}).price, 2) + " " + esc((analysis.market || {}).price_currency || "") : NA) +
+              '<div class="ts">' + esc(priceFresh.trade_display || "가격 시각 미확인") + "</div>" +
+              '<div class="ts">' + esc(priceFresh.observed_display || "조회 시각 미확인") + "</div>" +
+              freshBadges(priceFresh.badges) + "</dd>" +
             "<dt>시가총액</dt><dd>" + fmtMoney((analysis.market || {}).market_cap) + "</dd>" +
             "<dt>EV/EBIT</dt><dd>" + (isNum((analysis.metrics || {}).ev_over_ebit) ? fmtNum((analysis.metrics || {}).ev_over_ebit, 2) : NA) + "</dd>" +
             "<dt>OE 수익률</dt><dd>" + fmtPct((analysis.metrics || {}).owner_earnings_yield, 2) + "</dd>" +
-            "<dt>10년물 금리</dt><dd>" + fmtPct((analysis.valuation || {}).risk_free_10y, 2) + "</dd>" +
+            "<dt>10년물 금리</dt><dd>" + fmtPct((analysis.valuation || {}).risk_free_10y, 2) +
+              '<div class="ts">' + esc((freshBlock.treasury || {}).quote_display || "10년물 고시일 미확인") + "</div>" +
+              freshBadges((freshBlock.treasury || {}).badges) + "</dd>" +
           "</dl>" +
         "</div>" +
         "<div>" +
@@ -832,8 +1020,15 @@ function renderAnalysis(analysis) {
             "<dt>재무상태표</dt><dd>" + esc(meta.balance_sheet_as_of || NA) + " (" + esc(meta.balance_sheet_form || NA) + ")</dd>" +
             "<dt>공시 기준</dt><dd>" + esc(meta.balance_sheet_basis || NA) + "</dd>" +
             "<dt>as_of 모드</dt><dd>" + (meta.as_of_mode && meta.as_of_mode.requested ? "재현 " + esc(meta.as_of_mode.requested) + " (filed ≤ " + esc(meta.as_of_mode.filed_cutoff || NA) + ")" : "현재") + "</dd>" +
-            "<dt>관측시각</dt><dd>" + esc(fmtDateTime(meta.observed_at)) + "</dd>" +
-            "<dt>지연 여부</dt><dd>" + (meta.is_delayed === true ? "지연/종가" : meta.is_delayed === false ? "실시간" : NA) + "</dd>" +
+            "<dt>공시 조회시각</dt><dd>" + esc(fmtDateTime(meta.observed_at)) +
+              '<div class="ts">' + esc(((freshBlock.filings || {}).companyfacts || {}).fetched_display || "원본 수신 시각 미확인") + "</div>" +
+              freshBadges(((freshBlock.filings || {}).companyfacts || {}).badges) + "</dd>" +
+            "<dt>지연 여부</dt><dd>" + (meta.is_delayed === true ? "지연/종가" : meta.is_delayed === false ? "실시간" : NA) +
+              '<div class="ts">시세·금리 종합 ' + esc((freshBlock.is_delayed || {}).combined_is_delayed === true ? "지연/종가" : (freshBlock.is_delayed || {}).combined_is_delayed === false ? "실시간" : NA) +
+              ((freshBlock.is_delayed || {}).contract_match === false ? " · 계약 필드와 불일치(판정 불변)" : "") + "</div></dd>" +
+            "<dt>계산 시각</dt><dd>" + esc(computeFresh.display || "계산 시각 미확인") +
+              '<div class="ts">' + esc(computeFresh.cache_label || NA) + "</div>" +
+              freshBadges(computeFresh.badges) + "</dd>" +
             "<dt>데이터 상태</dt><dd>" + esc(meta.api_status || NA) + "</dd>" +
             "<dt>시세 원천</dt><dd>" + esc(priceSource.source || (analysis.market || {}).price_source || NA) + "</dd>" +
             "<dt>재무 원천</dt><dd>" + esc(((meta.sources || {}).financials || {}).source || NA) + "</dd>" +
@@ -857,6 +1052,9 @@ function renderAnalysis(analysis) {
       marketCapNote(analysis.valuation || {}) +
     "</div>"
   );
+
+  /* --- 4단계: 세 시각 카드 --- */
+  parts.push(threeClocksCard(freshBlock));
 
   /* --- 3대 가설 + 점수 breakdown --- */
   const components = (analysis.moat || {}).components || {};
@@ -981,8 +1179,8 @@ function renderAnalysis(analysis) {
     return '<div class="ev">' +
       '<div class="lbl">' + esc(item.label || key) + " " + verificationBadge(status) + "</div>" +
       '<div class="val">' + fmtMetricValue(item.value, item.unit) + "</div>" +
-      '<div class="src">' + esc(item.unit || "") + " · " + esc(item.form || NA) + " " + esc(item.period || NA) +
-        " · filed " + esc(item.filed || NA) + "</div>" +
+      '<div class="src">' + esc(item.unit || "") + " · " + esc(item.form || NA) + " " +
+        esc(periodText(item.period)) + "<br>" + esc(filedText(item.filed)) + "</div>" +
       '<div class="src">tag: ' + esc(item.tag || NA) + "</div>" +
       '<div class="src">accn: ' + esc(item.accn || (item.raw_inputs || {}).accn || NA) + "</div>" +
       (item.source_lineage && item.source_lineage.length > 1
@@ -1045,7 +1243,10 @@ function renderAnalysis(analysis) {
           "<dt>영구성장률</dt><dd>" + fmtPct(assumptions.terminal_growth, 2) + "</dd>" +
           "<dt>주식위험프리미엄</dt><dd>" + fmtPct(assumptions.equity_risk_premium, 2) + "</dd>" +
           "<dt>할인율 하한</dt><dd>" + fmtPct(assumptions.min_discount_rate, 2) + "</dd>" +
-          "<dt>10년물 금리</dt><dd>" + fmtPct(assumptions.risk_free_10y, 2) + lineageDetails(lineageMap.risk_free_10y) + "</dd>" +
+          "<dt>10년물 금리</dt><dd>" + fmtPct(assumptions.risk_free_10y, 2) + lineageDetails(lineageMap.risk_free_10y) +
+            '<div class="ts">' + esc((freshBlock.treasury || {}).quote_display || "10년물 고시일 미확인") + " " +
+            esc((freshBlock.treasury || {}).observed_display || "") + "</div>" +
+            freshBadges((freshBlock.treasury || {}).badges) + "</dd>" +
         "</dl></div>" +
       "</div>" +
       '<div class="table-wrap"><table><thead><tr><th>시나리오</th><th class="num">1단계 성장률</th>' +
@@ -1084,17 +1285,19 @@ function renderAnalysis(analysis) {
       '<div class="grid h2">' +
         "<div><h3>최신 10-K</h3><dl class=\"kv\">" +
           "<dt>접수번호</dt><dd>" + esc(latest10k.accession || NA) + "</dd>" +
-          "<dt>제출일</dt><dd>" + esc(latest10k.filing_date || NA) + "</dd>" +
-          "<dt>기준일</dt><dd>" + esc(latest10k.report_date || NA) + "</dd>" +
+          "<dt>제출일</dt><dd>" + esc(latest10k.filed_display || filedText(latest10k.filing_date)) + "</dd>" +
+          "<dt>대상 기간</dt><dd>" + esc(latest10k.period_display || periodText(latest10k.report_date)) + "</dd>" +
           "<dt>원문</dt><dd>" + (latest10k.sec_url ? '<a href="' + esc(latest10k.sec_url) + '" target="_blank" rel="noopener">SEC 원문 열기</a>' : NA) + "</dd>" +
         "</dl></div>" +
         "<div><h3>최신 10-Q</h3><dl class=\"kv\">" +
           "<dt>접수번호</dt><dd>" + esc(latest10q.accession || NA) + "</dd>" +
-          "<dt>제출일</dt><dd>" + esc(latest10q.filing_date || NA) + "</dd>" +
-          "<dt>기준일</dt><dd>" + esc(latest10q.report_date || NA) + "</dd>" +
+          "<dt>제출일</dt><dd>" + esc(latest10q.filed_display || filedText(latest10q.filing_date)) + "</dd>" +
+          "<dt>대상 기간</dt><dd>" + esc(latest10q.period_display || periodText(latest10q.report_date)) + "</dd>" +
           "<dt>원문</dt><dd>" + (latest10q.sec_url ? '<a href="' + esc(latest10q.sec_url) + '" target="_blank" rel="noopener">SEC 원문 열기</a>' : NA) + "</dd>" +
         "</dl></div>" +
       "</div>" +
+      '<div class="ts">' + esc((((freshBlock.filings || {}).submissions || {}).source_display) || "submissions: 캐시 시각 미확인") +
+        freshBadges(((freshBlock.filings || {}).submissions || {}).badges) + "</div>" +
       '<div class="note">인용 ' + esc(sourcesSummary.citation_count != null ? sourcesSummary.citation_count : NA) +
         "건 (verified " + esc(sourcesSummary.verified_count != null ? sourcesSummary.verified_count : NA) +
         ", NOT_EVALUABLE " + esc(sourcesSummary.not_evaluable_count != null ? sourcesSummary.not_evaluable_count : NA) + ") · " +

@@ -5,7 +5,7 @@
    "GET /api/universe",
    "GET /api/screen?limit=50&sort=score"
   ],
-  "health_line": "API <span class=\"ok\">ok</span> · 유니버스 50종목 · Journal 0건 · 쓰기 쓰기 토큰 필요 · 서버시각 2026. 12. 16. 16시 47분 9초 KST · 관측 2026. 12. 16. 16시 47분 9초 KST",
+  "health_line": "API <span class=\"ok\">ok</span> · 유니버스 50종목 · Journal 0건 · 쓰기 쓰기 토큰 필요 · 서버시각 2026. 12. 16. 16시 47분 9초 KST",
   "version_label": "schema 3.3.3 · v3-math-1.3.0",
   "universe_datalist_options": 50,
   "screen_rows": 50,
@@ -18,7 +18,7 @@
    "has_lineage_divs": true,
    "tag_shown": true,
    "accn_shown": true,
-   "period_shown": true,
+   "period_shown": false,
    "representative": {
     "tag": "StockholdersEquity",
     "accn": "0000796343-26-000156",
@@ -32,6 +32,7 @@
    "has_as_of_note": true,
    "has_margin_untested": true
   },
+  "hold_screen_is_distinct_from_watch_and_total_is_na": true,
   "analyze_hypothesis_cards": 3,
   "analyze_evidence_cards": 9,
   "analyze_evidence_verified_badges": 8,
@@ -56,7 +57,7 @@
    "roic_distinct_accns": 10,
    "roic_all_accns_shown": true,
    "roic_distinct_periods": 10,
-   "roic_all_periods_shown": true,
+   "roic_all_periods_shown": false,
    "lineage_block_count": 931,
    "multi_year_array_label": true,
    "valuation_price_lineage": true
@@ -100,7 +101,7 @@
    "read_only": true,
    "server": true
   },
-  "null_case_na_count": 2,
+  "null_case_na_count": 4,
   "null_case_summary_na": {
    "total_score": true,
    "safety_margin": true,
@@ -112,7 +113,7 @@
   "null_case_lineage_na": {
    "tag_na_shown": true,
    "accn_na_shown": true,
-   "period_na_shown": false
+   "period_na_shown": true
   }
  },
  "errors": [],

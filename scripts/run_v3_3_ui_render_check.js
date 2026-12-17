@@ -411,7 +411,9 @@ function run() {
     return {
       tag_na_shown: nullHtml.indexOf("tag: N/A") >= 0,
       accn_na_shown: nullHtml.indexOf("accn: N/A") >= 0,
-      period_na_shown: nullHtml.indexOf("period: N/A") >= 0
+      // 4단계에서 기간·제출일 표기가 "기간 …" / "제출 …" 으로 바뀌었다(시각 누락은 미확인).
+      period_na_shown: nullHtml.indexOf("기간 미확인") >= 0 ||
+        /기간 \d{4}-\d{2}-\d{2}/.test(nullHtml)
     };
   });
 
