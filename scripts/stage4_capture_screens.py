@@ -78,11 +78,19 @@ WATERMARK_JS = """
   bar.id = 'stage4-watermark';
   bar.setAttribute('data-stage4', args.label);
   bar.textContent = args.text;
-  bar.style.cssText = ['position:fixed','left:0','right:0','bottom:0','z-index:99999',
-    'background:#3a2c06','color:#ffd479','border-top:1px solid #6b5310',
+  const shared = ['background:#3a2c06','color:#ffd479','border-top:1px solid #6b5310',
     'padding:5px 8px','font:11.5px ui-monospace,Menlo,monospace',
-    'white-space:pre-wrap','line-height:1.35'].join(';');
-  document.body.appendChild(bar);
+    'white-space:pre-wrap','line-height:1.35'];
+  if (args.fixed) {
+    // 화면(뷰포트) 캡처: 화면 하단에 고정해 항상 보이게 한다.
+    bar.style.cssText = ['position:fixed','left:0','right:0','bottom:0','z-index:99999']
+      .concat(shared).join(';');
+    document.body.appendChild(bar);
+  } else {
+    // 전체 페이지 캡처: 문서 흐름 맨 위에 넣어 본문을 가리지 않게 한다.
+    bar.style.cssText = ['position:relative'].concat(shared).join(';');
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
   return true;
 }
 """
@@ -206,14 +214,15 @@ def main(argv: list[str]) -> int:
                     page.click(f'nav.tabs .tab[data-tab="{hash_tab}"]')
                     page.wait_for_timeout(400)
 
-            def mark(label: str) -> None:
-                page.evaluate(WATERMARK_JS, {"label": label, "text": label})
+            def mark(label: str, fixed: bool = True) -> None:
+                page.evaluate(WATERMARK_JS, {"label": label, "text": label, "fixed": fixed})
 
             if args.mode == "fixture":
                 open_page("screen")
                 page.wait_for_selector("#screen-body tr", timeout=30000)
                 page.wait_for_timeout(600)
-                mark("고정 입력(TEST_FIXTURE) · 가상 시세·공시 아님 — 4-3 화면 증거 · tab① 실시간 스크리닝")
+                mark("고정 입력(TEST_FIXTURE) · 가상 시세·공시 아님 — 4-3 화면 증거 · tab① 실시간 스크리닝",
+                     fixed=False)
                 report["shots"].append(shot(page, out_dir, "pc_1280_screen_states", full_page=True,
                                             viewport=PC, scroll_to=None,
                                             expect=["가격 오래됨", "가격 시각 미확인",
@@ -223,6 +232,15 @@ def main(argv: list[str]) -> int:
                                             expect=["가격 오래됨", "가격 시각 미확인",
                                                     "공시 캐시 오래됨", "계산 결과 오래됨"]))
                 report["dom"]["screen_states_text"] = page.inner_text("#screen-clocks")
+                # 배지가 붙는 '가격/기준일' 열을 모바일에서 직접 보여 준다.
+                page.set_viewport_size(MOBILE)
+                mark("고정 입력(TEST_FIXTURE) · 배지가 붙는 가격·기준일 열 — 4-3 화면 증거 · tab①", fixed=True)
+                report["shots"].append(shot(page, out_dir, "mobile_390_screen_states_rows", full_page=False,
+                                            viewport=MOBILE, scroll_to=None,
+                                            expect=["가격 오래됨", "가격 시각 미확인", "공시 캐시 오래됨",
+                                                    "계산 결과 오래됨"],
+                                            js_before="() => { const cell = document.querySelector('#screen-table tbody tr:nth-child(4) td:nth-child(11)');"
+                                                      " cell.scrollIntoView({block: 'center', inline: 'center'}); }"))
 
                 for ticker, label, expect in (
                         ("OLDPX", "가격 오래됨", ["가격 오래됨", "가격 20"]),
@@ -244,7 +262,8 @@ def main(argv: list[str]) -> int:
                 open_page("screen")
                 page.wait_for_selector("#screen-body tr", timeout=60000)
                 page.wait_for_timeout(1000)
-                mark("3단계 고정 입력(2026-12-16 종가) 오프라인 재생 · 네트워크 0 — 4-3 화면 증거 · tab①")
+                mark("3단계 고정 입력(2026-12-16 종가) 오프라인 재생 · 네트워크 0 — 4-3 화면 증거 · tab①",
+                     fixed=False)
                 report["shots"].append(shot(page, out_dir, "pc_1280_screen_frozen25", full_page=True,
                                             viewport=PC, scroll_to=None,
                                             expect=["가격 2026-12-16 종가 ET", "기간 20"]))

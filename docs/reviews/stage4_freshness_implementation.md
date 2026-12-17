@@ -63,7 +63,7 @@
 | 번호 | 담당 | 완료 기준 | 실제 결과 | 증거 | 상태 |
 |---|---|---|---|---|---|
 | 4-1 | 뮤즈 | 세 시각 원천·표시·stale 기준 표, 상황별 기대 동작 고정, 코드 수정 없음 | `stage4_freshness_design.md` §1~§3 (기준 SHA 코드 줄 인용) | 설계 SHA `daff755` | 통과(설계) |
-| 4-2 | 피클 | 표 고정 후 단독 구현, PC·모바일 세 시각 구분, 항목별 stale, 누락 미확인 | `freshness.py` + analyze/screen 응답 + `index.html` 카드·행 표기 구현. 판정·점수 코드 무변경 | §1, `tests/test_stage4_freshness.py` 11 passed, 화면 17장 | 통과 |
+| 4-2 | 피클 | 표 고정 후 단독 구현, PC·모바일 세 시각 구분, 항목별 stale, 누락 미확인 | `freshness.py` + analyze/screen 응답 + `index.html` 카드·행 표기 구현. 판정·점수 코드 무변경 | §1, `tests/test_stage4_freshness.py` 11 passed, 화면 18장 | 통과 |
 | 4-2-1 | 피클 | 가격: `price_as_of` 거래 시각 + `observed_at` 조회 시각 + `api_status`/`is_delayed`/`delay_note` 분리, `TTL_PRICE` 초과 캐시 표시 | `freshness.price` — `trade_display`·`observed_display`·`cache.label`·`expected_trade_date`. 일별 봉(09:30 ET timestamp)은 `종가`로 표기해 시각을 꾸며내지 않음 | `test_scenario_01`, `03`, `05`, `06` / `pc_1280_analyze_oldpx.png` | 통과 |
 | 4-2-2 | 피클 | 공시: `기간`·`제출 … (시각 미제공)`·`10-Q`·`accn` 분리, companyfacts(7일)/submissions(6시간) 시각 노출, `stale_cache` 시 그 항목만 `공시 캐시 오래됨` | `freshness.filings` + `sources._filing_block`, `summary_for`. 실데이터 KO 10-Q 에서 `기간 2026-10-02 · 제출 2026-10-28 (시각 미제공) · 10-Q · accn 0001628280-26-067844` 렌더 | `test_scenario_04`, `05` / `pc_1280_evidence_filing.png` | 통과 |
 | 4-2-3 | 피클 | 계산: `계산 MM-DD HH:MM KST`, 캐시 응답은 원래 `generated_at` 유지 + `캐시`, TTL 경과+재계산 실패 시 `계산 결과 오래됨`, 헤더 `서버시각`·`관측` 중복 정리 | `compute_freshness` + `_with_compute_state` + `DiskCache.get_any`. 헤더는 `서버시각` 한 번만 표기 | `test_scenario_03`, `05b` / `pc_1280_analyze_stalec.png` | 통과 |
@@ -71,7 +71,7 @@
 | 4-2-5 | 피클 | PC(1280×800)·모바일(390×844) 모두 세 시각·배지가 겹치거나 잘리지 않음 | 자동 점검: 가로 넘침 0, 잘린 요소 0 (17장 전부). 모바일은 세 시각 카드 1열 스택, 표는 기존 가로 스크롤 + 표 안 긴 출처 문장 숨김 | `docs/reviews/stage4_screenshots/capture_report_*.json` | 통과 |
 | 4-3-1 | 피클 | 고정 입력 6 시나리오(정상·주말·캐시·날짜만·하나만 오래됨·시각 누락) 재현 테스트 실제 실행 | `tests/test_stage4_freshness.py` **11 passed** (6 시나리오 + 캐시 시각 분리 + is_delayed 계약 + 점수 불변 + 스캔 재계산 실패) | §3 실행 출력 | 통과 |
 | 4-3-2 | 피클 | 수정 전(`d83f3b5`) vs 수정 후 점수·판정·DCF 100% 동일 | 3단계 고정 입력 **25종목** + 가상 고정 입력 5종, 비교 **645개 값**, 차이 **0건** | `docs/reviews/stage4_before_after.md`, `out/stage4_after_scores.json` | 통과 |
-| 4-3-3 | 피클 | PC·모바일 스크린샷을 저장소에 커밋하고 raw/blob 링크 HTTP 200 | 17장 커밋(`docs/reviews/stage4_screenshots/`), 링크 확인 결과 §5 | §5 표·`capture_report_*.json` | 통과 |
+| 4-3-3 | 피클 | PC·모바일 스크린샷을 저장소에 커밋하고 raw/blob 링크 HTTP 200 | 18장 커밋(`docs/reviews/stage4_screenshots/`), 링크 확인 결과 §5 | §5 표·`capture_report_*.json` | 통과 |
 | 4-3-4 | 피클 | 스크린샷에 개인 이메일 등 민감정보 없음 | 캡처 스크립트가 렌더된 화면 텍스트에서 이메일 패턴(`[\w.+-]+@[\w-]+\.[\w.]+`)을 검사 → **검출 0건** | `capture_report_*.json` 의 `sensitive_emails: []` | 통과 |
 
 ## 3. 재현 절차와 실제 출력
@@ -140,7 +140,7 @@ analyze 차이 0건 · screen 차이 0건
 ## 5. 화면 증거 (4-3-3)
 
 모두 headless Chromium(Playwright, Chrome for Testing 160) · 실제 FastAPI 서버 렌더 · 워터마크로 입력 종류를 표시했다.
-`capture_report_fixture.json`·`capture_report_frozen.json` 에 샷별 `expected_text_missing`(기대 문구 누락) · `horizontal_overflow` · `clipped_elements` · `sensitive_emails` 가 남아 있고, 17장 전부 `ok: true`.
+`capture_report_fixture.json`(11장)·`capture_report_frozen.json`(7장) 에 샷별 `expected_text_missing`(기대 문구 누락) · `horizontal_overflow` · `clipped_elements` · `sensitive_emails` 가 남아 있고, 18장 전부 `ok: true`.
 
 ### 5-1. 상태별(가상 고정 입력, TEST_FIXTURE)
 
@@ -148,6 +148,7 @@ analyze 차이 0건 · screen 차이 0건
 |---|---|---|
 | [pc_1280_screen_states.png](stage4_screenshots/pc_1280_screen_states.png) | 1280×800 (full page 1478px) | 탭① 한 화면에 `가격 오래됨`·`가격 시각 미확인`·`공시 캐시 오래됨`·`계산 결과 오래됨` 이 **각각 해당 칸에만** |
 | [mobile_390_screen_states.png](stage4_screenshots/mobile_390_screen_states.png) | 390×844 (full page 1964px) | 같은 화면 모바일 — 세 시각 카드 1열 스택, 배지 잘림 없음 |
+| [mobile_390_screen_states_rows.png](stage4_screenshots/mobile_390_screen_states_rows.png) | 390×844 | 모바일에서 가격·기준일 열을 스크롤해 보여 줌: 네 배지(`가격 오래됨` / `가격 시각 미확인` / `공시 캐시 오래됨` / `계산 결과 오래됨`)가 각 칸에만 |
 | [pc_1280_analyze_oldpx.png](stage4_screenshots/pc_1280_analyze_oldpx.png) · [mobile_390_analyze_oldpx.png](stage4_screenshots/mobile_390_analyze_oldpx.png) | 1280×800 · 390×844 | ⑤ 가격만 오래됨: 가격 카드에만 `가격 오래됨`, 공시·계산 카드는 `확인` |
 | [pc_1280_analyze_nopx.png](stage4_screenshots/pc_1280_analyze_nopx.png) · [mobile_390_analyze_nopx.png](stage4_screenshots/mobile_390_analyze_nopx.png) | 〃 | ⑥ 시각 누락: `가격 시각 미확인`(회색 점선) + `조회 12-18 … KST` 는 보조 줄에만 |
 | [pc_1280_analyze_oldfl.png](stage4_screenshots/pc_1280_analyze_oldfl.png) · [mobile_390_analyze_oldfl.png](stage4_screenshots/mobile_390_analyze_oldfl.png) | 〃 | 추가 공시 캐시만 오래됨: `공시 캐시 오래됨` 이 공시 카드에만 |
@@ -195,6 +196,7 @@ git show origin/repro/stage3-frozen-inputs:stage3-frozen-inputs-238ca5d.zip > /t
 | `mobile_390_screen_frozen25.png` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/mobile_390_screen_frozen25.png) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/mobile_390_screen_frozen25.png) |
 | `mobile_390_screen_rows_frozen25.png` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/mobile_390_screen_rows_frozen25.png) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/mobile_390_screen_rows_frozen25.png) |
 | `mobile_390_screen_states.png` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/mobile_390_screen_states.png) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/mobile_390_screen_states.png) |
+| `mobile_390_screen_states_rows.png` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/mobile_390_screen_states_rows.png) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/mobile_390_screen_states_rows.png) |
 | `pc_1280_analyze_ko.png` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/pc_1280_analyze_ko.png) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/pc_1280_analyze_ko.png) |
 | `pc_1280_analyze_nopx.png` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/pc_1280_analyze_nopx.png) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/pc_1280_analyze_nopx.png) |
 | `pc_1280_analyze_oldfl.png` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/pc_1280_analyze_oldfl.png) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/pc_1280_analyze_oldfl.png) |

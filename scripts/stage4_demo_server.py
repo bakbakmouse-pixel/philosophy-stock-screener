@@ -139,6 +139,7 @@ def install_fixture_mode(now: dt.datetime | None = None) -> dict[str, Any]:
     # STALEC: 2일 전에 실제로 계산해 둔 결과를 캐시에 넣어 둔다(그 뒤 재계산만 실패).
     seed = math_engine.analyze(json.loads(json.dumps(bundles["FRESH"])))
     seed["ticker"] = "STALEC"
+    seed["company_name"] = "TEST_FIXTURE STALEC"
     seed["generated_at"] = _iso(stamp - dt.timedelta(days=2))
     path = config.ANALYZE_CACHE_DIR / "analyze_STALEC.json"
     path.parent.mkdir(parents=True, exist_ok=True)
