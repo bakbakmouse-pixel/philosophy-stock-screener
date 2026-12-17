@@ -300,6 +300,29 @@ def test_cache_keeps_source_times_and_rejudges_freshness_after_close(monkeypatch
     assert stored["state"] == "ok" and stored["stale"] is False
 
 
+def test_retime_keeps_price_filed_and_generated_times_unchanged():
+    """재판정 후에도 가격 거래 시각·공시 제출일/기간·계산 시각 세 가지가 그대로다."""
+    t1 = et(2024, 12, 20, 17, 0)
+    bundle = fixed_bundle(price_as_of=iso(et(2024, 12, 20, 16, 0)),
+                          observed_at=iso(t1), is_daily_close=False, basis="latest_quote")
+    block = freshness.build_freshness(
+        bundle, iso(t1), now=t1, meta_is_delayed=True,
+        filings=[{"form": "10-Q", "filed": "2024-11-20", "period_end": "2024-09-30",
+                  "accession": "0000000000-24-000001"}])
+    later = freshness.retime(block, now=et(2024, 12, 23, 17, 0))
+
+    assert later["price"]["price_as_of"] == block["price"]["price_as_of"]
+    assert later["price"]["trade_date"] == block["price"]["trade_date"] == "2024-12-20"
+    assert later["filings"]["items"] == block["filings"]["items"]
+    assert later["filings"]["items"][0]["filed"] == "2024-11-20"
+    assert later["filings"]["items"][0]["period_end"] == "2024-09-30"
+    assert later["compute"]["generated_at"] == block["compute"]["generated_at"] == iso(t1)
+    # 달라지는 것은 요청 시점 기준 판정뿐이다.
+    assert block["price"]["state"] == "ok"
+    assert later["price"]["state"] == "stale"
+    assert later["price"]["expected_trade_date"] == "2024-12-23"
+
+
 def test_screen_rows_are_rejudged_at_request_time(monkeypatch):
     """스캔 캐시 행도 원본 시각은 그대로 두고 가격 stale 만 요청 시점 기준으로 다시 판정한다."""
     bundle = fixed_bundle(price_as_of="2024-12-20T19:30:00+00:00",
