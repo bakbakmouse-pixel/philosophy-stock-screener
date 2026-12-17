@@ -1,0 +1,3081 @@
+{
+ "as_of": "2026-12-16",
+ "rows": [
+  {
+   "ticker": "CPB",
+   "ok": true,
+   "cik": 16732,
+   "name": "CAMPBELL'S Co",
+   "shares": {
+    "status": "ok",
+    "value": 298971614.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 298971614.0,
+     "class_values": [
+      298971614.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-12-03",
+     "filed": "2026-12-09",
+     "accn": "0000016732-26-000042",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "unavailable"
+    },
+    "diluted_fy": {
+     "value": 300000000.0,
+     "period_end": "2026-08-02",
+     "filed": "2026-09-24"
+    },
+    "cover_over_diluted": 0.997
+   },
+   "price": {
+    "symbol": "CPB",
+    "price": 20.16,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/CPB?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:24+09:00"
+   },
+   "market_cap": 6027267738.24,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "BRID",
+   "ok": true,
+   "cik": 14177,
+   "name": "BRIDGFORD FOODS CORP",
+   "shares": {
+    "status": "ok",
+    "value": 9076832.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 9076832.0,
+     "class_values": [
+      9076832.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-08-24",
+     "filed": "2026-08-24",
+     "accn": "0001493152-26-039892",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 9076832.0,
+     "class_values": [
+      9076832.0
+     ],
+     "period_end": "2026-07-10",
+     "filed": "2026-08-24",
+     "form": "10-Q",
+     "accn": "0001493152-26-039892"
+    },
+    "diluted_fy": {
+     "value": 9076832.0,
+     "period_end": "2025-10-31",
+     "filed": "2026-01-28"
+    },
+    "cover_over_diluted": 1.0
+   },
+   "price": {
+    "symbol": "BRID",
+    "price": 4.93,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/BRID?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:24+09:00"
+   },
+   "market_cap": 44748781.76,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "ADM",
+   "ok": true,
+   "cik": 7084,
+   "name": "Archer-Daniels-Midland Co",
+   "shares": {
+    "status": "ok",
+    "value": 475919192.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 475919192.0,
+     "class_values": [
+      475919192.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-10-30",
+     "filed": "2026-11-03",
+     "accn": "0000007084-26-000057",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "unavailable"
+    },
+    "diluted_fy": {
+     "value": 484000000.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-02-17"
+    },
+    "cover_over_diluted": 0.983
+   },
+   "price": {
+    "symbol": "ADM",
+    "price": 60.83,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/ADM?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:24+09:00"
+   },
+   "market_cap": 28950164449.36,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "BF-A",
+   "ok": true,
+   "cik": 14693,
+   "name": "BROWN FORMAN CORP",
+   "shares": {
+    "status": "ok",
+    "value": 466733000.0,
+    "basis": "diluted_weighted_avg_fy",
+    "cover": {
+     "status": "unavailable"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 472669000.0,
+     "class_values": [
+      472669000.0
+     ],
+     "period_end": "2025-04-30",
+     "filed": "2025-06-13",
+     "form": "10-K",
+     "accn": "0000014693-25-000062"
+    },
+    "diluted_fy": {
+     "value": 466733000.0,
+     "period_end": "2026-04-30",
+     "filed": "2026-06-12"
+    },
+    "cover_over_diluted": null
+   },
+   "price": {
+    "symbol": "BF-A",
+    "price": 28.59,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/BF-A?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:24+09:00"
+   },
+   "market_cap": 13343896470.0,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "CAG",
+   "ok": true,
+   "cik": 23217,
+   "name": "CONAGRA BRANDS INC.",
+   "shares": {
+    "status": "ok",
+    "value": 477411517.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 477411517.0,
+     "class_values": [
+      477411517.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-08-30",
+     "filed": "2026-09-30",
+     "accn": "0001104659-26-112354",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "unavailable"
+    },
+    "diluted_fy": {
+     "value": 479000000.0,
+     "period_end": "2026-05-31",
+     "filed": "2026-07-15"
+    },
+    "cover_over_diluted": 0.997
+   },
+   "price": {
+    "symbol": "CAG",
+    "price": 13.0,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/CAG?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:24+09:00"
+   },
+   "market_cap": 6206349721.0,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "STZ",
+   "ok": true,
+   "cik": 16918,
+   "name": "CONSTELLATION BRANDS, INC.",
+   "shares": {
+    "status": "unavailable",
+    "value": null,
+    "basis": null,
+    "cover": {
+     "status": "unavailable"
+    },
+    "cso": {
+     "status": "unavailable"
+    },
+    "diluted_fy": null,
+    "cover_over_diluted": null
+   },
+   "price": {
+    "symbol": "STZ",
+    "price": 137.92,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/STZ?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:24+09:00"
+   },
+   "market_cap": null,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "GIS",
+   "ok": true,
+   "cik": 40704,
+   "name": "GENERAL MILLS INC",
+   "shares": {
+    "status": "ok",
+    "value": 534687144.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 534687144.0,
+     "class_values": [
+      534687144.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-09-16",
+     "filed": "2026-09-23",
+     "accn": "0001628280-26-063201",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "unavailable"
+    },
+    "diluted_fy": {
+     "value": 537700000.0,
+     "period_end": "2026-05-31",
+     "filed": "2026-07-01"
+    },
+    "cover_over_diluted": 0.994
+   },
+   "price": {
+    "symbol": "GIS",
+    "price": 30.29,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/GIS?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:24+09:00"
+   },
+   "market_cap": 16195673591.76,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "TAP",
+   "ok": true,
+   "cik": 24545,
+   "name": "MOLSON COORS BEVERAGE CO",
+   "shares": {
+    "status": "ok",
+    "value": 199100000.0,
+    "basis": "diluted_weighted_avg_fy",
+    "cover": {
+     "status": "ok",
+     "value": 0.0,
+     "class_values": [
+      0.0
+     ],
+     "class_count": 1,
+     "period_end": "2010-04-29",
+     "filed": "2010-09-28",
+     "accn": "0001047469-10-008308",
+     "form": "8-K"
+    },
+    "cso": {
+     "status": "unavailable"
+    },
+    "diluted_fy": {
+     "value": 199100000.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-02-18"
+    },
+    "cover_over_diluted": null
+   },
+   "price": {
+    "symbol": "TAP",
+    "price": 36.53,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/TAP?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:24+09:00"
+   },
+   "market_cap": 7273123000.0,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "KO",
+   "ok": true,
+   "cik": 21344,
+   "name": "COCA COLA CO",
+   "shares": {
+    "status": "ok",
+    "value": 4301902335.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 4301902335.0,
+     "class_values": [
+      4301902335.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-10-26",
+     "filed": "2026-10-28",
+     "accn": "0001628280-26-067844",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "unavailable"
+    },
+    "diluted_fy": {
+     "value": 4313000000.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-02-20"
+    },
+    "cover_over_diluted": 0.997
+   },
+   "price": {
+    "symbol": "KO",
+    "price": 93.14,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/KO?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:24+09:00"
+   },
+   "market_cap": 400679183481.9,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "HSY",
+   "ok": true,
+   "cik": 47111,
+   "name": "HERSHEY CO",
+   "shares": {
+    "status": "ok",
+    "value": 202839656.0,
+    "basis": "us_gaap_common_shares_outstanding",
+    "cover": {
+     "status": "ok",
+     "value": 223805223.0,
+     "class_values": [
+      223805223.0
+     ],
+     "class_count": 1,
+     "period_end": "2014-02-07",
+     "filed": "2014-02-21",
+     "accn": "0000047111-14-000006",
+     "form": "10-K"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 202839656.0,
+     "class_values": [
+      202839656.0
+     ],
+     "period_end": "2025-12-31",
+     "filed": "2026-02-17",
+     "form": "10-K",
+     "accn": "0001628280-26-008586"
+    },
+    "diluted_fy": null,
+    "cover_over_diluted": null
+   },
+   "price": {
+    "symbol": "HSY",
+    "price": 167.28,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/HSY?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:24+09:00"
+   },
+   "market_cap": 33931017655.68,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "HRL",
+   "ok": true,
+   "cik": 48465,
+   "name": "HORMEL FOODS CORP /DE/",
+   "shares": {
+    "status": "ok",
+    "value": 550963000.0,
+    "basis": "diluted_weighted_avg_fy",
+    "cover": {
+     "status": "unavailable"
+    },
+    "cso": {
+     "status": "unavailable"
+    },
+    "diluted_fy": {
+     "value": 550963000.0,
+     "period_end": "2026-10-25",
+     "filed": "2026-12-03"
+    },
+    "cover_over_diluted": null
+   },
+   "price": {
+    "symbol": "HRL",
+    "price": 18.2,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/HRL?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:24+09:00"
+   },
+   "market_cap": 10027526600.0,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "MZTI",
+   "ok": true,
+   "cik": 57515,
+   "name": "MARZETTI CO",
+   "shares": {
+    "status": "ok",
+    "value": 27242000.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 27242000.0,
+     "class_values": [
+      27242000.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-10-09",
+     "filed": "2026-11-03",
+     "accn": "0000057515-26-000030",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 27242246.0,
+     "class_values": [
+      27242246.0
+     ],
+     "period_end": "2026-09-30",
+     "filed": "2026-11-03",
+     "form": "10-Q",
+     "accn": "0000057515-26-000030"
+    },
+    "diluted_fy": {
+     "value": 27406000.0,
+     "period_end": "2026-06-30",
+     "filed": "2026-08-25"
+    },
+    "cover_over_diluted": 0.994
+   },
+   "price": {
+    "symbol": "MZTI",
+    "price": 107.71,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/MZTI?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:24+09:00"
+   },
+   "market_cap": 2934235820.0,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "MKC",
+   "ok": true,
+   "cik": 63754,
+   "name": "MCCORMICK & CO INC",
+   "shares": {
+    "status": "ok",
+    "value": 269400000.0,
+    "basis": "diluted_weighted_avg_fy",
+    "cover": {
+     "status": "unavailable"
+    },
+    "cso": {
+     "status": "unavailable"
+    },
+    "diluted_fy": {
+     "value": 269400000.0,
+     "period_end": "2025-11-30",
+     "filed": "2026-01-22"
+    },
+    "cover_over_diluted": null
+   },
+   "price": {
+    "symbol": "MKC",
+    "price": 46.91,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/MKC?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:25+09:00"
+   },
+   "market_cap": 12637554000.0,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "FIZZ",
+   "ok": true,
+   "cik": 69891,
+   "name": "NATIONAL BEVERAGE CORP",
+   "shares": {
+    "status": "ok",
+    "value": 93615302.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 93615302.0,
+     "class_values": [
+      93615302.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-12-08",
+     "filed": "2026-12-10",
+     "accn": "0001437749-26-039390",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "unavailable"
+    },
+    "diluted_fy": {
+     "value": 93672000.0,
+     "period_end": "2026-05-02",
+     "filed": "2026-07-01"
+    },
+    "cover_over_diluted": 0.999
+   },
+   "price": {
+    "symbol": "FIZZ",
+    "price": 34.37,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/FIZZ?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:25+09:00"
+   },
+   "market_cap": 3217557929.74,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "PEP",
+   "ok": true,
+   "cik": 77476,
+   "name": "PEPSICO INC",
+   "shares": {
+    "status": "ok",
+    "value": 1362741092.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 1362741092.0,
+     "class_values": [
+      1362741092.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-10-01",
+     "filed": "2026-10-08",
+     "accn": "0000077476-26-000048",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "unavailable"
+    },
+    "diluted_fy": {
+     "value": 1373000000.0,
+     "period_end": "2025-12-27",
+     "filed": "2026-02-03"
+    },
+    "cover_over_diluted": 0.993
+   },
+   "price": {
+    "symbol": "PEP",
+    "price": 136.1,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/PEP?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:25+09:00"
+   },
+   "market_cap": 185469062621.19998,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "TSN",
+   "ok": true,
+   "cik": 100493,
+   "name": "TYSON FOODS, INC.",
+   "shares": {
+    "status": "ok",
+    "value": 354000000.0,
+    "basis": "diluted_weighted_avg_fy",
+    "cover": {
+     "status": "unavailable"
+    },
+    "cso": {
+     "status": "unavailable"
+    },
+    "diluted_fy": {
+     "value": 354000000.0,
+     "period_end": "2026-10-03",
+     "filed": "2026-11-16"
+    },
+    "cover_over_diluted": null
+   },
+   "price": {
+    "symbol": "TSN",
+    "price": 63.33,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/TSN?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:25+09:00"
+   },
+   "market_cap": 22418820000.0,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "SJM",
+   "ok": true,
+   "cik": 91419,
+   "name": "J M SMUCKER Co",
+   "shares": {
+    "status": "ok",
+    "value": 106951351.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 106951351.0,
+     "class_values": [
+      106951351.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-11-17",
+     "filed": "2026-11-24",
+     "accn": "0000091419-26-000111",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 107000000.0,
+     "class_values": [
+      107000000.0
+     ],
+     "period_end": "2026-10-31",
+     "filed": "2026-11-24",
+     "form": "10-Q",
+     "accn": "0000091419-26-000111"
+    },
+    "diluted_fy": {
+     "value": 108400000.0,
+     "period_end": "2022-04-30",
+     "filed": "2022-06-16"
+    },
+    "cover_over_diluted": 0.987
+   },
+   "price": {
+    "symbol": "SJM",
+    "price": 124.34,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/SJM?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:25+09:00"
+   },
+   "market_cap": 13298330983.34,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "SENEA",
+   "ok": true,
+   "cik": 88948,
+   "name": "Seneca Foods Corp",
+   "shares": {
+    "status": "ok",
+    "value": 34895000.0,
+    "basis": "diluted_weighted_avg_fy_split_adjusted",
+    "cover": {
+     "status": "ok",
+     "value": 11735631.0,
+     "class_values": [
+      11735631.0
+     ],
+     "class_count": 1,
+     "period_end": "2011-07-29",
+     "filed": "2011-08-03",
+     "accn": "0000088948-11-000026",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "unavailable"
+    },
+    "diluted_fy": {
+     "value": 6979000.0,
+     "period_end": "2025-03-31",
+     "filed": "2025-06-12"
+    },
+    "cover_over_diluted": 1.682
+   },
+   "price": {
+    "symbol": "SENEA",
+    "price": 34.91,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/SENEA?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:25+09:00"
+   },
+   "market_cap": 1218184450.0,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "TR",
+   "ok": true,
+   "cik": 98677,
+   "name": "TOOTSIE ROLL INDUSTRIES INC",
+   "shares": {
+    "status": "ok",
+    "value": 75092150.0,
+    "basis": "diluted_weighted_avg_fy_split_adjusted",
+    "cover": {
+     "status": "unavailable"
+    },
+    "cso": {
+     "status": "unavailable"
+    },
+    "diluted_fy": {
+     "value": 72905000.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-02-27"
+    },
+    "cover_over_diluted": null
+   },
+   "price": {
+    "symbol": "TR",
+    "price": 33.81,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/TR?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:25+09:00"
+   },
+   "market_cap": 2538865591.5,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "COKE",
+   "ok": true,
+   "cik": 317540,
+   "name": "Coca-Cola Consolidated, Inc.",
+   "shares": {
+    "status": "ok",
+    "value": 94170000.0,
+    "basis": "diluted_weighted_avg_fy_split_adjusted",
+    "cover": {
+     "status": "ok",
+     "value": 7141447.0,
+     "class_values": [
+      7141447.0
+     ],
+     "class_count": 1,
+     "period_end": "2016-03-04",
+     "filed": "2016-03-18",
+     "accn": "0001564590-16-015048",
+     "form": "10-K"
+    },
+    "cso": {
+     "status": "unavailable"
+    },
+    "diluted_fy": {
+     "value": 9417000.0,
+     "period_end": "2019-12-29",
+     "filed": "2020-02-25"
+    },
+    "cover_over_diluted": 0.758
+   },
+   "price": {
+    "symbol": "COKE",
+    "price": 211.89,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/COKE?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:25+09:00"
+   },
+   "market_cap": 19953681300.0,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "JJSF",
+   "ok": true,
+   "cik": 785956,
+   "name": "J&J SNACK FOODS CORP",
+   "shares": {
+    "status": "ok",
+    "value": 18650946.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 18650946.0,
+     "class_values": [
+      18650946.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-11-19",
+     "filed": "2026-11-25",
+     "accn": "0001437749-26-038299",
+     "form": "10-K"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 18646000.0,
+     "class_values": [
+      18646000.0
+     ],
+     "period_end": "2026-09-26",
+     "filed": "2026-11-25",
+     "form": "10-K",
+     "accn": "0001437749-26-038299"
+    },
+    "diluted_fy": {
+     "value": 18925000.0,
+     "period_end": "2026-09-26",
+     "filed": "2026-11-25"
+    },
+    "cover_over_diluted": 0.986
+   },
+   "price": {
+    "symbol": "JJSF",
+    "price": 91.51,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/JJSF?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:25+09:00"
+   },
+   "market_cap": 1706748068.46,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "PPC",
+   "ok": true,
+   "cik": 802481,
+   "name": "PILGRIMS PRIDE CORP",
+   "shares": {
+    "status": "ok",
+    "value": 238112010.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 238112010.0,
+     "class_values": [
+      238112010.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-09-27",
+     "filed": "2026-10-29",
+     "accn": "0000802481-26-000081",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 237547447.0,
+     "class_values": [
+      237547447.0
+     ],
+     "period_end": "2025-12-28",
+     "filed": "2026-02-12",
+     "form": "10-K",
+     "accn": "0000802481-26-000011"
+    },
+    "diluted_fy": {
+     "value": 238449000.0,
+     "period_end": "2025-12-28",
+     "filed": "2026-02-12"
+    },
+    "cover_over_diluted": 0.999
+   },
+   "price": {
+    "symbol": "PPC",
+    "price": 29.85,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/PPC?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:25+09:00"
+   },
+   "market_cap": 7107643498.5,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "LWAY",
+   "ok": true,
+   "cik": 814586,
+   "name": "Lifeway Foods, Inc.",
+   "shares": {
+    "status": "ok",
+    "value": 15108297.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 15108297.0,
+     "class_values": [
+      15108297.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-11-09",
+     "filed": "2026-11-12",
+     "accn": "0001683168-26-008609",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 15108000.0,
+     "class_values": [
+      15108000.0
+     ],
+     "period_end": "2026-09-30",
+     "filed": "2026-11-12",
+     "form": "10-Q",
+     "accn": "0001683168-26-008609"
+    },
+    "diluted_fy": {
+     "value": 15539000.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-03-17"
+    },
+    "cover_over_diluted": 0.972
+   },
+   "price": {
+    "symbol": "LWAY",
+    "price": 19.92,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/LWAY?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:25+09:00"
+   },
+   "market_cap": 300957276.24,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "WVVI",
+   "ok": true,
+   "cik": 838875,
+   "name": "WILLAMETTE VALLEY VINEYARDS INC",
+   "shares": {
+    "status": "ok",
+    "value": 4979529.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 4979529.0,
+     "class_values": [
+      4979529.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-11-11",
+     "filed": "2026-11-12",
+     "accn": "0001199835-26-000395",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 4979529.0,
+     "class_values": [
+      4979529.0
+     ],
+     "period_end": "2026-09-30",
+     "filed": "2026-11-12",
+     "form": "10-Q",
+     "accn": "0001199835-26-000395"
+    },
+    "diluted_fy": {
+     "value": 4964529.0,
+     "period_end": "2019-12-31",
+     "filed": "2020-03-11"
+    },
+    "cover_over_diluted": 1.003
+   },
+   "price": {
+    "symbol": "WVVI",
+    "price": 2.03,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/WVVI?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:25+09:00"
+   },
+   "market_cap": 10108443.87,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "MNST",
+   "ok": true,
+   "cik": 865752,
+   "name": "Monster Beverage Corp",
+   "shares": {
+    "status": "ok",
+    "value": 1957511922.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 1957511922.0,
+     "class_values": [
+      1957511922.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-10-30",
+     "filed": "2026-11-06",
+     "accn": "0001104659-26-123503",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 1957404000.0,
+     "class_values": [
+      1957404000.0
+     ],
+     "period_end": "2026-09-30",
+     "filed": "2026-11-06",
+     "form": "10-Q",
+     "accn": "0001104659-26-123503"
+    },
+    "diluted_fy": {
+     "value": 984451000.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-02-27"
+    },
+    "cover_over_diluted": 1.988
+   },
+   "price": {
+    "symbol": "MNST",
+    "price": 43.94,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/MNST?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:25+09:00"
+   },
+   "market_cap": 86013073852.68,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "JBSS",
+   "ok": true,
+   "cik": 880117,
+   "name": "SANFILIPPO JOHN B & SON INC",
+   "shares": {
+    "status": "ok",
+    "value": 11777400.0,
+    "basis": "diluted_weighted_avg_fy",
+    "cover": {
+     "status": "ok",
+     "value": 8121180.0,
+     "class_values": [
+      8121180.0
+     ],
+     "class_count": 1,
+     "period_end": "2012-05-01",
+     "filed": "2012-05-01",
+     "accn": "0001193125-12-201216",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "unavailable"
+    },
+    "diluted_fy": {
+     "value": 11777400.0,
+     "period_end": "2026-06-25",
+     "filed": "2026-08-19"
+    },
+    "cover_over_diluted": 0.69
+   },
+   "price": {
+    "symbol": "JBSS",
+    "price": 57.05,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/JBSS?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:26+09:00"
+   },
+   "market_cap": 671900670.0,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "BRCC",
+   "ok": true,
+   "cik": 1891101,
+   "name": "BRC Inc.",
+   "shares": {
+    "status": "ok",
+    "value": 9520720.6,
+    "basis": "diluted_weighted_avg_fy_split_adjusted",
+    "cover": {
+     "status": "unavailable"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 92659000000.0,
+     "class_values": [
+      92659.0
+     ],
+     "period_end": "2021-12-31",
+     "filed": "2022-03-16",
+     "form": "10-K",
+     "accn": "0001104659-22-034159"
+    },
+    "diluted_fy": {
+     "value": 95207206.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-03-02"
+    },
+    "cover_over_diluted": null
+   },
+   "price": {
+    "symbol": "BRCC",
+    "price": 6.71,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/BRCC?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:25+09:00"
+   },
+   "market_cap": 63884035.225999996,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "MED",
+   "ok": true,
+   "cik": 910329,
+   "name": "MEDIFAST INC",
+   "shares": {
+    "status": "ok",
+    "value": 11182597.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 11182597.0,
+     "class_values": [
+      11182597.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-10-19",
+     "filed": "2026-10-26",
+     "accn": "0001628280-26-067165",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 11183000.0,
+     "class_values": [
+      11183000.0
+     ],
+     "period_end": "2026-09-30",
+     "filed": "2026-10-26",
+     "form": "10-Q",
+     "accn": "0001628280-26-067165"
+    },
+    "diluted_fy": {
+     "value": 10981000.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-02-17"
+    },
+    "cover_over_diluted": 1.018
+   },
+   "price": {
+    "symbol": "MED",
+    "price": 10.37,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/MED?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:26+09:00"
+   },
+   "market_cap": 115963530.88999999,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "HAIN",
+   "ok": true,
+   "cik": 910406,
+   "name": "HAIN CELESTIAL GROUP INC",
+   "shares": {
+    "status": "ok",
+    "value": 91583582.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 91583582.0,
+     "class_values": [
+      91583582.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-11-03",
+     "filed": "2026-11-09",
+     "accn": "0001193125-26-453575",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 91003000.0,
+     "class_values": [
+      91003000.0
+     ],
+     "period_end": "2026-09-30",
+     "filed": "2026-11-09",
+     "form": "10-Q",
+     "accn": "0001193125-26-453575"
+    },
+    "diluted_fy": {
+     "value": 90736000.0,
+     "period_end": "2026-06-30",
+     "filed": "2026-09-14"
+    },
+    "cover_over_diluted": 1.009
+   },
+   "price": {
+    "symbol": "HAIN",
+    "price": 0.08,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/HAIN?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:26+09:00"
+   },
+   "market_cap": 7326686.5600000005,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "DAR",
+   "ok": true,
+   "cik": 916540,
+   "name": "DARLING INGREDIENTS INC.",
+   "shares": {
+    "status": "ok",
+    "value": 154935065.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 154935065.0,
+     "class_values": [
+      154935065.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-11-05",
+     "filed": "2026-11-10",
+     "accn": "0000916540-26-000029",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "unavailable"
+    },
+    "diluted_fy": {
+     "value": 160157000.0,
+     "period_end": "2026-01-03",
+     "filed": "2026-03-03"
+    },
+    "cover_over_diluted": 0.967
+   },
+   "price": {
+    "symbol": "DAR",
+    "price": 46.29,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/DAR?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:26+09:00"
+   },
+   "market_cap": 7171944158.849999,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "SAM",
+   "ok": true,
+   "cik": 949870,
+   "name": "BOSTON BEER CO INC",
+   "shares": {
+    "status": "ok",
+    "value": 10937000.0,
+    "basis": "diluted_weighted_avg_fy",
+    "cover": {
+     "status": "unavailable"
+    },
+    "cso": {
+     "status": "unavailable"
+    },
+    "diluted_fy": {
+     "value": 10937000.0,
+     "period_end": "2025-12-27",
+     "filed": "2026-02-24"
+    },
+    "cover_over_diluted": null
+   },
+   "price": {
+    "symbol": "SAM",
+    "price": 216.25,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/SAM?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:26+09:00"
+   },
+   "market_cap": 2365126250.0,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "JVA",
+   "ok": true,
+   "cik": 1007019,
+   "name": "COFFEE HOLDING CO INC",
+   "shares": {
+    "status": "ok",
+    "value": 5708599.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 5708599.0,
+     "class_values": [
+      5708599.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-09-11",
+     "filed": "2026-09-11",
+     "accn": "0001493152-26-042313",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 5708599.0,
+     "class_values": [
+      5708599.0
+     ],
+     "period_end": "2026-07-31",
+     "filed": "2026-09-11",
+     "form": "10-Q",
+     "accn": "0001493152-26-042313"
+    },
+    "diluted_fy": {
+     "value": 5708599.0,
+     "period_end": "2025-10-31",
+     "filed": "2026-01-28"
+    },
+    "cover_over_diluted": 1.0
+   },
+   "price": {
+    "symbol": "JVA",
+    "price": 4.54,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/JVA?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:26+09:00"
+   },
+   "market_cap": 25917039.46,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "FLO",
+   "ok": true,
+   "cik": 1128928,
+   "name": "FLOWERS FOODS INC",
+   "shares": {
+    "status": "ok",
+    "value": 212081435.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 212081435.0,
+     "class_values": [
+      212081435.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-11-06",
+     "filed": "2026-11-12",
+     "accn": "0001193125-26-458381",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "unavailable"
+    },
+    "diluted_fy": {
+     "value": 212107000.0,
+     "period_end": "2026-01-03",
+     "filed": "2026-02-25"
+    },
+    "cover_over_diluted": 1.0
+   },
+   "price": {
+    "symbol": "FLO",
+    "price": 4.14,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/FLO?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:26+09:00"
+   },
+   "market_cap": 878017140.9,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "INGR",
+   "ok": true,
+   "cik": 1046257,
+   "name": "Ingredion Inc",
+   "shares": {
+    "status": "ok",
+    "value": 62287538.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 62287538.0,
+     "class_values": [
+      62287538.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-11-04",
+     "filed": "2026-11-06",
+     "accn": "0001628280-26-071518",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 64494000.0,
+     "class_values": [
+      64494000.0
+     ],
+     "period_end": "2024-12-31",
+     "filed": "2025-02-20",
+     "form": "10-K",
+     "accn": "0001046257-25-000018"
+    },
+    "diluted_fy": {
+     "value": 65200000.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-02-17"
+    },
+    "cover_over_diluted": 0.955
+   },
+   "price": {
+    "symbol": "INGR",
+    "price": 84.21,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/INGR?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:26+09:00"
+   },
+   "market_cap": 5245233574.98,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "MDLZ",
+   "ok": true,
+   "cik": 1103982,
+   "name": "Mondelez International, Inc.",
+   "shares": {
+    "status": "ok",
+    "value": 1265838379.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 1265838379.0,
+     "class_values": [
+      1265838379.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-10-26",
+     "filed": "2026-10-29",
+     "accn": "0001628280-26-068256",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 1743809975.0,
+     "class_values": [
+      1743809975.0
+     ],
+     "period_end": "2010-06-30",
+     "filed": "2010-08-19",
+     "form": "10-Q/A",
+     "accn": "0001193125-10-193144"
+    },
+    "diluted_fy": {
+     "value": 1298000000.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-02-04"
+    },
+    "cover_over_diluted": 0.975
+   },
+   "price": {
+    "symbol": "MDLZ",
+    "price": 62.59,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/MDLZ?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:26+09:00"
+   },
+   "market_cap": 79228824141.61,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "PLAG",
+   "ok": true,
+   "cik": 1117057,
+   "name": "Planet Green Holdings Corp.",
+   "shares": {
+    "status": "ok",
+    "value": 14266722.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 14266722.0,
+     "class_values": [
+      14266722.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-11-13",
+     "filed": "2026-11-13",
+     "accn": "0001213900-26-119663",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 14232714.0,
+     "class_values": [
+      14232714.0
+     ],
+     "period_end": "2026-09-30",
+     "filed": "2026-11-13",
+     "form": "10-Q",
+     "accn": "0001213900-26-119663"
+    },
+    "diluted_fy": {
+     "value": 8061755.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-03-31"
+    },
+    "cover_over_diluted": 1.77
+   },
+   "price": {
+    "symbol": "PLAG",
+    "price": 0.45,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/PLAG?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:26+09:00"
+   },
+   "market_cap": 6420024.9,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "REED",
+   "ok": true,
+   "cik": 1140215,
+   "name": "REED'S, INC.",
+   "shares": {
+    "status": "ok",
+    "value": 29278688.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 29278688.0,
+     "class_values": [
+      29278688.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-11-09",
+     "filed": "2026-11-12",
+     "accn": "0001493152-26-051239",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 11857086.0,
+     "class_values": [
+      11857086.0
+     ],
+     "period_end": "2026-09-30",
+     "filed": "2026-11-12",
+     "form": "10-Q",
+     "accn": "0001493152-26-051239"
+    },
+    "diluted_fy": {
+     "value": 8301904.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-03-25"
+    },
+    "cover_over_diluted": 3.527
+   },
+   "price": {
+    "symbol": "REED",
+    "price": 4.33,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/REED?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:26+09:00"
+   },
+   "market_cap": 126776719.04,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "BGS",
+   "ok": true,
+   "cik": 1278027,
+   "name": "B&G Foods, Inc.",
+   "shares": {
+    "status": "ok",
+    "value": 81140774.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 81140774.0,
+     "class_values": [
+      81140774.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-11-05",
+     "filed": "2026-11-10",
+     "accn": "0001104659-26-125162",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 81140774.0,
+     "class_values": [
+      81140774.0
+     ],
+     "period_end": "2026-10-03",
+     "filed": "2026-11-10",
+     "form": "10-Q",
+     "accn": "0001104659-26-125162"
+    },
+    "diluted_fy": {
+     "value": 79754681.0,
+     "period_end": "2026-01-03",
+     "filed": "2026-03-03"
+    },
+    "cover_over_diluted": 1.017
+   },
+   "price": {
+    "symbol": "BGS",
+    "price": 4.15,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/BGS?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:26+09:00"
+   },
+   "market_cap": 336734212.1,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "SOWG",
+   "ok": true,
+   "cik": 1490161,
+   "name": "Sow Good Inc.",
+   "shares": {
+    "status": "ok",
+    "value": 21117226.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 21117226.0,
+     "class_values": [
+      21117226.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-11-23",
+     "filed": "2026-11-23",
+     "accn": "0001213900-26-123214",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 21117226.0,
+     "class_values": [
+      21117226.0
+     ],
+     "period_end": "2026-09-30",
+     "filed": "2026-11-23",
+     "form": "10-Q",
+     "accn": "0001213900-26-123214"
+    },
+    "diluted_fy": {
+     "value": 11838442.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-03-31"
+    },
+    "cover_over_diluted": 1.784
+   },
+   "price": {
+    "symbol": "SOWG",
+    "price": 1.09,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/SOWG?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:26+09:00"
+   },
+   "market_cap": 23017776.34,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "BRFH",
+   "ok": true,
+   "cik": 1487197,
+   "name": "BARFRESH FOOD GROUP INC.",
+   "shares": {
+    "status": "ok",
+    "value": 16526777.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 16526777.0,
+     "class_values": [
+      16526777.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-11-16",
+     "filed": "2026-11-16",
+     "accn": "0001493152-26-052356",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 16308172.0,
+     "class_values": [
+      16308172.0
+     ],
+     "period_end": "2026-09-30",
+     "filed": "2026-11-16",
+     "form": "10-Q",
+     "accn": "0001493152-26-052356"
+    },
+    "diluted_fy": {
+     "value": 15804000.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-04-15"
+    },
+    "cover_over_diluted": 1.046
+   },
+   "price": {
+    "symbol": "BRFH",
+    "price": 0.43,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/BRFH?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:26+09:00"
+   },
+   "market_cap": 7106514.11,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "COCO",
+   "ok": true,
+   "cik": 1482981,
+   "name": "Vita Coco Company, Inc.",
+   "shares": {
+    "status": "ok",
+    "value": 57063861.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 57063861.0,
+     "class_values": [
+      57063861.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-10-20",
+     "filed": "2026-10-22",
+     "accn": "0001482981-26-000185",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 57202356.0,
+     "class_values": [
+      57202356.0
+     ],
+     "period_end": "2026-09-30",
+     "filed": "2026-10-22",
+     "form": "10-Q",
+     "accn": "0001482981-26-000185"
+    },
+    "diluted_fy": {
+     "value": 59967691.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-02-18"
+    },
+    "cover_over_diluted": 0.952
+   },
+   "price": {
+    "symbol": "COCO",
+    "price": 58.23,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/COCO?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:27+09:00"
+   },
+   "market_cap": 3322828626.0299997,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "SRXH",
+   "ok": true,
+   "cik": 1471727,
+   "name": "SRX Global Inc.",
+   "shares": {
+    "status": "ok",
+    "value": 20265391.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 20265391.0,
+     "class_values": [
+      20265391.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-08-13",
+     "filed": "2026-08-13",
+     "accn": "0001493152-26-037793",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 19517637.0,
+     "class_values": [
+      19517637.0
+     ],
+     "period_end": "2026-06-30",
+     "filed": "2026-08-13",
+     "form": "10-Q",
+     "accn": "0001493152-26-037793"
+    },
+    "diluted_fy": {
+     "value": 21107043.0,
+     "period_end": "2025-09-30",
+     "filed": "2026-05-05"
+    },
+    "cover_over_diluted": 0.96
+   },
+   "price": {
+    "symbol": "SRXH",
+    "price": 0.538,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/SRXH?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:27+09:00"
+   },
+   "market_cap": 10902780.358000001,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "RKDA",
+   "ok": true,
+   "cik": 1469443,
+   "name": "Arcadia Biosciences, Inc.",
+   "shares": {
+    "status": "ok",
+    "value": 6065211.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 6065211.0,
+     "class_values": [
+      6065211.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-11-05",
+     "filed": "2026-11-12",
+     "accn": "0001193125-26-458412",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 5131211.0,
+     "class_values": [
+      5131211.0
+     ],
+     "period_end": "2026-09-30",
+     "filed": "2026-11-12",
+     "form": "10-Q",
+     "accn": "0001193125-26-458412"
+    },
+    "diluted_fy": {
+     "value": 1368057.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-03-26"
+    },
+    "cover_over_diluted": 4.433
+   },
+   "price": {
+    "symbol": "RKDA",
+    "price": 0.161,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/RKDA?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:27+09:00"
+   },
+   "market_cap": 976498.971,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "KDP",
+   "ok": true,
+   "cik": 1418135,
+   "name": "Keurig Dr Pepper Inc.",
+   "shares": {
+    "status": "ok",
+    "value": 1360948350.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 1360948350.0,
+     "class_values": [
+      1360948350.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-11-05",
+     "filed": "2026-11-09",
+     "accn": "0001418135-26-000066",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 1360940119.0,
+     "class_values": [
+      1360940119.0
+     ],
+     "period_end": "2026-09-30",
+     "filed": "2026-11-09",
+     "form": "10-Q",
+     "accn": "0001418135-26-000066"
+    },
+    "diluted_fy": {
+     "value": 1362800000.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-02-24"
+    },
+    "cover_over_diluted": 0.999
+   },
+   "price": {
+    "symbol": "KDP",
+    "price": 32.33,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/KDP?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:27+09:00"
+   },
+   "market_cap": 43999460155.5,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "CELH",
+   "ok": true,
+   "cik": 1341766,
+   "name": "Celsius Holdings, Inc.",
+   "shares": {
+    "status": "ok",
+    "value": 250556309.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 250556309.0,
+     "class_values": [
+      250556309.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-10-31",
+     "filed": "2026-11-05",
+     "accn": "0001341766-26-000062",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 251725000.0,
+     "class_values": [
+      251725000.0
+     ],
+     "period_end": "2026-09-30",
+     "filed": "2026-11-05",
+     "form": "10-Q",
+     "accn": "0001341766-26-000062"
+    },
+    "diluted_fy": {
+     "value": 254911000.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-03-02"
+    },
+    "cover_over_diluted": 0.983
+   },
+   "price": {
+    "symbol": "CELH",
+    "price": 34.13,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/CELH?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:27+09:00"
+   },
+   "market_cap": 8551486826.170001,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "MAMA",
+   "ok": true,
+   "cik": 1520358,
+   "name": "Mama's Creations, Inc.",
+   "shares": {
+    "status": "ok",
+    "value": 47299337.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 47299337.0,
+     "class_values": [
+      47299337.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-12-07",
+     "filed": "2026-12-08",
+     "accn": "0001628280-26-077923",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 47298395.0,
+     "class_values": [
+      47298395.0
+     ],
+     "period_end": "2026-10-31",
+     "filed": "2026-12-08",
+     "form": "10-Q",
+     "accn": "0001628280-26-077923"
+    },
+    "diluted_fy": {
+     "value": 41380364.0,
+     "period_end": "2026-01-31",
+     "filed": "2026-04-14"
+    },
+    "cover_over_diluted": 1.143
+   },
+   "price": {
+    "symbol": "MAMA",
+    "price": 9.06,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/MAMA?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:27+09:00"
+   },
+   "market_cap": 428531993.22,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "POST",
+   "ok": true,
+   "cik": 1530950,
+   "name": "Post Holdings, Inc.",
+   "shares": {
+    "status": "ok",
+    "value": 43005958.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 43005958.0,
+     "class_values": [
+      43005958.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-11-16",
+     "filed": "2026-11-19",
+     "accn": "0001530950-26-000101",
+     "form": "10-K"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 32650000.0,
+     "class_values": [
+      32650000.0
+     ],
+     "period_end": "2012-09-30",
+     "filed": "2012-12-13",
+     "form": "10-K",
+     "accn": "0001530950-12-000254"
+    },
+    "diluted_fy": {
+     "value": 53800000.0,
+     "period_end": "2026-09-30",
+     "filed": "2026-11-19"
+    },
+    "cover_over_diluted": 0.799
+   },
+   "price": {
+    "symbol": "POST",
+    "price": 74.5,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/POST?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:27+09:00"
+   },
+   "market_cap": 3203943871.0,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "EDVA",
+   "ok": true,
+   "cik": 1553788,
+   "name": "Endovia Health Sciences, Inc.",
+   "shares": {
+    "status": "ok",
+    "value": 11138015.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 11138015.0,
+     "class_values": [
+      11138015.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-11-20",
+     "filed": "2026-11-23",
+     "accn": "0001731122-26-001484",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 749450.0,
+     "class_values": [
+      749450.0
+     ],
+     "period_end": "2026-09-30",
+     "filed": "2026-11-23",
+     "form": "10-Q",
+     "accn": "0001731122-26-001484"
+    },
+    "diluted_fy": {
+     "value": 2178397.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-04-15"
+    },
+    "cover_over_diluted": 5.113
+   },
+   "price": {
+    "symbol": "EDVA",
+    "price": 0.136,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/EDVA?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:27+09:00"
+   },
+   "market_cap": 1514770.04,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "VITL",
+   "ok": true,
+   "cik": 1579733,
+   "name": "Vital Farms, Inc.",
+   "shares": {
+    "status": "ok",
+    "value": 42936010.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 42936010.0,
+     "class_values": [
+      42936010.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-10-30",
+     "filed": "2026-11-03",
+     "accn": "0001193125-26-444385",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 42935200.0,
+     "class_values": [
+      42935200.0
+     ],
+     "period_end": "2026-09-27",
+     "filed": "2026-11-03",
+     "form": "10-Q",
+     "accn": "0001193125-26-444385"
+    },
+    "diluted_fy": {
+     "value": 46019607.0,
+     "period_end": "2025-12-28",
+     "filed": "2026-02-26"
+    },
+    "cover_over_diluted": 0.933
+   },
+   "price": {
+    "symbol": "VITL",
+    "price": 9.06,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/VITL?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:27+09:00"
+   },
+   "market_cap": 389000250.6,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "FRPT",
+   "ok": true,
+   "cik": 1611647,
+   "name": "Freshpet, Inc.",
+   "shares": {
+    "status": "ok",
+    "value": 48338646.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 48338646.0,
+     "class_values": [
+      48338646.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-11-02",
+     "filed": "2026-11-04",
+     "accn": "0001611647-26-000028",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 48329000.0,
+     "class_values": [
+      48329000.0
+     ],
+     "period_end": "2026-09-30",
+     "filed": "2026-11-04",
+     "form": "10-Q",
+     "accn": "0001611647-26-000028"
+    },
+    "diluted_fy": {
+     "value": 56037000.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-02-23"
+    },
+    "cover_over_diluted": 0.863
+   },
+   "price": {
+    "symbol": "FRPT",
+    "price": 60.1,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/FRPT?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:27+09:00"
+   },
+   "market_cap": 2905152624.6,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "RMCF",
+   "ok": true,
+   "cik": 1616262,
+   "name": "Rocky Mountain Chocolate Factory, Inc.",
+   "shares": {
+    "status": "ok",
+    "value": 9601236.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 9601236.0,
+     "class_values": [
+      9601236.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-10-08",
+     "filed": "2026-10-19",
+     "accn": "0001193125-26-425389",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 9518636.0,
+     "class_values": [
+      9518636.0
+     ],
+     "period_end": "2026-08-31",
+     "filed": "2026-10-19",
+     "form": "10-Q",
+     "accn": "0001193125-26-425389"
+    },
+    "diluted_fy": {
+     "value": 8084372.0,
+     "period_end": "2026-02-28",
+     "filed": "2026-05-29"
+    },
+    "cover_over_diluted": 1.188
+   },
+   "price": {
+    "symbol": "RMCF",
+    "price": 0.74,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/RMCF?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:27+09:00"
+   },
+   "market_cap": 7104914.64,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "KHC",
+   "ok": true,
+   "cik": 1637459,
+   "name": "Kraft Heinz Co",
+   "shares": {
+    "status": "ok",
+    "value": 1183828946.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 1183828946.0,
+     "class_values": [
+      1183828946.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-10-31",
+     "filed": "2026-11-04",
+     "accn": "0001637459-26-000081",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 1184000000.0,
+     "class_values": [
+      1184000000.0
+     ],
+     "period_end": "2026-09-26",
+     "filed": "2026-11-04",
+     "form": "10-Q",
+     "accn": "0001637459-26-000081"
+    },
+    "diluted_fy": {
+     "value": 1187000000.0,
+     "period_end": "2025-12-27",
+     "filed": "2026-02-12"
+    },
+    "cover_over_diluted": 0.997
+   },
+   "price": {
+    "symbol": "KHC",
+    "price": 23.31,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/KHC?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:27+09:00"
+   },
+   "market_cap": 27595052731.26,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "LSF",
+   "ok": true,
+   "cik": 1650696,
+   "name": "Laird Superfood, Inc.",
+   "shares": {
+    "status": "ok",
+    "value": 11256602.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 11256602.0,
+     "class_values": [
+      11256602.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-11-09",
+     "filed": "2026-11-13",
+     "accn": "0001437749-26-036875",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 11240102.0,
+     "class_values": [
+      11240102.0
+     ],
+     "period_end": "2026-09-30",
+     "filed": "2026-11-13",
+     "form": "10-Q",
+     "accn": "0001437749-26-036875"
+    },
+    "diluted_fy": {
+     "value": 10554211.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-03-30"
+    },
+    "cover_over_diluted": 1.067
+   },
+   "price": {
+    "symbol": "LSF",
+    "price": 1.85,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/LSF?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:27+09:00"
+   },
+   "market_cap": 20824713.7,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "BYND",
+   "ok": true,
+   "cik": 1655210,
+   "name": "BEYOND MEAT, INC.",
+   "shares": {
+    "status": "ok",
+    "value": 18755734.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 18755734.0,
+     "class_values": [
+      18755734.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-11-06",
+     "filed": "2026-11-10",
+     "accn": "0001655210-26-000079",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 18299685.0,
+     "class_values": [
+      18299685.0
+     ],
+     "period_end": "2026-09-26",
+     "filed": "2026-11-10",
+     "form": "10-Q",
+     "accn": "0001655210-26-000079"
+    },
+    "diluted_fy": {
+     "value": 180919958.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-04-09"
+    },
+    "cover_over_diluted": 0.104
+   },
+   "price": {
+    "symbol": "BYND",
+    "price": 8.15,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/BYND?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:27+09:00"
+   },
+   "market_cap": 152859232.1,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "LW",
+   "ok": true,
+   "cik": 1679273,
+   "name": "Lamb Weston Holdings, Inc.",
+   "shares": {
+    "status": "ok",
+    "value": 137780447.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 137780447.0,
+     "class_values": [
+      137780447.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-09-29",
+     "filed": "2026-10-06",
+     "accn": "0001679273-26-000052",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 145665683.0,
+     "class_values": [
+      145665683.0
+     ],
+     "period_end": "2023-05-28",
+     "filed": "2023-07-25",
+     "form": "10-K",
+     "accn": "0001558370-23-012203"
+    },
+    "diluted_fy": {
+     "value": 139100000.0,
+     "period_end": "2026-05-31",
+     "filed": "2026-07-24"
+    },
+    "cover_over_diluted": 0.991
+   },
+   "price": {
+    "symbol": "LW",
+    "price": 51.13,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/LW?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:27+09:00"
+   },
+   "market_cap": 7044714255.110001,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "SMPL",
+   "ok": true,
+   "cik": 1702744,
+   "name": "Simply Good Foods Co",
+   "shares": {
+    "status": "ok",
+    "value": 86861967.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 86861967.0,
+     "class_values": [
+      86861967.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-10-22",
+     "filed": "2026-10-27",
+     "accn": "0001702744-26-000031",
+     "form": "10-K"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 88453647.0,
+     "class_values": [
+      88453647.0
+     ],
+     "period_end": "2026-08-29",
+     "filed": "2026-10-27",
+     "form": "10-K",
+     "accn": "0001702744-26-000031"
+    },
+    "diluted_fy": {
+     "value": 92372473.0,
+     "period_end": "2026-08-29",
+     "filed": "2026-10-27"
+    },
+    "cover_over_diluted": 0.94
+   },
+   "price": {
+    "symbol": "SMPL",
+    "price": 11.85,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/SMPL?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:27+09:00"
+   },
+   "market_cap": 1029314308.9499999,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "UTZ",
+   "ok": false,
+   "error": "unknown ticker: UTZ"
+  },
+  {
+   "ticker": "BRBR",
+   "ok": true,
+   "cik": 1772016,
+   "name": "BELLRING BRANDS, INC.",
+   "shares": {
+    "status": "ok",
+    "value": 116387850.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 116387850.0,
+     "class_values": [
+      116387850.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-11-12",
+     "filed": "2026-11-18",
+     "accn": "0001772016-26-000027",
+     "form": "10-K"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 116300000.0,
+     "class_values": [
+      116300000.0
+     ],
+     "period_end": "2026-09-30",
+     "filed": "2026-11-18",
+     "form": "10-K",
+     "accn": "0001772016-26-000027"
+    },
+    "diluted_fy": {
+     "value": 117600000.0,
+     "period_end": "2026-09-30",
+     "filed": "2026-11-18"
+    },
+    "cover_over_diluted": 0.99
+   },
+   "price": {
+    "symbol": "BRBR",
+    "price": 17.78,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/BRBR?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:27+09:00"
+   },
+   "market_cap": 2069375973.0000002,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "YHC",
+   "ok": true,
+   "cik": 1843165,
+   "name": "LQR House Inc.",
+   "shares": {
+    "status": "ok",
+    "value": 1303857.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 1303857.0,
+     "class_values": [
+      1303857.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-11-16",
+     "filed": "2026-11-16",
+     "accn": "0001213900-26-120616",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 1303857.0,
+     "class_values": [
+      1303857.0
+     ],
+     "period_end": "2026-09-30",
+     "filed": "2026-11-16",
+     "form": "10-Q",
+     "accn": "0001213900-26-120616"
+    },
+    "diluted_fy": {
+     "value": 7281549.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-04-15"
+    },
+    "cover_over_diluted": 0.179
+   },
+   "price": {
+    "symbol": "YHC",
+    "price": 1.43,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/YHC?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:27+09:00"
+   },
+   "market_cap": 1864515.51,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "BRLS",
+   "ok": true,
+   "cik": 1852973,
+   "name": "Borealis Foods Inc.",
+   "shares": {
+    "status": "ok",
+    "value": 21463306.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 21463306.0,
+     "class_values": [
+      21463306.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-09-30",
+     "filed": "2026-09-30",
+     "accn": "0001213900-26-105243",
+     "form": "10-K/A"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 21378890.0,
+     "class_values": [
+      21378890.0
+     ],
+     "period_end": "2024-12-31",
+     "filed": "2025-04-15",
+     "form": "10-K",
+     "accn": "0001628280-25-017861"
+    },
+    "diluted_fy": {
+     "value": 21428650.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-09-30"
+    },
+    "cover_over_diluted": 1.002
+   },
+   "price": {
+    "symbol": "BRLS",
+    "price": 0.77,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/BRLS?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:27+09:00"
+   },
+   "market_cap": 16526745.620000001,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "UCFI",
+   "ok": true,
+   "cik": 1901203,
+   "name": "CN Healthy Food Tech Group Corp.",
+   "shares": {
+    "status": "ok",
+    "value": 52234983.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 52234983.0,
+     "class_values": [
+      52234983.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-11-05",
+     "filed": "2026-11-05",
+     "accn": "0001213900-26-116411",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 52234983.0,
+     "class_values": [
+      52234983.0
+     ],
+     "period_end": "2026-09-30",
+     "filed": "2026-11-05",
+     "form": "10-Q",
+     "accn": "0001213900-26-116411"
+    },
+    "diluted_fy": {
+     "value": 48860005.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-10-26"
+    },
+    "cover_over_diluted": 1.069
+   },
+   "price": {
+    "symbol": "UCFI",
+    "price": 5.51,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/UCFI?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:27+09:00"
+   },
+   "market_cap": 287814756.33,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "BG",
+   "ok": true,
+   "cik": 1996862,
+   "name": "Bunge Global SA",
+   "shares": {
+    "status": "ok",
+    "value": 192143784.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 192143784.0,
+     "class_values": [
+      192143784.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-10-27",
+     "filed": "2026-10-29",
+     "accn": "0001628280-26-068130",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "unavailable"
+    },
+    "diluted_fy": {
+     "value": 166466940.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-02-19"
+    },
+    "cover_over_diluted": 1.154
+   },
+   "price": {
+    "symbol": "BG",
+    "price": 86.35,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/BG?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:28+09:00"
+   },
+   "market_cap": 16591615748.4,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "BOF",
+   "ok": true,
+   "cik": 1962481,
+   "name": "BranchOut Food Inc.",
+   "shares": {
+    "status": "ok",
+    "value": 19642060.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 19642060.0,
+     "class_values": [
+      19642060.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-11-16",
+     "filed": "2026-11-16",
+     "accn": "0001493152-26-052363",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 16259707.0,
+     "class_values": [
+      16259707.0
+     ],
+     "period_end": "2026-09-30",
+     "filed": "2026-11-16",
+     "form": "10-Q",
+     "accn": "0001493152-26-052363"
+    },
+    "diluted_fy": {
+     "value": 10734295.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-03-31"
+    },
+    "cover_over_diluted": 1.83
+   },
+   "price": {
+    "symbol": "BOF",
+    "price": 1.66,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/BOF?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:28+09:00"
+   },
+   "market_cap": 32605819.599999998,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "WEST",
+   "ok": true,
+   "cik": 1806347,
+   "name": "Westrock Coffee Co",
+   "shares": {
+    "status": "ok",
+    "value": 100074389.0,
+    "basis": "dei_cover_total",
+    "cover": {
+     "status": "ok",
+     "value": 100074389.0,
+     "class_values": [
+      100074389.0
+     ],
+     "class_count": 1,
+     "period_end": "2026-10-30",
+     "filed": "2026-11-05",
+     "accn": "0001104659-26-123450",
+     "form": "10-Q"
+    },
+    "cso": {
+     "status": "ok",
+     "value": 97631000.0,
+     "class_values": [
+      97631000.0
+     ],
+     "period_end": "2026-09-30",
+     "filed": "2026-11-05",
+     "form": "10-Q",
+     "accn": "0001104659-26-123450"
+    },
+    "diluted_fy": {
+     "value": 95351000.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-03-10"
+    },
+    "cover_over_diluted": 1.05
+   },
+   "price": {
+    "symbol": "WEST",
+    "price": 7.74,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/WEST?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:28+09:00"
+   },
+   "market_cap": 774575770.86,
+   "as_of_filter_rows": null
+  },
+  {
+   "ticker": "ZVIA",
+   "ok": true,
+   "cik": 1854139,
+   "name": "Zevia PBC",
+   "shares": {
+    "status": "ok",
+    "value": 66016155.0,
+    "basis": "diluted_weighted_avg_fy",
+    "cover": {
+     "status": "unavailable"
+    },
+    "cso": {
+     "status": "unavailable"
+    },
+    "diluted_fy": {
+     "value": 66016155.0,
+     "period_end": "2025-12-31",
+     "filed": "2026-02-25"
+    },
+    "cover_over_diluted": null
+   },
+   "price": {
+    "symbol": "ZVIA",
+    "price": 0.739,
+    "quote_date": "2026-12-16",
+    "requested_as_of": "2026-12-16",
+    "lookback_days": 10,
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/ZVIA?period1=1796515200&period2=1797465600&interval=1d&events=div%2Csplits",
+    "api_status": "ok",
+    "observed_at": "2026-12-17T22:51:28+09:00"
+   },
+   "market_cap": 48785938.545,
+   "as_of_filter_rows": null
+  }
+ ]
+}
