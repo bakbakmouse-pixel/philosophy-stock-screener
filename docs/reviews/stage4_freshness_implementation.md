@@ -404,3 +404,70 @@ test_dot_fixes_do_not_change_scores PASSED
 | service (캐시·스캔 키) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/a85a53631aaa80f33c4513d7163682aa014ca23d/src/screener_v3/service.py) |
 | 전후 동일성 | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/a85a53631aaa80f33c4513d7163682aa014ca23d/docs/reviews/stage4_before_after.md) |
 | 수정 후 점수 덤프 | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/a85a53631aaa80f33c4513d7163682aa014ca23d/out/stage4_after_scores.json) |
+
+## 9. Yahoo 가격·시각 짝짓기 수정 (4-5, `63e90a94aea4a144346c678fc8796c9e385b56ab`)
+
+지시: `e2f0b14` 기준으로 **`market.py` 의 Yahoo 가격·시각 짝짓기만** 고친다. 달력·캐시·ZIP·화면·점수·판정·DCF 는 손대지 않는다(이 절의 변경 파일은 `market.py`·`tests/test_stage4_dot_fixes.py`·점수 덤프뿐).
+
+### 9-1. 고친 규칙 (`_parse_yahoo_chart`)
+
+| 입력 | 가격 | `price_as_of` | `is_daily_close` / `bar_interval` |
+|---|---|---|---|
+| `regularMarketPrice` + `regularMarketTime` 둘 다 | `regularMarketPrice` | `regularMarketTime` | `False` / `None` (체결 시세) |
+| `regularMarketPrice` 만 (`regularMarketTime` 없음) | `regularMarketPrice` **보존** | **`None` (미확인)** — 일봉 `timestamp` 차용 금지 | `False` / `None` |
+| `regularMarketPrice` 없음 → 일봉 종가 | 마지막 일봉 `close` | **그 일봉의 `timestamp`** — `regularMarketTime` 차용 금지 | `True` / `"1d"` |
+
+- 이전 코드는 `market_time = regularMarketTime or last_close_ts` 로 **한쪽이 없을 때 다른 쪽 시각을 빌려** 짝을 맞췄고, `regularMarketPrice` 가 없어 일봉 종가를 쓰는 경우에도 `is_daily_close=False` 로 남겨 종가를 체결 시세처럼 보이게 했다. 두 경우를 모두 위 표대로 분리했다(`_finite_float`·`_unix_stamp` 로 값 검증, 숫자 아닌 값은 '없음'으로 처리).
+- `fetch_price` 의 지연 문구: 시각이 없을 때 `장 마감 후 종가 또는 지연 시세` 로 단정하지 않고 `원천이 체결 시각(regularMarketTime)을 주지 않음 — 가격만 확인, 가격 시각 미확인(조회 시각으로 대체하지 않음)` 으로 남긴다.
+- **다른 Yahoo 경로 점검**: `fetch_price_on`(period1/period2 일별 종가)은 그 일봉의 `timestamp`·`close` 만 쓰고 `regularMarketTime` 을 보지 않아 위반 없음. `fetch_splits` 는 가격을 만들지 않고, `fetch_risk_free` 는 `fetch_price` 결과를 그대로 전달하므로 수정이 함께 적용된다.
+- **하류 확인(코드)**: `data.py` 는 `price["as_of"]` 를 `status.market_price.as_of`·`market.price_as_of` 에 **그대로** 넘기고 조회 시각으로 대체하지 않는다(`data.py` 의 `_price_reference_date`·market 블록). `freshness.price_freshness` 는 `as_of` 가 없으면 `trade_display="가격 시각 미확인"`, `state="unverified"`, 배지 `가격 시각 미확인` 을 낸다 — 회귀 테스트가 이 경로를 끝까지 확인한다.
+
+### 9-2. 회귀 테스트 2건 (`tests/test_stage4_dot_fixes.py`, 15 → 17)
+
+Yahoo chart 응답 모양의 **가상 고정 입력**(TEST_FIXTURE — 실제 시세 아님)을 `_http_get` 만 대체해 `market.fetch_price` → `data.build_company_data`(공시는 고정 입력) → `freshness.build_freshness` 로 통과시킨다.
+
+| 테스트 | 고정하는 것 |
+|---|---|
+| `test_yahoo_current_price_without_quote_time_keeps_price_and_marks_time_unknown` | 가격 123.45 보존, `as_of=None`(일봉 2024-12-20 09:30 ET 차용 금지), `is_daily_close=False`, `bar_interval=None`, `market.price_as_of=None`, freshness `state=unverified`·`trade_display=가격 시각 미확인`·배지 `[가격 시각 미확인]` |
+| `test_yahoo_daily_close_fallback_uses_only_its_own_bar_time` | 가격 = 일봉 종가 118.0, `as_of=2024-12-20T14:30:00+00:00`(일봉 자기 시각) ≠ `regularMarketTime`(2024-12-23T15:00Z), `is_daily_close=True`, `bar_interval="1d"`, freshness `state=ok`·`time_basis=daily_bar_close`·`가격 2024-12-20 종가 ET (지연)` |
+
+수정 전 코드(`e2f0b14` 의 `market.py`)로 두 테스트를 돌리면 **둘 다 실패**한다(각각 `as_of` 가 일봉 시각으로 메워지고, 일봉 종가에 `regularMarketTime` 이 붙는 것을 잡음). 수정 후 통과.
+
+### 9-3. 실행 출력
+
+```
+$ python3 -m pytest -q
+422 passed, 2 skipped, 4 warnings in 6.16s          # 기준 420 passed → +2 (신규 회귀 2건)
+$ python3 -m pytest tests/test_stage4_dot_fixes.py -q
+17 passed, 4 warnings in 2.02s
+```
+
+`2 skipped` 는 이전과 같은 실데이터 테스트 2건(`test_v3_as_of.py` HD/LOW, 샌드박스 SEC 403)이다.
+
+```
+$ git worktree add ../wt-head-baseline HEAD --detach          # 수정 직전 트리(e2f0b14)
+$ BUNDLE=/workspace/tmp/frozen/stage3-frozen-inputs-238ca5d
+$ python3 scripts/stage4_replay_compare.py --bundle $BUNDLE \
+      --src ../wt-head-baseline/src --out /workspace/work/stage2_pickle_impl/before_market_fix.json
+$ python3 scripts/stage4_replay_compare.py --bundle $BUNDLE \
+      --src src --out out/stage4_after_scores.json \
+      --baseline /workspace/work/stage2_pickle_impl/before_market_fix.json
+고정 입력 보존: True (/workspace/tmp/frozen/stage3-frozen-inputs-238ca5d)
+{"tickers": 25, "fields_checked": 645, "identical": true}
+analyze 차이 0건 · screen 차이 0건
+```
+
+- **645개 값 불변**: 수정 직전 트리(`e2f0b14`)로 기준선을 새로 만들어 비교 → `fields_checked 645`, `identical true`, analyze 차이 0 · screen 차이 0. `out/stage4_after_scores.json` 는 계산 시각(`compute_display`)만 갱신됐다.
+- 왜 값이 그대로인지: 고정 입력 번들의 Yahoo chart 기록 51건이 **모두 `regularMarketPrice`+`regularMarketTime` 을 함께** 갖고 있어(1번 규칙) 파서 결과가 수정 전과 동일하다.
+
+### 9-4. 남긴 한계 (이번 범위 아님)
+
+- 원천이 체결 시각을 주지 않으면 가격 기준일(`price_date`)도 `None` 이 되어 주식수 기준일 경과 검사(`edgar.evaluate_shares_age`)가 계산되지 않는다(예외 없이 `age_days=None`·`stale=False`). 시총 값 자체는 가격·주식수로 계산된다. 이 상태는 화면에서 `가격 시각 미확인` 으로 드러난다.
+- 이번 수정은 실 네트워크로 확인하지 않았다(샌드박스에서 Yahoo chart 응답을 고정 입력으로 대체). 실 응답에서 두 경우가 실제로 오는지는 미확인이다.
+
+### 9-5. 커밋·링크 (`stage4/freshness-timestamps`)
+
+| 구분 | 커밋 | 파일 |
+|---|---|---|
+| 수정·테스트 | `63e90a94aea4a144346c678fc8796c9e385b56ab` | [market.py](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/63e90a94aea4a144346c678fc8796c9e385b56ab/src/screener_v3/market.py) · [회귀 테스트](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/63e90a94aea4a144346c678fc8796c9e385b56ab/tests/test_stage4_dot_fixes.py) |
+| 문서 | 이 절을 담은 커밋(자기 SHA 는 담을 수 없어 브랜치 HEAD 로 확인) | [이 문서](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_freshness_implementation.md) |
