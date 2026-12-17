@@ -29,8 +29,8 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from stage4_frozen import (Offline, force_as_of, frozen_as_of, frozen_tickers, materialize,  # noqa: E402
-                           prepare_workdir)
+from stage4_frozen import (Offline, force_as_of, frozen_as_of, frozen_tickers,  # noqa: E402
+                           inputs_preserved, materialize, prepare_workdir, resolve_workdir)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -269,8 +269,9 @@ def main(argv: list[str]) -> int:
             raise SystemExit(f"엔진 src 경로가 아님: {src_path}")
         sys.path.insert(0, str(src_path))   # Offline.install() 이 엔진 모듈을 패치하므로 먼저 넣는다.
         with tempfile.TemporaryDirectory(prefix="stage4_replay_", dir=str(ROOT)) as tmp:
-            work = args.workdir or Path(tmp)
-            bundle, _ = materialize(args.bundle, Path(tmp))
+            tmp_path = Path(tmp)
+            work = resolve_workdir(tmp_path, args.workdir)   # 번들 푼 폴더와 분리
+            bundle, _ = materialize(args.bundle, tmp_path)
             prepare_workdir(bundle, work)
             # 엔진 config 는 import 시점에 캐시 루트를 고정하므로 **먼저** 환경변수를 넣는다.
             os.environ["SCREENER_CACHE_DIR"] = str(work / "cache" / "screener")
@@ -279,6 +280,7 @@ def main(argv: list[str]) -> int:
             data = analyse_all(Path(args.src), bundle, work)
             Ok = [(t, r.get("label"), r.get("total_score")) for t, r in data["analyze"].items()]
             print(f"analyze: {len(Ok)}종목 · 예: {Ok[:3]}")
+            print(f"고정 입력 보존: {inputs_preserved(bundle)} ({bundle})")
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"저장: {args.out}")

@@ -130,12 +130,13 @@ def test_scenario_02_weekend_price_is_friday_close_without_stale_badge():
     assert price["stale"] is False
     assert price["state"] == "ok"
     assert "가격 오래됨" not in badge_texts(block, "price")
-    # 휴장 note 가 있는 입력은 거래일이 하루 밀려도 stale 로 치지 않는다.
-    holiday = fixed_bundle(price_as_of="2026-12-17T21:00:00+00:00", observed_at=saturday.isoformat())
-    holiday["status"]["market_price"]["note"] = "휴장 — 직전 거래일 종가"
-    holiday_block = analyse(holiday, now=saturday.isoformat())["freshness"]
-    assert holiday_block["price"]["stale"] is False
-    assert "정상" in (holiday_block["price"]["stale_reason"] or "")
+    # 4단계 보수(Dot 지적 1-2): '직전 종가'라는 문구만으로 휴장으로 넘기지 않는다.
+    # 실제 거래일(금 12/18)인데 최신 종가가 빠진 입력이면 stale 이다.
+    missing = fixed_bundle(price_as_of="2026-12-17T21:00:00+00:00", observed_at=saturday.isoformat())
+    missing["status"]["market_price"]["note"] = "휴장 — 직전 거래일 종가"
+    missing_block = analyse(missing, now=saturday.isoformat())["freshness"]
+    assert missing_block["price"]["stale"] is True
+    assert "데이터 누락" in (missing_block["price"]["stale_reason"] or "")
 
 
 # ---------------------------------------------------------------------------

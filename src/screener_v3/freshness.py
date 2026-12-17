@@ -16,9 +16,10 @@
   오래됨(stale)과 미확인(unverified)은 다른 상태다.
 * 판정·점수·DCF 계산은 이 모듈이 건드리지 않는다(표시 전용).
 
-거래일 달력 원천(휴장일 목록)은 기준 SHA 코드에 없어서 **확인하지 못했다**(설계 §3).
-그래서 거래일 비교는 평일 규칙만 쓰고, 휴장일에는 오탐이 날 수 있다는 사실을
-``calendar_source`` · ``note`` 에 그대로 남긴다.
+거래일·휴장일·조기폐장은 **고정 버전 오픈소스 달력**(``exchange_calendars`` 4.11.1 XNYS,
+Apache-2.0)으로 판정한다. 공식 NYSE Group 2024~2026 휴장·조기폐장 일정과 대조했고
+(``docs/reviews/stage4_calendar_audit.md``), 달력이 답하지 못하는 날짜(일정 범위 밖)나
+지원하지 않는 거래소는 **미확인**으로 남긴다(정상/오래됨을 단정하지 않는다).
 """
 from __future__ import annotations
 
@@ -44,9 +45,85 @@ STATE_ERROR = "error"           # 원천 조회 실패
 BADGE_STALE = "오래됨"
 BADGE_UNVERIFIED = "미확인"
 
-CALENDAR_SOURCE = "weekday_rule_no_holiday_calendar"
-CALENDAR_NOTE = ("거래일 비교는 평일 규칙(미국 장 마감 16:00 ET)만 쓴다. "
-                 "휴장일 달력 원천은 확인하지 못해 휴장일에는 오탐이 날 수 있다(설계 §3 미확인).")
+# ---------------------------------------------------------------------------
+# 거래소 달력 (고정 버전 오픈소스 — exchange_calendars 4.11.1 XNYS, Apache-2.0)
+# ---------------------------------------------------------------------------
+CALENDAR_LIBRARY = "exchange_calendars"
+CALENDAR_VERSION = "4.11.1"
+CALENDAR_LICENSE = "Apache-2.0"
+CALENDAR_MARKET = "XNYS"                      # NYSE/Nasdaq 등 미국 주식 거래소의 휴장·조기폐장 일정
+CALENDAR_FIRST = "2009-01-01"                 # config.AS_OF_MIN_DATE 와 같은 하한
+CALENDAR_LAST = "2030-12-31"
+CALENDAR_SOURCE = (f"{CALENDAR_LIBRARY}=={CALENDAR_VERSION} {CALENDAR_MARKET} "
+                   f"({CALENDAR_LICENSE}, 일정 범위 {CALENDAR_FIRST}~{CALENDAR_LAST})")
+CALENDAR_NOTE = ("거래일·휴장일·조기폐장(13:00 ET)은 exchange_calendars 4.11.1 XNYS 일정으로 판정한다. "
+                 "공식 NYSE Group 2024~2026 휴장·조기폐장 일정과 대조했다"
+                 "(docs/reviews/stage4_calendar_audit.md). 일정 범위 밖 날짜나 지원하지 않는 거래소는 "
+                 "정상/오래됨을 단정하지 않고 미확인으로 남긴다.")
+CALENDAR_UNKNOWN = "unknown"
+CALENDAR_SESSION = "session"
+CALENDAR_HOLIDAY = "holiday"
+
+# 미국 주식 거래소 이름 조각(야후 fullExchangeName: NasdaqGS·NYSE·NYSEArca·NYSEAmerican 등)
+US_VENUE_TOKENS = ("NYSE", "NASDAQ", "AMEX", "ARCA", "BATS", "CBOE", "CHICAGO", "NATIONAL")
+
+_schedule_cache: dict[str, Any] = {}
+
+
+def _schedule() -> tuple[dict[dt.date, dict[str, Any]], dt.date, dt.date]:
+    """XNYS 일정표(날짜 → 마감 시각 ET) — 처음 한 번만 만든다. 없으면 예외."""
+    table = _schedule_cache.get("table")
+    if table is not None:
+        return table, _schedule_cache["first"], _schedule_cache["last"]
+    import exchange_calendars as xc  # 지연 import — 달력이 필요할 때만
+    calendar = xc.get_calendar(CALENDAR_MARKET, start=CALENDAR_FIRST, end=CALENDAR_LAST)
+    table = {}
+    for label, row in calendar.schedule.iterrows():
+        close_et = row["close"].tz_convert(ET)
+        table[label.date()] = {"close_et": close_et.time(),
+                               "early_close": close_et.time() < MARKET_CLOSE_ET}
+    _schedule_cache.update({"table": table,
+                            "first": calendar.first_session.date(),
+                            "last": calendar.last_session.date()})
+    return table, _schedule_cache["first"], _schedule_cache["last"]
+
+
+def calendar_available() -> bool:
+    """달력 라이브러리를 지금 쓸 수 있는지(없으면 모든 거래일 판정이 미확인)."""
+    try:
+        _schedule()
+        return True
+    except Exception:  # noqa: BLE001 - 미설치·버전 불일치도 미확인으로
+        return False
+
+
+def session_info(day: dt.date) -> dict[str, Any]:
+    """그 날짜의 거래소 상태 — ``session``(마감 시각 ET·조기폐장) / ``holiday`` / ``unknown``."""
+    try:
+        table, first, last = _schedule()
+    except Exception as exc:  # noqa: BLE001
+        return {"status": CALENDAR_UNKNOWN, "close_et": None, "early_close": None,
+                "reason": f"거래소 달력 사용 불가({type(exc).__name__})"}
+    if day < first or day > last:
+        return {"status": CALENDAR_UNKNOWN, "close_et": None, "early_close": None,
+                "reason": f"달력 일정 범위({first.isoformat()}~{last.isoformat()}) 밖"}
+    row = table.get(day)
+    if row is None:
+        return {"status": CALENDAR_HOLIDAY, "close_et": None, "early_close": False,
+                "reason": f"{day.isoformat()} 휴장일"}
+    return {"status": CALENDAR_SESSION, "close_et": row["close_et"],
+            "early_close": bool(row["early_close"]), "reason": None}
+
+
+def calendar_for_exchange(exchange: Any) -> tuple[str | None, str]:
+    """거래소 이름 → 달력 키. 지원하지 않는 거래소는 ``(None, 사유)`` 로 미확인 처리."""
+    if exchange in (None, ""):
+        # 시세 응답이 거래소를 주지 않는 경우(고정 입력·구 캐시)는 미국 상장으로 가정하고 그 사실을 남긴다.
+        return CALENDAR_MARKET, "exchange_missing_assume_us"
+    text = str(exchange).upper().replace(" ", "")
+    if any(token in text for token in US_VENUE_TOKENS):
+        return CALENDAR_MARKET, f"us_venue:{exchange}"
+    return None, f"unsupported_exchange:{exchange}"
 
 
 # ---------------------------------------------------------------------------
@@ -166,34 +243,55 @@ def age_seconds(observed_at: Any, now: dt.datetime | None = None) -> float | Non
 # ---------------------------------------------------------------------------
 # 거래일 (평일 규칙 — 휴장일 달력 원천 미확인)
 # ---------------------------------------------------------------------------
-def _previous_weekday(day: dt.date) -> dt.date:
-    day = day - dt.timedelta(days=1)
-    while day.weekday() > 4:
-        day -= dt.timedelta(days=1)
-    return day
+def most_recent_completed_trading_day(now: dt.datetime | None = None, *,
+                                       calendar_key: str | None = CALENDAR_MARKET) -> dt.date | None:
+    """가장 최근에 **완료된** 거래일. 휴장일은 건너뛰고, 조기폐장일은 13:00 ET 로 판정한다.
 
-
-def most_recent_completed_trading_day(now: dt.datetime | None = None) -> dt.date:
-    """가장 최근에 **완료된** 거래일(평일). 주말·장 마감 전에는 직전 평일."""
+    달력이 답하지 못하면 ``None`` — 호출부가 **미확인**으로 남긴다(평일 규칙으로 대신하지 않는다).
+    """
+    if not calendar_key:
+        return None
     stamp = (now or now_dt()).astimezone(ET)
     today = stamp.date()
-    if today.weekday() < 5 and stamp.time() >= MARKET_CLOSE_ET:
-        return today
-    return _previous_weekday(today)
+    day = today
+    for _ in range(40):                      # 연휴로 길게 비는 구간도 넉넉히
+        info = session_info(day)
+        if info["status"] == CALENDAR_UNKNOWN:
+            return None
+        if info["status"] == CALENDAR_SESSION:
+            if day < today or stamp.time() >= info["close_et"]:
+                return day
+        day -= dt.timedelta(days=1)
+    return None
 
 
-def expected_trade_date(*, as_of: str | None = None,
-                        now: dt.datetime | None = None) -> dt.date:
-    """가격이 가리켜야 할 거래일. ``as_of`` 재현이면 그 날짜까지의 마지막 평일."""
+def last_session_on_or_before(day: dt.date, *,
+                              calendar_key: str | None = CALENDAR_MARKET) -> dt.date | None:
+    """그 날짜(포함) 이전의 마지막 거래일. 달력을 못 쓰면 ``None``."""
+    if not calendar_key:
+        return None
+    for _ in range(40):
+        info = session_info(day)
+        if info["status"] == CALENDAR_UNKNOWN:
+            return None
+        if info["status"] == CALENDAR_SESSION:
+            return day
+        day -= dt.timedelta(days=1)
+    return None
+
+
+def expected_trade_date(*, as_of: str | None = None, now: dt.datetime | None = None,
+                        calendar_key: str | None = CALENDAR_MARKET) -> dt.date | None:
+    """가격이 가리켜야 할 거래일. ``as_of`` 재현이면 그 날짜까지의 마지막 거래일."""
+    if not calendar_key:
+        return None
     if as_of:
         try:
             day = dt.date.fromisoformat(str(as_of)[:10])
         except ValueError:
-            return most_recent_completed_trading_day(now)
-        if day.weekday() < 5:
-            return day
-        return _previous_weekday(day)
-    return most_recent_completed_trading_day(now)
+            return most_recent_completed_trading_day(now, calendar_key=calendar_key)
+        return last_session_on_or_before(day, calendar_key=calendar_key)
+    return most_recent_completed_trading_day(now, calendar_key=calendar_key)
 
 
 # ---------------------------------------------------------------------------
@@ -269,7 +367,14 @@ def badges(state: str, *, stale_text: str = "오래됨",
 def price_freshness(price_status: dict[str, Any] | None, *,
                     now: dt.datetime | None = None,
                     as_of: str | None = None) -> dict[str, Any]:
-    """``status.market_price`` 블록 → 가격 항목 표시·stale·미확인."""
+    """``status.market_price`` 블록 → 가격 항목 표시·stale·미확인.
+
+    판정 규칙(4단계 보수)
+      * 기대 거래일은 **거래소 달력**의 마지막 완료 거래일(조기폐장이면 13:00 ET).
+      * 거래 시각이 그보다 이전일 때만 오래됨(stale).
+      * 받은 가격이 '직전 종가'라는 문구만으로 휴장으로 넘기지 않는다 — 평일 데이터 누락은 stale.
+      * 달력이 답하지 못하는 날짜·미지원 거래소는 정상/오래됨을 단정하지 않고 미확인.
+    """
     status = price_status or {}
     stamp_now = now or now_dt()
     api_status = status.get("api_status")
@@ -284,10 +389,16 @@ def price_freshness(price_status: dict[str, Any] | None, *,
     is_delayed = status.get("is_delayed")
     delay_label = "실시간" if is_delayed is False else "지연/종가"
 
-    # Yahoo 일별 봉은 세션 시작(09:30 ET) 시각으로 찍혀 온다. 그걸 "09:30 거래"로 읽히게 두면
-    # 사실과 달라지므로, 일별 종가 입력이면 시각을 지어내지 않고 **종가**로 표기한다.
-    daily_close = (str(status.get("basis") or "") == "historical_close_on_or_before_as_of"
-                   or (trade is not None and trade.hour == 9 and trade.minute == 30))
+    # 일별 봉(종가) 입력과 실제 체결 시각을 **입력이 밝힌 값**으로 구분한다.
+    # (09:30 ET 라는 시각만 보고 종가로 단정하지 않는다 — 09:30 실제 체결도 있다.)
+    explicit_daily = status.get("is_daily_close")
+    if explicit_daily is None:
+        daily_close = str(status.get("basis") or "") == "historical_close_on_or_before_as_of"
+        daily_source = "basis"
+    else:
+        daily_close = bool(explicit_daily)
+        daily_source = "is_daily_close"
+    bar_interval = status.get("bar_interval") or ("1d" if daily_close else None)
     if trade is not None:
         if daily_close:
             trade_display = (f"가격 {trade.date().isoformat()} 종가 ET"
@@ -300,45 +411,71 @@ def price_freshness(price_status: dict[str, Any] | None, *,
         # 시각이 없으면 조회 시각으로 대체하지 않는다.
         trade_display = "가격 시각 미확인"
 
-    expected = expected_trade_date(as_of=as_of, now=stamp_now)
-    note = str(status.get("note") or "")
-    holiday_note = ("휴장" in note) or ("직전 거래일" in note)
+    exchange = status.get("exchange")
+    calendar_key, calendar_basis = calendar_for_exchange(exchange)
+    expected = expected_trade_date(as_of=as_of, now=stamp_now, calendar_key=calendar_key)
+    expected_info = session_info(expected) if expected else {"close_et": None, "early_close": None}
     error = api_status == "error"
-    unverified = trade_date is None and not error
-    stale = bool(trade_date is not None and trade_date < expected and not holiday_note
+    stale = bool(trade_date is not None and expected is not None and trade_date < expected
                  and not error)
-    if stale:
-        stale_reason = (f"거래 시각 {trade_date.isoformat()} 이 가장 최근 완료 거래일 "
-                        f"{expected.isoformat()} 보다 이전")
-    elif holiday_note:
-        stale_reason = "휴장일 — 직전 거래일 종가(정상)"
+    # 거래 시각 자체가 없으면 '가격 시각 미확인', 달력이 답을 못 하면 '거래일 미확인'.
+    unverified = (trade_date is None or expected is None) and not error
+    if trade_date is not None and expected is not None and trade_date < expected:
+        calendar_expected = session_info(trade_date)
+        if calendar_expected["status"] == CALENDAR_SESSION:
+            stale_reason = (f"거래 시각 {trade_date.isoformat()} 이 가장 최근 완료 거래일 "
+                            f"{expected.isoformat()} 보다 이전 — 휴장이 아니라 데이터 누락(stale)")
+        else:
+            stale_reason = (f"거래 시각 {trade_date.isoformat()} 은 거래일이 아니고, "
+                            f"가장 최근 완료 거래일은 {expected.isoformat()}")
     else:
         stale_reason = None
+    if trade_date is None:
+        unverified_reason = "원천이 거래 시각(price_as_of)을 주지 않음 — 조회 시각으로 대체하지 않음"
+    elif expected is None:
+        unverified_reason = ("거래일 확인 불가 — "
+                             + (session_info(trade_date).get("reason")
+                                or calendar_basis or "거래소 달력이 답하지 않음"))
+    else:
+        unverified_reason = None
 
     state = _state(stale, unverified, error)
     return {
         "state": state,
         "price_as_of": price_as_of,
+        "quote_date": quote_date,
         "trade_time_et": trade.strftime("%Y-%m-%d %H:%M:%S %Z") if trade else None,
         "trade_date": trade_date.isoformat() if trade_date else None,
         "trade_display": trade_display,
         "time_basis": ("daily_bar_close" if daily_close else ("quote_time" if trade else None)),
+        "time_basis_source": daily_source,
+        "is_daily_close": bool(daily_close),
+        "bar_interval": bar_interval,
+        "basis": status.get("basis"),
+        "exchange": exchange,
         "is_delayed": is_delayed,
         "delay_label": delay_label,
         "delay_note": status.get("note"),
         "observed_at": observed_at,
         "observed_display": _observed_display(cache),
         "cache": cache,
-        "expected_trade_date": expected.isoformat(),
+        "expected_trade_date": expected.isoformat() if expected else None,
+        "expected_session_close_et": (expected_info["close_et"].strftime("%H:%M")
+                                      if expected_info.get("close_et") else None),
+        "expected_early_close": (bool(expected_info.get("early_close"))
+                                 if expected_info.get("early_close") is not None else None),
+        "calendar_key": calendar_key,
+        "calendar_basis": calendar_basis,
         "calendar_source": CALENDAR_SOURCE,
         "calendar_note": CALENDAR_NOTE,
         "stale": stale,
         "stale_reason": stale_reason,
         "unverified": unverified,
-        "unverified_reason": ("원천이 거래 시각(price_as_of)을 주지 않음 — 조회 시각으로 대체하지 않음"
-                              if unverified else None),
+        "unverified_reason": unverified_reason,
         "error": status.get("error"),
-        "badges": badges(state, stale_text="가격 오래됨", unverified_text="가격 시각 미확인"),
+        "badges": badges(state, stale_text="가격 오래됨",
+                         unverified_text=("가격 시각 미확인" if trade_date is None
+                                          else "거래일 미확인")),
     }
 
 
@@ -564,6 +701,8 @@ def compact(freshness: dict[str, Any] | None) -> dict[str, Any]:
             "trade_display": price.get("trade_display"),
             "observed_display": price.get("observed_display"),
             "expected_trade_date": price.get("expected_trade_date"),
+            "is_daily_close": price.get("is_daily_close"),
+            "bar_interval": price.get("bar_interval"),
             "stale": price.get("stale"),
             "unverified": price.get("unverified"),
             "badges": price.get("badges") or [],
@@ -591,3 +730,125 @@ def compact(freshness: dict[str, Any] | None) -> dict[str, Any]:
             "badges": treasury.get("badges") or [],
         },
     }
+
+
+# ---------------------------------------------------------------------------
+# 캐시 응답 — 원본 시각은 그대로, freshness 판정만 요청 시점(now)으로 재계산
+# ---------------------------------------------------------------------------
+def extract_inputs(block: dict[str, Any] | None) -> dict[str, Any]:
+    """캐시에 보관할 **판정 입력**(원천 시각·상태). 표시 문자열·stale 판정은 담지 않는다.
+
+    이 입력만 있으면 요청 시점의 ``now`` 로 stale/TTL 을 다시 계산할 수 있다.
+    """
+    block = block or {}
+    price = block.get("price") or {}
+    price_cache = price.get("cache") or {}
+    filings = block.get("filings") or {}
+    companyfacts = filings.get("companyfacts") or {}
+    cf_cache = companyfacts.get("cache") or {}
+    submissions = filings.get("submissions") or {}
+    sub_cache = submissions.get("cache") or {}
+    treasury = block.get("treasury") or {}
+    treasury_cache = treasury.get("cache") or {}
+    compute = block.get("compute") or {}
+
+    def filing_status(source: dict[str, Any], cache: dict[str, Any]) -> dict[str, Any] | None:
+        if not source:
+            return None
+        return {"api_status": source.get("api_status"),
+                "observed_at": source.get("observed_at"),
+                "fetched_at": source.get("fetched_at"),
+                "error": source.get("error")}
+
+    return {
+        "schema": block.get("schema"),
+        "as_of_mode": block.get("as_of_mode"),
+        # 원본 세 시각(가격 거래·공시·계산)은 그대로 보관한다.
+        "price": {"api_status": price_cache.get("api_status"),
+                  "observed_at": price.get("observed_at"),
+                  "as_of": price.get("price_as_of"),
+                  "quote_date": price.get("quote_date"),
+                  "is_delayed": price.get("is_delayed"),
+                  "is_daily_close": price.get("is_daily_close"),
+                  "bar_interval": price.get("bar_interval"),
+                  "basis": price.get("basis"),
+                  "exchange": price.get("exchange"),
+                  "note": price.get("delay_note"),
+                  "error": price.get("error")},
+        "filings": {"companyfacts": filing_status(companyfacts, cf_cache),
+                    "submissions": filing_status(submissions, sub_cache)},
+        "treasury": ({"api_status": treasury_cache.get("api_status"),
+                      "observed_at": treasury.get("observed_at"),
+                      "quote_date": treasury.get("quote_date"),
+                      "error": treasury.get("error")}
+                     if treasury else None),
+        "items": filings.get("items") or [],
+        "is_delayed": block.get("is_delayed"),
+        "generated_at": compute.get("generated_at"),
+        "compute": {"ttl_seconds": compute.get("ttl_seconds"), "kind": compute.get("kind"),
+                    "hit": compute.get("cache_hit"),
+                    "recompute_failed": compute.get("recompute_failed")},
+    }
+
+
+def build_from_inputs(inputs: dict[str, Any] | None,
+                      now: dt.datetime | None = None) -> dict[str, Any]:
+    """보관한 판정 입력으로 **요청 시점(now)** 의 freshness 블록을 다시 만든다."""
+    inputs = inputs or {}
+    stamp = now or now_dt()
+    as_of = inputs.get("as_of_mode")
+    price = price_freshness(inputs.get("price"), now=stamp, as_of=as_of)
+    filings_input = inputs.get("filings") or {}
+    companyfacts = filing_cache_freshness(filings_input.get("companyfacts"),
+                                          config.TTL_COMPANY_FACTS,
+                                          label="companyfacts", now=stamp)
+    submissions = (filing_cache_freshness(filings_input.get("submissions"),
+                                          config.TTL_SUBMISSIONS,
+                                          label="submissions", now=stamp)
+                   if filings_input.get("submissions") is not None else None)
+    compute_input = inputs.get("compute") or {}
+    kind = compute_input.get("kind") or "analyze"
+    compute = compute_freshness(inputs.get("generated_at"), now=stamp, kind=kind,
+                                ttl_seconds=compute_input.get("ttl_seconds"),
+                                cache={"hit": compute_input.get("hit"),
+                                       "recompute_failed": compute_input.get("recompute_failed")})
+    treasury = (treasury_freshness(inputs.get("treasury"), now=stamp)
+                if inputs.get("treasury") is not None else
+                {"state": STATE_UNVERIFIED, "quote_date": None,
+                 "quote_display": "10년물 고시일 미확인", "observed_display": "조회 시각 미확인",
+                 "cache": {}, "stale": False, "unverified": True, "error": None,
+                 "badges": badges(STATE_UNVERIFIED, unverified_text="금리 고시일 미확인")})
+    return {
+        "schema": inputs.get("schema") or FRESHNESS_SCHEMA,
+        "as_of_mode": as_of,
+        "now": stamp.isoformat(timespec="seconds"),
+        "price": price,
+        "filings": {"companyfacts": companyfacts, "submissions": submissions,
+                    "items": inputs.get("items") or [],
+                    "state": companyfacts["state"]},
+        "compute": compute,
+        "treasury": treasury,
+        "is_delayed": inputs.get("is_delayed"),
+        "calendar_source": CALENDAR_SOURCE,
+        "calendar_note": CALENDAR_NOTE,
+        "recomputed_at": stamp.isoformat(timespec="seconds"),
+        "principles": [
+            "가격 거래 시각(price_as_of)·공시 제출일(filed)·계산 시각(generated_at)은 서로 대체하지 않는다",
+            "캐시 응답도 원본 세 시각은 그대로 두고 stale/TTL 판정만 요청 시점(now)으로 다시 계산한다",
+            "임의의 일수 문턱을 만들지 않고 기존 TTL 상수와 거래소 달력의 거래일 비교만 쓴다",
+            "오래됨은 해당 항목에만, 시각 누락과 거래일 확인 불가는 미확인으로 표시한다",
+        ],
+    }
+
+
+def retime(block: dict[str, Any] | None, now: dt.datetime | None = None) -> dict[str, Any]:
+    """캐시에 저장된 freshness 블록 → 같은 원본 시각 + 요청 시점 기준 판정."""
+    return build_from_inputs(extract_inputs(block), now)
+
+
+def row_freshness(row: dict[str, Any], now: dt.datetime | None = None) -> dict[str, Any]:
+    """스캔 행의 축약 freshness 를 요청 시점 기준으로 다시 판정한다(원본 시각 불변)."""
+    inputs = row.get("freshness_inputs")
+    if not inputs:
+        return row.get("freshness") or {}
+    return compact(build_from_inputs(inputs, now))

@@ -56,7 +56,14 @@ def materialize(bundle_arg: str | Path, base: Path) -> tuple[Path, Path | None]:
 
 
 def prepare_workdir(bundle: Path, work: Path) -> None:
-    """고정 입력만 복사한 새 실행 디렉터리(분석 캐시는 비어 있어 엔진이 실제로 다시 계산한다)."""
+    """고정 입력만 복사한 새 실행 디렉터리(분석 캐시는 비어 있어 엔진이 실제로 다시 계산한다).
+
+    주의: ``work`` 가 번들 경로와 같거나 번들을 품고 있으면 지우면 안 된다(입력 삭제 방지).
+    """
+    bundle = Path(bundle).resolve()
+    work = Path(work).resolve()
+    if work == bundle or work in bundle.parents:
+        raise SystemExit(f"실행 디렉터리가 고정 입력 경로를 포함합니다(입력 삭제 방지): {work}")
     if work.exists():
         shutil.rmtree(work)
     (work / "cache" / "screener").mkdir(parents=True)
@@ -66,6 +73,22 @@ def prepare_workdir(bundle: Path, work: Path) -> None:
     shutil.copytree(bundle / "cache/screener/companyfacts",
                     work / "cache/screener/companyfacts")
     shutil.copy2(bundle / "out/frozen_25.json", work / "out/frozen_25.json")
+
+
+def resolve_workdir(tmp: Path, workdir: Path | None) -> Path:
+    """실행 디렉터리 — 기본값은 **번들을 푼 폴더 안이 아니라 그 아래 ``work/``**.
+
+    기본값을 ``tmp`` 자체로 두면 ``prepare_workdir`` 의 비우기가 방금 풀어 둔
+    번들 입력까지 지운다(ZIP + 기본 옵션 재현이 깨지던 원인).
+    """
+    if workdir is not None:
+        return Path(workdir)
+    return Path(tmp) / "work"
+
+
+def inputs_preserved(bundle: Path) -> bool:
+    """번들 입력(풀어 둔 ZIP 내용)이 실행 뒤에도 그대로 있는지."""
+    return all((Path(bundle) / need).exists() for need in REQUIRED)
 
 
 def frozen_tickers(bundle: Path) -> list[str]:

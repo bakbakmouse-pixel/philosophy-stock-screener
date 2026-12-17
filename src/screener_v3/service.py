@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import concurrent.futures as futures
 import datetime as dt
+import hashlib
 import json
 from typing import Any, Iterable
 
@@ -73,13 +74,18 @@ def _validate_as_of(as_of: str | None) -> str | None:
 
 def _with_compute_state(analysis: dict[str, Any], *, hit: bool, age: float | None,
                         ttl: int, kind: str, recompute_failed: bool = False,
-                        error: str | None = None) -> dict[str, Any]:
+                        error: str | None = None,
+                        now: dt.datetime | None = None) -> dict[str, Any]:
     """캐시 응답 표시를 붙인다 — **원래 generated_at 은 그대로 둔다**(새로 계산한 것으로 꾸미지 않는다).
 
     4단계: 캐시 적중은 ``cached``·``cache``·``freshness.compute`` 로만 구분하고,
     TTL 경과 후 재계산까지 실패하면 그 사실(``recompute_failed``)을 남겨 ``계산 결과 오래됨``
     배지를 그리게 한다. 점수·판정 필드는 손대지 않는다.
+    4단계 보수: 캐시에 들어 있던 **옛 stale/TTL 판정을 그대로 쓰지 않는다.**
+    가격 거래 시각·공시 시각·계산 시각은 그대로 두고, TTL 만료·거래일 기준 최신성은
+    이번 요청 시점(``now``)으로 다시 계산한다(``freshness.retime``).
     """
+    stamp = now or freshness.now_dt()
     expired = bool(age is not None and ttl > 0 and age > ttl)
     cache_info = {"kind": "analyze_cache" if kind == "analyze" else "screen_cache",
                   "hit": hit, "age_seconds": round(age, 1) if age is not None else None,
@@ -87,9 +93,9 @@ def _with_compute_state(analysis: dict[str, Any], *, hit: bool, age: float | Non
                   "recompute_failed": recompute_failed}
     if error:
         cache_info["recompute_error"] = error
-    compute = freshness.compute_freshness(analysis.get("generated_at"),
+    block = freshness.retime(analysis.get("freshness"), now=stamp)
+    compute = freshness.compute_freshness(analysis.get("generated_at"), now=stamp,
                                           ttl_seconds=ttl, kind=kind, cache=cache_info)
-    block = dict(analysis.get("freshness") or {})
     block["compute"] = compute
     block.setdefault("schema", freshness.FRESHNESS_SCHEMA)
     return {**analysis, "cached": hit, "cache": cache_info, "freshness": block}
@@ -290,6 +296,8 @@ def _row_from_analysis(analysis: dict[str, Any]) -> dict[str, Any]:
         "price_is_delayed": (analysis.get("market") or {}).get("price_is_delayed"),
         "filed_latest": ((analysis.get("freshness") or {}).get("filings") or {}).get("items") or [],
         "freshness": freshness.compact(analysis.get("freshness")),
+        # 행의 stale/TTL 판정을 읽는 시점에 다시 계산할 수 있게 원본 시각·상태만 따로 보관한다.
+        "freshness_inputs": freshness.extract_inputs(analysis.get("freshness")),
         "reason_codes": verdict.get("reason_codes", []),
         # 2단계: HOLD 를 근거 부족 / 가정 민감도로 나눠 보여 준다.
         "hold_category": verdict.get("hold_category"),
@@ -321,6 +329,58 @@ def _sort_rows(rows: list[dict[str, Any]], sort: str) -> list[dict[str, Any]]:
     return sorted(rows, key=sort_key)
 
 
+def _normalized_universe(tickers: Iterable[str] | None) -> list[str]:
+    """종목군 정규화 — 대문자·공백 제거·중복 제거, **순서는 입력 그대로**."""
+    out: list[str] = []
+    seen: set[str] = set()
+    for ticker in tickers or ():
+        symbol = str(ticker).strip().upper()
+        if symbol and symbol not in seen:
+            seen.add(symbol)
+            out.append(symbol)
+    return out
+
+
+def _screen_cache_key(universe: list[str], *,
+                      as_of: str | None = None) -> str:
+    """종목군·파라미터별 캐시 키 — 다른 종목군의 결과를 절대 섞지 않는다.
+
+    기본 프리셋은 기존 키(``screen_latest``)를 그대로 쓸고, 그 밖의 종목군은
+    정규화된 티커 순서의 SHA1 앞 16자리를 붙인다(``as_of`` 도 키에 포함).
+    """
+    preset = _normalized_universe(config.UNIVERSE_PRESET)
+    universe = _normalized_universe(universe)
+    if universe == preset:
+        base = "screen_latest"
+    else:
+        digest = hashlib.sha1("|".join(universe).encode("utf-8")).hexdigest()[:16]  # noqa: S324 - 키 식별용
+        base = f"screen_{digest}"
+    return base if not as_of else f"{base}__as_of_{as_of}"
+
+
+def _screen_cache_compatible(payload: dict[str, Any] | None, *, universe: list[str],
+                             cache_key: str, as_of: str | None = None) -> bool:
+    """저장된 스캔 결과를 이번 요청에 써도 되는지 — 종목군·파라미터·수식 버전 검증."""
+    if not payload:
+        return False
+    if payload.get("universe") != universe:
+        return False
+    if payload.get("formula_version") != config.FORMULA_VERSION:
+        return False
+    if payload.get("schema_version") not in (None, config.SCHEMA_VERSION):
+        return False
+    if payload.get("cache_key") not in (None, cache_key):
+        return False
+    if (payload.get("as_of") or None) != (as_of or None):
+        return False
+    return True
+
+
+def _retime_rows(rows: Iterable[dict[str, Any]], now: dt.datetime) -> list[dict[str, Any]]:
+    """캐시된 행의 freshness(가격 stale·TTL)를 **지금 시점** 기준으로 다시 판정한다(원본 시각 불변)."""
+    return [{**row, "freshness": freshness.row_freshness(row, now)} for row in rows or []]
+
+
 def screen_universe(
     *,
     limit: int = 20,
@@ -337,21 +397,24 @@ def screen_universe(
         raise ServiceError("INVALID_PARAMETER", 400, "limit 은 1~100 사이여야 합니다.",
                            {"limit": limit})
 
-    universe = [t.upper() for t in (tickers or config.UNIVERSE_PRESET)]
-    cache_key = "screen_latest"
+    universe = _normalized_universe(tickers or config.UNIVERSE_PRESET)
+    as_of = None                      # 스캔은 as_of 재현을 받지 않는다(호환 검증용으로만 둔다)
+    cache_key = _screen_cache_key(universe, as_of=as_of)
+    stamp = freshness.now_dt()
     if not refresh:
         cached = cache.screen_cache.get(cache_key, config.TTL_SCREEN)
-        if (cached is not None and cached.get("universe") == universe
-                and cached.get("formula_version") == config.FORMULA_VERSION):
-            rows = cached.get("rows") or []
+        if _screen_cache_compatible(cached, universe=universe, cache_key=cache_key, as_of=as_of):
+            rows = _retime_rows(cached.get("rows") or [], stamp)
             # 30분 캐시 적중 — 원래 generated_at 유지 + `캐시` 표시
             return _with_compute_state(
-                {**cached, "items": _sort_rows(rows, sort)[:limit]},
+                {**cached, "rows": rows, "items": _sort_rows(rows, sort)[:limit]},
                 hit=True, age=freshness.age_seconds(cached.get("generated_at")),
-                ttl=config.TTL_SCREEN, kind="screen")
-    # TTL 경과 후 재스캔이 전부 실패했을 때 돌려줄 **예전 결과**를 덮어쓰기 전에 보관한다.
+                ttl=config.TTL_SCREEN, kind="screen", now=stamp)
+    # TTL 경과 후 재스캔이 전부 실패했을 때 돌려줄 **예전 결과**를 덥어쓰기 전에 보관한다.
     getter = getattr(cache.screen_cache, "get_any", None)
     previous, previous_age = getter(cache_key) if getter else (None, None)
+    if not _screen_cache_compatible(previous, universe=universe, cache_key=cache_key, as_of=as_of):
+        previous, previous_age = None, None
 
     rows: list[dict[str, Any]] = []
     failures: list[dict[str, Any]] = []
@@ -377,6 +440,9 @@ def screen_universe(
     payload = {
         "generated_at": generated_at,
         "formula_version": config.FORMULA_VERSION,
+        "schema_version": config.SCHEMA_VERSION,
+        "cache_key": cache_key,
+        "as_of": as_of,
         "universe": universe,
         "scanned": len(rows),
         "failed": failures,
@@ -390,19 +456,19 @@ def screen_universe(
                                                              kind="screen")},
     }
     if not rows and previous and previous.get("rows"):
-        # 30분 TTL 경과 후 재스캔이 **전부 실패** → 예전 결과를 `계산 결과 오래됨`으로 돌려준다.
-        # (빈 결과를 새 스캔처럼 캐시에 덮어쓰지 않는다.)
+        # 30분 TTL 경과 후 재스캔이 **전부 실패** → 같은 종목군·같은 파라미터의 예전 결과만
+        # `계산 결과 오래됨`으로 돌려준다(다른 종목군 캐시·빈 결과를 새 스캔처럼 쓰지 않는다).
+        previous_rows = _retime_rows(previous.get("rows") or [], stamp)
         return _with_compute_state(
-            {**previous, "failed": failures,
-             "items": _sort_rows(previous.get("rows") or [], sort)[:limit]},
+            {**previous, "failed": failures, "rows": previous_rows,
+             "items": _sort_rows(previous_rows, sort)[:limit]},
             hit=True, age=previous_age, ttl=config.TTL_SCREEN, kind="screen",
-            recompute_failed=True, error=f"ROWS_FAILED: 재스캔 {len(failures)}건 실패")
+            recompute_failed=True, error=f"ROWS_FAILED: 재스캔 {len(failures)}건 실패", now=stamp)
 
     cache.screen_cache.set(cache_key, payload)
     _write_last_batch(payload, sort)
 
     return {**payload, "cached": False, "items": _sort_rows(rows, sort)[:limit]}
-
 
 def _write_last_batch(payload: dict[str, Any], sort: str) -> None:
     try:

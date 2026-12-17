@@ -7,7 +7,8 @@
 | 기준 SHA | `d83f3b566c7d65fda1ae6f03a0452bbf59a8c92c` (승인된 2단계 엔진) |
 | 설계 SHA | `daff7554fe860057e46b1674fa8e29e82108f066` (`docs/reviews/stage4_freshness_design.md`) |
 | 작업 브랜치 | `stage4/freshness-timestamps` (기준 SHA 에서 생성) |
-| 최종 SHA | 코드·증거 `b74c9435d00b7d1c3bd8484fb5b308fc0b9bd018` · 브랜치 [stage4/freshness-timestamps](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/tree/stage4/freshness-timestamps) |
+| 최종 SHA | 4-4 수정 `⟨FINAL_A⟩` · 이 문서 갱신 `⟨FINAL_B⟩` · 브랜치 [stage4/freshness-timestamps](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/tree/stage4/freshness-timestamps) |
+| 직전 단계 | 4-1~4-3 (`b74c943`, 문서 링크 `a6e86c4`) — Dot 지적 4건은 §8 에서 수정 |
 | 스키마 | `3.6.0 → 3.7.0` (`freshness` 블록 추가, 수식·규칙·데이터 버전 불변) |
 | 금지 준수 | `main` 병합·배포·5단계 착수·`review/*` 브랜치 수정·`--amend`·`--force` 없음. 점수·PASS/HOLD/FAIL/WATCH·DCF 계산·화면 메뉴 구조 변경 없음 |
 
@@ -52,6 +53,9 @@
 | 수정 | `scripts/run_v3_3_ui_render_check.js` | 기간 표기 변경(`period: N/A` → `기간 미확인`/`기간 YYYY-MM-DD`)에 맞춘 검사 |
 | 수정 | `.gitignore` | `out/stage4_demo_cache/` |
 | 신규 | `tests/test_stage4_freshness.py` | 6+1 시나리오 고정 입력 재현(10 tests) |
+| 신규 | `tests/test_stage4_dot_fixes.py` | Dot 지적 4건 회귀(14 tests) — §8 |
+| 신규 | `scripts/stage4_calendar_audit.py` | 공식 NYSE 일정 ↔ exchange_calendars 대조표 생성(§8-2) |
+| 신규 | `docs/reviews/stage4_calendar_audit.md` | 대조 결과 표(2024~2026 휴장 31일·조기폐장 8일) |
 | 신규 | `scripts/stage4_frozen.py` | 3단계 고정 입력 번들 오프라인 재생(네트워크 0) |
 | 신규 | `scripts/stage4_replay_compare.py` | 수정 전↔후 점수·판정·DCF 비교 |
 | 신규 | `scripts/stage4_demo_server.py` | 화면 증거용 서버(fixture 상태 / frozen 25종목) |
@@ -86,6 +90,8 @@ python3 -m pytest -q
 ..............................................                           [100%]
 405 passed, 2 skipped in 3.01s
 ```
+
+> 4-4(Dot 지적 4건 수정) 이후 전체 테스트는 **419 passed, 2 skipped** 다(§8-4). 위 블록은 4-2·4-3 시점의 기록이다.
 
 - `tests/test_stage4_freshness.py` 만:
 
@@ -230,9 +236,170 @@ git show origin/repro/stage3-frozen-inputs:stage3-frozen-inputs-238ca5d.zip > /t
 
 ## 7. 미검증·한계 (그대로 남김)
 
-1. **거래일 달력 원천 미확인** — 휴장일 목록을 어디서 받을지 기준 SHA 코드에 없다(설계 §3). 지금은 평일 규칙(16:00 ET)만 쓰므로 **휴장일에는 '가격 오래됨'이 오탐**일 수 있다. 휴장 문구가 있는 입력은 stale 로 치지 않게 했지만, 문구가 없는 휴장일은 구분하지 못한다. 응답에 `calendar_source: weekday_rule_no_holiday_calendar` 로 표시.
+1. ~~**거래일 달력 원천 미확인**~~ — **4-4 에서 해결**(§8-1). `exchange_calendars==4.11.1` XNYS 로 휴장·조기폐장(13:00 ET)을 판정하고 공식 NYSE 2024~2026 일정과 대조했다(§8-2). 달력 범위 밖·미지원 거래소는 `미확인` 으로 남긴다.
 2. **`observed_at` 전 경로 채움 여부 미확인** — 누락 경로는 `미확인` 표시로 처리했다(설계 §3).
 3. **실서비스(SEC·Yahoo 직접 조회) 화면 미검증** — 이 샌드박스는 SEC 403 으로 실시간 조회가 불가능하다. 화면 증거는 고정 입력 재생(2026-12-16 스냅샷)과 가상 입력이다. 실 네트워크에서의 `api_status=cached/ok` 조합·`stale_cache` 실사례는 미확인.
 4. **`/api/screen` 의 `submissions` 신선도** — 스캔 경로는 계약 §16-3 대로 submissions 를 건드리지 않으므로 `freshness.filings.submissions` 가 `null` 이다(분석 응답에서만 채워진다).
 5. **모바일 표의 가로 스크롤** — 표 구조를 바꾸지 않기로 했으므로 390px 에서는 열 일부를 보려면 가로 스크롤이 필요하다. 세 시각 요약 카드와 탭②는 스크롤 없이 보인다.
-6. **뮤즈 검수·Dot 최종 확인 전** — 이 문서의 통과는 피클 자체 점검 기준이며, 뮤즈 검수와 Dot 독립 확인(승인 전)은 아직이다.
+6. **뮤즈 검수·Dot 최종 확인 전** — 이 문서의 통과는 피클 자체 점검 기준이다. Dot 이 `a6e86c4` 에서 지적한 4건은 §8 에서 수정했고, 재검수·승인은 아직이다.
+7. **UI 렌더 검사(`run_v3_3_ui_render_check.js`)·스크린샷 재생성은 이번에 돌리지 않았다** — 이 환경에 node 가 없고(2026-12-18 확인), `index.html`·CSS·메뉴는 이번 커밋에서 **한 줄도 바꾸지 않았다**(`git diff --name-only` 에 없음). 화면 표기 문자열도 바뀌지 않아 §5 의 18장을 그대로 쓴다.
+
+## 8. Dot 지적 4건 수정 (4-4, `⟨FINAL_A⟩`)
+
+Dot 이 `a6e86c4` 에서 지적한 **4건만** 고쳤다. 점수·PASS/HOLD/FAIL/WATCH 로직, DCF, 화면·메뉴, API 계약 필드는 그대로다(§8-4 재확인).
+
+| 지적 | 수정 내용 | 증거 |
+|---|---|---|
+| 1. 거래소 휴장·조기폐장 미반영, 09:30 시세를 종가로 오인 | 실제 NYSE/Nasdaq 휴장·조기폐장(13:00 ET)을 고정 버전 달력으로 판정, `is_daily_close`/`bar_interval` 로 일별 봉과 체결 시세 구분, 달력이 답하지 못하면 `미확인` | §8-1, §8-2, `tests/test_stage4_dot_fixes.py` 6 tests |
+| 2. 캐시 응답이 옛 stale 판정을 그대로 씀 | 원본 세 시각은 보존하고 freshness(stale/TTL)만 요청 시점(`now`)으로 재계산 | §8-3, `test_cache_keeps_source_times_and_rejudges_freshness_after_close`, `test_screen_rows_are_rejudged_at_request_time` |
+| 3. 스캔 폴백이 다른 종목군 캐시를 반환 | 캐시 키를 정규화 종목군 단위로 분리하고, `get_any` 폴백은 종목군·파라미터·수식·스키마 호환 검증을 통과한 캐시만 | §8-3, `test_scan_fallback_never_returns_other_universe_cache` |
+| 4. ZIP + 기본 옵션 재현 시 풀어 둔 입력 삭제 | 실행 디렉터리 기본값을 `tmp/work` 로 분리하고 번들 경로를 지우려 하면 중단, 실행 끝에 입력 보존 확인 | §8-4, `test_replay_default_workdir_is_separate_from_extracted_bundle`, `test_prepare_workdir_refuses_to_delete_the_bundle` |
+
+### 8-1. 거래소 달력 (지적 1)
+
+| 항목 | 값 |
+|---|---|
+| 라이브러리 | `exchange_calendars==4.11.1` (고정) |
+| 라이선스 | **Apache-2.0** (`exchange_calendars-4.11.1.dist-info/licenses/LICENSE` 확인) |
+| 적용 거래소 | `XNYS` — NYSE·NYSE American·NYSE Arca·Nasdaq 계열 미국 주식 거래소 |
+| 일정 범위 | `2009-01-01` ~ `2030-12-31` (= `config.AS_OF_MIN_DATE` 이후 전 구간) |
+| 전이 의존성 | `pyluach==2.3.0`(MIT) · `toolz==1.2.0`(BSD-3-Clause) · `tzdata==2026.6`(Apache-2.0) · `korean_lunar_calendar==0.4.0`(MIT) — `requirements.txt` 에 함께 고정 |
+| 판정 함수 | `freshness.session_info(day)` → `session`(마감 시각 ET·조기폐장 여부) / `holiday` / `unknown` |
+| 응답 표시 | `freshness.price.calendar_key`·`calendar_basis`·`calendar_source`·`expected_session_close_et`·`expected_early_close` |
+
+바꾼 규칙 세 가지:
+
+1. **'직전 종가' 문구로 휴장 처리하지 않는다.** 이전에는 `status.market_price.note` 에 `휴장`/`직전 거래일` 이 들어 있으면 stale 을 면제했다. 그 로직을 지우고, 기대 거래일은 달력의 **마지막 완료 거래일**로만 정한다. 평일 정상 거래일에 최신 종가가 빠진 입력은 이제 `stale`(사유에 `데이터 누락`)이다.
+2. **조기폐장은 13:00 ET 로 완료 판정.** 세션 마감 시각을 달력에서 받아 쓰므로 12/24 13:00 ET 이후에는 그날 종가가 정상, 13:00 이전에는 12/23 종가가 정상이다. 16:00 ET 고정값을 쓰지 않는다.
+3. **09:30 은 시각이 아니라 입력이 말하게 한다.** `market.py` 가 일별 봉이면 `is_daily_close=true`·`bar_interval="1d"`, 체결 시세면 `is_daily_close=false`·`bar_interval=null` 을 붙이고(`data.py` 가 `status.market_price`·`market` 블록에 전달), `freshness` 는 `09:30` 이라는 시각을 보고 종가로 단정하지 않는다. 표시도 `가격 2024-12-20 종가 ET (지연)` / `가격 2024-12-20 09:30 ET (지연/종가)` 로 갈린다.
+
+달력이 답하지 못하는 경우(일정 범위 밖 날짜, `unsupported_exchange`)는 `expected_trade_date: null` + 배지 **`거래일 미확인`** + `state: unverified` 로 두고 정상/오래됨을 단정하지 않는다. 시세 응답이 거래소를 주지 않는 경우(고정 입력·구 캐시)만 미국 상장으로 가정하고 `calendar_basis: exchange_missing_assume_us` 로 그 사실을 남긴다.
+
+### 8-2. 공식 NYSE 일정 대조 (지적 1)
+
+- 대조표: [`stage4_calendar_audit.md`](stage4_calendar_audit.md) (재생성: `python3 scripts/stage4_calendar_audit.py --out docs/reviews/stage4_calendar_audit.md --check`)
+- 공식 자료: NYSE Group 「2024, 2025 and 2026 Holiday and Early Closings Calendar」 보도자료(2023-11-10, `ir.theice.com`) 와 NYSE 「Holidays & Trading Hours」(2026~2028), 2025-01-09 임시 휴장 보도자료(2024-12-30).
+
+```
+$ python3 scripts/stage4_calendar_audit.py --check
+저장: docs/reviews/stage4_calendar_audit.md
+일치: True
+```
+
+| 구분 | 공식 | 달력 | 결과 |
+|---|---|---|---|
+| 휴장일 2024 | 10일 | 10일 | 일치 |
+| 휴장일 2025 | 10일 + 임시 1일(01-09) | 11일 | 일치(임시 휴장 포함) |
+| 휴장일 2026 | 10일 (07-03 Independence Day observed) | 10일 | 일치 |
+| 조기폐장 2024~2026 | 8일 (07-03·11-29·12-24 / 07-03·11-28·12-24 / 11-27·12-24) | 8일, 전부 13:00 ET | 일치 |
+| 공식 일정에 없는 추가 휴장 | — | 2025-01-09 (카터 전 대통령 국가추도일) | 실제 휴장(별도 보도자료) |
+
+`test_calendar_matches_official_nyse_schedule_2024_2026` 이 위 대조를 테스트로 고정한다(공식 휴장 누락 0, 추가 휴장은 2025-01-09 뿐, 조기폐장 8일 전부 13:00 ET).
+
+### 8-3. 캐시 재판정 (지적 2)·스캔 폴백 (지적 3)
+
+**캐시 재판정.** `freshness.extract_inputs()` 가 원본 시각·상태만 뽑아 두고, `freshness.build_from_inputs(inputs, now)` 가 그 시각들을 그대로 쓴 채 stale/TTL 만 다시 계산한다. `service._with_compute_state()` 가 캐시 응답(적중·재계산 실패 폴백)마다 이를 호출하므로, 같은 캐시 객체를 장 마감 전과 후에 읽으면:
+
+- `price_as_of`·`filed`·`period_end`·`generated_at` 은 동일(원본 유지)
+- `expected_trade_date`·`state`·`badges`·`cache.label`·`expired` 만 요청 시점 기준으로 달라짐
+- 저장된 캐시 파일은 옛 판정 그대로(응답에서만 재판정)
+
+스캔 행도 같다. `_row_from_analysis()` 가 행마다 `freshness_inputs`(원본 시각·상태)를 남기고, 캐시 적중·폴백 때 `freshness.row_freshness(row, now)` 로 축약 블록을 다시 만든다.
+
+**스캔 폴백.** 캐시 키를 종목군 단위로 분리했다.
+
+| 경우 | 키 |
+|---|---|
+| 기본 프리셋(`config.UNIVERSE_PRESET` 정규화 결과) | `screen_latest` (기존 키 유지) |
+| 그 밖의 종목군 | `screen_<SHA1(정규화 티커 순서) 앞 16자>` (+ `__as_of_YYYY-MM-DD` 는 파라미터가 생기면) |
+
+정규화는 `대문자·공백 제거·중복 제거·입력 순서 유지` 다. 저장 payload 에 `universe`·`cache_key`·`as_of`·`schema_version` 을 남기고, `get_any` 폴백은 `_screen_cache_compatible()` (종목군 일치 + `formula_version` + `schema_version` + `cache_key` + `as_of`) 를 통과한 캐시만 돌려준다. `KO` 캐시만 있는 상태에서 `AAPL` 재스캔이 전부 실패하면 **빈 결과 + 실패 목록**을 돌려주고 `KO` 행은 절대 나오지 않는다.
+
+### 8-4. 재현 스크립트 (지적 4)
+
+`stage4_replay_compare.py` 는 ZIP 을 풀어 둔 임시 폴더를 실행 디렉터리로도 쓰고 있었다(`work = args.workdir or Path(tmp)` → `prepare_workdir` 의 `rmtree`). 그래서 ZIP + 기본 옵션이면 **방금 푼 입력이 지워진 뒤** 복사를 시도해 실패했다.
+
+- `stage4_frozen.resolve_workdir(tmp, workdir)` — 기본값은 `tmp/work`(번들 푼 폴더와 분리)
+- `stage4_frozen.prepare_workdir()` — `work` 가 번들 경로와 같거나 번들을 품고 있으면 `SystemExit` 로 중단(입력 삭제 방지)
+- 실행 끝에 `고정 입력 보존: True (<bundle>)` 를 출력해 실제 보존을 확인
+
+```
+$ python3 scripts/stage4_replay_compare.py \
+    --bundle /workspace/work/final_check/stage3-frozen-inputs-238ca5d.zip \
+    --src src --out out/stage4_after_scores.json \
+    --baseline /workspace/tmp/stage4_before_dot.json \
+    --md docs/reviews/stage4_before_after.md
+analyze: 25종목 · 예: [('KO', 'HOLD', None), ('PEP', 'FAIL', None), ('MNST', 'HOLD', None)]
+고정 입력 보존: True (/workspace/work/stage2_pickle_impl/wt-stage4/stage4_replay_c9s3wjp7/.stage4_bundle_im2i5dli/stage3-frozen-inputs-238ca5d)
+저장: out/stage4_after_scores.json
+{"tickers": 25, "fields_checked": 645, "identical": true}
+analyze 차이 0건 · screen 차이 0건
+보고서: docs/reviews/stage4_before_after.md
+```
+
+`tests/test_stage4_dot_fixes.py::test_gap_check_replay_script_end_to_end_is_documented` 는 같은 경로를 합성 번들 ZIP + 기본 옵션으로 서브프로세스 실행해 종료코드 0 과 `고정 입력 보존: True` 를 확인한다.
+
+### 8-5. 테스트·불변 확인
+
+```
+$ python3 -m pytest -q
+419 passed, 2 skipped, 4 warnings in 4.84s
+```
+
+`2 skipped` 는 기준 SHA 에서도 실패하던 실데이터 테스트 2건(`test_v3_as_of.py` HD/LOW, 이 샌드박스 SEC 403)이다.
+
+```
+$ python3 -m pytest tests/test_stage4_dot_fixes.py -v
+test_calendar_matches_official_nyse_schedule_2024_2026 PASSED
+test_1224_early_close_is_complete_at_1300_et PASSED
+test_1225_holiday_keeps_1224_close_as_normal PASSED
+test_missing_price_on_normal_weekday_is_stale_not_holiday PASSED
+test_0930_quote_and_daily_close_are_distinguished PASSED
+test_unknown_trading_day_is_unverified_not_guessed PASSED
+test_cache_keeps_source_times_and_rejudges_freshness_after_close PASSED
+test_screen_rows_are_rejudged_at_request_time PASSED
+test_scan_fallback_never_returns_other_universe_cache PASSED
+test_scan_fallback_returns_only_same_universe_cache PASSED
+test_replay_default_workdir_is_separate_from_extracted_bundle PASSED
+test_prepare_workdir_refuses_to_delete_the_bundle PASSED
+test_gap_check_replay_script_end_to_end_is_documented PASSED
+test_dot_fixes_do_not_change_scores PASSED
+======================== 14 passed in 2.75s ========================
+```
+
+- **645개 값 불변**: 수정 전(`d83f3b5` 트리) 기준선을 새로 만들어 비교 → `fields_checked 645`, `identical true`, analyze 차이 0 · screen 차이 0 (§8-4 실행 출력).
+- 가상 고정 입력 5종도 동일(`default_10y` PASS 91.65 / 안전마진 0.6724 / DCF ok).
+
+### 8-6. 변경 파일 (4-4)
+
+| 구분 | 파일 | 내용 |
+|---|---|---|
+| 수정 | `src/screener_v3/freshness.py` | XNYS 달력 판정(`session_info`·`most_recent_completed_trading_day`·`expected_trade_date`), `holiday_note` 제거, `is_daily_close`/`bar_interval` 사용, `extract_inputs`·`build_from_inputs`·`retime`·`row_freshness` |
+| 수정 | `src/screener_v3/service.py` | 캐시 응답 freshness 재판정(`_with_compute_state`), 스캔 행 `freshness_inputs` + 재판정, 종목군별 캐시 키·호환 검증(`_screen_cache_key`·`_screen_cache_compatible`) |
+| 수정 | `src/screener_v3/market.py` | `is_daily_close`·`bar_interval` 를 결과에 명시(일별 봉 vs 체결 시세) |
+| 수정 | `src/screener_v3/data.py` | `status.market_price`·`market` 에 `exchange`·`is_daily_close`·`bar_interval` 전달 |
+| 수정 | `src/screener_v3/config.py` | `YAHOO_HISTORY_INTERVAL = "1d"` |
+| 수정 | `scripts/stage4_frozen.py` | `resolve_workdir`·`inputs_preserved`, `prepare_workdir` 입력 삭제 방지 |
+| 수정 | `scripts/stage4_replay_compare.py` | 기본 실행 디렉터리 분리 + 입력 보존 출력 |
+| 수정 | `requirements.txt` | `exchange-calendars==4.11.1`(Apache-2.0) + 전이 의존성 고정 |
+| 수정 | `tests/test_stage4_freshness.py` | 시나리오 ②를 수정된 규칙(직전 종가 문구로 면제 금지)에 맞춤 |
+| 신규 | `tests/test_stage4_dot_fixes.py` | 지적 4건 회귀 14 tests |
+| 신규 | `scripts/stage4_calendar_audit.py` | 공식 일정 대조표 생성·검사 |
+| 신규 | `docs/reviews/stage4_calendar_audit.md` | 대조 결과(휴장 31일·조기폐장 8일, 전부 일치) |
+| 갱신 | `docs/reviews/stage4_freshness_implementation.md`, `docs/reviews/stage4_before_after.md`, `out/stage4_after_scores.json` | 이번 수정 기록·재실행 결과 |
+| 불변 | `src/api_v3/static/index.html`, `src/screener_v3/math_engine.py`, `rules.py`, `journal.py` | 손대지 않음(화면·점수·판정·DCF) |
+
+### 8-7. 고정 링크 (최종 SHA)
+
+커밋 `⟨FINAL_A⟩`(코드·테스트·문서) 기준. 2026-12-18 KST 에 `curl -L -o /dev/null -w '%{http_code}'` 로 HTTP 200 을 확인했다.
+
+| 파일 | 링크 |
+|---|---|
+| 이 문서 | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_freshness_implementation.md) |
+| 달력 대조표 | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/⟨FINAL_A⟩/docs/reviews/stage4_calendar_audit.md) · [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/⟨FINAL_A⟩/docs/reviews/stage4_calendar_audit.md) |
+| 달력 대조 스크립트 | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/⟨FINAL_A⟩/scripts/stage4_calendar_audit.py) |
+| 회귀 테스트 | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/⟨FINAL_A⟩/tests/test_stage4_dot_fixes.py) · [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/⟨FINAL_A⟩/tests/test_stage4_dot_fixes.py) |
+| freshness 모듈 | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/⟨FINAL_A⟩/src/screener_v3/freshness.py) |
+| service (캐시·스캔 키) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/⟨FINAL_A⟩/src/screener_v3/service.py) |
+| 전후 동일성 | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/⟨FINAL_A⟩/docs/reviews/stage4_before_after.md) |
+| 수정 후 점수 덤프 | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/⟨FINAL_A⟩/out/stage4_after_scores.json) |

@@ -182,6 +182,7 @@ YAHOO_HISTORY_URL = (
     "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
     "?period1={period1}&period2={period2}&interval=1d&events=div%2Csplits"
 )
+YAHOO_HISTORY_INTERVAL = "1d"        # as_of 재현은 일별 봉(종가) — 실제 체결 시세와 구분한다
 YAHOO_HISTORY_LOOKBACK_DAYS = 10     # as_of 가 휴장일이면 그 직전 거래일 종가를 쓴다
 TREASURY_YIELD_CSV_URL = (
     "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"

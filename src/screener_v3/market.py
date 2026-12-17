@@ -96,6 +96,9 @@ def _parse_yahoo_chart(payload: dict[str, Any]) -> dict[str, Any]:
     price = meta.get("regularMarketPrice")
     price = float(price) if price is not None else last_close
     market_time = meta.get("regularMarketTime") or last_close_ts
+    # 일별 봉(timestamp=세션 시작 09:30 ET)을 "09:30 체결"로 읽히게 두지 않는다.
+    # 굳이 시각을 보고 추측하지 않고, 어떤 입력을 썼는지(is_daily_close·bar_interval)를 남긴다.
+    from_daily_bar = meta.get("regularMarketTime") is None and last_close_ts is not None
     as_of = (dt.datetime.fromtimestamp(market_time, UTC).isoformat(timespec="seconds")
              if market_time else None)
     return {
@@ -106,6 +109,8 @@ def _parse_yahoo_chart(payload: dict[str, Any]) -> dict[str, Any]:
         "market_time": as_of,
         "regular_market_price": float(meta["regularMarketPrice"]) if meta.get("regularMarketPrice") is not None else None,
         "previous_close": meta.get("chartPreviousClose"),
+        "is_daily_close": bool(from_daily_bar),
+        "bar_interval": (config.YAHOO_QUOTE_INTERVAL if from_daily_bar else None),
     }
 
 
@@ -137,6 +142,7 @@ def fetch_price(symbol: str, *, refresh: bool = False,
         result = {
             "symbol": symbol, "price": None, "currency": None, "as_of": None,
             "api_status": "error", "is_delayed": False, "delay_note": None,
+            "is_daily_close": None, "bar_interval": None,
             "source": "Yahoo Finance chart API v8", "source_url": url,
             "observed_at": observed_at, "error": str(exc),
         }
@@ -161,6 +167,9 @@ def fetch_price(symbol: str, *, refresh: bool = False,
         "currency": parsed["currency"],
         "exchange": parsed["exchange"],
         "as_of": as_of,
+        # 이 결과가 일별 봉 종가인지, 실제 체결 시세(지연 호가)인지 입력이 밝힌다.
+        "is_daily_close": bool(parsed.get("is_daily_close")),
+        "bar_interval": parsed.get("bar_interval"),
         "api_status": "ok",
         "is_delayed": is_delayed,
         "delay_note": delay_note,
@@ -200,6 +209,7 @@ def fetch_price_on(symbol: str, as_of: str, *, refresh: bool = False) -> dict[st
             "symbol": symbol, "price": None, "currency": None, "as_of": None,
             "api_status": "error", "is_delayed": False, "delay_note": None,
             "quote_date": None, "basis": "historical_close_unavailable",
+            "is_daily_close": True, "bar_interval": config.YAHOO_HISTORY_INTERVAL,
             "requested_as_of": as_of,
             "source": "Yahoo Finance chart API v8 (period1/period2)", "source_url": url,
             "observed_at": observed_at, "error": error,
@@ -247,6 +257,8 @@ def fetch_price_on(symbol: str, as_of: str, *, refresh: bool = False) -> dict[st
             "delay_note": (f"as_of {as_of} 시점 종가" if quote_date == as_of
                            else f"as_of {as_of} 는 휴장일 — 직전 거래일 {quote_date} 종가"),
             "basis": "historical_close_on_or_before_as_of",
+            "is_daily_close": True,
+            "bar_interval": config.YAHOO_HISTORY_INTERVAL,
             "requested_as_of": as_of,
             "source": "Yahoo Finance chart API v8 (period1/period2 일별 종가)",
             "source_url": url,

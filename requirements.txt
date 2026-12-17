@@ -9,3 +9,7 @@ pytest==9.2.0          # MIT      — 테스트
 fastapi==0.168.1       # MIT      — /api/health·analyze·screen
 uvicorn==0.57.0        # BSD-3    — ASGI 서버 실행
 httpx==0.29.0          # BSD-3    — FastAPI TestClient 검증용
+# --- 4단계 보수: 거래일·휴장일·조기폐장(XNYS) 판정 (2026-12-18 추가, Apache-2.0) ---
+exchange-calendars==4.11.1   # Apache-2.0 — 공식 NYSE 2024~2026 일정 대조 후 채택
+# 전이 의존성(상위 패키지가 고정): pyluach==2.3.0 (MIT), toolz==1.2.0 (BSD-3-Clause),
+# tzdata==2026.6 (Apache-2.0), korean_lunar_calendar==0.4.0 (MIT)
