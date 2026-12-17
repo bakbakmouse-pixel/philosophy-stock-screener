@@ -28,7 +28,7 @@
 | **3차 — 실제 캐시 감사**(HD 근거를 LOW 에 넣기) | HD 근거 파일은 HD 분석에만 적용(OE `complete`, 10레코드), LOW 분석에는 0레코드로 OE=N/A. 최상위 `list`·`records` 단독 거부, CIK·티커 불일치 각 10건 거부(§11-4) | 계산(실제 캐시 + **가상** 근거) |
 | 전체 테스트(3차 후) | **396 passed, 실패 0** (2차 373 + 신규 23) | 원문확인(실행 출력) |
 | 50종목 재실행(3차 후) | `de7dfcf` 대비 **행 50개 필드 전부 동일**, 바뀐 것은 `rule_version`(`1.2.0` → `1.4.0`) 뿐(§11-6) | 계산(실제 엔진 실행) |
-| **3차 — Dot용 재현 번들** | 고정 입력 50종목 + 전후 결과 + 체크섬을 14.8MB zip(릴리스 자산)과 저장소 `docs/reviews/repro_stage2/` 로 공유. 53개 입력 체크섬 재계산 일치(§11-5) | 원문확인(HTTP 200·SHA256 재계산) |
+| **3차 — Dot용 재현 번들** | 고정 입력 50종목 + 전후 결과 + 체크섬을 14.8MB zip(`repro/stage2-frozen-inputs` 브랜치 raw URL, HTTP 200)과 저장소 `docs/reviews/repro_stage2/` 로 공유. zip 만으로 재실행해 결과 완전 일치·121 체크섬 일치(§11-5·§11-6) | 원문확인(HTTP 200·SHA256 재계산·재실행) |
 
 ## 1. 먼저 확인한 것 — `70dc28cc` 현황
 
@@ -306,8 +306,8 @@ PYTHONPATH=src python3 scripts/replay_frozen_inputs_stage2.py \
 - 재현 러너: `scripts/replay_frozen_inputs_stage2.py`(신규), 테스트 `tests/test_stage2_oe_evidence.py`(신규 23건)
 - 2차(Dot 지적 2건) 산출물: `downloads/stage2_dot_fixes/` — 아래 §10-3 표(입력·결과 파일 SHA256 포함)
 - 2차 테스트: `tests/test_stage2_oe_evidence_strict.py`(52건) · `tests/test_stage2_cash_provenance.py`(8건)
-- 3차(회사 일치·재현 번들) 산출물: `docs/reviews/repro_stage2/`(결과·체크섬·감사·README, 커밋됨) ·
-  `downloads/stage2-repro-34a166d.zip`(릴리스 자산과 같은 바이트) · `downloads/stage2_dot_fixes/`
+- 3차(회사 일치·재현 번들) 산출물: `docs/reviews/repro_stage2/`(결과·체크섬·감사·검사기·README, 커밋됨) ·
+  `downloads/stage2-repro-34a166d.zip`(공개 URL 에서 내려받은 바이트 그대로) · `downloads/stage2_dot_fixes/`
 - 3차 코드: `src/screener_v3/maintenance.py`(`normalize_cik`·`company_identity_reasons`·`load_evidence_file`·`attach_evidence`),
   `src/screener_v3/math_engine.py`(`derive_years`·`_evidenced`), `src/screener_v3/config.py`(RULE_VERSION), `docs/maintenance_evidence.md`
 - 3차 스크립트: `scripts/build_stage2_repro_bundle.py`, `scripts/audit_stage2_company_identity.py`, 테스트 `tests/test_stage2_oe_company_identity.py`(23건)
@@ -535,17 +535,51 @@ oe_status: {'missing': 50} / cross_check: {'NONE': 50}
 | `input_checksums.txt` | `17c91cdc43907f6a568c4d88ff8813940de663dc33ab8d8d711fa214b600e2f6` | 가격·금리·티커 색인 SHA256(3줄) |
 | `companyfacts_checksums.txt` | `7f4aaed03141e671abd098656bdd84b5567596b131f45fa5d002274ed1c7a893` | Company Facts 50개 SHA256+크기(50줄) |
 | `evidence/*.json` (5개) | README 참조 | §11-4 가상 근거 입력 |
-| `README.md` | `1eb1380807f51225e4e3256d00a9f6cb739218ce43a556ec66bb266c55201284` | 구성·검증 절차·기대 출력 |
+| `README.md` | `7e68258e8a82733ab9a4cff88d1d3254ad7a8dd14f1e07d435a2ff37932eab8a` | 구성·검증 절차·기대 출력 |
+| `verify_checksums.py` | `cffbef2fe9f14c02fd36e689d3d3e77b86db285922736c1a31892aaf30f648e0` | 체크섬 대조기(네트워크 0, 불일치 시 exit 1) |
 
-**(b) 릴리스 자산** — 입력 50종목(208.9MB 원본)까지 담은 zip. 태그 **`stage2-repro-34a166d`**
+**(b) 받아서 바로 풀 수 있는 zip** — 입력 50종목(208.9MB 원본)까지 담았다. 배포 위치는 **`repro/stage2-frozen-inputs` 브랜치**(파일 배포 전용, 코드 없음)
 
 | 항목 | 값 |
 |---|---|
-| 자산 URL | `https://github.com/bakbakmouse-pixel/philosophy-stock-screener/releases/download/stage2-repro-34a166d/stage2-repro-34a166d.zip` |
-| zip 크기 / SHA256 | **14,758,913 바이트** / `e8833c33b4960d1a12056f302471712d12d7c3650ea9e767e05e9048e7a7cb55` |
-| 수록 파일 | 68개 — `data/v3/cache/company_tickers.json`, `data/v3/cache/companyfacts/CIK*.json` 50개, `out/v3_3_screen.json`, `out/v3_3_analyze_HD.json`, 위 (a) 문서·결과·체크섬, 러너 2개, `SHA256SUMS.txt` |
-| 로컬 사본 | `downloads/stage2-repro-34a166d.zip` (채팅 첨부용) |
-| 생성 스크립트 | `scripts/build_stage2_repro_bundle.py` — 묶은 뒤 **다시 계산한 SHA256** 으로 `SHA256SUMS.txt` 를 만들고, `input_checksums.txt`·`companyfacts_checksums.txt` 의 53줄을 실제 바이트와 대조해 하나라도 다르면 실패한다(이번 실행: 3 + 50 = 53 일치) |
+| 다운로드 URL(raw) | `https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/repro/stage2-frozen-inputs/stage2-repro-34a166d.zip` |
+| HTTP | **200**, `content-type: application/zip`, `content-length` 14,760,316 (§11-6 에서 `curl -I`·내려받기 둘 다 확인) |
+| zip 크기 / SHA256 | **14,760,316 바이트** / `e5b6228c149d302440757eabbb2571f12121991e97028f2cdd6fb021e8e36caa` |
+| 수록 파일 | 69개(+`ZIP_CONTENTS.json`) — `data/v3/cache/company_tickers.json`, `data/v3/cache/companyfacts/CIK*.json` 50개, `out/v3_3_screen.json`, `out/v3_3_analyze_HD.json`, 위 (a) 문서·결과·체크섬·검사기, 러너 2개, `SHA256SUMS.txt` |
+| 로컬 사본 | `downloads/stage2-repro-34a166d.zip` (내려받은 바이트 그대로, 채팅 첨부용) |
+| 생성 스크립트 | `scripts/build_stage2_repro_bundle.py` — 묶은 뒤 **다시 계산한 SHA256** 으로 `SHA256SUMS.txt` 를 만들고, `input_checksums.txt`·`companyfacts_checksums.txt` 의 53줄을 실제 바이트와 대조해 하나라도 다르면 실패한다(3 + 50 = 53 일치) |
 
-zip 을 풀면 저장소와 같은 경로 구조라, 클론 위에 덮고 §8 의 재현 명령을 그대로 돌리면 된다(절차·기대 출력은 `repro_stage2/README.md`).
+- 릴리스 자산을 쓰지 않은 이유: 이 실행 환경에서 GitHub Release 자산 업로드 호스트(`uploads.github.com`)가 막혀 있었다
+  (릴리스 생성 API 는 성공했으나 자산 업로드가 403 → 만든 빈 릴리스는 삭제). 같은 바이트를 브랜치에 올려 raw URL 로 받게 했다.
+- zip 을 풀면 저장소와 같은 경로 구조라, 클론 위에 덮고 §8 의 재현 명령을 그대로 돌리면 된다(절차·기대 출력은 `repro_stage2/README.md`).
+- zip 바이트에는 생성 시각이 들어간다. 로컬에서 다시 만들면 zip SHA256 이 달라지므로, 내용 동일성은 `SHA256SUMS.txt` 로 본다(§11-6).
+
+### 11-6. 링크·자체 검증 기록 (원문확인 — 실행 출력)
+
+| 확인 | 결과 |
+|---|---|
+| 브랜치 푸시 | `repro/stage2-frozen-inputs` → `726fa93` / 코드 브랜치 `stage2/pass-reliability-oe-na` → 이 문서 커밋 |
+| zip raw URL `curl -I` | **HTTP/2 200**, `content-type: application/zip`, `etag: 84ec49d4…` |
+| zip 내려받아 SHA256 재계산 | `e5b6228c149d302440757eabbb2571f12121991e97028f2cdd6fb021e8e36caa` — 공개한 값과 일치, 로컬 사본과 `cmp` 동일 |
+| 텍스트 파일 raw URL | `README.md`·`SHA256SUMS.txt`·`verify_checksums.py`·`input_checksums.txt`·`docs/reviews/repro_stage2/*` 전부 **200** |
+| 받은 zip 풀어서 `verify_checksums.py` | `input 3 + companyfacts 50 + SHA256SUMS 68 = 121 checksums verified, 0 problems` |
+| zip **만으로** 50종목 재실행 | `50 rows; {'HOLD': 37, 'FAIL': 13}; 0 failures` — 결과 JSON 이 공개된 `replay_50_after_final.json` 과 **완전 일치**(`a == b`, 행 50개) |
+| 코드 브랜치에서 같은 입력으로 재실행 | SHA256 `aee26842…fae158` (공개 파일과 동일 바이트) |
+| 수정 전 대비 | `replay_rowdiff_de7dfcf_vs_final.json`: `identical_rows: true`, `changed_rows: 0`, 바뀐 것은 `rule_version`(`v3-rules-1.2.0` → `v3-rules-1.4.0`) |
+| 전체 테스트(이 커밋) | **396 passed, 실패 0** (`PYTHONPATH=src python3 -m pytest -q`) |
+| 워킹트리/원격 | `git status` 깨끗, `git rev-parse HEAD` == `git ls-remote origin stage2/pass-reliability-oe-na` |
+
+실제 표준출력(테스트·재실행)은 최종 보고와 `downloads/stage2_dot_fixes/verify_final.txt` 에 그대로 남겼다.
+
+### 11-7. 미검증 · 한계 (3차 추가)
+
+| 항목 | 상태 |
+|---|---|
+| 실제 공시 유지투자 근거 | 여전히 **미검증** — 50종목 전부 `OE=N/A`. HD 감사의 근거 값은 가상이다(회사 식별자만 실존) |
+| 티커 변경·상장폐지 종목의 근거 키 | **미검증** — 근거 파일 키는 현재 티커·CIK 기준이다. 티커가 바뀌면 키가 안 맞아 "근거 없음"이 되지만(다른 종목에 잘못 쓰이지는 않는다) 자동 마이그레이션은 없다 |
+| `cik` 없는 레코드 | 파일 단계의 키 매칭을 회사 확인으로 본다(문서화된 형식). 레코드에 `cik`·`ticker` 를 적는 것이 권장이며, 안 적은 레코드는 키가 틀리면 막지 못한다 |
+| Dot 환경에서의 독립 실행 | **미검증**(내 실행·내 내려받기만). 다만 Dot 은 위 URL 만 열면 같은 바이트를 받는다 |
+| zip 재현성(바이트 단위) | **부분** — 내용은 결정적이나 ZIP 메타데이터(생성 시각)로 zip 해시는 달라질 수 있다. 내용 동일성은 `SHA256SUMS.txt`(121 checksums)로 본다 |
+| GitHub Release 자산 | **미사용** — 이 환경에서 자산 업로드 호스트가 막혀 브랜치 배포로 대체했다. 릴리스가 필요한 경우 사용자가 웹에서 직접 올리면 된다(zip 은 `downloads/` 에 있음) |
+| 화면 배선 | `company_key_missing`·`cik_mismatch` 등 새 거부 코드를 UI 에 표시하지 않았다(응답 필드만) |
 
