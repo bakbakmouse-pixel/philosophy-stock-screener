@@ -72,6 +72,30 @@ def _http_get(url: str, timeout: int = 25, attempts: int = 3) -> bytes:
 # ---------------------------------------------------------------------------
 # 시세
 # ---------------------------------------------------------------------------
+def _finite_float(value: Any) -> float | None:
+    """숫자로 읽히는 유한값만 돌려준다(그 외 None)."""
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return None
+    if number != number or number in (float("inf"), float("-inf")):
+        return None
+    return number
+
+
+def _unix_stamp(value: Any) -> int | None:
+    """양의 정수 UNIX 시각만 돌려준다(0·음수·비숫자는 시각 없음)."""
+    if value is None or isinstance(value, bool):
+        return None
+    try:
+        stamp = int(value)
+    except (TypeError, ValueError):
+        return None
+    return stamp if stamp > 0 else None
+
+
 def _parse_yahoo_chart(payload: dict[str, Any]) -> dict[str, Any]:
     chart = payload.get("chart") or {}
     if chart.get("error"):
@@ -93,12 +117,26 @@ def _parse_yahoo_chart(payload: dict[str, Any]) -> dict[str, Any]:
             last_close_ts = int(ts)
             break
 
-    price = meta.get("regularMarketPrice")
-    price = float(price) if price is not None else last_close
-    market_time = meta.get("regularMarketTime") or last_close_ts
+    # 가격과 시각은 **같은 출처의 짝**으로만 쓴다. 한쪽이 없으면 다른 쪽 값을 빌려 짝을 맞추지 않는다.
+    #   (1) regularMarketPrice + regularMarketTime  → 그 쌍(체결 시세)
+    #   (2) regularMarketPrice 만                   → 가격만 쓰고 시각은 미확인(None), 일봉 시각 차용 금지
+    #   (3) regularMarketPrice 없음 → 마지막 일봉 종가 + **그 일봉의 timestamp**만(regularMarketTime 차용 금지)
     # 일별 봉(timestamp=세션 시작 09:30 ET)을 "09:30 체결"로 읽히게 두지 않는다.
     # 굳이 시각을 보고 추측하지 않고, 어떤 입력을 썼는지(is_daily_close·bar_interval)를 남긴다.
-    from_daily_bar = meta.get("regularMarketTime") is None and last_close_ts is not None
+    quote_price = _finite_float(meta.get("regularMarketPrice"))
+    quote_time = _unix_stamp(meta.get("regularMarketTime"))
+    if quote_price is not None:
+        price = quote_price
+        market_time = quote_time          # 시각이 없으면 None 그대로(미확인)
+        from_daily_bar = False
+    elif last_close is not None:
+        price = last_close
+        market_time = last_close_ts       # 그 일봉의 시각만 쓴다
+        from_daily_bar = True
+    else:
+        price = None
+        market_time = None
+        from_daily_bar = False
     as_of = (dt.datetime.fromtimestamp(market_time, UTC).isoformat(timespec="seconds")
              if market_time else None)
     return {
@@ -107,7 +145,7 @@ def _parse_yahoo_chart(payload: dict[str, Any]) -> dict[str, Any]:
         "currency": meta.get("currency"),
         "exchange": meta.get("fullExchangeName") or meta.get("exchangeName"),
         "market_time": as_of,
-        "regular_market_price": float(meta["regularMarketPrice"]) if meta.get("regularMarketPrice") is not None else None,
+        "regular_market_price": quote_price,
         "previous_close": meta.get("chartPreviousClose"),
         "is_daily_close": bool(from_daily_bar),
         "bar_interval": (config.YAHOO_QUOTE_INTERVAL if from_daily_bar else None),
@@ -159,6 +197,10 @@ def fetch_price(symbol: str, *, refresh: bool = False,
             delay_note = "Yahoo 공개 엔드포인트 · 거래소 정책에 따라 최대 15분 지연될 수 있음"
         else:
             delay_note = f"마지막 체결 {_human_age(age)} 전 — 실시간 호가 아님"
+    else:
+        # 원천이 체결 시각을 주지 않은 경우 — 조회 시각으로도, 일봉 시각으로도 대체하지 않는다.
+        delay_note = ("원천이 체결 시각(regularMarketTime)을 주지 않음 — "
+                      "가격만 확인, 가격 시각 미확인(조회 시각으로 대체하지 않음)")
     result = {
         "symbol": symbol,
         "price": round(parsed["price"], 4) if parsed["price"] is not None else None,

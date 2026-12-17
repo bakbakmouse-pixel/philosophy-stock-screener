@@ -21,7 +21,7 @@ import pytest
 
 import v3_factories as F
 import test_stage4_freshness as T4
-from screener_v3 import config, freshness, math_engine, service
+from screener_v3 import config, data, edgar, freshness, market, math_engine, service
 from screener_v3 import cache as cache_module
 
 UTC = dt.timezone.utc
@@ -498,6 +498,117 @@ def test_gap_check_replay_script_end_to_end_is_documented():
     # 기본 옵션(ZIP)에서 번들을 풀어 둔 폴더를 지우지 않고 끝까지 돌았다.
     assert "고정 입력 보존: True" in completed.stdout
     assert "Traceback" not in completed.stderr
+
+
+# ---------------------------------------------------------------------------
+# 5. Yahoo 가격·시각 짝짓기 — 한쪽만 온 값을 다른 쪽으로 메우지 않는다
+# ---------------------------------------------------------------------------
+BAR_TS = int(dt.datetime(2024, 12, 20, 14, 30, tzinfo=UTC).timestamp())     # 09:30 ET 일별 봉
+QUOTE_TS = int(dt.datetime(2024, 12, 23, 15, 0, tzinfo=UTC).timestamp())    # 10:00 ET 체결
+
+
+def _chart_payload(*, price: float | None, quote_time: int | None,
+                   closes: tuple[float, ...] = (120.0, 118.0)) -> dict:
+    """Yahoo chart v8 응답 모양의 고정 입력 — 가상 시세(실제 시세 아님)."""
+    meta: dict = {"currency": "USD", "fullExchangeName": "NYSE", "chartPreviousClose": 117.5}
+    if price is not None:
+        meta["regularMarketPrice"] = price
+    if quote_time is not None:
+        meta["regularMarketTime"] = quote_time
+    return {"chart": {"result": [{
+        "meta": meta,
+        "timestamp": [BAR_TS - 86400, BAR_TS],
+        "indicators": {"quote": [{"close": list(closes)}]},
+    }], "error": None}}
+
+
+def _fetch_price_offline(monkeypatch, payload: dict) -> dict:
+    """네트워크 없이 market.fetch_price 를 그 파서 경로 그대로 돌린다."""
+    import json as json_module
+    monkeypatch.setattr(market, "_http_get",
+                        lambda url, timeout=25, attempts=3: json_module.dumps(payload).encode("utf-8"))
+    return market.fetch_price("FIXTUREQ", refresh=True)
+
+
+def _company_with_price(monkeypatch, price_result: dict) -> dict:
+    """시세 결과를 data.build_company_data 에 그대로 넣어 하류 전달을 확인한다(공시는 고정 입력)."""
+    payload = F.companyfacts_payload(fiscal_years=5, start_year=2021, with_10q=False)
+    facts = edgar.CompanyFacts(ticker="TESTQ", cik=999999, entity_name="Test Fixture Inc.",
+                               gaap=payload["facts"]["us-gaap"], companyfacts=payload,
+                               status={"api_status": "ok", "source": "TEST_FIXTURE",
+                                       "source_url": "test://cf", "error": None},
+                               fetched_at="2024-12-20T00:00:00+00:00")
+    monkeypatch.setattr(data.edgar, "load_company_facts",
+                        lambda ticker, refresh=False, force_cache_only=False, as_of=None:
+                        (facts, {"api_status": "ok"}))
+    monkeypatch.setattr(data.market, "fetch_price",
+                        lambda symbol, refresh=False, as_of=None: price_result)
+    monkeypatch.setattr(data.market, "fetch_risk_free",
+                        lambda refresh=False, as_of=None: {
+                            "value": 0.0428, "api_status": "ok", "source": "TEST_FIXTURE",
+                            "source_url": "test://rf", "as_of": "2024-12-20",
+                            "quote_date": "2024-12-20", "requested_as_of": as_of,
+                            "is_historical": bool(as_of), "is_delayed": True,
+                            "cross_check": None, "warnings": [], "error": None})
+    monkeypatch.setattr(data.market, "fetch_splits",
+                        lambda symbol, refresh=False: {
+                            "splits": [], "api_status": "ok", "source": "TEST_FIXTURE",
+                            "source_url": "test://s", "observed_at": "2024-12-20T00:00:00+00:00",
+                            "error": None})
+    return data.build_company_data("TESTQ")
+
+
+def test_yahoo_current_price_without_quote_time_keeps_price_and_marks_time_unknown(monkeypatch):
+    """regularMarketPrice 만 온 경우 — 가격은 보존, 시각은 일봉 timestamp 를 빌리지 않고 미확인."""
+    result = _fetch_price_offline(monkeypatch,
+                                  _chart_payload(price=123.45, quote_time=None))
+    assert result["api_status"] == "ok"
+    assert result["price"] == 123.45                       # 현재가는 그대로
+    assert result["as_of"] is None                         # 일봉 시각(2024-12-20 09:30 ET) 차용 금지
+    assert result["is_daily_close"] is False and result["bar_interval"] is None
+    assert "시각" in result["delay_note"]                  # '장 마감 후 종가'로 단정하지 않는다
+
+    company = _company_with_price(monkeypatch, result)
+    assert company["market"]["price"] == 123.45
+    assert company["market"]["price_as_of"] is None        # data.py 가 조회 시각으로 대체하지 않음
+    assert company["status"]["market_price"]["as_of"] is None
+
+    now = dt.datetime(2024, 12, 20, 22, 0, tzinfo=UTC)
+    block = freshness.build_freshness(company, result["observed_at"], now=now,
+                                      meta_is_delayed=True, filings=[])["price"]
+    assert block["state"] == "unverified" and block["unverified"] is True
+    assert block["stale"] is False
+    assert block["trade_display"] == "가격 시각 미확인"
+    assert [b["text"] for b in block["badges"]] == ["가격 시각 미확인"]
+    assert block["price_as_of"] is None and block["trade_date"] is None
+    assert "조회 시각으로 대체하지 않음" in (block["unverified_reason"] or "")
+
+
+def test_yahoo_daily_close_fallback_uses_only_its_own_bar_time(monkeypatch):
+    """regularMarketPrice 가 없어 일봉 종가로 폴백 — regularMarketTime 이 있어도 섞지 않는다."""
+    result = _fetch_price_offline(monkeypatch,
+                                  _chart_payload(price=None, quote_time=QUOTE_TS))
+    assert result["api_status"] == "ok"
+    assert result["price"] == 118.0                        # 일봉 종가
+    assert result["as_of"] == dt.datetime.fromtimestamp(BAR_TS, UTC).isoformat(timespec="seconds")
+    assert result["as_of"] != dt.datetime.fromtimestamp(QUOTE_TS, UTC).isoformat(timespec="seconds")
+    assert result["is_daily_close"] is True
+    assert result["bar_interval"] == config.YAHOO_QUOTE_INTERVAL == "1d"
+
+    company = _company_with_price(monkeypatch, result)
+    assert company["market"]["price"] == 118.0
+    assert company["market"]["price_as_of"] == result["as_of"]
+    assert company["status"]["market_price"]["as_of"] == result["as_of"]
+    assert company["status"]["market_price"]["is_daily_close"] is True
+
+    now = dt.datetime(2024, 12, 20, 22, 0, tzinfo=UTC)
+    block = freshness.build_freshness(company, result["observed_at"], now=now,
+                                      meta_is_delayed=True, filings=[])["price"]
+    assert block["state"] == "ok" and block["stale"] is False
+    assert block["trade_date"] == "2024-12-20"
+    assert block["time_basis"] == "daily_bar_close" and block["is_daily_close"] is True
+    assert block["trade_display"] == "가격 2024-12-20 종가 ET (지연)"
+    assert block["badges"] == []
 
 
 # ---------------------------------------------------------------------------
