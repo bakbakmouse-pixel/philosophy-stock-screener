@@ -278,35 +278,40 @@ def _newer(candidate: dict[str, Any], incumbent: dict[str, Any]) -> bool:
 ANNUAL_FORMS: tuple[str, ...] = ("10-K", "10-K/A")
 
 
-def _prefer_instant(candidate: dict[str, Any], incumbent: dict[str, Any]) -> bool:
-    """같은 기간 말 잔액이 여러 공시에 실렸을 때 그 한 행을 고르는 순서.
+def _pick_instant_row(items: list[dict[str, Any]]) -> dict[str, Any]:
+    """같은 기간 말 잔액이 여러 공시에 실렸을 때 그 한 행을 고른다.
 
-    ① 연간 공시(10-K·10-K/A) 행 → ② 최근 제출본.
-
-    분기 10-Q 는 비교 열에 **직전 회계연도 말** 잔액을 다시 싣는다. 최근 제출본을 먼저 고르면
-    연간 현금 300(10-K) 의 출처가 그 180(10-Q) 을 담은 10-Q 의 접수번호로 바뀐다(값과 출처가
-    다른 공시에서 오는 경로 — 2단계 Dot 검수 지적 2). 연간 공시가 그 기간의 원공시이므로
-    먼저 고르고, 정정(10-K/A)·재공시는 제출일 순서로 마지막 것을 쓴다.
+    ① 값은 **가장 최근 제출본**을 쓴다(재작성·재분류를 반영한다).
+    ② 그 값과 **같은 값**을 연간 공시(10-K·10-K/A)가 싣고 있으면 그 행의 계보를 쓴다(값 불변).
+       분기 10-Q 는 비교 열에 직전 회계연도 말 잔액을 같은 값으로 다시 싣는다. 값이 같다면
+       연간 공시가 그 기간의 원공시이므로 접수번호·서식도 연간 공시에서 가져온다
+       (2단계 Dot 검수 지적 2: 연간 현금 300 의 출처가 180 을 담은 10-Q 로 바뀌는 경로 차단).
+    ③ 값이 다르면(재작성·재분류) 최근 제출본의 값과 **그 행의** 계보를 그대로 쓴다. 값과 출처는
+       언제나 같은 행에서만 온다.
     """
-    candidate_annual = (candidate.get("form") or "") in ANNUAL_FORMS
-    incumbent_annual = (incumbent.get("form") or "") in ANNUAL_FORMS
-    if candidate_annual != incumbent_annual:
-        return candidate_annual
-    return (candidate.get("filed") or "") > (incumbent.get("filed") or "")
+    ranked = sorted(items, key=lambda r: (r.get("filed") or "", r.get("accn") or ""))
+    chosen = ranked[-1]
+    if (chosen.get("form") or "") not in ANNUAL_FORMS:
+        same_value = [row for row in ranked
+                      if (row.get("form") or "") in ANNUAL_FORMS
+                      and float(row.get("value") or 0) == float(chosen.get("value") or 0)]
+        if same_value:
+            chosen = same_value[-1]
+    return chosen
 
 
 def _annual_instant(entries: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
     """회계연도 말(과 분기 말) 잔액 사실을 기간별로 하나씩 고른다(값·출처 같은 행).
 
-    같은 ``end`` 에 여러 공시가 실린 값이 있으면 ``_prefer_instant`` 순서로 하나만 남긴다.
+    같은 ``end`` 에 여러 공시가 실린 값이 있으면 ``_pick_instant_row`` 로 하나만 남긴다.
     남은 행의 ``value``·``period_end``·``filed``·``form``·``accn`` 은 모두 그 한 행에서 온다.
     """
-    best: dict[str, dict[str, Any]] = {}
+    grouped: dict[str, list[dict[str, Any]]] = {}
     for row in entries:
         end = row.get("end")
         if not end or row.get("val") is None or row.get("start"):
             continue
-        item = {
+        grouped.setdefault(end, []).append({
             "period_end": end,
             "value": float(row["val"]),
             "filed": row.get("filed"),
@@ -315,11 +320,9 @@ def _annual_instant(entries: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
             "frame": row.get("frame"),
             "fy": row.get("fy"),
             "fp": row.get("fp"),
-        }
-        prev = best.get(end)
-        if prev is None or _prefer_instant(item, prev):
-            best[end] = item
-    return sorted(best.values(), key=lambda r: r["period_end"])
+        })
+    return sorted((_pick_instant_row(items) for items in grouped.values()),
+                  key=lambda r: r["period_end"])
 
 
 def _unit_entries(gaap: dict[str, Any], tag: str, unit: str) -> list[dict[str, Any]] | None:

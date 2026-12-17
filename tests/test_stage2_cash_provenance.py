@@ -108,6 +108,35 @@ def test_annual_instant_series_prefers_10k_row_over_later_10q_comparative():
     assert [row["accn"] for row in _cash_rows(payload)] == [ANN_ACCN, Q_ACCN]
 
 
+def test_restated_value_keeps_latest_value_with_its_own_filing():
+    """10-Q 비교 열이 회계연도 말 잔액을 다른 값으로 고쳐 실으면 그 값·그 공시를 함께 쓴다.
+
+    값(재작성·재분류 반영)과 출처는 언제나 같은 행에서만 온다. 어느 쪽도 다른 공시의
+    접수번호·기간을 빌려오지 않는다.
+    """
+    payload = F.companyfacts_payload(fiscal_years=5, start_year=2020, with_10q=True)
+    gaap = payload["facts"]["us-gaap"]
+    annual = 10e9 * 1.05 ** 4
+    gaap["CashAndCashEquivalentsAtCarryingValue"]["units"]["USD"].append(
+        {"end": FY_END, "val": annual - 0.25e9, "form": "10-Q", "filed": "2025-05-01",
+         "fp": "Q1", "fy": 2025, "accn": Q_ACCN})
+    series = edgar._annual_instant(gaap["CashAndCashEquivalentsAtCarryingValue"]["units"]["USD"])
+    picked = next(row for row in series if row["period_end"] == FY_END)
+    assert picked["value"] == pytest.approx(annual - 0.25e9)   # 최근 제출본의 값을 쓴다
+    assert picked["form"] == "10-Q"
+    assert picked["accn"] == Q_ACCN
+    assert picked["filed"] == "2025-05-01"
+
+    analysis = M.analyze(_bundle_from_payload(payload))
+    cash = analysis["evidence"]["metrics"]["cash"]
+    assert cash["value"] == pytest.approx(annual - 0.25e9)
+    assert cash["accn"] == Q_ACCN
+    assert cash["accn"] != ANN_ACCN
+    used = [row for row in _cash_rows(payload) if row.get("accn") == cash["accn"]]
+    assert used[0]["val"] == pytest.approx(cash["value"])
+    assert used[0]["end"] == cash["period"]
+
+
 def test_latest_balance_sheet_reports_cash_filing():
     payload, annual_cash = _payload_with_annual_only_cash()
     fin = data.extract_financials(payload)
