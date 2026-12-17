@@ -51,7 +51,13 @@
 }
 ```
 
-- 최상위 키는 **티커(대문자)** 또는 **CIK**(`354950`, `0000354950`) 이다.
+- 최상위 키는 **티커(대문자)** 또는 **CIK**(`354950`, `0000354950`, `CIK0000354950`) 이다.
+  회사 키 없이 모든 종목에 일괄 적용되는 형태(최상위 `list`, `records` 목록 단독 등)는 **전면 거부**한다
+  (`company_key_missing`). 다른 종목의 근거가 이 종목의 OE 에 들어가지 않게 하기 위해서다.
+- 레코드에 `cik`·`ticker` 를 적었다면(권장) 분석 회사의 값과 **모두** 일치해야 한다.
+  CIK 는 10자리 0패딩 정규화 비교(`354950` == `0000354950`)하고, 다르면 `cik_mismatch`·`ticker_mismatch` 로
+  그 레코드를 거부한다. 분석 회사 식별자가 없어 대조할 수 없으면 `company_unverified` 다.
+- 최상위 `cik`/`ticker` 식별 블록 + `records` 형태도 받는다. 단 식별이 분석 회사와 어긋나면 파일 전체를 읽지 않는다.
 - `maintenance_capex`·`maintenance_working_capital` **둘 다** 검증을 통과해야 그 해 OE를 계산한다.
 - 각 구성요소는 아래를 모두 갖춰야 한다(하나라도 없거나 어긋나면 그 값은 계산에서 빠진다).
 
@@ -64,6 +70,7 @@
 | `filed` | 제출일 `YYYY-MM-DD`. 누락 `filed_missing`, 형식 오류 `filed_invalid`, 판정 기준일 이후 `filed_after_as_of` |
 | `unit` | **`"USD"` 필수**(상속 없음). `EUR`·`KRW`·`shares`·`USD/shares` 는 `unit_not_usd`, 없으면 `unit_missing` |
 | `period_end` | 그 해 회계연도 말과 같아야 한다(`period_mismatch`). 생략하면 레코드의 `period_end` |
+| `cik`/`ticker` | (선택·권장) 이 레코드가 어느 회사 공시인지. 분석 회사와 다르면 `cik_mismatch`/`ticker_mismatch`, 대조 불가면 `company_unverified` |
 | `fiscal_year`/`fy` | (선택) 그 기간의 회계연도. 12월 결산은 `period_end` 연도와 같아야 하고, 1~6월 결산(소매 52/53주)은 전년도 라벨(FY2024 = 2025-02-02 종료)도 허용한다. 어긋나면 `fiscal_year_mismatch` |
 
 - 레코드 수준 `form`·`filed`·`accn` 은 같은 공시라는 전제로 구성요소에 상속된다. 다만 레코드의 `filed` 가

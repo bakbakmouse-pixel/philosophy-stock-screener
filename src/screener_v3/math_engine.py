@@ -418,8 +418,14 @@ def build_source_lineage(company: dict[str, Any], derived: list[dict[str, Any]],
 # ---------------------------------------------------------------------------
 # 연차 파생 지표
 # ---------------------------------------------------------------------------
-def derive_years(years: list[dict[str, Any]], flows: dict[str, Any]) -> list[dict[str, Any]]:
-    """회계연도별 파생 지표. 모든 비율은 원값과 함께 남긴다."""
+def derive_years(years: list[dict[str, Any]], flows: dict[str, Any], *,
+                 company_cik: Any = None,
+                 company_ticker: str | None = None) -> list[dict[str, Any]]:
+    """회계연도별 파생 지표. 모든 비율은 원값과 함께 남긴다.
+
+    ``company_cik``·``company_ticker`` 는 분석 중인 회사의 식별자다. 주어지면 OE 근거
+    구성요소가 밝힌 회사(`cik`/`ticker`)와 대조해 다를 때 그 값을 버린다.
+    """
     dividends_missing_concept = (flows.get("dividends") or {}).get("status") == "unavailable"
     buybacks_missing_concept = (flows.get("buybacks") or {}).get("status") == "unavailable"
 
@@ -502,6 +508,9 @@ def derive_years(years: list[dict[str, Any]], flows: dict[str, Any]) -> list[dic
                 fiscal_ok, fiscal_reason = maintenance.fiscal_year_consistent(fiscal_year, evidence_period)
                 if not fiscal_ok and fiscal_reason:
                     reasons.append(fiscal_reason)
+            # 회사 일치 — 근거가 밝힌 CIK·티커가 분석 회사와 다르면 OE 입력에서 뺀다.
+            reasons.extend(maintenance.company_identity_reasons(
+                item, cik=company_cik, ticker=company_ticker))
             if reasons:
                 return None, {"status": "rejected", "reason": reasons[0], "reasons": reasons}
             return value, {
@@ -1944,7 +1953,8 @@ def analyze(company: dict[str, Any]) -> dict[str, Any]:
             "error": company.get("error") or "no financial data",
         }
 
-    derived = derive_years(years, flows)
+    derived = derive_years(years, flows, company_cik=company.get("cik"),
+                           company_ticker=company.get("ticker"))
     latest_bs = financials.get("latest_bs") or {}
     bs_snapshot = balance_sheet_snapshot(derived, latest_bs)
 

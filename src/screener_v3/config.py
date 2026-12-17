@@ -50,7 +50,10 @@ FORMULA_VERSION = "v3-math-1.5.0"
 #          확인된 게이트 FAIL 은 근거가 비어 있어도 FAIL 유지.
 # 1.3.0 — OE 근거는 제출일(as_of 이전)·대상 회계연도·USD 단위·필수 출처(accn/form/filed/source)를
 #          모두 통과해야 계산에 넣는다(하나라도 어긋나면 OE=N/A, FAIL 은 FAIL 유지).
-RULE_VERSION = "v3-rules-1.3.0"
+# 1.4.0 — OE 근거는 **회사 일치**까지 통과해야 한다. 회사 키·CIK·티커 매칭 없는 최상위 목록은
+#          전면 거부, 레코드의 `cik`(10자리 0패딩)·`ticker` 가 분석 회사와 다르면 그 레코드 거부.
+#          엔진 재검증(_evidenced)도 같은 회사 대조를 다시 한다.
+RULE_VERSION = "v3-rules-1.4.0"
 # 1.4.0 — latest_instant_series·shares 반환에 accn 추가(수치별 출처 계보 연결).
 # 1.6.0 — 운전자본 구성(매출채권·재고·매입채무) 잔액과 유지투자 근거(maintenance_evidence)를
 #          연차 레코드에 붙인다. 근거 파일(SCREENER_MAINTENANCE_EVIDENCE)은 선택 입력이다.

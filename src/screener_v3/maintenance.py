@@ -63,11 +63,84 @@ REJECTION_LABELS: dict[str, str] = {
     "period_mismatch": "대상 회계연도 말과 다른 기간",
     "period_invalid": "기간(period_end) 형식 오류",
     "period_not_annual": "연차(약 1년) 기간이 아님",
+    # 회사 일치 검증(2단계 Dot 검수 지적 3) — 근거가 '어느 회사'의 공시인지 확인되지 않으면 쓰지 않는다.
+    "company_key_missing": "회사 식별 키(티커·CIK) 없이 모든 종목에 일괄 적용되는 근거 — 거부",
+    "company_unverified": "기준 회사의 CIK·티커가 없어 근거의 회사를 대조할 수 없음",
+    "cik_mismatch": "근거의 CIK가 분석 회사와 다름",
+    "ticker_mismatch": "근거의 티커가 분석 회사와 다름",
+    "cik_invalid": "CIK 형식 오류",
+    "ticker_invalid": "티커 형식 오류",
 }
+
+#: 회사 식별 키가 없는 최상위 목록 형태의 이름(전면 거부 대상).
+UNSCOPED_RECORD_KEYS: tuple[str, ...] = ("records", "record", "data", "years", "items", "rows")
 
 
 def _label(reason: str) -> str:
     return REJECTION_LABELS.get(reason, reason)
+
+
+def normalize_cik(value: Any) -> str | None:
+    """CIK 를 10자리 0패딩 문자열로 정규화한다(`354950` == `0000354950` == `CIK0000354950`).
+
+    숫자로 읽을 수 없으면 None(그 자체가 거부 사유다).
+    """
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, float):
+        if not value.is_integer():
+            return None
+        value = int(value)
+    text = str(value).strip().upper()
+    if text.startswith("CIK"):
+        text = text[3:].strip()
+    if not text.isdigit():
+        return None
+    return text.zfill(10)
+
+
+def normalize_ticker(value: Any) -> str | None:
+    """티커를 대문자·공백제거 문자열로 정규화한다. 비어 있으면 None."""
+    text = _text(value).upper()
+    return text or None
+
+
+def company_identity_reasons(record: dict[str, Any], *, cik: Any = None,
+                             ticker: str | None = None) -> list[str]:
+    """레코드가 스스로 밝힌 회사(CIK·티커)가 분석 회사와 어긋나면 거부 사유를 돌려준다.
+
+    - 레코드에 `cik`/`ticker`(또는 계보의 `company_cik`/`company_ticker`)가 있으면
+      분석 회사의 CIK·티커와 **모두** 일치해야 한다(10자리 0패딩·대문자 정규화 비교).
+    - 레코드가 회사를 밝혔는데 분석 회사의 식별자가 없어 대조할 수 없으면 `company_unverified`.
+    - 아무것도 밝히지 않은 레코드는 이 검사에서 통과한다(파일 단계의 키 매칭이 회사 확인이다).
+    """
+    reasons: list[str] = []
+    declared_cik = record.get("cik")
+    if declared_cik in (None, ""):
+        declared_cik = record.get("company_cik")
+    if declared_cik not in (None, ""):
+        found = normalize_cik(declared_cik)
+        target = normalize_cik(cik)
+        if found is None:
+            reasons.append("cik_invalid")
+        elif target is None:
+            reasons.append("company_unverified")
+        elif found != target:
+            reasons.append("cik_mismatch")
+
+    declared_ticker = record.get("ticker")
+    if declared_ticker in (None, ""):
+        declared_ticker = record.get("company_ticker")
+    if declared_ticker not in (None, ""):
+        found = normalize_ticker(declared_ticker)
+        target = normalize_ticker(ticker)
+        if found is None:
+            reasons.append("ticker_invalid")
+        elif target is None:
+            reasons.append("company_unverified")
+        elif found != target:
+            reasons.append("ticker_mismatch")
+    return reasons
 
 
 def _num(value: Any) -> float | None:
@@ -248,11 +321,23 @@ def candidate_reasons(candidate: dict[str, Any], period_end: str,
 
 def load_evidence_file(path: str | Path | None = None, cik: Any = None,
                        ticker: str | None = None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """근거 파일에서 이 회사의 레코드를 읽는다. 파일이 없으면 빈 목록(오류 아님)."""
+    """근거 파일에서 **이 회사의** 레코드만 읽는다. 파일이 없으면 빈 목록(오류 아님).
+
+    회사 확인 규칙(2단계 Dot 검수 지적 3)
+    1. 최상위 `list` 나 `records` 목록 단독처럼 **회사 키·CIK·티커 매칭 없이 일괄 적용되는 구조는
+       전면 거부**한다(`company_key_missing`). 다른 종목의 근거가 이 종목에 들어가지 않게 한다.
+    2. 티커·CIK 키로 매칭한다. 키는 `HD`·`354950`·`0000354950`·`CIK0000354950` 형태를 모두 받는다.
+    3. 최상위에 `cik`/`ticker` 식별 블록이 있으면 분석 회사와 일치해야 목록을 읽는다.
+    4. 키가 맞아도 **레코드 내부**의 `cik`·`ticker` 가 분석 회사와 다르면 그 레코드는 거부한다
+       (`attach_evidence` 가 `cik_mismatch`/`ticker_mismatch` 로 남긴다).
+    """
     resolved = Path(path or os.environ.get(config.MAINTENANCE_EVIDENCE_ENV)
                     or config.MAINTENANCE_EVIDENCE_PATH)
     info: dict[str, Any] = {"path": str(resolved), "exists": resolved.exists(), "records": 0,
-                            "error": None}
+                            "error": None, "status": "missing", "reasons": [],
+                            "matched_key": None,
+                            "company": {"cik": normalize_cik(cik),
+                                        "ticker": normalize_ticker(ticker)}}
     if not resolved.exists():
         return [], info
     try:
@@ -260,25 +345,65 @@ def load_evidence_file(path: str | Path | None = None, cik: Any = None,
     except (OSError, json.JSONDecodeError) as exc:  # noqa: BLE001 - 근거 없음으로 처리
         info["error"] = f"{type(exc).__name__}: {exc}"
         return [], info
-    rows: Iterable[Any]
-    if isinstance(payload, dict):
-        keys: list[str] = []
-        if ticker:
-            keys.append(str(ticker).upper())
-        if cik is not None:
-            raw = str(cik)
-            keys.extend([raw, f"{int(cik):010d}"] if raw.isdigit() else [raw])
-        rows = []
-        for key in keys:
-            if key in payload:
-                rows = payload[key]
-                break
-    elif isinstance(payload, list):
-        rows = payload
+
+    def _reject(reasons: list[str]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+        info["status"] = "rejected"
+        info["reasons"] = list(reasons)
+        info["labels"] = [_label(reason) for reason in reasons]
+        info["records"] = 0
+        return [], info
+
+    def _unscoped_keys(payload_dict: dict[str, Any]) -> list[str]:
+        return [key for key in UNSCOPED_RECORD_KEYS
+                if isinstance(payload_dict.get(key), list)]
+
+    rows: Any = None
+    if isinstance(payload, list):
+        # 회사 확인 없는 최상위 JSON 목록 — 모든 종목에 적용되는 구조라 전면 거부.
+        return _reject(["company_key_missing"])
+    if not isinstance(payload, dict):
+        return _reject(["invalid_record"])
+
+    top_identity = {key: payload.get(key) for key in ("cik", "ticker")
+                    if payload.get(key) not in (None, "")}
+    if top_identity:
+        # 회사 식별 블록을 가진 형태 — 대조에 실패하면 목록을 읽지 않는다.
+        reasons = company_identity_reasons(top_identity, cik=cik, ticker=ticker)
+        if reasons:
+            return _reject(reasons)
+        lists = _unscoped_keys(payload)
+        if len(lists) > 1:
+            return _reject(["invalid_record"])
+        if not lists:
+            return [], info
+        rows = payload[lists[0]]
+        info["matched_key"] = f"company_block:{lists[0]}"
     else:
-        rows = []
+        keys: list[str] = []
+        found_ticker = normalize_ticker(ticker)
+        found_cik = normalize_cik(cik)
+        if found_ticker:
+            keys.append(found_ticker)
+        if found_cik:
+            keys.extend([found_cik, f"CIK{found_cik}"])
+        if cik is not None and not isinstance(cik, bool) and str(cik).strip():
+            keys.append(str(cik).strip())          # 파일에 숫자 그대로 적힌 키
+        matched = next((key for key in keys if key in payload), None)
+        if matched is not None:
+            rows = payload[matched]
+            info["matched_key"] = matched
+        elif _unscoped_keys(payload):
+            # 티커·CIK 키 없이 레코드 목록만 있는 형태 — 일괄 적용이므로 전면 거부.
+            return _reject(["company_key_missing"])
+        else:
+            # 이 회사의 키가 없는 정상적인 회사별 파일 — 근거 없음(오류 아님).
+            return [], info
+
+    if not isinstance(rows, list):
+        return _reject(["invalid_record"])
     records = [row for row in rows if isinstance(row, dict)]
     info["records"] = len(records)
+    info["status"] = "ok" if records else "missing"
     return records, info
 
 
@@ -348,6 +473,10 @@ def _component(record: dict[str, Any], name: str, period_end: str,
         "unit": "USD",
         "fiscal_year": fiscal_year,
         "note": raw.get("note"),
+        # 이 값이 어느 회사 공시인지 — 엔진 재검증(`math_engine._evidenced`)이 다시 대조한다.
+        "company_cik": normalize_cik(record.get("cik") or raw.get("cik")),
+        "company_ticker": (normalize_ticker(record.get("ticker"))
+                           or normalize_ticker(raw.get("ticker"))),
     }
 
 
@@ -413,13 +542,25 @@ def attach_evidence(years: list[dict[str, Any]], *, payload: dict[str, Any] | No
     ``filed <= as_of`` 인 근거만 쓴다(미래 공시 차단). 같은 ``period_end`` 의 레코드만 쓴다.
     검증을 통과한 근거가 없으면 값을 비워 두고(OE=N/A) 거부 사유를 남긴다.
     """
+    file_reasons: list[str] = []
     if records is None:
         records, file_info = load_evidence_file(evidence_path, cik=cik, ticker=ticker)
+        file_reasons = list(file_info.get("reasons") or [])
     else:
-        file_info = {"path": None, "exists": bool(records), "records": len(records), "error": None}
+        file_info = {"path": None, "exists": bool(records), "records": len(records), "error": None,
+                     "status": "ok" if records else "missing", "reasons": [], "matched_key": None}
     by_period: dict[str, dict[str, Any]] = {}
     records_rejected: list[dict[str, Any]] = []
     for record in records:
+        # 레코드가 스스로 밝힌 회사(CIK·티커)가 분석 회사와 다르면 그 레코드는 쓰지 않는다.
+        identity_reasons = company_identity_reasons(record, cik=cik, ticker=ticker)
+        if identity_reasons:
+            records_rejected.append({
+                "period_end": record.get("period_end"),
+                "declared": {"cik": record.get("cik"), "ticker": record.get("ticker")},
+                **_rejected(identity_reasons),
+            })
+            continue
         period = _iso_date(record.get("period_end"))
         filed = _iso_date(record.get("filed"))
         if period is None:
@@ -434,6 +575,7 @@ def attach_evidence(years: list[dict[str, Any]], *, payload: dict[str, Any] | No
 
     summary: dict[str, Any] = {
         "status": "missing",
+        "company": {"cik": normalize_cik(cik), "ticker": normalize_ticker(ticker)},
         "source": SOURCE_EVIDENCE_FILE if records else None,
         "evidence_file": file_info,
         "records_used": 0,
@@ -489,7 +631,11 @@ def attach_evidence(years: list[dict[str, Any]], *, payload: dict[str, Any] | No
         summary["years"][period] = resolved["status"]
 
     for item in records_rejected:
-        _count([item["reason"]])
+        _count(item.get("reasons") or [item["reason"]])
+    if file_reasons:
+        # 파일 자체가 거부된 경우(회사 키 없음·회사 불일치)도 거부 사유로 집계한다.
+        _count(file_reasons)
+        summary["source"] = None
     summary["rejection_counts"] = counts
     recent = (years or [])[-config.OE_BASE_YEARS:]
     if recent and all(summary["years"].get(str(y.get("period_end"))[:10]) == "complete" for y in recent):
