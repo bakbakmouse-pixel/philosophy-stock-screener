@@ -7,7 +7,7 @@
 | 기준 SHA | `d83f3b566c7d65fda1ae6f03a0452bbf59a8c92c` (승인된 2단계 엔진) |
 | 설계 SHA | `daff7554fe860057e46b1674fa8e29e82108f066` (`docs/reviews/stage4_freshness_design.md`) |
 | 작업 브랜치 | `stage4/freshness-timestamps` (기준 SHA 에서 생성) |
-| 최종 SHA | `FINAL_SHA_PLACEHOLDER` |
+| 최종 SHA | `9754651fde5e37c7d66613d2338768194751bce3` (코드·증거 커밋) |
 | 스키마 | `3.6.0 → 3.7.0` (`freshness` 블록 추가, 수식·규칙·데이터 버전 불변) |
 | 금지 준수 | `main` 병합·배포·5단계 착수·`review/*` 브랜치 수정·`--amend`·`--force` 없음. 점수·PASS/HOLD/FAIL/WATCH·DCF 계산·화면 메뉴 구조 변경 없음 |
 
@@ -177,6 +177,41 @@ python3 scripts/stage4_capture_screens.py --mode frozen \
 ```bash
 git show origin/repro/stage3-frozen-inputs:stage3-frozen-inputs-238ca5d.zip > /tmp/stage3.zip
 ```
+
+
+### 5-4. 커밋 고정 링크 (raw HTTP 200 확인)
+
+커밋 `9754651fde5e37c7d66613d2338768194751bce3` 기준 고정 링크다. 2026-12-18 KST 에 `curl -L -o /dev/null -w '%{http_code}'` 로 **전부 HTTP 200** 을 확인했다.
+
+| 파일 | raw | blob |
+|---|---|---|
+| `mobile_390_analyze_ko.png` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/9754651fde5e37c7d66613d2338768194751bce3/docs/reviews/stage4_screenshots/mobile_390_analyze_ko.png) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/mobile_390_analyze_ko.png) |
+| `mobile_390_analyze_nopx.png` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/9754651fde5e37c7d66613d2338768194751bce3/docs/reviews/stage4_screenshots/mobile_390_analyze_nopx.png) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/mobile_390_analyze_nopx.png) |
+| `mobile_390_analyze_oldfl.png` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/9754651fde5e37c7d66613d2338768194751bce3/docs/reviews/stage4_screenshots/mobile_390_analyze_oldfl.png) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/mobile_390_analyze_oldfl.png) |
+| `mobile_390_analyze_oldpx.png` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/9754651fde5e37c7d66613d2338768194751bce3/docs/reviews/stage4_screenshots/mobile_390_analyze_oldpx.png) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/mobile_390_analyze_oldpx.png) |
+| `mobile_390_analyze_stalec.png` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/9754651fde5e37c7d66613d2338768194751bce3/docs/reviews/stage4_screenshots/mobile_390_analyze_stalec.png) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/mobile_390_analyze_stalec.png) |
+| `mobile_390_evidence_filing.png` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/9754651fde5e37c7d66613d2338768194751bce3/docs/reviews/stage4_screenshots/mobile_390_evidence_filing.png) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/mobile_390_evidence_filing.png) |
+| `mobile_390_screen_frozen25.png` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/9754651fde5e37c7d66613d2338768194751bce3/docs/reviews/stage4_screenshots/mobile_390_screen_frozen25.png) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/mobile_390_screen_frozen25.png) |
+| `mobile_390_screen_rows_frozen25.png` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/9754651fde5e37c7d66613d2338768194751bce3/docs/reviews/stage4_screenshots/mobile_390_screen_rows_frozen25.png) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/mobile_390_screen_rows_frozen25.png) |
+| `mobile_390_screen_states.png` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/9754651fde5e37c7d66613d2338768194751bce3/docs/reviews/stage4_screenshots/mobile_390_screen_states.png) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/mobile_390_screen_states.png) |
+| `pc_1280_analyze_ko.png` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/9754651fde5e37c7d66613d2338768194751bce3/docs/reviews/stage4_screenshots/pc_1280_analyze_ko.png) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/pc_1280_analyze_ko.png) |
+| `pc_1280_analyze_nopx.png` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/9754651fde5e37c7d66613d2338768194751bce3/docs/reviews/stage4_screenshots/pc_1280_analyze_nopx.png) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/pc_1280_analyze_nopx.png) |
+| `pc_1280_analyze_oldfl.png` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/9754651fde5e37c7d66613d2338768194751bce3/docs/reviews/stage4_screenshots/pc_1280_analyze_oldfl.png) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/pc_1280_analyze_oldfl.png) |
+| `pc_1280_analyze_oldpx.png` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/9754651fde5e37c7d66613d2338768194751bce3/docs/reviews/stage4_screenshots/pc_1280_analyze_oldpx.png) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/pc_1280_analyze_oldpx.png) |
+| `pc_1280_analyze_stalec.png` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/9754651fde5e37c7d66613d2338768194751bce3/docs/reviews/stage4_screenshots/pc_1280_analyze_stalec.png) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/pc_1280_analyze_stalec.png) |
+| `pc_1280_evidence_filing.png` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/9754651fde5e37c7d66613d2338768194751bce3/docs/reviews/stage4_screenshots/pc_1280_evidence_filing.png) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/pc_1280_evidence_filing.png) |
+| `pc_1280_screen_frozen25.png` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/9754651fde5e37c7d66613d2338768194751bce3/docs/reviews/stage4_screenshots/pc_1280_screen_frozen25.png) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/pc_1280_screen_frozen25.png) |
+| `pc_1280_screen_states.png` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/9754651fde5e37c7d66613d2338768194751bce3/docs/reviews/stage4_screenshots/pc_1280_screen_states.png) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/pc_1280_screen_states.png) |
+| `capture_report_fixture.json` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/9754651fde5e37c7d66613d2338768194751bce3/docs/reviews/stage4_screenshots/capture_report_fixture.json) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/capture_report_fixture.json) |
+| `capture_report_frozen.json` | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/9754651fde5e37c7d66613d2338768194751bce3/docs/reviews/stage4_screenshots/capture_report_frozen.json) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_screenshots/capture_report_frozen.json) |
+
+| 문서 | 링크 |
+|---|---|
+| 이 문서 | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_freshness_implementation.md) |
+| 전후 동일성 | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/9754651fde5e37c7d66613d2338768194751bce3/docs/reviews/stage4_before_after.md) · [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_before_after.md) |
+| 뮤즈 설계 표 | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/daff7554fe860057e46b1674fa8e29e82108f066/docs/reviews/stage4_freshness_design.md) · [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/daff7554fe860057e46b1674fa8e29e82108f066/docs/reviews/stage4_freshness_design.md) |
+| API 계약 §19 | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/api_v3_contract.md) |
+| 수정 후 점수 덤프 | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/9754651fde5e37c7d66613d2338768194751bce3/out/stage4_after_scores.json) |
 
 ## 6. PC/모바일 점검 결과 (자동)
 

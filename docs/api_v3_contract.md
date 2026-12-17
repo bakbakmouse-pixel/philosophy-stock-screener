@@ -1359,7 +1359,7 @@ python scripts/check_watch_triggers.py --json out/v3_2_watch.json
 
 가격 거래 시각과 조회 시각, 공시 대상 기간과 제출일, 실제 계산 시각은 **서로 대체하지 않는다**. 새로 조회했다고 원본 날짜(`price_as_of`·`filed`)나 계산 시각(`generated_at`)을 갱신하지 않으며, 표시도 판정도 하지 않는다. 판정·점수·DCF 계산은 이 블록 때문에 바뀌지 않는다.
 
-`GET /api/analyze/{ticker}` 응답 최상위에 `freshness` 가 붙고, `GET /api/screen` 은 응답 최상위(`freshness.compute`)와 **행마다**(`items[].freshness`, 축약형) 붙는다. 설계 근거는 [stage4_freshness_design.md](reviews/stage4_freshness_design.md) §1~§3, 구현·증거는 [stage4_freshness_implementation.md](reviews/stage4_freshness_implementation.md).
+`GET /api/analyze/{ticker}` 응답 최상위에 `freshness` 가 붙고, `GET /api/screen` 은 응답 최상위(`freshness.compute`)와 **행마다**(`items[].freshness`, 축약형) 붙는다. 설계 근거는 [stage4_freshness_design.md](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/daff7554fe860057e46b1674fa8e29e82108f066/docs/reviews/stage4_freshness_design.md) §1~§3, 구현·증거는 [stage4_freshness_implementation.md](reviews/stage4_freshness_implementation.md).
 
 ### 19-1. `freshness` 구조
 
