@@ -1,10 +1,10 @@
 # 2단계 PASS 신뢰성 — 피클 단독 구현·검증 보고서
 
-- 작성: 피클 (배경 작업 ① `handoffs/🛠️-2단계-피클-단독-구현-테스트-및-50종목-전후-실실행` ② `handoffs/🔧-2단계-dot-지적-2건-수정-oe-공시-검증-현금-출처-및-재현-자`)
-- 작성 시각: 2026-12-17 22:40 KST · **2차 갱신(§10): 2026-12-18 00:10 KST**
+- 작성: 피클 (배경 작업 ① `handoffs/🛠️-2단계-피클-단독-구현-테스트-및-50종목-전후-실실행` ② `handoffs/🔧-2단계-dot-지적-2건-수정-oe-공시-검증-현금-출처-및-재현-자` ③ `handoffs/🔒-oe-회사-cik-일치-검증-dot용-재현-번들-링크-생성`)
+- 작성 시각: 2026-12-17 22:40 KST · **2차 갱신(§10): 2026-12-18 00:10 KST** · **3차 갱신(§11): 2026-12-18 01:30 KST**
 - 브랜치: `stage2/pass-reliability-oe-na`
-- 기준 SHA: `70dc28cc37862671cefd87295d48f88284a56081` (뮤즈, 2026-12-17 17:29 KST)
-- 구현 커밋: `8b05acb`(1차) → `9bfca51`·`34cb3c5`·`11497ef`(2차 Dot 지적 2건). 이 문서 커밋이 브랜치 HEAD(최종 SHA)이며 코드 SHA 는 `11497ef`다.
+- 기준 SHA: `70dc28cc37862671cefd87295d48f88284a56081` (뮤즈, 2026-12-17 17:29 KST) → 2차 기준 `de7dfcf` → **3차 기준 `34a166ddc77a378a2fcd850233eedea0a211f6dd`**
+- 구현 커밋: `8b05acb`(1차) → `9bfca51`·`34cb3c5`·`11497ef`(2차 Dot 지적 2건) → `f890c10`(3차 회사 일치 검증) → 이 문서 커밋(최종 SHA).
 - 성격: **고정 입력 재현**이다. 실시간 시세·실시간 SEC 조회가 아니며 재현 실행의 네트워크 요청은 0건이다.
 - 표기 규칙: **원문확인**(파일·명령 출력을 직접 읽음) · **계산**(내가 실행해 산출) · **해석** · **미확인**
 
@@ -24,6 +24,11 @@
 | **2차 — 현금 값-출처 일치**(Dot 지적 2) | 값·기간·`filed`·`form`·`accn` 을 항상 같은 사실 행에서 고른다. 같은 값이면 10-K 계보, 값이 다르면(재작성) 최신 값 + 그 공시 계보. 다른 분기 공시의 접수번호가 연간 값에 붙지 않음(§10-2) | 원문확인(코드) · 계산(회귀 8건·50종목 감사) |
 | 전체 테스트(2차 후 `11497ef`) | **373 passed, 실패 0** (1차 313 + 신규 60) | 원문확인(실행 출력) |
 | 50종목 재실행(2차 후) | 수정 전 `de7dfcf` 와 **행 50개 필드 전부 동일**(라벨 `HOLD 37 · FAIL 13`, 총점·질점수·안전마진·시총 포함 변화 0). 바뀐 것은 `rule_version` 뿐(§10-3) | 계산(실제 엔진 실행) |
+| **3차 — OE 근거 회사 일치 검증**(Dot 지적 3) | 회사 키·CIK·티커 매칭 없는 최상위 목록은 **전면 거부**, 레코드 `cik`(10자리 0패딩)·`ticker` 가 분석 회사와 다르면 그 레코드 거부, 엔진 재검증도 같은 대조(§11) | 원문확인(코드) · 계산(회귀 23건) |
+| **3차 — 실제 캐시 감사**(HD 근거를 LOW 에 넣기) | HD 근거 파일은 HD 분석에만 적용(OE `complete`, 10레코드), LOW 분석에는 0레코드로 OE=N/A. 최상위 `list`·`records` 단독 거부, CIK·티커 불일치 각 10건 거부(§11-4) | 계산(실제 캐시 + **가상** 근거) |
+| 전체 테스트(3차 후) | **396 passed, 실패 0** (2차 373 + 신규 23) | 원문확인(실행 출력) |
+| 50종목 재실행(3차 후) | `de7dfcf` 대비 **행 50개 필드 전부 동일**, 바뀐 것은 `rule_version`(`1.2.0` → `1.4.0`) 뿐(§11-6) | 계산(실제 엔진 실행) |
+| **3차 — Dot용 재현 번들** | 고정 입력 50종목 + 전후 결과 + 체크섬을 14.8MB zip(릴리스 자산)과 저장소 `docs/reviews/repro_stage2/` 로 공유. 53개 입력 체크섬 재계산 일치(§11-5) | 원문확인(HTTP 200·SHA256 재계산) |
 
 ## 1. 먼저 확인한 것 — `70dc28cc` 현황
 
@@ -288,7 +293,7 @@ PYTHONPATH=src python3 scripts/replay_frozen_inputs_stage2.py \
   --facts-dir data/v3/cache/companyfacts --cutoff 2026-12-15 --out /tmp/stage2_replay.json
 ```
 
-기대 출력(최종 코드 SHA `11497ef`): `373 passed` / `50 rows; {'HOLD': 37, 'FAIL': 13}; 0 failures` /
+기대 출력: `396 passed` / `50 rows; {'HOLD': 37, 'FAIL': 13}; 0 failures` /
 `hold_category: {'evidence': 37, 'NONE': 13} / dcf_reason: {'OE_UNVERIFIED': 50}` /
 `oe_status: {'missing': 50} / cross_check: {'NONE': 50}`.
 
@@ -301,6 +306,11 @@ PYTHONPATH=src python3 scripts/replay_frozen_inputs_stage2.py \
 - 재현 러너: `scripts/replay_frozen_inputs_stage2.py`(신규), 테스트 `tests/test_stage2_oe_evidence.py`(신규 23건)
 - 2차(Dot 지적 2건) 산출물: `downloads/stage2_dot_fixes/` — 아래 §10-3 표(입력·결과 파일 SHA256 포함)
 - 2차 테스트: `tests/test_stage2_oe_evidence_strict.py`(52건) · `tests/test_stage2_cash_provenance.py`(8건)
+- 3차(회사 일치·재현 번들) 산출물: `docs/reviews/repro_stage2/`(결과·체크섬·감사·README, 커밋됨) ·
+  `downloads/stage2-repro-34a166d.zip`(릴리스 자산과 같은 바이트) · `downloads/stage2_dot_fixes/`
+- 3차 코드: `src/screener_v3/maintenance.py`(`normalize_cik`·`company_identity_reasons`·`load_evidence_file`·`attach_evidence`),
+  `src/screener_v3/math_engine.py`(`derive_years`·`_evidenced`), `src/screener_v3/config.py`(RULE_VERSION), `docs/maintenance_evidence.md`
+- 3차 스크립트: `scripts/build_stage2_repro_bundle.py`, `scripts/audit_stage2_company_identity.py`, 테스트 `tests/test_stage2_oe_company_identity.py`(23건)
 
 ## 10. 2차 — Dot 지적 2건 수정 (기준 `de7dfcf` → 코드 `11497ef`)
 
@@ -447,3 +457,95 @@ oe_status: {'missing': 50} / cross_check: {'NONE': 50}
 | 화면 배선 | `evidence.metrics.cash.lineage_status`·`maintenance_evidence.rejected` 를 UI 에 표시하지 않았다(응답 필드만) |
 | 50종목 외 종목 확대 | **미검증**(고정 입력 50종목만) |
 | 응답 크기 | 10년×2 구성요소의 `rejected`/`candidate_rejections` 로 응답이 커진다(50종목 실행 정상, 크기 측정은 하지 않음) |
+
+## 11. 3차 — OE 근거 회사/CIK 일치 검증 + Dot용 재현 번들 (기준 `34a166d` → 코드 `f890c10`)
+
+사용자 지시: `34a166d` 기준으로 **① OE 회사/CIK 일치 검증 ② Dot이 열 수 있는 재현 번들** 두 가지만.
+이미 통과한 날짜·기간·단위 검증, 현금 출처 수정은 다시 손대지 않았다. `--amend`·`force push`·`main` 병합·배포·3단계 착수 없음.
+
+### 11-1. 확인한 결함 (원문확인 — 이전 `load_evidence_file` 코드)
+
+| 결함 | 내용 |
+|---|---|
+| ① 최상위 `list` 무조건 적용 | `elif isinstance(payload, list): rows = payload` — 근거 파일이 최상위 배열이면 **모든 종목**의 OE 입력이 됐다 |
+| ② `records` 목록 단독 | 티커·CIK 키가 없어 매칭 실패 → 조용히 0건(거부 기록 없음). 의도가 불명확한 구조가 오류 없이 지나갔다 |
+| ③ 레코드 내부 회사 미확인 | 키가 `HD` 여도 레코드가 `cik: LOW` 를 달고 있으면 그대로 썼다 |
+| ④ 엔진 재검증에 회사 개념 없음 | `_evidenced` 는 값·출처·기간만 보고, 이 값이 어느 회사의 공시인지는 보지 않았다 |
+
+### 11-2. 수정 (코드) — 회사가 확인되지 않은 근거는 OE 에 들어가지 않는다
+
+| 규칙 | 구현 | 사유 코드 |
+|---|---|---|
+| ① 회사 확인 없는 일괄 구조 전면 거부 | `maintenance.load_evidence_file`: 최상위 `list`, 또는 키 없이 `records`/`record`/`data`/`years`/`items`/`rows` 목록만 있는 dict → 거부 | `company_key_missing` |
+| ② 티커·CIK 키로 매칭 | 키 후보 `HD`·`354950`·`0000354950`·`CIK0000354950`, 매칭한 키를 `evidence_file.matched_key` 에 남김 | — |
+| ③ 최상위 식별 블록 | `{"cik": "354950", "ticker": "HD", "records": [...]}` 형태도 받되, 식별이 분석 회사와 어긋나면 파일 전체를 읽지 않는다 | `cik_mismatch`·`ticker_mismatch`·`company_unverified` |
+| ④ 레코드 내부 대조 | `company_identity_reasons`: 레코드(또는 계보)의 `cik` 를 **10자리 0패딩 정규화**해 비교, `ticker` 는 대문자·공백제거 비교. 키가 티커여도 내부 `cik` 가 다르면 거부, 키가 CIK여도 내부 `ticker` 가 다르면 거부 | `cik_mismatch`·`ticker_mismatch`·`cik_invalid`·`ticker_invalid`·`company_unverified` |
+| ⑤ 엔진 재검증 | `math_engine.derive_years(..., company_cik=, company_ticker=)` → `_evidenced` 가 계보의 `company_cik`/`company_ticker`(또는 주입된 `cik`/`ticker`)를 다시 대조, 불일치면 그 값을 OE 입력에서 뺀다 | 같은 코드 |
+| ⑥ 거부 집계 | 파일 단위 거부도 `financials.oe_evidence.rejection_counts` 에 포함, `evidence_file.status/reasons/labels` 로 노출 | — |
+
+- 계보(구성요소)에 `company_cik`·`company_ticker` 를 남겼다. 그래서 저장된 번들을 **다른 회사로 분석**해도 그 근거는 재사용되지 않는다(§11-4 마지막 두 줄).
+- 분석 회사 식별자가 없는데 레코드가 회사를 밝히면 대조할 수 없으므로 `company_unverified` 로 거부한다(모르는 채로 통과시키지 않는다).
+- `RULE_VERSION` `v3-rules-1.3.0` → **`v3-rules-1.4.0`**. `FORMULA_VERSION`(`v3-math-1.5.0`)·`DATA_VERSION` 은 바꾸지 않았다(산식·데이터 추출 변경 없음).
+- 형식 문서 `docs/maintenance_evidence.md` 에 회사 일치 규칙·`cik`/`ticker` 선택 항목을 추가했다.
+
+### 11-3. 회귀 테스트 23건 — `tests/test_stage2_oe_company_identity.py`
+
+| 묶음 | 건수 | 고정하는 것 |
+|---|---|---|
+| 파일·회사 매칭 | 8 | `HD` 키 근거가 HD 분석에 적용(OE `complete`) · 같은 파일이 LOW 분석에는 0건(OE=`OE_UNVERIFIED`·HOLD) · CIK 키 3형태(`354950`·`0000354950`·`CIK0000354950`) · 레코드 CIK 0패딩 동등 · 최상위 식별 블록 불일치/일치 |
+| 회사 확인 없는 구조 | 7 | 최상위 `list` 1건 · `records`/`record`/`data`/`years`/`items`/`rows` 단독 6건 → 전부 `company_key_missing` |
+| 레코드 내부 불일치 | 4 | 티커 키 + 레코드 CIK=LOW → `cik_mismatch` · CIK 키 + 레코드 티커=LOW → `ticker_mismatch` · 식별자 없이 레코드만 회사를 밝힘 → `company_unverified` · 같은 파일에서 충돌 레코드만 빠지고 나머지는 사용(부분 적용) |
+| 엔진 재검증 | 4 | 같은 회사 번들은 OE `complete` / 다른 회사로 분석하면 `OE_UNVERIFIED` · 주입된 `company_ticker` 불일치 거부 · 주입된 `cik` 필드 불일치 거부 · 식별자 없는 기존 테스트 경로는 그대로 통과 |
+
+실행 결과: `396 passed, 실패 0`(2차 373 + 신규 23). 2차까지의 회귀 60건도 모두 통과한다.
+
+### 11-4. 실제 캐시 감사 — HD 근거를 LOW 에 넣어 본 결과
+
+`scripts/audit_stage2_company_identity.py` — 실제 캐시(공개 SEC EDGAR companyfacts)로 **HD(CIK 0000354950)**·**LOW(CIK 0000060667)** 를
+`data.build_company_data` → `maintenance.attach_evidence` → `math_engine.analyze` 전 구간으로 분석하면서 가상 근거 파일만 바꿨다(네트워크 0).
+**근거 값·접수번호는 가상**이고 회사 식별자만 실존 값이다. 원자료: `docs/reviews/repro_stage2/hd_low_company_identity_audit.json`.
+
+| 변형 | `evidence_file` | records_used | OE 상태 | 판정 |
+|---|---|---|---|---|
+| 근거 없음 (HD) | missing | 0 | `missing` / `OE_UNVERIFIED` | HOLD(근거 부족) |
+| `HD` 키 + HD CIK 근거 · **HD 분석** | complete (`matched_key=HD`) | 10 | **`complete`**, 5년 평균 17,443,800,000 | HOLD(가정 민감도) |
+| 같은 파일 · **LOW 분석** | missing (기록 0) | 0 | `missing` / `OE_UNVERIFIED` | FAIL(하드 게이트) |
+| 최상위 `list` 근거 | **rejected** `company_key_missing` | 0 | `missing` | HOLD(근거 부족) |
+| `records` 단독 근거 | **rejected** `company_key_missing` | 0 | `missing` | HOLD(근거 부족) |
+| `HD` 키 · 레코드 CIK=LOW | `cik_mismatch` **10건** | 0 | `missing` | HOLD(근거 부족) |
+| `0000354950` 키 · 레코드 티커=LOW | `ticker_mismatch` **10건** | 0 | `missing` | HOLD(근거 부족) |
+
+- HD 근거는 HD 에서만 OE 계산에 쓰였다(10년 전부 `maintenance_capex` 채움). LOW 는 같은 파일에서 **기록 0건**을 받아 OE=N/A — 회사 간 누출이 없다.
+- 저장 번들을 다른 회사로 다시 분석하는 경우도 엔진이 막는다: HD 계보를 가진 번들을 `cik=60667, ticker=LOW` 로 분석하면 `maintenance_capex`·`maintenance_working_capital` 이 모두 `None` 이 되고 `OE_UNVERIFIED` 로 떨어진다(회귀 2건).
+- LOW 의 FAIL 은 하드 게이트 탈락 때문이며 근거 부족과 무관하다(OE=N/A 여도 확인된 FAIL 은 FAIL 유지 — 2차 §10-1 규칙 그대로).
+
+### 11-5. Dot용 재현 번들 — 링크 하나로 받는 고정 입력·전후 결과
+
+입력을 **다시 모으거나 실시간 조회하지 않고** 그때 쓴 바이트 그대로 공유한다.
+저장소가 공개(`gh repo view --json visibility` → `PUBLIC`, 원문확인)임을 확인하고 두 곳에 같은 파일을 두었다.
+
+**(a) 저장소 안 고정 링크** — `docs/reviews/repro_stage2/` (브랜치에 커밋, raw/blob URL 로 바로 열린다)
+
+| 파일 | SHA256 | 내용 |
+|---|---|---|
+| `replay_50_before_de7dfcf.json` | `90f870390b5e2d226aa339729b1dbcd78d0bf144fd38beb1dd62e12f6384cb2c` | 수정 전 50종목 결과(50행) |
+| `replay_50_after_final.json` | `aee26842793747183804c1872b1f3f504bcaa85ec304563d89d6155e28fae158` | 최종 코드 50종목 결과(50행) |
+| `replay_rowdiff_de7dfcf_vs_final.json` | `116000fe1bb1371d761aef62fe2d30d2f887dbcf88f36614faf6bdceb14882e1` | 행 단위 비교(`identical_rows: true`, 변경 필드 0) |
+| `hd_low_company_identity_audit.json` | `08c417c3e04ec3855dfcd43a3d62793888940fe513f171f31692dc9bc55bdbd4` | §11-4 감사 원자료 |
+| `input_checksums.txt` | `17c91cdc43907f6a568c4d88ff8813940de663dc33ab8d8d711fa214b600e2f6` | 가격·금리·티커 색인 SHA256(3줄) |
+| `companyfacts_checksums.txt` | `7f4aaed03141e671abd098656bdd84b5567596b131f45fa5d002274ed1c7a893` | Company Facts 50개 SHA256+크기(50줄) |
+| `evidence/*.json` (5개) | README 참조 | §11-4 가상 근거 입력 |
+| `README.md` | `1eb1380807f51225e4e3256d00a9f6cb739218ce43a556ec66bb266c55201284` | 구성·검증 절차·기대 출력 |
+
+**(b) 릴리스 자산** — 입력 50종목(208.9MB 원본)까지 담은 zip. 태그 **`stage2-repro-34a166d`**
+
+| 항목 | 값 |
+|---|---|
+| 자산 URL | `https://github.com/bakbakmouse-pixel/philosophy-stock-screener/releases/download/stage2-repro-34a166d/stage2-repro-34a166d.zip` |
+| zip 크기 / SHA256 | **14,758,913 바이트** / `e8833c33b4960d1a12056f302471712d12d7c3650ea9e767e05e9048e7a7cb55` |
+| 수록 파일 | 68개 — `data/v3/cache/company_tickers.json`, `data/v3/cache/companyfacts/CIK*.json` 50개, `out/v3_3_screen.json`, `out/v3_3_analyze_HD.json`, 위 (a) 문서·결과·체크섬, 러너 2개, `SHA256SUMS.txt` |
+| 로컬 사본 | `downloads/stage2-repro-34a166d.zip` (채팅 첨부용) |
+| 생성 스크립트 | `scripts/build_stage2_repro_bundle.py` — 묶은 뒤 **다시 계산한 SHA256** 으로 `SHA256SUMS.txt` 를 만들고, `input_checksums.txt`·`companyfacts_checksums.txt` 의 53줄을 실제 바이트와 대조해 하나라도 다르면 실패한다(이번 실행: 3 + 50 = 53 일치) |
+
+zip 을 풀면 저장소와 같은 경로 구조라, 클론 위에 덮고 §8 의 재현 명령을 그대로 돌리면 된다(절차·기대 출력은 `repro_stage2/README.md`).
+

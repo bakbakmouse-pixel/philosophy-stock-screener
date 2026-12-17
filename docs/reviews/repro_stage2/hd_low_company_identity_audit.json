@@ -1,0 +1,563 @@
+{
+  "cutoff": "2026-12-15",
+  "rule_version": "v3-rules-1.4.0",
+  "periods": [
+    "2017-01-29",
+    "2018-01-28",
+    "2019-02-03",
+    "2020-02-02",
+    "2021-01-31",
+    "2022-01-30",
+    "2023-01-29",
+    "2024-01-28",
+    "2025-02-02",
+    "2026-02-01"
+  ],
+  "note": "근거 값은 가상, 회사 식별자(CIK·티커)만 실존",
+  "variants": {
+    "no_evidence_hd": {
+      "ticker": "HD",
+      "cik": 354950,
+      "evidence_file": {
+        "path": "evidence/__none__.json",
+        "exists": false,
+        "records": 0,
+        "error": null,
+        "status": "missing",
+        "reasons": [],
+        "matched_key": null,
+        "company": {
+          "cik": "0000354950",
+          "ticker": "HD"
+        }
+      },
+      "evidence_company": {
+        "cik": "0000354950",
+        "ticker": "HD"
+      },
+      "rejection_counts": {},
+      "records_used": 0,
+      "records_rejected": [],
+      "oe_evidence_status": "missing",
+      "years_with_maintenance_capex": 0,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "label": "HOLD",
+      "hold_category": "evidence"
+    },
+    "hd_file_hd_analysis": {
+      "ticker": "HD",
+      "cik": 354950,
+      "evidence_file": {
+        "path": "evidence/hd_keyed_with_cik.json",
+        "exists": true,
+        "records": 10,
+        "error": null,
+        "status": "ok",
+        "reasons": [],
+        "matched_key": "HD",
+        "company": {
+          "cik": "0000354950",
+          "ticker": "HD"
+        }
+      },
+      "evidence_company": {
+        "cik": "0000354950",
+        "ticker": "HD"
+      },
+      "rejection_counts": {},
+      "records_used": 10,
+      "records_rejected": [],
+      "oe_evidence_status": "complete",
+      "years_with_maintenance_capex": 10,
+      "dcf_status": "ok",
+      "dcf_reason": null,
+      "oe_status": "complete",
+      "oe_5y_average": 17443800000.0,
+      "label": "HOLD",
+      "hold_category": "assumption"
+    },
+    "hd_file_low_analysis": {
+      "ticker": "LOW",
+      "cik": 60667,
+      "evidence_file": {
+        "path": "evidence/hd_keyed_with_cik.json",
+        "exists": true,
+        "records": 0,
+        "error": null,
+        "status": "missing",
+        "reasons": [],
+        "matched_key": null,
+        "company": {
+          "cik": "0000060667",
+          "ticker": "LOW"
+        }
+      },
+      "evidence_company": {
+        "cik": "0000060667",
+        "ticker": "LOW"
+      },
+      "rejection_counts": {},
+      "records_used": 0,
+      "records_rejected": [],
+      "oe_evidence_status": "missing",
+      "years_with_maintenance_capex": 0,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "label": "FAIL",
+      "hold_category": null
+    },
+    "top_level_list_hd_analysis": {
+      "ticker": "HD",
+      "cik": 354950,
+      "evidence_file": {
+        "path": "evidence/top_level_list.json",
+        "exists": true,
+        "records": 0,
+        "error": null,
+        "status": "rejected",
+        "reasons": [
+          "company_key_missing"
+        ],
+        "matched_key": null,
+        "company": {
+          "cik": "0000354950",
+          "ticker": "HD"
+        },
+        "labels": [
+          "회사 식별 키(티커·CIK) 없이 모든 종목에 일괄 적용되는 근거 — 거부"
+        ]
+      },
+      "evidence_company": {
+        "cik": "0000354950",
+        "ticker": "HD"
+      },
+      "rejection_counts": {
+        "company_key_missing": 1
+      },
+      "records_used": 0,
+      "records_rejected": [],
+      "oe_evidence_status": "missing",
+      "years_with_maintenance_capex": 0,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "label": "HOLD",
+      "hold_category": "evidence"
+    },
+    "records_only_hd_analysis": {
+      "ticker": "HD",
+      "cik": 354950,
+      "evidence_file": {
+        "path": "evidence/records_only.json",
+        "exists": true,
+        "records": 0,
+        "error": null,
+        "status": "rejected",
+        "reasons": [
+          "company_key_missing"
+        ],
+        "matched_key": null,
+        "company": {
+          "cik": "0000354950",
+          "ticker": "HD"
+        },
+        "labels": [
+          "회사 식별 키(티커·CIK) 없이 모든 종목에 일괄 적용되는 근거 — 거부"
+        ]
+      },
+      "evidence_company": {
+        "cik": "0000354950",
+        "ticker": "HD"
+      },
+      "rejection_counts": {
+        "company_key_missing": 1
+      },
+      "records_used": 0,
+      "records_rejected": [],
+      "oe_evidence_status": "missing",
+      "years_with_maintenance_capex": 0,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "label": "HOLD",
+      "hold_category": "evidence"
+    },
+    "hd_key_record_low_cik": {
+      "ticker": "HD",
+      "cik": 354950,
+      "evidence_file": {
+        "path": "evidence/hd_key_record_low_cik.json",
+        "exists": true,
+        "records": 10,
+        "error": null,
+        "status": "ok",
+        "reasons": [],
+        "matched_key": "HD",
+        "company": {
+          "cik": "0000354950",
+          "ticker": "HD"
+        }
+      },
+      "evidence_company": {
+        "cik": "0000354950",
+        "ticker": "HD"
+      },
+      "rejection_counts": {
+        "cik_mismatch": 10
+      },
+      "records_used": 0,
+      "records_rejected": [
+        {
+          "period_end": "2017-01-29",
+          "declared": {
+            "cik": "0000060667",
+            "ticker": "HD"
+          },
+          "status": "rejected",
+          "reason": "cik_mismatch",
+          "reasons": [
+            "cik_mismatch"
+          ],
+          "labels": [
+            "근거의 CIK가 분석 회사와 다름"
+          ]
+        },
+        {
+          "period_end": "2018-01-28",
+          "declared": {
+            "cik": "0000060667",
+            "ticker": "HD"
+          },
+          "status": "rejected",
+          "reason": "cik_mismatch",
+          "reasons": [
+            "cik_mismatch"
+          ],
+          "labels": [
+            "근거의 CIK가 분석 회사와 다름"
+          ]
+        },
+        {
+          "period_end": "2019-02-03",
+          "declared": {
+            "cik": "0000060667",
+            "ticker": "HD"
+          },
+          "status": "rejected",
+          "reason": "cik_mismatch",
+          "reasons": [
+            "cik_mismatch"
+          ],
+          "labels": [
+            "근거의 CIK가 분석 회사와 다름"
+          ]
+        },
+        {
+          "period_end": "2020-02-02",
+          "declared": {
+            "cik": "0000060667",
+            "ticker": "HD"
+          },
+          "status": "rejected",
+          "reason": "cik_mismatch",
+          "reasons": [
+            "cik_mismatch"
+          ],
+          "labels": [
+            "근거의 CIK가 분석 회사와 다름"
+          ]
+        },
+        {
+          "period_end": "2021-01-31",
+          "declared": {
+            "cik": "0000060667",
+            "ticker": "HD"
+          },
+          "status": "rejected",
+          "reason": "cik_mismatch",
+          "reasons": [
+            "cik_mismatch"
+          ],
+          "labels": [
+            "근거의 CIK가 분석 회사와 다름"
+          ]
+        },
+        {
+          "period_end": "2022-01-30",
+          "declared": {
+            "cik": "0000060667",
+            "ticker": "HD"
+          },
+          "status": "rejected",
+          "reason": "cik_mismatch",
+          "reasons": [
+            "cik_mismatch"
+          ],
+          "labels": [
+            "근거의 CIK가 분석 회사와 다름"
+          ]
+        },
+        {
+          "period_end": "2023-01-29",
+          "declared": {
+            "cik": "0000060667",
+            "ticker": "HD"
+          },
+          "status": "rejected",
+          "reason": "cik_mismatch",
+          "reasons": [
+            "cik_mismatch"
+          ],
+          "labels": [
+            "근거의 CIK가 분석 회사와 다름"
+          ]
+        },
+        {
+          "period_end": "2024-01-28",
+          "declared": {
+            "cik": "0000060667",
+            "ticker": "HD"
+          },
+          "status": "rejected",
+          "reason": "cik_mismatch",
+          "reasons": [
+            "cik_mismatch"
+          ],
+          "labels": [
+            "근거의 CIK가 분석 회사와 다름"
+          ]
+        },
+        {
+          "period_end": "2025-02-02",
+          "declared": {
+            "cik": "0000060667",
+            "ticker": "HD"
+          },
+          "status": "rejected",
+          "reason": "cik_mismatch",
+          "reasons": [
+            "cik_mismatch"
+          ],
+          "labels": [
+            "근거의 CIK가 분석 회사와 다름"
+          ]
+        },
+        {
+          "period_end": "2026-02-01",
+          "declared": {
+            "cik": "0000060667",
+            "ticker": "HD"
+          },
+          "status": "rejected",
+          "reason": "cik_mismatch",
+          "reasons": [
+            "cik_mismatch"
+          ],
+          "labels": [
+            "근거의 CIK가 분석 회사와 다름"
+          ]
+        }
+      ],
+      "oe_evidence_status": "missing",
+      "years_with_maintenance_capex": 0,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "label": "HOLD",
+      "hold_category": "evidence"
+    },
+    "cik_key_record_low_ticker": {
+      "ticker": "HD",
+      "cik": 354950,
+      "evidence_file": {
+        "path": "evidence/cik_key_record_low_ticker.json",
+        "exists": true,
+        "records": 10,
+        "error": null,
+        "status": "ok",
+        "reasons": [],
+        "matched_key": "0000354950",
+        "company": {
+          "cik": "0000354950",
+          "ticker": "HD"
+        }
+      },
+      "evidence_company": {
+        "cik": "0000354950",
+        "ticker": "HD"
+      },
+      "rejection_counts": {
+        "ticker_mismatch": 10
+      },
+      "records_used": 0,
+      "records_rejected": [
+        {
+          "period_end": "2017-01-29",
+          "declared": {
+            "cik": null,
+            "ticker": "LOW"
+          },
+          "status": "rejected",
+          "reason": "ticker_mismatch",
+          "reasons": [
+            "ticker_mismatch"
+          ],
+          "labels": [
+            "근거의 티커가 분석 회사와 다름"
+          ]
+        },
+        {
+          "period_end": "2018-01-28",
+          "declared": {
+            "cik": null,
+            "ticker": "LOW"
+          },
+          "status": "rejected",
+          "reason": "ticker_mismatch",
+          "reasons": [
+            "ticker_mismatch"
+          ],
+          "labels": [
+            "근거의 티커가 분석 회사와 다름"
+          ]
+        },
+        {
+          "period_end": "2019-02-03",
+          "declared": {
+            "cik": null,
+            "ticker": "LOW"
+          },
+          "status": "rejected",
+          "reason": "ticker_mismatch",
+          "reasons": [
+            "ticker_mismatch"
+          ],
+          "labels": [
+            "근거의 티커가 분석 회사와 다름"
+          ]
+        },
+        {
+          "period_end": "2020-02-02",
+          "declared": {
+            "cik": null,
+            "ticker": "LOW"
+          },
+          "status": "rejected",
+          "reason": "ticker_mismatch",
+          "reasons": [
+            "ticker_mismatch"
+          ],
+          "labels": [
+            "근거의 티커가 분석 회사와 다름"
+          ]
+        },
+        {
+          "period_end": "2021-01-31",
+          "declared": {
+            "cik": null,
+            "ticker": "LOW"
+          },
+          "status": "rejected",
+          "reason": "ticker_mismatch",
+          "reasons": [
+            "ticker_mismatch"
+          ],
+          "labels": [
+            "근거의 티커가 분석 회사와 다름"
+          ]
+        },
+        {
+          "period_end": "2022-01-30",
+          "declared": {
+            "cik": null,
+            "ticker": "LOW"
+          },
+          "status": "rejected",
+          "reason": "ticker_mismatch",
+          "reasons": [
+            "ticker_mismatch"
+          ],
+          "labels": [
+            "근거의 티커가 분석 회사와 다름"
+          ]
+        },
+        {
+          "period_end": "2023-01-29",
+          "declared": {
+            "cik": null,
+            "ticker": "LOW"
+          },
+          "status": "rejected",
+          "reason": "ticker_mismatch",
+          "reasons": [
+            "ticker_mismatch"
+          ],
+          "labels": [
+            "근거의 티커가 분석 회사와 다름"
+          ]
+        },
+        {
+          "period_end": "2024-01-28",
+          "declared": {
+            "cik": null,
+            "ticker": "LOW"
+          },
+          "status": "rejected",
+          "reason": "ticker_mismatch",
+          "reasons": [
+            "ticker_mismatch"
+          ],
+          "labels": [
+            "근거의 티커가 분석 회사와 다름"
+          ]
+        },
+        {
+          "period_end": "2025-02-02",
+          "declared": {
+            "cik": null,
+            "ticker": "LOW"
+          },
+          "status": "rejected",
+          "reason": "ticker_mismatch",
+          "reasons": [
+            "ticker_mismatch"
+          ],
+          "labels": [
+            "근거의 티커가 분석 회사와 다름"
+          ]
+        },
+        {
+          "period_end": "2026-02-01",
+          "declared": {
+            "cik": null,
+            "ticker": "LOW"
+          },
+          "status": "rejected",
+          "reason": "ticker_mismatch",
+          "reasons": [
+            "ticker_mismatch"
+          ],
+          "labels": [
+            "근거의 티커가 분석 회사와 다름"
+          ]
+        }
+      ],
+      "oe_evidence_status": "missing",
+      "years_with_maintenance_capex": 0,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "label": "HOLD",
+      "hold_category": "evidence"
+    }
+  }
+}

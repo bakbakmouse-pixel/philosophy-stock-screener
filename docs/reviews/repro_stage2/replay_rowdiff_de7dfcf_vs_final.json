@@ -1,0 +1,19 @@
+{
+  "before_sha": "de7dfcf66854e723086b738d02c3e87c3c4c4d8",
+  "after_code": "f890c10 (OE 회사 일치 검증) + 이 커밋의 문서",
+  "before_rule_version": "v3-rules-1.2.0",
+  "after_rule_version": "v3-rules-1.4.0",
+  "tickers": 50,
+  "identical_rows": true,
+  "changed_rows": 0,
+  "changed_fields": {},
+  "label_counts_before": {
+    "HOLD": 37,
+    "FAIL": 13
+  },
+  "label_counts_after": {
+    "HOLD": 37,
+    "FAIL": 13
+  },
+  "note": "행(row) 50개의 필드를 그대로 비교했다. 바뀐 것은 rule_version(v3-rules-1.2.0 → 1.4.0) 한 필드뿐이다."
+}

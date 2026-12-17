@@ -1,0 +1,2990 @@
+{
+  "formula_version": "v3-math-1.5.0",
+  "rule_version": "v3-rules-1.4.0",
+  "cutoff": "2026-12-15",
+  "risk_free": 0.04839,
+  "split_input": "unavailable",
+  "inputs": "data/v3/cache/companyfacts (filed<=cutoff) + out/v3_3_screen.json 가격",
+  "failed": {},
+  "label_counts": {
+    "HOLD": 37,
+    "FAIL": 13
+  },
+  "previous_label_counts": {
+    "WATCH": 27,
+    "FAIL": 22,
+    "PASS": 1
+  },
+  "label_changes": {
+    "WATCH->HOLD": 27,
+    "FAIL->HOLD": 9,
+    "PASS->HOLD": 1
+  },
+  "hold_category_counts": {
+    "evidence": 37,
+    "NONE": 13
+  },
+  "hold_category_fallback_counts": {
+    "evidence": 37,
+    "NONE": 13
+  },
+  "dcf_reason_counts": {
+    "OE_UNVERIFIED": 50
+  },
+  "oe_status_counts": {
+    "missing": 50
+  },
+  "cross_check_counts": {
+    "NONE": 50
+  },
+  "rows": [
+    {
+      "ticker": "AAPL",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 86.05,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 4761905397760.0,
+      "missing_core_inputs": [],
+      "core_input_coverage": 1.0,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "GATE_INPUT_MISSING"
+      ],
+      "balance_sheet_as_of": "2026-09-26",
+      "balance_sheet_form": "10-K",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          },
+          {
+            "code": "GATE_INPUT_MISSING",
+            "label": "필수 게이트 평가 불가 — 판정 보류"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 63.03,
+      "total_debt": 80111000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2022-09-24",
+        "2023-09-30",
+        "2024-09-28",
+        "2025-09-27",
+        "2026-09-26"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "MSFT",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 88.35,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 3135933435419.0,
+      "missing_core_inputs": [],
+      "core_input_coverage": 1.0,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE"
+      ],
+      "balance_sheet_as_of": "2026-09-30",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 61.84,
+      "total_debt": 35481000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2022-06-30",
+        "2023-06-30",
+        "2024-06-30",
+        "2025-06-30",
+        "2026-06-30"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "GOOGL",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 86.56,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 3235912680000.0,
+      "missing_core_inputs": [
+        "gpa"
+      ],
+      "core_input_coverage": 0.833,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-09-30",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          },
+          {
+            "code": "MISSING_CORE_INPUT",
+            "label": "핵심 입력 결측 — 판정 보류"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 60.59,
+      "total_debt": 126118000000.0,
+      "market_cap_basis": "latest_reported_diluted_shares",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-12-31",
+        "2022-12-31",
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "AMZN",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 58.57,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 2712692006826.0,
+      "missing_core_inputs": [
+        "roic",
+        "gpa",
+        "opm"
+      ],
+      "core_input_coverage": 0.5,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT",
+        "GATE_INPUT_MISSING"
+      ],
+      "balance_sheet_as_of": "2026-09-30",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          },
+          {
+            "code": "MISSING_CORE_INPUT",
+            "label": "핵심 입력 결측 — 판정 보류"
+          },
+          {
+            "code": "GATE_INPUT_MISSING",
+            "label": "필수 게이트 평가 불가 — 판정 보류"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "FAIL",
+      "previous_saved_total_score": 41.0,
+      "total_debt": 180332000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2025-09-30",
+        "2025-12-31",
+        "2026-03-31",
+        "2026-06-30",
+        "2026-09-30"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "META",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 82.77,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 1689024960000.0,
+      "missing_core_inputs": [
+        "gpa"
+      ],
+      "core_input_coverage": 0.833,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-09-30",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          },
+          {
+            "code": "MISSING_CORE_INPUT",
+            "label": "핵심 입력 결측 — 판정 보류"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 57.94,
+      "total_debt": 83669000000.0,
+      "market_cap_basis": "latest_reported_diluted_shares",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-12-31",
+        "2022-12-31",
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "NVDA",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 85.22,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 2861280000000.0,
+      "missing_core_inputs": [],
+      "core_input_coverage": 1.0,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "GATE_INPUT_MISSING"
+      ],
+      "balance_sheet_as_of": "2026-10-25",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          },
+          {
+            "code": "GATE_INPUT_MISSING",
+            "label": "필수 게이트 평가 불가 — 판정 보류"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 73.18,
+      "total_debt": 32371000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2022-01-30",
+        "2023-01-29",
+        "2024-01-28",
+        "2025-01-26",
+        "2026-01-25"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "COST",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 81.48,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 448362706612.0,
+      "missing_core_inputs": [
+        "gpa"
+      ],
+      "core_input_coverage": 0.833,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-08-30",
+      "balance_sheet_form": "10-K",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          },
+          {
+            "code": "MISSING_CORE_INPUT",
+            "label": "핵심 입력 결측 — 판정 보류"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 57.04,
+      "total_debt": 6162000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2022-08-28",
+        "2023-09-03",
+        "2024-09-01",
+        "2025-08-31",
+        "2026-08-30"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "HD",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 83.33,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 329630511274.0,
+      "missing_core_inputs": [],
+      "core_input_coverage": 1.0,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE"
+      ],
+      "balance_sheet_as_of": "2026-11-01",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 60.83,
+      "total_debt": 52483000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2022-01-30",
+        "2023-01-29",
+        "2024-01-28",
+        "2025-02-02",
+        "2026-02-01"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "LOW",
+      "label": "FAIL",
+      "total_score": null,
+      "quality_score": 81.38,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 121601525314.0,
+      "missing_core_inputs": [
+        "roe"
+      ],
+      "core_input_coverage": 0.833,
+      "reason_codes": [
+        "NET_DEBT_OVER_5X_NI",
+        "NEGATIVE_EQUITY",
+        "QUALITY_BELOW_THRESHOLD",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-10-30",
+      "balance_sheet_form": "10-Q",
+      "hold_category": null,
+      "hold_category_label": null,
+      "hold_reasons": {
+        "evidence": [],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "FAIL",
+      "previous_saved_total_score": 68.13,
+      "total_debt": 37928000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2022-01-28",
+        "2023-02-03",
+        "2024-02-02",
+        "2025-01-31",
+        "2026-01-30"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": null
+    },
+    {
+      "ticker": "WMT",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 65.68,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 953067036923.0,
+      "missing_core_inputs": [
+        "gpa"
+      ],
+      "core_input_coverage": 0.833,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT",
+        "GATE_INPUT_MISSING"
+      ],
+      "balance_sheet_as_of": "2026-10-31",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          },
+          {
+            "code": "MISSING_CORE_INPUT",
+            "label": "핵심 입력 결측 — 판정 보류"
+          },
+          {
+            "code": "GATE_INPUT_MISSING",
+            "label": "필수 게이트 평가 불가 — 판정 보류"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "FAIL",
+      "previous_saved_total_score": 49.08,
+      "total_debt": 57460000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2022-01-31",
+        "2023-01-31",
+        "2024-01-31",
+        "2025-01-31",
+        "2026-01-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "TGT",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 71.45,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 71809430667.0,
+      "missing_core_inputs": [
+        "gpa"
+      ],
+      "core_input_coverage": 0.833,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-10-31",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          },
+          {
+            "code": "MISSING_CORE_INPUT",
+            "label": "핵심 입력 결측 — 판정 보류"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "FAIL",
+      "previous_saved_total_score": 54.16,
+      "total_debt": 15330000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2022-01-29",
+        "2023-01-28",
+        "2024-02-03",
+        "2025-02-01",
+        "2026-01-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "KO",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 81.74,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 401496544926.0,
+      "missing_core_inputs": [],
+      "core_input_coverage": 1.0,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE"
+      ],
+      "balance_sheet_as_of": "2026-10-02",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 58.23,
+      "total_debt": 41796000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-12-31",
+        "2022-12-31",
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "PEP",
+      "label": "FAIL",
+      "total_score": null,
+      "quality_score": 77.88,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 187186116397.0,
+      "missing_core_inputs": [],
+      "core_input_coverage": 1.0,
+      "reason_codes": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE"
+      ],
+      "balance_sheet_as_of": "2026-09-05",
+      "balance_sheet_form": "10-Q",
+      "hold_category": null,
+      "hold_category_label": null,
+      "hold_reasons": {
+        "evidence": [],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "FAIL",
+      "previous_saved_total_score": 58.41,
+      "total_debt": 53481000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-12-25",
+        "2022-12-31",
+        "2023-12-30",
+        "2024-12-28",
+        "2025-12-27"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": null
+    },
+    {
+      "ticker": "PG",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 84.74,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 398287855293.0,
+      "missing_core_inputs": [
+        "gpa"
+      ],
+      "core_input_coverage": 0.833,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-09-30",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          },
+          {
+            "code": "MISSING_CORE_INPUT",
+            "label": "핵심 입력 결측 — 판정 보류"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 60.84,
+      "total_debt": 38925000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2022-06-30",
+        "2023-06-30",
+        "2024-06-30",
+        "2025-06-30",
+        "2026-06-30"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "CL",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 82.37,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 75310769402.0,
+      "missing_core_inputs": [],
+      "core_input_coverage": 1.0,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE"
+      ],
+      "balance_sheet_as_of": "2026-09-30",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 60.73,
+      "total_debt": 8299000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-12-31",
+        "2022-12-31",
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "KMB",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 84.17,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 34478816375.0,
+      "missing_core_inputs": [],
+      "core_input_coverage": 1.0,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE"
+      ],
+      "balance_sheet_as_of": "2026-09-30",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 62.93,
+      "total_debt": 6491000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-12-31",
+        "2022-12-31",
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "MDLZ",
+      "label": "FAIL",
+      "total_score": null,
+      "quality_score": 54.86,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 80152886158.0,
+      "missing_core_inputs": [],
+      "core_input_coverage": 1.0,
+      "reason_codes": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE"
+      ],
+      "balance_sheet_as_of": "2026-09-30",
+      "balance_sheet_form": "10-Q",
+      "hold_category": null,
+      "hold_category_label": null,
+      "hold_reasons": {
+        "evidence": [],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "FAIL",
+      "previous_saved_total_score": 40.77,
+      "total_debt": 21743000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-12-31",
+        "2022-12-31",
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": null
+    },
+    {
+      "ticker": "GIS",
+      "label": "FAIL",
+      "total_score": null,
+      "quality_score": 61.06,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 16404201578.0,
+      "missing_core_inputs": [
+        "gpa",
+        "fcf_conversion"
+      ],
+      "core_input_coverage": 0.667,
+      "reason_codes": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-08-30",
+      "balance_sheet_form": "10-Q",
+      "hold_category": null,
+      "hold_category_label": null,
+      "hold_reasons": {
+        "evidence": [],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "FAIL",
+      "previous_saved_total_score": 60.19,
+      "total_debt": 13615600000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2022-05-29",
+        "2023-05-28",
+        "2024-05-26",
+        "2025-05-25",
+        "2026-05-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": null
+    },
+    {
+      "ticker": "ADP",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 91.79,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 118708108797.0,
+      "missing_core_inputs": [
+        "gpa"
+      ],
+      "core_input_coverage": 0.833,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-09-30",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          },
+          {
+            "code": "MISSING_CORE_INPUT",
+            "label": "핵심 입력 결측 — 판정 보류"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 67.51,
+      "total_debt": 4980100000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2022-06-30",
+        "2023-06-30",
+        "2024-06-30",
+        "2025-06-30",
+        "2026-06-30"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "HSY",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 81.97,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": null,
+      "missing_core_inputs": [],
+      "core_input_coverage": 1.0,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "STALE_SHARES",
+        "MARKET_CAP_NA",
+        "GATE_INPUT_MISSING"
+      ],
+      "balance_sheet_as_of": "2026-09-27",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          },
+          {
+            "code": "STALE_SHARES",
+            "label": "주식수 기준일 오래됨 — 시총 N/A, PASS 차단"
+          },
+          {
+            "code": "MARKET_CAP_NA",
+            "label": "시총 N/A — 판정 보류"
+          },
+          {
+            "code": "GATE_INPUT_MISSING",
+            "label": "필수 게이트 평가 불가 — 판정 보류"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 81.97,
+      "total_debt": 5126489000.0,
+      "market_cap_basis": null,
+      "market_cap_reason": "stale_shares",
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-12-31",
+        "2022-12-31",
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "JNJ",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 82.67,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 615477015708.0,
+      "missing_core_inputs": [],
+      "core_input_coverage": 1.0,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE"
+      ],
+      "balance_sheet_as_of": "2026-09-27",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 58.42,
+      "total_debt": 44299000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2022-01-02",
+        "2023-01-01",
+        "2023-12-31",
+        "2024-12-29",
+        "2025-12-28"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "ABT",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 53.34,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 179169358623.0,
+      "missing_core_inputs": [
+        "gpa"
+      ],
+      "core_input_coverage": 0.833,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-09-30",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          },
+          {
+            "code": "MISSING_CORE_INPUT",
+            "label": "핵심 입력 결측 — 판정 보류"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "FAIL",
+      "previous_saved_total_score": 38.64,
+      "total_debt": 31159000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-12-31",
+        "2022-12-31",
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "TMO",
+      "label": "FAIL",
+      "total_score": null,
+      "quality_score": 59.62,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 245529750248.0,
+      "missing_core_inputs": [
+        "gpa"
+      ],
+      "core_input_coverage": 0.833,
+      "reason_codes": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-09-26",
+      "balance_sheet_form": "10-Q",
+      "hold_category": null,
+      "hold_category_label": null,
+      "hold_reasons": {
+        "evidence": [],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "FAIL",
+      "previous_saved_total_score": 42.45,
+      "total_debt": 41370000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-12-31",
+        "2022-12-31",
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": null
+    },
+    {
+      "ticker": "MRK",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 63.51,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 335125498827.0,
+      "missing_core_inputs": [
+        "gpa"
+      ],
+      "core_input_coverage": 0.833,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-09-30",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          },
+          {
+            "code": "MISSING_CORE_INPUT",
+            "label": "핵심 입력 결측 — 판정 보류"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "FAIL",
+      "previous_saved_total_score": 46.67,
+      "total_debt": 53777000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-12-31",
+        "2022-12-31",
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "UNH",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 75.73,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 302640597091.0,
+      "missing_core_inputs": [
+        "gpa"
+      ],
+      "core_input_coverage": 0.833,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-09-30",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          },
+          {
+            "code": "MISSING_CORE_INPUT",
+            "label": "핵심 입력 결측 — 판정 보류"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 71.46,
+      "total_debt": 74331000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-12-31",
+        "2022-12-31",
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "MCD",
+      "label": "FAIL",
+      "total_score": null,
+      "quality_score": 85.92,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 199532404976.0,
+      "missing_core_inputs": [
+        "gpa",
+        "roe"
+      ],
+      "core_input_coverage": 0.667,
+      "reason_codes": [
+        "NEGATIVE_EQUITY",
+        "QUALITY_BELOW_THRESHOLD",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-09-30",
+      "balance_sheet_form": "10-Q",
+      "hold_category": null,
+      "hold_category_label": null,
+      "hold_reasons": {
+        "evidence": [],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "FAIL",
+      "previous_saved_total_score": 61.41,
+      "total_debt": 41343000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-12-31",
+        "2022-12-31",
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": null
+    },
+    {
+      "ticker": "SBUX",
+      "label": "FAIL",
+      "total_score": null,
+      "quality_score": 76.05,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 117316290000.0,
+      "missing_core_inputs": [
+        "gpa",
+        "roe"
+      ],
+      "core_input_coverage": 0.667,
+      "reason_codes": [
+        "NEGATIVE_EQUITY",
+        "QUALITY_BELOW_THRESHOLD",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-09-27",
+      "balance_sheet_form": "10-K",
+      "hold_category": null,
+      "hold_category_label": null,
+      "hold_reasons": {
+        "evidence": [],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "FAIL",
+      "previous_saved_total_score": 53.7,
+      "total_debt": 13276900000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2022-10-02",
+        "2023-10-01",
+        "2024-09-29",
+        "2025-09-28",
+        "2026-09-27"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": null
+    },
+    {
+      "ticker": "NKE",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 82.99,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 50165960000.0,
+      "missing_core_inputs": [],
+      "core_input_coverage": 1.0,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE"
+      ],
+      "balance_sheet_as_of": "2026-08-31",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 60.03,
+      "total_debt": 7893000000.0,
+      "market_cap_basis": "latest_reported_diluted_shares",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2022-05-31",
+        "2023-05-31",
+        "2024-05-31",
+        "2025-05-31",
+        "2026-05-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "DIS",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 43.74,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 221565608533.0,
+      "missing_core_inputs": [
+        "gpa"
+      ],
+      "core_input_coverage": 0.833,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-10-03",
+      "balance_sheet_form": "10-K",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          },
+          {
+            "code": "MISSING_CORE_INPUT",
+            "label": "핵심 입력 결측 — 판정 보류"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "FAIL",
+      "previous_saved_total_score": 33.18,
+      "total_debt": 44473000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2022-10-01",
+        "2023-09-30",
+        "2024-09-28",
+        "2025-09-27",
+        "2026-10-03"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "V",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 83.72,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": null,
+      "missing_core_inputs": [
+        "gpa"
+      ],
+      "core_input_coverage": 0.833,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "STALE_SHARES",
+        "MARKET_CAP_NA",
+        "MISSING_CORE_INPUT",
+        "GATE_INPUT_MISSING"
+      ],
+      "balance_sheet_as_of": "2026-09-30",
+      "balance_sheet_form": "10-K",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          },
+          {
+            "code": "STALE_SHARES",
+            "label": "주식수 기준일 오래됨 — 시총 N/A, PASS 차단"
+          },
+          {
+            "code": "MARKET_CAP_NA",
+            "label": "시총 N/A — 판정 보류"
+          },
+          {
+            "code": "MISSING_CORE_INPUT",
+            "label": "핵심 입력 결측 — 판정 보류"
+          },
+          {
+            "code": "GATE_INPUT_MISSING",
+            "label": "필수 게이트 평가 불가 — 판정 보류"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 83.72,
+      "total_debt": 22071000000.0,
+      "market_cap_basis": null,
+      "market_cap_reason": "stale_shares",
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2022-09-30",
+        "2023-09-30",
+        "2024-09-30",
+        "2025-09-30",
+        "2026-09-30"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "MA",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 91.18,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 565653920000.0,
+      "missing_core_inputs": [
+        "gpa"
+      ],
+      "core_input_coverage": 0.833,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-09-30",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          },
+          {
+            "code": "MISSING_CORE_INPUT",
+            "label": "핵심 입력 결측 — 판정 보류"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 63.83,
+      "total_debt": 23938000000.0,
+      "market_cap_basis": "latest_reported_diluted_shares",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-12-31",
+        "2022-12-31",
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "AXP",
+      "label": "FAIL",
+      "total_score": null,
+      "quality_score": 82.47,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 194185158893.0,
+      "missing_core_inputs": [
+        "gpa"
+      ],
+      "core_input_coverage": 0.833,
+      "reason_codes": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-09-30",
+      "balance_sheet_form": "10-Q",
+      "hold_category": null,
+      "hold_category_label": null,
+      "hold_reasons": {
+        "evidence": [],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "FAIL",
+      "previous_saved_total_score": 67.5,
+      "total_debt": 59953000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-12-31",
+        "2022-12-31",
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": null
+    },
+    {
+      "ticker": "TXN",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 85.57,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 236703062657.0,
+      "missing_core_inputs": [],
+      "core_input_coverage": 1.0,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE"
+      ],
+      "balance_sheet_as_of": "2026-09-30",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 60.24,
+      "total_debt": 13555000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-12-31",
+        "2022-12-31",
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "QCOM",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 86.89,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 156198600000.0,
+      "missing_core_inputs": [
+        "gpa"
+      ],
+      "core_input_coverage": 0.833,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-09-27",
+      "balance_sheet_form": "10-K",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          },
+          {
+            "code": "MISSING_CORE_INPUT",
+            "label": "핵심 입력 결측 — 판정 보류"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 67.46,
+      "total_debt": 15112000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2022-09-25",
+        "2023-09-24",
+        "2024-09-29",
+        "2025-09-28",
+        "2026-09-27"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "ADBE",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 91.69,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 77108304000.0,
+      "missing_core_inputs": [],
+      "core_input_coverage": 1.0,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE"
+      ],
+      "balance_sheet_as_of": "2026-08-28",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "PASS",
+      "previous_saved_total_score": 94.18,
+      "total_debt": 6363000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-12-03",
+        "2022-12-02",
+        "2023-12-01",
+        "2024-11-29",
+        "2025-11-28"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "ORCL",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 81.97,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 327531083520.0,
+      "missing_core_inputs": [
+        "roic",
+        "gpa"
+      ],
+      "core_input_coverage": 0.667,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-08-31",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          },
+          {
+            "code": "MISSING_CORE_INPUT",
+            "label": "핵심 입력 결측 — 판정 보류"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 55.43,
+      "total_debt": 7199000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2022-05-31",
+        "2023-05-31",
+        "2024-05-31",
+        "2025-05-31",
+        "2026-05-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "CSCO",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 82.02,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 466943562913.0,
+      "missing_core_inputs": [],
+      "core_input_coverage": 1.0,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE"
+      ],
+      "balance_sheet_as_of": "2026-10-24",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 57.88,
+      "total_debt": 29799000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2022-07-30",
+        "2023-07-29",
+        "2024-07-27",
+        "2025-07-26",
+        "2026-07-25"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "CRM",
+      "label": "FAIL",
+      "total_score": null,
+      "quality_score": 40.64,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 128235600000.0,
+      "missing_core_inputs": [],
+      "core_input_coverage": 1.0,
+      "reason_codes": [
+        "NET_DEBT_OVER_5X_NI",
+        "SHARE_DILUTION",
+        "QUALITY_BELOW_THRESHOLD",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE"
+      ],
+      "balance_sheet_as_of": "2026-10-31",
+      "balance_sheet_form": "10-Q",
+      "hold_category": null,
+      "hold_category_label": null,
+      "hold_reasons": {
+        "evidence": [],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "FAIL",
+      "previous_saved_total_score": 58.45,
+      "total_debt": 39295000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2022-01-31",
+        "2023-01-31",
+        "2024-01-31",
+        "2025-01-31",
+        "2026-01-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": null
+    },
+    {
+      "ticker": "INTU",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 84.02,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 72076095000.0,
+      "missing_core_inputs": [
+        "gpa"
+      ],
+      "core_input_coverage": 0.833,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-10-31",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          },
+          {
+            "code": "MISSING_CORE_INPUT",
+            "label": "핵심 입력 결측 — 판정 보류"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 88.74,
+      "total_debt": 6922000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2022-07-31",
+        "2023-07-31",
+        "2024-07-31",
+        "2025-07-31",
+        "2026-07-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "AMAT",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 91.54,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 228369322174.0,
+      "missing_core_inputs": [],
+      "core_input_coverage": 1.0,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE"
+      ],
+      "balance_sheet_as_of": "2026-10-25",
+      "balance_sheet_form": "10-K",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 64.08,
+      "total_debt": 7732000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2022-10-30",
+        "2023-10-29",
+        "2024-10-27",
+        "2025-10-26",
+        "2026-10-25"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "CAT",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 74.74,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 241838520959.0,
+      "missing_core_inputs": [
+        "gpa"
+      ],
+      "core_input_coverage": 0.833,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-09-30",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          },
+          {
+            "code": "MISSING_CORE_INPUT",
+            "label": "핵심 입력 결측 — 판정 보류"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "FAIL",
+      "previous_saved_total_score": 54.84,
+      "total_debt": 36210000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-12-31",
+        "2022-12-31",
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "DE",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 71.04,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 165040410939.0,
+      "missing_core_inputs": [
+        "roic",
+        "gpa",
+        "opm"
+      ],
+      "core_input_coverage": 0.5,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-08-02",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          },
+          {
+            "code": "MISSING_CORE_INPUT",
+            "label": "핵심 입력 결측 — 판정 보류"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "FAIL",
+      "previous_saved_total_score": 51.84,
+      "total_debt": 17115000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-10-31",
+        "2022-10-30",
+        "2023-10-29",
+        "2024-10-27",
+        "2025-11-02"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "ITW",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 75.65,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 75781930000.0,
+      "missing_core_inputs": [
+        "gpa",
+        "roe",
+        "fcf_conversion"
+      ],
+      "core_input_coverage": 0.5,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT",
+        "GATE_INPUT_MISSING"
+      ],
+      "balance_sheet_as_of": "2026-09-30",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          },
+          {
+            "code": "MISSING_CORE_INPUT",
+            "label": "핵심 입력 결측 — 판정 보류"
+          },
+          {
+            "code": "GATE_INPUT_MISSING",
+            "label": "필수 게이트 평가 불가 — 판정 보류"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "FAIL",
+      "previous_saved_total_score": 54.25,
+      "total_debt": 9372000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-12-31",
+        "2022-12-31",
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "MMM",
+      "label": "FAIL",
+      "total_score": null,
+      "quality_score": 66.33,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 92107046566.0,
+      "missing_core_inputs": [
+        "gpa"
+      ],
+      "core_input_coverage": 0.833,
+      "reason_codes": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-09-30",
+      "balance_sheet_form": "10-Q",
+      "hold_category": null,
+      "hold_category_label": null,
+      "hold_reasons": {
+        "evidence": [],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "FAIL",
+      "previous_saved_total_score": 46.69,
+      "total_debt": 14997000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-12-31",
+        "2022-12-31",
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": null
+    },
+    {
+      "ticker": "LMT",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 77.19,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 135881549341.0,
+      "missing_core_inputs": [],
+      "core_input_coverage": 1.0,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE"
+      ],
+      "balance_sheet_as_of": "2026-09-27",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 62.03,
+      "total_debt": 20498000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-12-31",
+        "2022-12-31",
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "GD",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 79.41,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 98266851778.0,
+      "missing_core_inputs": [
+        "gpa"
+      ],
+      "core_input_coverage": 0.833,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-10-04",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          },
+          {
+            "code": "MISSING_CORE_INPUT",
+            "label": "핵심 입력 결측 — 판정 보류"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 60.1,
+      "total_debt": 7016000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-12-31",
+        "2022-12-31",
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "UPS",
+      "label": "HOLD",
+      "total_score": null,
+      "quality_score": 73.44,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 91201670000.0,
+      "missing_core_inputs": [
+        "gpa"
+      ],
+      "core_input_coverage": 0.833,
+      "reason_codes": [
+        "INSUFFICIENT_DATA",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-09-30",
+      "balance_sheet_form": "10-Q",
+      "hold_category": "evidence",
+      "hold_category_label": "근거 부족",
+      "hold_reasons": {
+        "evidence": [
+          {
+            "code": "INSUFFICIENT_DATA",
+            "label": "분석 가능한 재무 시계열 부족"
+          },
+          {
+            "code": "OE_UNVERIFIED",
+            "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+          },
+          {
+            "code": "VALUATION_INCOMPLETE",
+            "label": "가격 평가 불완전 — 종합점수 N/A"
+          },
+          {
+            "code": "MISSING_CORE_INPUT",
+            "label": "핵심 입력 결측 — 판정 보류"
+          }
+        ],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "WATCH",
+      "previous_saved_total_score": 61.9,
+      "total_debt": 26078000000.0,
+      "market_cap_basis": "latest_reported_diluted_shares",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-12-31",
+        "2022-12-31",
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": "evidence"
+    },
+    {
+      "ticker": "FDX",
+      "label": "FAIL",
+      "total_score": null,
+      "quality_score": 50.48,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 67847552564.0,
+      "missing_core_inputs": [
+        "gpa"
+      ],
+      "core_input_coverage": 0.833,
+      "reason_codes": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-09-30",
+      "balance_sheet_form": "10-Q",
+      "hold_category": null,
+      "hold_category_label": null,
+      "hold_reasons": {
+        "evidence": [],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "FAIL",
+      "previous_saved_total_score": 57.11,
+      "total_debt": 20100000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2022-05-31",
+        "2023-05-31",
+        "2024-05-31",
+        "2025-05-31",
+        "2026-05-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": null
+    },
+    {
+      "ticker": "CSX",
+      "label": "FAIL",
+      "total_score": null,
+      "quality_score": 69.72,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 86658149852.0,
+      "missing_core_inputs": [
+        "gpa"
+      ],
+      "core_input_coverage": 0.833,
+      "reason_codes": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT",
+        "GATE_INPUT_MISSING"
+      ],
+      "balance_sheet_as_of": "2026-09-30",
+      "balance_sheet_form": "10-Q",
+      "hold_category": null,
+      "hold_category_label": null,
+      "hold_reasons": {
+        "evidence": [],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "FAIL",
+      "previous_saved_total_score": 53.11,
+      "total_debt": 18804000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-12-31",
+        "2022-12-31",
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": null
+    },
+    {
+      "ticker": "VZ",
+      "label": "FAIL",
+      "total_score": null,
+      "quality_score": 62.13,
+      "valuation_score": null,
+      "safety_margin": null,
+      "market_cap": 198111800461.0,
+      "missing_core_inputs": [
+        "gpa",
+        "owner_earnings",
+        "fcf_conversion"
+      ],
+      "core_input_coverage": 0.5,
+      "reason_codes": [
+        "NET_DEBT_OVER_5X_NI",
+        "QUALITY_BELOW_THRESHOLD",
+        "OE_UNVERIFIED",
+        "VALUATION_INCOMPLETE",
+        "MISSING_CORE_INPUT"
+      ],
+      "balance_sheet_as_of": "2026-09-30",
+      "balance_sheet_form": "10-Q",
+      "hold_category": null,
+      "hold_category_label": null,
+      "hold_reasons": {
+        "evidence": [],
+        "assumption": []
+      },
+      "stress_checks": null,
+      "assumption_sensitive": null,
+      "previous_saved_label": "FAIL",
+      "previous_saved_total_score": 65.96,
+      "total_debt": 166674000000.0,
+      "market_cap_basis": "cover_shares_outstanding",
+      "market_cap_reason": null,
+      "dcf_status": "unavailable",
+      "dcf_reason": "OE_UNVERIFIED",
+      "oe_status": "missing",
+      "oe_5y_average": null,
+      "oe_missing_periods": [
+        "2021-12-31",
+        "2022-12-31",
+        "2023-12-31",
+        "2024-12-31",
+        "2025-12-31"
+      ],
+      "cross_check_status": null,
+      "hold_category_fallback": null
+    }
+  ]
+}
