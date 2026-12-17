@@ -7,7 +7,7 @@
 | 기준 SHA | `d83f3b566c7d65fda1ae6f03a0452bbf59a8c92c` (승인된 2단계 엔진) |
 | 설계 SHA | `daff7554fe860057e46b1674fa8e29e82108f066` (`docs/reviews/stage4_freshness_design.md`) |
 | 작업 브랜치 | `stage4/freshness-timestamps` (기준 SHA 에서 생성) |
-| 최종 SHA | 4-4 수정 `⟨FINAL_A⟩` · 이 문서 갱신 `⟨FINAL_B⟩` · 브랜치 [stage4/freshness-timestamps](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/tree/stage4/freshness-timestamps) |
+| 최종 SHA | 4-4 수정(코드·테스트·문서·증거) `a85a53631aaa80f33c4513d7163682aa014ca23d` · 이 문서는 그 뒤 SHA 표기만 갱신(브랜치 최신) · 브랜치 [stage4/freshness-timestamps](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/tree/stage4/freshness-timestamps) |
 | 직전 단계 | 4-1~4-3 (`b74c943`, 문서 링크 `a6e86c4`) — Dot 지적 4건은 §8 에서 수정 |
 | 스키마 | `3.6.0 → 3.7.0` (`freshness` 블록 추가, 수식·규칙·데이터 버전 불변) |
 | 금지 준수 | `main` 병합·배포·5단계 착수·`review/*` 브랜치 수정·`--amend`·`--force` 없음. 점수·PASS/HOLD/FAIL/WATCH·DCF 계산·화면 메뉴 구조 변경 없음 |
@@ -244,7 +244,7 @@ git show origin/repro/stage3-frozen-inputs:stage3-frozen-inputs-238ca5d.zip > /t
 6. **뮤즈 검수·Dot 최종 확인 전** — 이 문서의 통과는 피클 자체 점검 기준이다. Dot 이 `a6e86c4` 에서 지적한 4건은 §8 에서 수정했고, 재검수·승인은 아직이다.
 7. **UI 렌더 검사(`run_v3_3_ui_render_check.js`)·스크린샷 재생성은 이번에 돌리지 않았다** — 이 환경에 node 가 없고(2026-12-18 확인), `index.html`·CSS·메뉴는 이번 커밋에서 **한 줄도 바꾸지 않았다**(`git diff --name-only` 에 없음). 화면 표기 문자열도 바뀌지 않아 §5 의 18장을 그대로 쓴다.
 
-## 8. Dot 지적 4건 수정 (4-4, `⟨FINAL_A⟩`)
+## 8. Dot 지적 4건 수정 (4-4, `a85a53631aaa80f33c4513d7163682aa014ca23d`)
 
 Dot 이 `a6e86c4` 에서 지적한 **4건만** 고쳤다. 점수·PASS/HOLD/FAIL/WATCH 로직, DCF, 화면·메뉴, API 계약 필드는 그대로다(§8-4 재확인).
 
@@ -391,15 +391,15 @@ test_dot_fixes_do_not_change_scores PASSED
 
 ### 8-7. 고정 링크 (최종 SHA)
 
-커밋 `⟨FINAL_A⟩`(코드·테스트·문서) 기준. 2026-12-18 KST 에 `curl -L -o /dev/null -w '%{http_code}'` 로 HTTP 200 을 확인했다.
+커밋 `a85a53631aaa80f33c4513d7163682aa014ca23d`(코드·테스트·문서) 기준. 2026-12-18 KST 에 `curl -L -o /dev/null -w '%{http_code}'` 로 HTTP 200 을 확인했다.
 
 | 파일 | 링크 |
 |---|---|
 | 이 문서 | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_freshness_implementation.md) |
-| 달력 대조표 | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/⟨FINAL_A⟩/docs/reviews/stage4_calendar_audit.md) · [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/⟨FINAL_A⟩/docs/reviews/stage4_calendar_audit.md) |
-| 달력 대조 스크립트 | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/⟨FINAL_A⟩/scripts/stage4_calendar_audit.py) |
-| 회귀 테스트 | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/⟨FINAL_A⟩/tests/test_stage4_dot_fixes.py) · [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/⟨FINAL_A⟩/tests/test_stage4_dot_fixes.py) |
-| freshness 모듈 | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/⟨FINAL_A⟩/src/screener_v3/freshness.py) |
-| service (캐시·스캔 키) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/⟨FINAL_A⟩/src/screener_v3/service.py) |
-| 전후 동일성 | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/⟨FINAL_A⟩/docs/reviews/stage4_before_after.md) |
-| 수정 후 점수 덤프 | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/⟨FINAL_A⟩/out/stage4_after_scores.json) |
+| 달력 대조표 | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/a85a53631aaa80f33c4513d7163682aa014ca23d/docs/reviews/stage4_calendar_audit.md) · [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/a85a53631aaa80f33c4513d7163682aa014ca23d/docs/reviews/stage4_calendar_audit.md) |
+| 달력 대조 스크립트 | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/a85a53631aaa80f33c4513d7163682aa014ca23d/scripts/stage4_calendar_audit.py) |
+| 회귀 테스트 | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/a85a53631aaa80f33c4513d7163682aa014ca23d/tests/test_stage4_dot_fixes.py) · [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/a85a53631aaa80f33c4513d7163682aa014ca23d/tests/test_stage4_dot_fixes.py) |
+| freshness 모듈 | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/a85a53631aaa80f33c4513d7163682aa014ca23d/src/screener_v3/freshness.py) |
+| service (캐시·스캔 키) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/a85a53631aaa80f33c4513d7163682aa014ca23d/src/screener_v3/service.py) |
+| 전후 동일성 | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/a85a53631aaa80f33c4513d7163682aa014ca23d/docs/reviews/stage4_before_after.md) |
+| 수정 후 점수 덤프 | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/a85a53631aaa80f33c4513d7163682aa014ca23d/out/stage4_after_scores.json) |
