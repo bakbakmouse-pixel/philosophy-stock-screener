@@ -24,41 +24,35 @@
 | 5 | 피클 | DCF는 `bear/base/bull`이 있으므로 "범위가 없다"가 아니라 **가정 민감도 미확인** 문제로 정리 (#293-②-3) | 범위 산출 경로(`low/base/high`, 안전마진 2종)와 판정이 `base`만 쓰는 경로를 행 번호로 분리. 기존 3개 문서의 해당 행 정정 | §3.3 · §4 | 통과 |
 | 6 | 피클 | 정정을 **새 커밋 하나**로만 올리고 `docs/` 밖 변경 0줄 | 아래 §5 검증 결과 참조 | §5 | 통과 |
 | 7 | 뮤즈 | 이 문서·정정 행 검수 | **미실시** | — | 미검증 |
-| 8 | 준서 | 책 실물 7항목 대조(§2.2 표 채우기) | **미실시** | — | 미검증 |
+| 8 | 준서 | 책 실물 7항목 대조(§2.2 표) — **1단계 완료 조건에서 제외(선택·참고 확인)** | 서한 원문 대조와 분리해 선택 확인 항목으로 전환 | §2.2 · §2.3 | 선택 확인(완료 조건 제외) |
 
 ---
 
-## 2. BOOK-01~07 책 대조표 (준서 님이 책으로 채우는 표)
+## 2. BOOK-01~07 서한 근거 / 책 전용 주장 분리표
 
 ### 2.1 읽는 법
 
-- **왼쪽 3칸(항목·확인할 문장이나 핵심 주장·관련 주주서한)** 은 피클이 채웠다. `관련 주주서한` 칸의 인용문은 **전부 공식 아카이브에서 내려받은 서한 원문에서 확인한 문장**이다(검증 상태 `원문확인`).
-- **오른쪽 3칸(판본·쪽수·대조 결과)** 은 **준서 님이 책을 보면서 채우는 칸**이다. 피클은 책을 열지 못했으므로 **문구·판본·쪽수를 한 칸도 추정해 넣지 않았다**. 지금은 전부 `준서 확인 대기`다.
-- `확인할 문장이나 핵심 주장`은 **책에 있어야 할 주장**을 우리말로 적은 것이다. **책의 실제 문장이 아니다** — 책 문장을 확인하면 그 문장을 `대조 결과` 칸에 옮겨 적고 서한 문장과 비교한다.
-- `대조 결과` 칸에 쓸 값은 넷 중 하나로 통일한다: **`일치`**(책 서술이 서한 원문과 같은 취지) · **`부분일치`**(방향은 같고 수치·용어·범위가 다름) · **`불일치`**(서한과 다른 주장) · **`대목 없음`**(책에 그 주장이 없음). 판단이 어려우면 비워 두고 뮤즈에게 넘긴다.
-- `판본`은 출판사·판(예: `○○출판사, 2018 개정판`)과 **원서/번역서 여부**를 함께 적는다. 번역서면 `번역 용어`(특히 `moat` → `해자`)도 같은 칸에 적는다.
-- **`BOOK-01~07`은 확인된 원문만 근거로 쓰고, 확인 안 된 주장은 자동 판정에 넣지 않는다.**
-- **판정 역할 구분(`docs/buffett_criteria_source_map.md §2.1`, 준서 #303)**: ROIC·FCF 같은 수치는 발굴 신호로 쓰되 점수만으로 해자·경영진을 검증 처리하지 않으며, 핵심 근거 부재나 합리적 DCF 가정 민감 시 발굴 후보는 유지하되 `PASS`는 보류한다. 정성 기준은 지우지 않고 확인할 증거와 반대 근거를 남긴다. (이번 합의는 설계 방향만 확정한 것이며, 1단계 승인·2단계 구현 시작은 아직 아니다.)
+- **1단계 완료 조건에서 제외**: 준서 님의 책 실물 대조는 **선택·참고 확인**이며, 1단계 완료 조건에 포함하지 않는다.
+- **행별 분리**: 각 행에서 **확인된 주주서한 근거(원문확인)**와 **책에서만 확인할 수 있는 주장(미확인·자동 판정 제외)**을 분리해 적었다. 근거 없는 문장은 버핏 기준이나 자동 판정 근거로 쓰지 않는다.
+- **정성 기준·반대 근거 유지**: 해자·경영진 같은 정성 기준과 반대 근거는 삭제하지 않고 그대로 남긴다(`docs/buffett_criteria_source_map.md §2.1` 정성 체크리스트 12건과 연결).
+- **오른쪽 3칸(판본·쪽수·대조 결과)** 은 준서 님이 책을 보실 경우 선택적으로 채우는 칸이며, 피클은 책 문구·판본·쪽수를 한 칸도 추정해 넣지 않았다.
 
-### 2.2 표 (7행)
+### 2.2 표 (7행 — 서한 원문 근거 vs 책 전용 미확인 주장 분리)
 
-| # | 항목 | 확인할 문장이나 핵심 주장 | 관련 주주서한 | 판본(준서 기입) | 쪽수(준서 기입) | 대조 결과(준서 기입) |
+| # | 항목 | 확인된 주주서한 근거 (버핏 기준 · `원문확인`) | 책에서만 확인할 수 있는 주장 (`미확인` · 자동 판정 근거 제외) | 판본(선택 기입) | 쪽수(선택 기입) | 대조 결과(선택 기입) |
 |---|---|---|---|---|---|---|
-| BOOK-01 | 해자 정의·예시·번역 용어 | 해자(moat)는 **높은 투하자본수익률을 경쟁자의 공격으로부터 지키는 지속적 구조**이고, 그 원천은 **저비용 생산자** 또는 **강력한 브랜드** 같은 형태로 나타난다. 번역서라면 `moat`가 `해자`로, `enduring`이 어떤 말로 옮겨졌는지 확인 | **2007 서한 p.5** — "A truly great business must have an enduring “moat” that protects excellent returns on invested capital." · 같은 쪽 "such as a company’s being the low-cost producer (GEICO, Costco) or possessing a powerful world-wide brand (Coca-Cola, Gillette, American Express)" | 준서 확인 대기 | 준서 확인 대기 | 준서 확인 대기 |
-| BOOK-02 | 자본을 늘리지 않고 이익이 크는 사업 / 자본비용 | **자본을 같은 속도로 늘리지 않고 이익이 크는 사업이 특별하다**는 주장과, **자본비용조차 벌지 못하는 사업은 피한다**는 주장이 책에 어떻게 서술되는지. 사례(초콜릿·사탕 회사)와 수치가 서한과 맞는지 | **2007 서한 p.6** "Businesses — The Great, the Good and the Gruesome" See's Candy 절 — "Let’s look at the prototype of a dream business, our own See’s Candy."· 투하자본 $8M → $40M, 사전이익 1972년 $5M 미만 → 2007년 $82M — 원문확인. 보조 **1992 서한** "the best business to own is one that over an extended period can employ large amounts of incremental capital at very high rates of return" — 원문확인. **`자본비용` 절반은 `미확인`**: 확인한 11건 서한에서 "자본비용을 벌지 못하는 사업은 피한다"는 판정 문장을 찾지 못했고 `cost of capital`은 1985·1986·2001 서한에만 나오며 판정 기준 문장이 아니다(2026-12-17 #293 확인). 책에 그 주장이 있다면 책 쪽이 서한보다 앞서는(원문 근거가 없는) 서술일 수 있다 | 준서 확인 대기 | 준서 확인 대기 | 준서 확인 대기 |
-| BOOK-03 | 가격 결정력 판정 · 프랜차이즈 3조건 | **가격을 올린 뒤에도 고객과 판매량이 유지되는지로 가격 결정력을 판정한다**는 서술과, **프랜차이즈의 3조건**(① 필요하거나 원하는 제품·서비스 ② 고객이 가까운 대체재가 없다고 여김 ③ 가격 규제를 받지 않음)이 책에 있는지 | **1991 서한** — "An economic franchise arises from a product or service that: (1) is needed or desired; (2) is thought by its customers to have no close substitute and; (3) is not subject to price regulation." (참고: 방법론 §6.12 3번은 1990 서한의 미디어 프랜차이즈 반성도 함께 적었다) | 준서 확인 대기 | 준서 확인 대기 | 준서 확인 대기 |
-| BOOK-04 | 내재가치 = owner earnings 할인값 · 범위 추정 · 안전마진 | **내재가치는 사업이 남은 수명 동안 벌어낼 현금(owner earnings)을 할인한 값**이고, **정확히 찍을 수 없으므로 범위로 추정**하며, **매수가격에 안전마진을 요구한다**는 세 가지가 책에서 어떻게 설명되는지 | **1994 서한** — "We define intrinsic value as the discounted value of the cash that can be taken out of a business during its remaining life." · "a number that is impossible to pinpoint but essential to estimate" · **1992 서한** — "we insist on a margin of safety in our purchase price" | 준서 확인 대기 | 준서 확인 대기 | 준서 확인 대기 |
-| BOOK-05 | owner earnings 공식 각 항목 · 유지 투자 추정 단서 | **owner earnings = 보고이익 + 감가상각·비현금비용 − 유지 설비투자 − (유지에 필요한 추가 운전자본)** 이고, 그중 **유지 설비투자는 추정값**이라는 단서가 책에 있는지. 운전자본 항목을 책이 빼먹거나 다른 정의로 적지 않았는지 | **1986 서한** — "These represent (a) reported earnings plus (b) depreciation, depletion, amortization, and certain other non-cash charges … less (c) the average annual amount of capitalized expenditures for plant and equipment, etc. that the business requires to fully maintain its long-term competitive position and its unit volume. (If the business requires additional working capital to maintain its competitive position and unit volume, the increment also should be included in (c). …)" · "(c) must be a guess - and one sometimes very difficult to make" · "I would rather be vaguely right than precisely wrong." | 준서 확인 대기 | 준서 확인 대기 | 준서 확인 대기 |
-| BOOK-06 | 경영진 평가 = 이익 개선 + 해자가 넓어졌는지 | **경영진 평가는 두 시험** — ① 이익이 개선되었는가 ② 해자가 그해 넓어졌는가 — 로 한다는 서술이 책에 있는지. 경영진의 인물 평가(정직·유능)와 사업의 두 시험을 책이 섞어 쓰지 않았는지 | **2007 서한 p.14** — "The first test is improvement in earnings … The second test … is whether their “moats” … have widened during the year." | 준서 확인 대기 | 준서 확인 대기 | 준서 확인 대기 |
-| BOOK-07 | 장기 보유·집중, 단타 지양 / 인용 출처 | **좋은 기업을 오래 보유하고 집중한다**, 단기 매매를 지양한다는 서술. 그리고 **책이 인용하는 보유기간·회전율 관련 발언의 출처**가 주주서한인지 주주총회 발언인지 (2차 해설서라면 해설자의 말인지 버핏의 말인지) | **1988 서한** — "when we own portions of outstanding businesses with outstanding managements, our favorite holding period is forever" · **1996 서한** — "If you aren’t willing to own a stock for ten years, don’t even think about owning it for ten minutes." | 준서 확인 대기 | 준서 확인 대기 | 준서 확인 대기 |
+| BOOK-01 | 해자 정의·예시·번역 용어 (정성 기준·반대 근거 유지) | **2007 서한 p.5** — "A truly great business must have an enduring “moat” that protects excellent returns on invested capital." · "such as a company’s being the low-cost producer (GEICO, Costco) or possessing a powerful world-wide brand (Coca-Cola, Gillette, American Express)" (정성 증거/반대 근거: `§2.1` `BUF-01·07·08`) | 번역서에서 `moat`→`해자`, `enduring` 등 용어 번역 차이 및 책 고유의 추가 예시·해설 문구 | 선택 확인 | 선택 확인 | 선택 확인 |
+| BOOK-02 | 자본을 늘리지 않고 이익이 크는 사업 / 자본비용 | **2007 서한 p.6** See's Candy 절 — "Let’s look at the prototype of a dream business, our own See’s Candy." (투하자본 $8M → $40M, 사전이익 $5M 미만 → $82M) + **1992 서한** "the best business to own is one that over an extended period can employ large amounts of incremental capital at very high rates of return" (**단, See's Candy p.6 사례로 "자본비용 문턱"까지 입증되지 않는다**) | **"자본비용조차 벌지 못하는 사업은 피한다"**는 판정 문구 (확인한 11개 서한에 판정 근거 없음 → **버핏 기준·자동 판정 근거 제외**) | 선택 확인 | 선택 확인 | 선택 확인 |
+| BOOK-03 | 가격 결정력 판정 · 프랜차이즈 3조건 (정성 기준·반대 근거 유지) | **1991 서한** — "An economic franchise arises from a product or service that: (1) is needed or desired; (2) is thought by its customers to have no close substitute and; (3) is not subject to price regulation." (정성 증거/반대 근거: `§2.1` `BUF-09`) | 책에서 가격 인상 후 고객·판매량 유지 여부를 어떤 실무 사례·세부 기준으로 설명하는지 | 선택 확인 | 선택 확인 | 선택 확인 |
+| BOOK-04 | 내재가치 = owner earnings 할인값 · 범위 추정 · 안전마진 | **1994 서한** — "We define intrinsic value as the discounted value of the cash that can be taken out of a business during its remaining life." · "a number that is impossible to pinpoint but essential to estimate" · **1992 서한** — "we insist on a margin of safety in our purchase price" | 책에서 내재가치 범위·안전마진 적용을 별도 수치 예시로 다루는 대목 | 선택 확인 | 선택 확인 | 선택 확인 |
+| BOOK-05 | owner earnings 공식 · 유지 투자 추정 단서 | **1986 서한** — "(a) reported earnings + (b) D&A/non-cash − (c) 유지 설비투자(추정) − (유지에 필요한 추가 운전자본)" · "(c) must be a guess" · "I would rather be vaguely right than precisely wrong." | 책이 운전자본 단서를 빠뜨리거나 다른 공식으로 변형해 적었는지 여부 | 선택 확인 | 선택 확인 | 선택 확인 |
+| BOOK-06 | 경영진 평가 = 이익 개선 + 해자 확대 (정성 기준·반대 근거 유지) | **2007 서한 p.14** — "The first test is improvement in earnings … The second test … is whether their “moats” … have widened during the year." (정성 증거/반대 근거: `§2.1` `BUF-03·06`) | 경영진 인물 평가(정직·유능)와 사업의 두 시험을 책이 어떻게 구분·혼합해 서술하는지 | 선택 확인 | 선택 확인 | 선택 확인 |
+| BOOK-07 | 장기 보유·집중, 단타 지양 / 인용 출처 | **1988 서한** — "our favorite holding period is forever" · **1996 서한** — "If you aren’t willing to own a stock for ten years, don’t even think about owning it for ten minutes." | 책이 인용하는 회전율·보유기간 발언의 원출처(서한 vs 주총 vs 2차 해설자 문구) 구분 | 선택 확인 | 선택 확인 | 선택 확인 |
 
-### 2.3 대조 절차 (방법론 §6.12 유지)
+### 2.3 대조 절차 (선택 확인 시)
 
-1. 책 제목·저자·판본·쪽수를 먼저 기록한다(위 표 `판본`·`쪽수` 칸).
-2. 주장별로 **책 문장을 그대로 옮겨 적고**, 같은 행의 서한 문장과 대조한다.
-3. 불일치가 있으면 **서한 원문을 우선**하고 차이를 기록한다.
-4. 2차 해설서라면 **해설자의 해석과 버핏 원문 주장을 분리**해 표기한다.
-5. 7행을 다 채우면 뮤즈가 행 단위로 검수하고, 그 결과로 `docs/buffett_criteria_source_map.md` §4(책 실물 확인 대기)의 상태를 `미확인`에서 올린다.
+1. 책 실물 대조는 **1단계 완료 조건이 아니므로** 생략해도 1단계 종료를 막지 않는다.
+2. 추후 책과 대조할 경우에만 책 제목·판본·쪽수를 적고, 불일치가 있으면 **서한 원문을 우선**하며 책에만 있는 주장은 `원문확인` 근거로 승격하지 않는다.
 
 ### 2.4 이 표에서 하지 않은 것 (짐작 금지 확인)
 
@@ -172,21 +166,29 @@
 
 **2단계 실행안(제안, 코드 변경은 뮤즈 범위 지정 + 준서 승인 후)**: `bear`·`base`·`bull` 세 안전마진을 `verdict`에 노출하고, `label`이 시나리오 간에 달라지면 `assumption_sensitive = true` 사유 코드를 붙인다(방법론 §6.6의 "구간 폭이 판정을 뒤집으면 '가정에 민감'" 규칙을 DCF 범위에 그대로 적용). OE 구간(BUF-16)을 도입하면 **OE 하한·상한 × 3시나리오**로 확장한다. 시나리오 값 자체(0.50/1.00/1.25, 2.0%p/0/1.0%p)는 원문 근거가 없는 `설계 선택`이다.
 
-### 3.4 DCF 가정별 현재 값 · 사용 이유 · 근거 자료 · 민감도 검증 계획 (준서 #301)
+### 3.4 DCF 가정별 현재 값 · 사용 이유 · 근거 자료 · 민감도 검증 계획 (준서 #301 · #7431)
 
-**원칙**: 코드(`config.py:363-376`)에 숫자가 적혀 있는 것은 근거가 아니다. 아래 가정들은 버핏 원문에 고정 숫자가 없는 **팀 설계 선택**이므로, 근거가 없거나 가정 변경에 따라 `PASS`가 뒤집히면 `PASS` 근거로 단정하지 않는다. **1단계에서는 근거와 검증 계획만 문서에 남기고**, 실제 비교 실행·구현·테스트는 승인된 단계(2단계 이후)에서 진행한다. (외부 입력 2개 `owner_earnings_ttm`·`risk_free_10y`와 계산값 2개 `historical_oe_cagr`·`stage1_growth_base`는 아래 설정에 의존한다.)
+**원칙**: 코드(`config.py:363-376`)에 숫자가 적혀 있는 것은 근거가 아니다. 아래 가정들은 버핏 원문·실증 근거가 부족한 **잠정 가정(팀 설계 선택)**이므로 **`PASS` 근거로 단정하지 않는다**. **합리적인 가정에서 판정이 뒤집히거나 필수 근거가 없으면 발굴 후보는 유지하되 판정은 `HOLD`로 명시**한다. 이번엔 문서만 수정하며, 계산 실행·구현은 2단계 승인 뒤에 한다.
 
-| 가정 항목 (코드 상수) | 현재 값 (`8da0fc6`) | 왜 이 값을 쓰는지 (코드 주석/설계 의도) | 근거 자료 (원문 / 설계 선택 / 미확인) | 다른 값을 넣으면 판정이 바뀌는지 (검증 계획 · 단정 금지 기준) |
+| 가정 항목 (코드 상수) | 현재 값 (`8da0fc6`) | 왜 이 값을 쓰는지 (경제적 논리 · 설계 의도) | 근거 자료 · 구분 | 다른 값을 넣으면 판정이 바뀌는지 (검증 계획 · `HOLD` 기준) |
 |---|---|---|---|---|
-| **1단계 기간** (`DCF_STAGE1_YEARS`, `config.py:363`) | `10` (10년) | 기업 경쟁우위 유지 기간을 10년으로 보고 2단계 영구가치로 넘김 | **팀 설계 선택** (버핏 원문 고정 연수 **미확인** — 코드 `10` 표기 자체가 근거 아님) | **미검증(2단계 검증 계획)**: 동일 50종목에서 `5년` vs `10년`을 비교해 내재가치·안전마진·`PASS/WATCH/FAIL` 변동 종목 수 측정. 5년에서 PASS가 뒤집히면 PASS 단정 금지 |
-| **영구 성장률** (`DCF_TERMINAL_GROWTH`, `config.py:364`) | `0.025` (2.5%) | 장기 성장 상한을 명목 GDP 성장률 수준으로 제한(`config.py:364` 주석) | **팀 설계 선택** (버핏 원문 고정 수치 **미확인**) | **미검증(2단계 검증 계획)**: `1.5%` / `2.5%` / `3.0%` 비교 시 종가가치(TV) 비중과 PASS 판정 변동 여부 확인. 변동 시 PASS 단정 금지 |
-| **주식위험프리미엄** (`DCF_ERP`, `config.py:365`) | `0.045` (4.5%) | 무위험수익률(`risk_free_10y`)에 더해 요구수익률 산출 | **팀 설계 선택** (버핏은 ERP 모델 대신 국채금리·기회비용 비교 — 고정 4.5% 원문 **미확인**) | **미검증(2단계 검증 계획)**: `3.5%` / `4.5%` / `5.5%` 비교로 할인율 1%p 차이에 따른 판정 뒤집힘 확인 |
-| **할인율 하한** (`DCF_MIN_DISCOUNT`, `config.py:366`) | `0.08` (8.0%) | 저금리 구간에서 할인율이 지나치게 낮아져 가치가 부풀려지는 것 방지 | **팀 설계 선택** (버핏 원문 고정 하한 **미확인**) | **미검증(2단계 검증 계획)**: `7.0%` / `8.0%` / `10.0%` 비교로 고평가/PASS 전환 종목 확인 |
-| **성장 반영 비율** (`DCF_GROWTH_HAIRCUT`, `config.py:367`) | `0.60` (과거 OE CAGR의 60%) | 과거 성장률이 그대로 이어진다고 보지 않고 보수적으로 깎음(`config.py:367`) | **팀 설계 선택** (원문 고정 비율 **미확인**) | **미검증(2단계 검증 계획)**: `0.40` / `0.60` / `0.80` 비교로 성장주 밸류에이션·판정 민감도 측정 |
-| **1단계 성장률 상한** (`DCF_MAX_STAGE1_GROWTH`, `config.py:368`) | `0.08` (8.0%) | `base` 시나리오의 1단계 성장률 과대 추정 차단 | **팀 설계 선택** (원문 고정 상한 **미확인**) | **미검증(2단계 검증 계획)**: `0.06` / `0.08` / `0.10` 비교로 고성장 종목 안전마진 변동 확인 |
-| **Bull 성장률 상한** (`DCF_BULL_GROWTH_CAP`, `config.py:374`) | `0.10` (10.0%) | `bull` 시나리오(`growth_base × 1.25`) 상한 제한(`math_engine.py:921`) | **팀 설계 선택** (원문 고정 상한 **미확인**) | **미검증(2단계 검증 계획)**: `0.08` / `0.10` / `0.12` 비교(현재 `bull`은 판정 미사용이나 범위 폭에 영향) |
-| **시나리오 배수·조정** (`DCF_SCENARIOS`, `config.py:369-373`) | `bear(0.50,+2.0%p)` / `base(1.00,0)` / `bull(1.25,-1.0%p)` | 불리·기본·유리 3가지 가정을 나란히 계산해 가치 범위 제시 | **팀 설계 선택** (원문 고정 배율 **미확인**) | **미검증(2단계 검증 계획)**: `bear`와 `base` 간 판정 뒤집힘(`assumption_sensitive`) 전수 확인. `bear`에서 뒤집히는 PASS는 단정 금지 |
-| **안전마진 PASS 기준** (`SAFETY_MARGIN_TARGET`, `config.py:376`) | `0.20` (20%) | 내재가치 대비 20% 이상 할인 시 PASS(`math_engine.py:1044`) | **팀 설계 선택** (1992 서한 안전마진 원칙은 있으나 고정 20% 숫자는 **설계 선택**) | **미검증(2단계 검증 계획)**: `15%` / `20%` / `30%` 비교로 경계선 종목(`base +20~25%`) 안정성 확인 |
+| **1단계 기간** (`DCF_STAGE1_YEARS`, `config.py:363`) | `10` (10년) | 경쟁우위(해자) 기업의 초과성장 지속 구간을 10년으로 보고 이후 정상상태(영구가치)로 전환 | **잠정 가정(팀 설계 선택)** — 버핏 원문 고정 연수·실증 근거 부족 | **미검증(2단계 계획)**: `5년` vs `10년` 비교 시 `PASS`가 뒤집히면 발굴 후보는 유지하되 판정은 **`HOLD`** |
+| **영구 성장률** (`DCF_TERMINAL_GROWTH`, `config.py:364`) | `0.025` (2.5%) | 장기 물가·명목 GDP 성장률 수준으로 상한을 두어 영구가치 과대폭발 방지(`config.py:364` 주석) | **잠정 가정(팀 설계 선택)** — 버핏 원문 고정 수치·실증 근거 부족 | **미검증(2단계 계획)**: `1.5%` / `2.5%` / `3.0%` 비교 시 종가가치 비중·판정이 뒤집히면 판정은 **`HOLD`** |
+| **주식위험프리미엄** (`DCF_ERP`, `config.py:365`) | `0.045` (4.5%) | 무위험수익률(`risk_free_10y`) 위에 주식 투자 위험 보상을 더해 요구수익률 산출 | **잠정 가정(팀 설계 선택)** — 버핏은 고정 ERP 대신 국채금리·기회비용 비교(원문 고정 4.5% 없음) | **미검증(2단계 계획)**: `3.5%` / `4.5%` / `5.5%` 비교 시 할인율 1%p 차이에 판정이 뒤집히면 판정은 **`HOLD`** |
+| **할인율 하한** (`DCF_MIN_DISCOUNT`, `config.py:366`) | `0.08` (8.0%) | 저금리 환경에서 할인율이 지나치게 낮아져 내재가치가 비현실적으로 부풀려지는 것 방지 | **잠정 가정(팀 설계 선택)** — 원문 고정 하한 없음 | **미검증(2단계 계획)**: `7.0%` / `8.0%` / `10.0%` 비교로 고평가/PASS 전환 시 **`HOLD`** |
+| **성장 반영 비율** (`DCF_GROWTH_HAIRCUT`, `config.py:367`) | `0.60` (과거 OE CAGR의 60%) | 과거 성장률이 미래에 100% 지속되지 않는다는 보수적 평균회귀 반영(`config.py:367`) | **잠정 가정(팀 설계 선택)** — 원문 고정 비율 없음 | **미검증(2단계 계획)**: `0.40` / `0.60` / `0.80` 비교로 성장주 판정 민감 시 **`HOLD`** |
+| **1단계 성장률 상한** (`DCF_MAX_STAGE1_GROWTH`, `config.py:368`) | `0.08` (8.0%) | `base` 시나리오의 1단계 성장률 과대 추정 차단 | **잠정 가정(팀 설계 선택)** — 원문 고정 상한 없음 | **미검증(2단계 계획)**: `0.06` / `0.08` / `0.10` 비교로 판정 변동 시 **`HOLD`** |
+| **Bull 성장률 상한** (`DCF_BULL_GROWTH_CAP`, `config.py:374`) | `0.10` (10.0%) | `bull` 시나리오(`growth_base × 1.25`) 상한 제한(`math_engine.py:921`) | **잠정 가정(팀 설계 선택)** — 원문 고정 상한 없음 | **미검증(2단계 계획)**: `0.08` / `0.10` / `0.12` 비교로 범위 폭 확인 |
+| **시나리오 배수·조정** (`DCF_SCENARIOS`, `config.py:369-373`) | `bear(0.50,+2.0%p)` / `base(1.00,0)` / `bull(1.25,-1.0%p)` | 불리·기본·유리 3가지 가정을 나란히 계산해 가치 범위 제시 | **잠정 가정(팀 설계 선택)** — 원문 고정 배율 없음 | **미검증(2단계 계획)**: `bear`에서 판정이 뒤집히면 발굴 후보는 유지하되 판정은 **`HOLD`** |
+| **안전마진 PASS 기준** (`SAFETY_MARGIN_TARGET`, `config.py:376`) | `0.20` (20%) | 내재가치 대비 20% 이상 할인 시 PASS(`math_engine.py:1044`) | **잠정 가정(팀 설계 선택)** — 1992 서한 안전마진 원칙은 있으나 고정 20%는 설계 선택 | **미검증(2단계 계획)**: `15%` / `20%` / `30%` 비교로 경계선 종목 판정 변동 시 **`HOLD`** |
+
+### 3.5 `OCF−CapEx`와 비교할 현금흐름 입력 명세 (정의 · 필요 자료 · 자료 없을 때 처리)
+
+| 현금흐름 입력 | 정의 | 필요 자료 (10-K/10-Q · 주석) | 자료가 없을 때 처리 (2단계 구현 기준, 지금은 문서만) |
+|---|---|---|---|
+| **① `OCF − CapEx`** (`v3` 현행, `math_engine.py:460-462`) | 영업현금흐름 − 총 설비투자(**FCF 대리지표**, 1986 OE 아님) | SEC XBRL `NetCashProvidedByUsedInOperatingActivities` + `PaymentsToAcquirePropertyPlantAndEquipment`(또는 `ProductiveAssets`) | 둘 중 하나라도 누락 시 `N/A(MISSING_OWNER_EARNINGS)`로 두고 DCF·PASS 보류(**`HOLD`**). 값이 있어도 "FCF 대리"로만 표시 |
+| **② `1986 서한 Owner Earnings`** | `(a) 보고이익 + (b) D&A·비현금비용 − (c) 유지 설비투자(추정) − (유지에 필요한 추가 운전자본)` | `NetIncomeLoss`, `DepreciationDepletionAndAmortization`(또는 현금흐름표 비현금조정), 유지/성장 CapEx 구분(10-K MD&A/주석 또는 추정), 운전자본 증감 | 유지 CapEx 또는 운전자본 항목을 확보/추정할 수 없으면 임의로 `OCF−CapEx`를 1986 OE로 부르지 않고 **"1986 OE 산출 불가(`N/A`)"** 처리, 발굴 후보는 유지하되 **`PASS` 단정 금지(`HOLD`)** |
+| **③ `OCF − D&A`** (`v2` 상한 근사, `v2_metrics.py:147-200`) | 감가상각비(D&A)를 유지 설비투자의 대리값으로 본 근사치 | `NetCashProvidedByUsedInOperatingActivities` + `DepreciationDepletionAndAmortization` | D&A 누락 시 구간 상한 `N/A`, 단일 `OCF−CapEx`만으로 OE 구간 검증 완료라고 표시하지 않음(**`HOLD`** 후보) |
 
 ---
 
@@ -248,8 +250,8 @@ sed -n '154,158p;244,268p' src/screen/v2_metrics.py  # v2가 이 값을 '현행 
 | # | 남은 것 | 담당 | 상태 |
 |---|---|---|---|
 | 1 | 이 문서와 §4 정정 행의 독립 검수 | 뮤즈 | 미검증 |
-| 2 | §2.2 표 7행 채우기(책 실물) | 준서 | 미검증 |
-| 3 | 0단계 애매 21건 분류 확정 | 뮤즈·준서 | 미검증(이 단계와 별개) |
+| 2 | §2.2 표 책 실물 대조(선택 확인 — **1단계 완료 조건 제외**) | 준서(선택) | 선택 확인(완료 조건 제외) |
+| 3 | 0단계 애매 21건 분류 확정 | 뮤즈·준서 | 완료(0단계 승인 `0f28bb5`+`8b84bc7`) |
 | 4 | 2단계 P0 3건(BUF-16 표기·BUF-17 민감도·NM-02 GP/A 귀속) 착수 | 준서 승인 후 | 미착수 |
 | 5 | `VERDICT_SCORE_FAIL = 40` 미사용 상수를 지울지 | 뮤즈·준서 | 판단 대기 |
 
