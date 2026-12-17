@@ -17,12 +17,13 @@
 | `out/sic20xx_all.json`, `out/universe_steps.json`, `out/pool_tickers.txt`, `selection/company_tickers_exchange.json` | 선정 단계 입력·출력 |
 | `inputs/price_snapshot_2026-12-16.json` | 25종목 2026-12-16 종가·시총(위 `out/mcap.json`에서 추출) |
 | `inputs/risk_free_2026-12-16.json` | 무위험수익률 입력(^TNX 4.895% · 미 재무부 10년물 4.90% 교차 확인) |
+| `filings/<TICKER>/10-K_<accn>.txt`·`.clean.txt`, `10-Q_…` | 공시 채점(참고 평가)에 쓴 원문 평문 — 5종목(MNST·HSY·PPC·DAR·GIS)+COKE |
 | `http/index.json` + `http/*.body` | 엔진이 요청한 **78개 URL** 응답 기록(SEC 26 · Yahoo 시세 25 · 분할 25 · ^TNX 1 · 재무부 CSV 1) |
 | `tools/run_method_a.py`, `tools/run_method_b.py` | 238ca5d 실행에 쓴 스크립트 그대로 |
 | `tools/replay_offline.py` | 네트워크 0 재실행 + 기대 다이제스트 대조 |
 | `tools/verify_results.py` | stable 다이제스트 계산기 |
 | `results_checksums.txt` | 기대 결과 체크섬(stable/raw) |
-| `input_checksums.txt` | 이 번들 파일별 SHA256·바이트 크기(120행) |
+| `input_checksums.txt` | 이 번들 파일별 SHA256·바이트 크기 |
 | `SHA256SUMS.txt` | zip 안 모든 파일 SHA256(zip 생성 시 재계산) |
 
 ## 실행
