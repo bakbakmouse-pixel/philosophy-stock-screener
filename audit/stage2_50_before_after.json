@@ -1,0 +1,182 @@
+{
+  "input": "out/v3_3_screen.json (stored, not live)",
+  "before": {
+    "WATCH": 27,
+    "FAIL": 22,
+    "PASS": 1
+  },
+  "after": {
+    "HOLD": 28,
+    "FAIL": 22
+  },
+  "changed": [
+    {
+      "ticker": "AAPL",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "MSFT",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "GOOGL",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "META",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "NVDA",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "COST",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "HD",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "KO",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "PG",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "CL",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "KMB",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "ADP",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "HSY",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "JNJ",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "UNH",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "NKE",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "V",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "MA",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "TXN",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "QCOM",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "ADBE",
+      "before": "PASS",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "ORCL",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "CSCO",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "INTU",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "AMAT",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "LMT",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "GD",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    },
+    {
+      "ticker": "UPS",
+      "before": "WATCH",
+      "after": "HOLD",
+      "reason": "OE_UNVERIFIED: stored input has no maintenance capex/WC distinction"
+    }
+  ]
+}
