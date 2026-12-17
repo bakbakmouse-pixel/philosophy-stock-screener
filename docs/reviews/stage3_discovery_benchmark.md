@@ -26,7 +26,7 @@
 | 2 | 피클 | 방식 A(승인 엔진 `d83f3b5`) 25종목 실행 | 25/25 실행 완료(첫 실행 2.8초, 캐시 재실행 0.1초). **FAIL 17 · HOLD 8 · PASS 0 · WATCH 0**, 총점 산출 **0개** → top 5 **0개(부족분 5)** | §2 · `repro_stage3/results/method_a.json` | 통과 |
 | 3 | 피클 | 방식 B(ROIC·FCF 필터) 25종목 계산 | 25종목 중 **16개 계산·9개 결측**, top 5 = **MNST·HSY·PPC·DAR·GIS** | §3 · `repro_stage3/results/method_b.json` | 통과 |
 | 4 | 피클 | 공시 평가(top 5 합집합, 8항목 16점) — **참고 평가** | 합집합 **5종목**(A 기여 0) 중 평가 완료 3(MNST 11·HSY 9·PPC 9), **평가 보류 2**(DAR·GIS — 항목 7 미확인). 블라인드(10-K·10-Q만) 준수는 **별도 기록 없음 → `미검증`** | §5 · `disclosure_scores.json` | 통과(단 블라인드 준수는 미검증) |
-| 9 | 피클 | 고정 입력 번들·오프라인 재현 명령·HSY 채점 보완 | zip 9.2MB(78개 URL 응답·25종목 공시 캐시·채점 원문·체크섬) · 네트워크 0 재실행에서 A/B stable 다이제스트 **100% 일치** | §7.5 | 통과 |
+| 9 | 피클 | 고정 입력 번들·오프라인 재현 명령·HSY 채점 보완 | zip 9.2MB(78개 URL 응답·25종목 공시 캐시·채점 원문·체크섬) · 네트워크 0 재실행에서 A/B stable 다이제스트 **100% 일치** | §7.4 | 통과 |
 | 5 | 피클 | 성공 조건 4개 판정·문서화·재현 번들·고정 링크(HTTP 200) | 조건 ①·② **판정 안 함(보류)**, ③ 대상 없음, ④ 통과 → **우위 결론 보류** | §6 · §7 | 통과 |
 | 6 | 피클 | 최종 SHA에서 `pytest`·재현 스크립트 재실행 일치 | `pytest` 396 passed, 방법 A·B 재실행 결과 체크섬 동일 | §7.3 | 통과 |
 | 7 | Dot | 독립 검수·필요 시 재실행 | 미실시(피클 작업 범위 밖) | — | 미검증 |
@@ -273,17 +273,18 @@ bulk submissions 1,002,974개 회사 JSON을 **전수** 훑어 `sic` 이 2000~20
 - 재현: `run_method_a.py` → `method_a.json`, `run_method_b.py` → `method_b.json` 재실행 시 체크섬 동일(§7.1 `results_checksums.txt`).
 - **오프라인 재현(3차 추가)**: 고정 입력 번들만으로 네트워크를 코드로 차단한 재실행에서
   A `74f7905289a487644e77a4df47004dd6a79c23975ef3d940b381b2e4abdb9cde`,
-  B `e556bf5c6d5ba0a935c352c079d244891af3e88d6b41035755362cdb193ef96b` — §7.5.
+  B `e556bf5c6d5ba0a935c352c079d244891af3e88d6b41035755362cdb193ef96b` — §7.4.
 - 채점표 `disclosure_scores.json` stable 다이제스트는 2차 `21a1eb45…` → 3차 `3a1bcb6f…` 로 바뀌었다.
   원인은 **HSY 항목 6 근거의 시장 주가 언급 제거**와 **참고 평가·블라인드 `미검증` 필드 추가**뿐이며, 점수·총점·종목은 그대로다.
   방식 A·B 결과 파일은 2차와 **바이트 동일**하다(`2fec6cb5…`, `9e1c86d1…`).
 
-### 7.5 고정 입력 번들·오프라인 실행(네트워크 0)
+### 7.4 고정 입력 번들·오프라인 실행(네트워크 0)
 
 **번들**(`238ca5d` 실행에 실제로 쓰인 바이트):
 
 - zip: `https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/repro/stage3-frozen-inputs/stage3-frozen-inputs-238ca5d.zip`
-- 체크섬: `…/repro/stage3-frozen-inputs/input_checksums.txt`(입력별 SHA256) · `…/stage3-frozen-inputs-238ca5d.zip.sha256`(zip 전체)
+- 체크섬: `…/repro/stage3-frozen-inputs/input_checksums.txt`(입력별 SHA256, 144행) · `…/stage3-frozen-inputs-238ca5d.zip.sha256`(zip 전체)
+- zip 크기·SHA256: **9,174,647B** · `94d90098230908dc8249f44b02f941291fe35e462a9dee39c17e71b7c6dd1364`
 - 내용: `cache/screener/companyfacts/CIK*.json`(25종목 공시 캐시 + `.meta.json`), `cache/screener/company_tickers.json`,
   `out/frozen_25.json`·`out/mcap.json`(2026-12-16 종가·시총 스냅샷)·`out/sic20xx_all.json`·`out/universe_steps.json`,
   `selection/company_tickers_exchange.json`, `inputs/price_snapshot_2026-12-16.json`, `inputs/risk_free_2026-12-16.json`,
@@ -292,7 +293,7 @@ bulk submissions 1,002,974개 회사 JSON을 **전수** 훑어 `sic` 이 2000~20
 - 포함하지 않은 것: SEC bulk submissions 원본(1,586,190,968B, 4조각). 선정 재실행에만 필요하고 A/B 재현에는 쓰이지 않는다.
   조각 sha256 은 `out/selection_checksums.txt` 에 있다.
 
-**실행 명령**(clon 뒤 그대로):
+**실행 명령**(저장소 clone 뒤 그대로):
 
 ```bash
 # 1) 기준 SHA 체크아웃
@@ -301,7 +302,7 @@ git checkout 238ca5dfe78b915c06368d95f7a2025b1677a0b3
 # 2) 번들 내려받기(주소는 위 raw)
 curl -fL -o stage3-frozen-inputs-238ca5d.zip \
   https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/repro/stage3-frozen-inputs/stage3-frozen-inputs-238ca5d.zip
-# 3) 오프라인 재실행(A·B) — socket·urlopen 차단, 종료 조건은 3-1) 의 stable 다이제스트 일치
+# 3) 오프라인 재실행(A·B) — socket·urlopen 차단, 기대 stable 다이제스트와 일치하면 exit 0
 python3 docs/reviews/repro_stage3/tools/replay_offline.py --bundle stage3-frozen-inputs-238ca5d.zip
 ```
 
@@ -324,7 +325,7 @@ method_b.json   e556bf5c6d5ba0a935c352c079d244891af3e88d6b41035755362cdb193ef96b
 - 기록된 Yahoo 종가 25개는 `inputs/price_snapshot_2026-12-16.json` 의 값과 25/25 일치(±1e-6).
 - 개인 이메일: 보고서·스크립트·번들 안 어떤 파일에도 넣지 않았다(`"<YOUR_NAME> <YOUR_EMAIL>"` 자리표시자 유지).
 
-### 7.4 고정 링크(브랜치 기준, 2차 푸시 후 HTTP 200 확인)
+### 7.5 고정 링크(브랜치 기준, 최종 SHA에서 HTTP 200 확인)
 
 - 25종목: `https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/review/stage3-discovery-benchmark/docs/reviews/stage3_frozen_25.json`
 - 방식 A 결과: `https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/review/stage3-discovery-benchmark/docs/reviews/repro_stage3/results/method_a.json`
