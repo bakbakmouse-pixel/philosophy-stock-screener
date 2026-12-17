@@ -8,7 +8,7 @@
 
 | 파일 | 내용 |
 |---|---|
-| `stage2-repro-34a166d.zip` | 고정 입력 50종목 + 전후 결과 + 체크섬 (68개 파일) |
+| `stage2-repro-34a166d.zip` | 고정 입력 50종목 + 전후 결과 + 체크섬 (69개 파일 + `ZIP_CONTENTS.json`) |
 
 ```
 https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/repro/stage2-frozen-inputs/stage2-repro-34a166d.zip
