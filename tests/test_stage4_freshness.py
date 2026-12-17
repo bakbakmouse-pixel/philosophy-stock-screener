@@ -343,6 +343,53 @@ def test_delay_contract_reports_mismatch_without_changing_scores():
     assert result["verdict"]["label"] in {"PASS", "WATCH", "HOLD", "FAIL"}
 
 
+def test_screen_stale_fallback_keeps_previous_rows_only_when_rescan_fails():
+    """스캔 30분 TTL 경과 후 재스캔이 전부 실패하면 예전 결과를 `계산 결과 오래됨`으로 돌려준다."""
+
+    class _ScreenCache:
+        def __init__(self, payload):
+            self.payload = payload
+
+        def get(self, key, ttl):
+            return None            # TTL 경과
+
+        def get_any(self, key):
+            return dict(self.payload, cached=True), 7200.0
+
+        def set(self, key, payload):
+            raise AssertionError("재스캔 전부 실패 시 빈 결과를 캐시에 덮어쓰면 안 된다")
+
+        def age_seconds(self, key):
+            return 7200.0
+
+    old_row = {"ticker": "OLD", "label": "HOLD", "total_score": None,
+               "quality_score": 81.74, "valuation_score": None, "safety_margin": None,
+               "reason_codes": ["OE_UNVERIFIED"], "price": 100.0, "market_cap": 1e11}
+    payload = {"generated_at": "2026-12-16T00:00:00+00:00", "formula_version": config.FORMULA_VERSION,
+               "universe": ["OLD"], "scanned": 1, "failed": [], "rows": [old_row],
+               "as_of_note": "TEST_FIXTURE", "disclaimer": "TEST_FIXTURE"}
+
+    import screener_v3.service as service_module
+
+    monkey = pytest.MonkeyPatch()
+    monkey.setattr(service_module.cache, "screen_cache", _ScreenCache(payload))
+
+    def failing(ticker, **kwargs):
+        raise service_module.ServiceError("UPSTREAM_FAILED", 502, "TEST_FIXTURE 원천 실패")
+
+    monkey.setattr(service_module, "analyze_ticker", failing)
+    try:
+        result = service_module.screen_universe(limit=5, sort="score", tickers=["OLD"])
+    finally:
+        monkey.undo()
+    assert result["cached"] is True
+    assert [row["ticker"] for row in result["items"]] == ["OLD"]      # 예전 결과 유지
+    assert result["freshness"]["compute"]["stale"] is True
+    assert result["freshness"]["compute"]["cache_label"] == "캐시(재계산 실패)"
+    assert result["freshness"]["compute"]["badges"][0]["text"] == "계산 결과 오래됨"
+    assert result["failed"][0]["code"] == "UPSTREAM_FAILED"         # 실패도 함께 남긴다
+
+
 def test_freshness_block_does_not_change_scores():
     """4단계 블록을 붙여도 판정·점수·DCF 는 같은 입력에서 완전히 동일하다."""
     bundle = fixed_bundle(price_as_of="2026-12-18T21:00:00+00:00", rf_quote_date="2026-12-18")

@@ -349,6 +349,9 @@ def screen_universe(
                 {**cached, "items": _sort_rows(rows, sort)[:limit]},
                 hit=True, age=freshness.age_seconds(cached.get("generated_at")),
                 ttl=config.TTL_SCREEN, kind="screen")
+    # TTL 경과 후 재스캔이 전부 실패했을 때 돌려줄 **예전 결과**를 덮어쓰기 전에 보관한다.
+    getter = getattr(cache.screen_cache, "get_any", None)
+    previous, previous_age = getter(cache_key) if getter else (None, None)
 
     rows: list[dict[str, Any]] = []
     failures: list[dict[str, Any]] = []
@@ -386,18 +389,17 @@ def screen_universe(
                       "compute": freshness.compute_freshness(generated_at, ttl_seconds=config.TTL_SCREEN,
                                                              kind="screen")},
     }
+    if not rows and previous and previous.get("rows"):
+        # 30분 TTL 경과 후 재스캔이 **전부 실패** → 예전 결과를 `계산 결과 오래됨`으로 돌려준다.
+        # (빈 결과를 새 스캔처럼 캐시에 덮어쓰지 않는다.)
+        return _with_compute_state(
+            {**previous, "failed": failures,
+             "items": _sort_rows(previous.get("rows") or [], sort)[:limit]},
+            hit=True, age=previous_age, ttl=config.TTL_SCREEN, kind="screen",
+            recompute_failed=True, error=f"ROWS_FAILED: 재스캔 {len(failures)}건 실패")
+
     cache.screen_cache.set(cache_key, payload)
     _write_last_batch(payload, sort)
-
-    if not rows:
-        # 30분 TTL 경과 후 재스캔이 **전부 실패**했다면 예전 결과를 `계산 결과 오래됨`으로 돌려준다.
-        getter = getattr(cache.screen_cache, "get_any", None)
-        stale, age = getter(cache_key) if getter else (None, None)
-        if stale and stale.get("rows"):
-            return _with_compute_state(
-                {**stale, "failed": failures, "items": _sort_rows(stale.get("rows") or [], sort)[:limit]},
-                hit=True, age=age, ttl=config.TTL_SCREEN, kind="screen", recompute_failed=True,
-                error=f"ROWS_FAILED: 재스캔 {len(failures)}건 실패")
 
     return {**payload, "cached": False, "items": _sort_rows(rows, sort)[:limit]}
 
