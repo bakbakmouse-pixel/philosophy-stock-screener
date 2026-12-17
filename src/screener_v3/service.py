@@ -203,6 +203,10 @@ def _row_from_analysis(analysis: dict[str, Any]) -> dict[str, Any]:
         "balance_sheet_form": meta.get("balance_sheet_form"),
         "api_status": meta.get("api_status"),
         "reason_codes": verdict.get("reason_codes", []),
+        # 2단계: HOLD 를 근거 부족 / 가정 민감도로 나눠 보여 준다.
+        "hold_category": verdict.get("hold_category"),
+        "hold_category_label": verdict.get("hold_category_label"),
+        "hold_reasons": verdict.get("hold_reasons"),
         "warnings": verdict.get("warnings", []),
         "source_lineage": {
             "total_score": pick("total_score"),

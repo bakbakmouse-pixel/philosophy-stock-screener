@@ -14,7 +14,7 @@ def year(period_end: str, *, revenue=100e9, gross_profit=45e9, operating_income=
          net_income=15e9, ocf=18e9, capex=3e9, total_assets=120e9, equity=60e9,
          cash=10e9, debt_noncurrent=20e9, debt_current=1e9, short_debt=None,
          shares=1e9, dividends=2e9, buybacks=1e9, pretax=19e9, tax=4e9,
-         filed: str | None = None) -> dict[str, Any]:
+         depreciation: float | None = None, filed: str | None = None) -> dict[str, Any]:
     record = {
         "period_end": period_end,
         "revenue": revenue,
@@ -33,9 +33,31 @@ def year(period_end: str, *, revenue=100e9, gross_profit=45e9, operating_income=
         "dividends": dividends,
         "buybacks": buybacks,
         "pretax_income": pretax,
-        "depreciation": capex,
+        "depreciation": capex if depreciation is None else depreciation,
+        # 1986 OE 입력: 유지 CapEx·유지 운전자본은 '출처·기간이 있는 근거'로만 인정된다.
+        # 여기 값은 전부 가상이며, 근거 문구도 TEST_FIXTURE 임을 밝힌다.
         "maintenance_capex": capex,
         "maintenance_working_capital": 0.0,
+        "maintenance_evidence": {
+            "status": "complete",
+            "period_end": period_end,
+            "rejected": [],
+            "concept_candidates": 0,
+            "components": {
+                "maintenance_capex": {
+                    "status": "ok", "value": capex,
+                    "source": "TEST_FIXTURE — 가상 공시 근거(실제 공시 아님)",
+                    "form": "10-K", "accn": "0000000000-00-000000",
+                    "filed": filed or "2026-02-01", "period_end": period_end, "unit": "USD",
+                },
+                "maintenance_working_capital": {
+                    "status": "ok", "value": 0.0,
+                    "source": "TEST_FIXTURE — 가상 공시 근거(실제 공시 아님)",
+                    "form": "10-K", "accn": "0000000000-00-000000",
+                    "filed": filed or "2026-02-01", "period_end": period_end, "unit": "USD",
+                },
+            },
+        },
         "tax_expense": tax,
         "source": "TEST_FIXTURE",
     }
@@ -62,7 +84,7 @@ def years(n: int = 10, *, start_year: int = 2017, end_month_day: str = "12-31",
         row = year(f"{y}-{end_month_day}",
                    revenue=100e9 * scale, gross_profit=45e9 * scale,
                    operating_income=20e9 * scale, net_income=15e9 * scale,
-                   ocf=18e9 * scale, capex=3e9 * scale,
+                   ocf=18e9 * scale, capex=3e9 * scale, depreciation=3e9 * scale,
                    total_assets=120e9 * scale, equity=60e9 * scale,
                    cash=10e9 * scale, dividends=2e9 * scale, buybacks=1e9 * scale,
                    pretax=19e9 * scale, tax=4e9 * scale,

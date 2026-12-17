@@ -2,16 +2,29 @@
 
 | 항목 | 값 |
 |---|---|
-| 스키마 버전 | `3.4.0` (`schema_version`) — 판정 `HOLD`(판정 보류) 추가 |
-| 수식 버전 | `v3-math-1.4.0` (`formula_version`) — 불완전 근거로 종합점수를 재가중하지 않음 |
-| 규칙 버전 | `v3-rules-1.0.2` (`rule_version`) — `STALE_SHARES`·`MARKET_CAP_NA`·`MISSING_CORE_INPUT` 사유 코드 |
-| 데이터 버전 | `v3-data-1.4.0` (`data_version`) — 1.4.0 은 `latest_instant_series`·shares 반환에 `accn` 추가 |
+| 스키마 버전 | `3.5.0` (`schema_version`) — 1986 OE 근거·HOLD 범주·스트레스 5종 필드 추가 |
+| 수식 버전 | `v3-math-1.5.0` (`formula_version`) — DCF 입력을 1986 OE 5년 평균(공시 근거 있는 해만)으로 |
+| 규칙 버전 | `v3-rules-1.2.0` (`rule_version`) — PASS 는 base ≥ 20% + 스트레스 5종 ≥ 0% + A·B 교차검증 |
+| 데이터 버전 | `v3-data-1.6.0` (`data_version`) — 운전자본 구성·유지투자 근거(`maintenance_evidence`) 추가 |
 | Journal 스키마 | `journal-1.0.0` (`journal_schema`) |
 | 인용 추출기 버전 | `sources-extract-1.3.0` (`extract_version`) — 섹션 탐색·발췌 규칙. 바뀌면 인용 캐시 무효화 |
 | 기준 저장소 | `bakbakmouse-pixel/philosophy-stock-screener` 브랜치 `v3-realtime-engine` |
 | 합의 근거 | 셋톡 #107 (뮤즈 요구 8항목) · #119 검산 지적 3건 · #131 뮤즈 보완 6건 · Loupist 클린룸 ADR §2 (3·5번) · #153 배포 문서 요구 · #155·#156 CORS·환경변수·UI 검증 요구 · #163·#164 뮤즈 독립검토(공개 배포 전 4대 보안 보강) |
 
 이 문서는 화면·분석 로직을 붙이는 쪽이 **숫자의 단위, 결측 표기, 사유 코드, 에러 규격, 어느 시점의 재무제표인지**를 다시 해석하지 않아도 되게 고정한 계약이다. 계약을 바꾸면 위 버전 중 하나를 올린다.
+
+### 0-8. v3.5.0 변경 요약 (2단계 PASS 신뢰성 — 1986 Owner Earnings)
+
+| # | 변경 | 내용 |
+|---|---|---|
+| 1 | 판정용 현금흐름 | `valuation.dcf` 는 **1986 OE**(보고이익 + D&A(SBC 제외) − 유지 CapEx − 유지 운전자본)의 **5년 평균**을 입력으로 쓴다. `A = OCF − CapEx`·`B = OCF − D&A` 는 판정값이 아니라 교차검증용 대리지표다 |
+| 2 | OE = N/A | 유지 CapEx·유지 운전자본은 ① Company Facts custom 개념 또는 ② 사람이 원문에서 확인한 근거 파일(`SCREENER_MAINTENANCE_EVIDENCE`, 기본 `data/v3/maintenance_evidence.json`)이 있을 때만 쓴다. 출처·기간이 없으면 `0`·추정치로 채우지 않고 `dcf.status = "unavailable"`, `dcf.reason = "OE_UNVERIFIED"`, `dcf.oe.status = "missing"` |
+| 3 | HOLD 우선순위 | `OE = N/A` 이면 발굴 후보는 남기고 **PASS 만 보류(HOLD)** 한다. 하드 게이트 **확인된 FAIL 은 근거가 비어 있어도 FAIL 유지**(HOLD 로 덮지 않음) |
+| 4 | 판정 규약 | `PASS` = base 안전마진 ≥ 20% **그리고** 스트레스 5종(bear · 영구성장 0% · 할인율 r0+1%p · A/B 낮은 쪽 · 1986 OE 3년 평균) 각각 ≥ 0% **그리고** A·B 교차검증 존재. `HOLD` = 위 조건 중 하나라도 어긋남(base 20% 미만 · 스트레스 < 0% · A·B 20% 문턱 걸침 · 3년/5년 판정 갈림 · OE 미검증 · A 또는 B 누락) |
+| 5 | HOLD 범주 | `verdict.hold_category`(`evidence`=근거 부족 / `assumption`=가정 민감도), `hold_category_label`, `hold_reasons.{evidence,assumption}`(중복 사유는 양쪽에 모두 기록, 대표 범주는 근거 부족 우선) |
+| 6 | 노출 필드 | `valuation.dcf.oe{status,periods_used,periods_missing,sources,average_5y,average_3y,median_5y,negative_years_in_window}` · `stress_checks` · `cross_check` · `period_checks` · `assumption_sensitive` · `sensitivities`(병기용: 영구성장 2.5%·할인율 r0−1%p·10년·OE 중앙값) · `financials.oe_evidence` · `metrics.owner_earnings_1986_5y_average` |
+| 7 | 정리 | GP/A 구성요소 설명에서 외부 원전 귀속 문구 제거(`버핏:` → 팀 설계 지표 표기). 운전자본 정규화(`(매출채권+재고−매입채무)/매출` 5년 중앙값 × 매출 증분)를 **별도 참고치**로 병기(판정 미사용) |
+| 8 | 사유 코드 | 신규 `OE_UNVERIFIED`·`AB_INPUT_MISSING`(근거 부족), `THIN_SAFETY_MARGIN`·`ASSUMPTION_SENSITIVE`·`STRESS_FLOOR_NEGATIVE`·`PROXY_AB_STRADDLE`·`OE_PERIOD_SPLIT`(가정 민감도) |
 
 ### 0-7. v3.3.3 변경 요약 (P0 2건 — 셋톡 #194)
 
@@ -545,6 +558,8 @@ CORS 는 `SCREENER_CORS_ORIGINS` 로 제어한다(기본 `*` → 모든 origin �
 | `MISSING_SHARES` | 주식수 없음 → 시총·주당가치 계산 불가 |
 | `MISSING_OWNER_EARNINGS` | OCF/CapEx 결측 |
 | `NEGATIVE_OWNER_EARNINGS` | TTM Owner Earnings ≤ 0 → DCF 생략 |
+| `OE_UNVERIFIED` | **1986 OE = N/A** — 유지 CapEx·유지 운전자본의 공시 근거(출처·기간)가 없음 → DCF 생략, PASS 보류(HOLD, 근거 부족) |
+| `AB_INPUT_MISSING` | `A = OCF − CapEx`·`B = OCF − D&A` 중 한쪽이 N/A → PASS·WATCH 근거 부족(HOLD, 근거 부족) |
 | `EQUITY_SHRED_BY_BUYBACKS` | 자기자본 50%↑ 감소 + 누적 자사주매입 > 누적 순이익×0.5 (자본잠식 아님, 참고 플래그) |
 | `LOW_ROIC` | 다년 ROIC 최저 < 0.05 |
 | `VOLATILE_MARGINS` | 영업이익률 표준편차 ≥ 0.02 |
@@ -559,16 +574,22 @@ CORS 는 `SCREENER_CORS_ORIGINS` 로 제어한다(기본 `*` → 모든 origin �
 |---|---|
 | `GATE_PASSED` | 하드 필터 통과(탈락 조건 없음) |
 | `UNDERVALUED_QUALITY` | `total_score ≥ 75` 이고 안전마진 ≥ 0.20 → **PASS** |
-| `THIN_SAFETY_MARGIN` | 질 점수는 좋지만 안전마진 < 0.20 → WATCH |
+| `THIN_SAFETY_MARGIN` | base 안전마진 < 0.20 → **HOLD**(가정 민감도). 2단계에서 WATCH → HOLD 로 변경 |
+| `ASSUMPTION_SENSITIVE` | base ≥ 20% 이지만 스트레스에서 판정이 뒤집힘 → HOLD |
+| `STRESS_FLOOR_NEGATIVE` | 스트레스 5종 중 하나라도 안전마진 < 0% → HOLD |
+| `PROXY_AB_STRADDLE` | A·B 안전마진이 20% 문턱을 사이에 둠 → HOLD |
+| `OE_PERIOD_SPLIT` | 1986 OE 3년 평균과 5년 평균의 판정이 갈림 → HOLD |
 | `VALUATION_INCOMPLETE` | 가격 근거 부족 → HOLD, 종합점수 N/A |
 | `SCORE_BELOW_PASS` | `55 ≤ total_score < 75` → WATCH |
 | `QUALITY_BELOW_THRESHOLD` | `total_score < 55` 또는 하드 필터 탈락 → FAIL |
 
-`HOLD`(판정 보류)는 `WATCH`(근거가 갖춰진 관찰)와 구분한다.
-1. 필수 게이트를 평가할 수 없거나, 최신 회계연도 핵심 입력 결측, 낮은 커버리지, 내부 검산 불일치, 시총·안전마진·오너이익 스프레드 미확인 → **HOLD**. 종합점수는 `null`이고 질 점수는 별도로 표시한다. 확인된 하드 게이트 탈락 사유는 보류에서도 남긴다.
-2. 필수 근거가 갖춰진 경우, 하드 게이트 탈락 → **FAIL**.
-3. 종합점수 ≥ 75 및 안전마진 ≥ 20% → **PASS**.
-4. 나머지 종합점수 ≥ 55 → **WATCH**, 미만 → **FAIL**.
+`HOLD`(판정 보류)는 `WATCH`(근거가 갖춰진 관찰)와 구분한다. 판정 순서는 다음과 같다(앞이 우선).
+1. **하드 게이트 탈락은 항상 FAIL.** 근거가 비어 있어도 HOLD 로 덮지 않는다.
+2. 근거 부족(`INSUFFICIENT_DATA`·`OE_UNVERIFIED`·`AB_INPUT_MISSING`·`MISSING_CORE_INPUT`·`LOW_COVERAGE`·`EVIDENCE_MISMATCH`·`GATE_INPUT_MISSING`·시총 N/A) → **HOLD**. 종합점수는 `null`, 질 점수는 별도 표시. 확인된 게이트 탈락 사유는 함께 남긴다.
+3. **PASS** = 종합점수 ≥ 75 **그리고** base 안전마진 ≥ 20% **그리고** 스트레스 5종 각각 ≥ 0% **그리고** A·B 교차검증 존재.
+4. 가정 민감도(base < 20% · 스트레스 < 0% · A·B 문턱 걸침 · 3년/5년 판정 갈림) → **HOLD**.
+5. 나머지 종합점수 ≥ 55 → **WATCH**, 미만 → **FAIL**.
+6. `HOLD` 는 `hold_category`(evidence=근거 부족 / assumption=가정 민감도)와 `hold_reasons` 로 사유를 나눠 표기한다. 중복 사유는 양쪽 목록에 모두 남기고 대표 범주는 근거 부족을 우선한다.
 
 시총은 유효한 공시 표지 발행주식수를 우선한다. 희석 평균을 쓰면 추정 경로를 명시한다. 가격/주식수 기준일이 없거나 미래·미공개 주식수이면 거부한다. 540일은 실증으로 확정된 기준이 아닌 기존 상한이다. 스캔에서는 HOLD가 종합점수 정렬 하단에 남으며 별도로 필터링할 수 있다.
 
@@ -678,10 +699,10 @@ CORS 는 `SCREENER_CORS_ORIGINS` 로 제어한다(기본 `*` → 모든 origin �
 
 ## 11. 표기 규칙 — '미검증 가설'과 '가설 통과 목록' (뮤즈 #114-1)
 
-1. **DCF 내재가치와 안전마진은 백테스트 전까지 '미검증 가설'이다.** 할인율·성장률 가정(ERP 0.045, 영구성장 0.025, 성장 haircut 0.6, 할인율 하한 0.08)에 민감하므로, 이 값을 매수 근거로 단정하지 않는다. 응답에서는 `valuation.dcf.assumptions` 로 가정을 전부 노출하고, 화면에서도 "내재가치 추정(미검증)" 으로 표기한다.
+1. **DCF 내재가치와 안전마진은 백테스트 전까지 '미검증 가설'이다.** 할인율·성장률 가정(ERP 0.045, 1단계 5년·비교 10년, 영구성장 0.015·비교 0%/2.5%, 성장 haircut 0.6, 할인율 하한 0.08·민감도 ±1%p)에 민감하므로, 이 값을 매수 근거로 단정하지 않는다. 응답에서는 `valuation.dcf.assumptions` 로 가정을 전부 노출하고, 화면에서도 "내재가치 추정(미검증)" 으로 표기한다.
 2. **전 종목 스크리닝 결과는 '발굴 후보'가 아니라 '가설 통과 목록'이다.** `/api/screen` 응답의 `disclaimer` 필드에 같은 문장을 담아 두었으니 화면 상단에 그대로 노출한다.
 3. 이 규칙은 카피에만 그치지 않는다 — 각 종목의 `verdict.reason_codes` 와 `gate.checks[].formula` 가 어떤 조건으로 통과했는지 그대로 보여주므로, 사용자가 가설을 직접 반증할 수 있어야 한다.
-4. **DCF 입력(Owner Earnings = OCF − CapEx)과 순이익 차이**: 감가상각·주식보상 등 비현금 비용 가산과 운전자본·CapEx 현금유출 차감 구조로 인해, DCF 입력인 `owner_earnings_ttm` 은 회계상 순이익(`net_income_ttm`)보다 크거나 작을 수 있다(과대평가 오해 방지를 위해 `DCF_DISCLAIMER` 에도 병기).
+4. **DCF 입력과 순이익 차이**: v3.5.0 부터 판정용 DCF 입력은 **1986 OE**(보고이익 + D&A(SBC 제외) − 유지 CapEx − 유지 운전자본)의 5년 평균이다. `owner_earnings_ttm`(=`OCF − CapEx`)과 `B`(=`OCF − D&A`)는 순서가 뒤집힐 수 있는 **대리지표**이며 교차검증에만 쓴다. 유지 투자의 성장분 구분 근거가 없으면 OE 는 `null` 이고 PASS 는 보류된다(과대평가 오해 방지를 위해 `DCF_DISCLAIMER` 에도 병기).
 
 ---
 

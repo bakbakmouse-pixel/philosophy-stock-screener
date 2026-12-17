@@ -10,7 +10,7 @@ import datetime as dt
 import math
 from typing import Any
 
-from . import config, edgar, market
+from . import config, edgar, maintenance, market
 
 STATUS_UNAVAILABLE = "unavailable"
 
@@ -207,6 +207,10 @@ def extract_financials(payload: dict[str, Any]) -> dict[str, Any]:
         "long_term_debt_noncurrent": _instant_block(gaap, "long_term_debt_noncurrent"),
         "long_term_debt_current": _instant_block(gaap, "long_term_debt_current"),
         "short_term_debt": _instant_block(gaap, "short_term_debt"),
+        # 운전자본 구성(매출채권·재고·매입채무) — 1986 OE 의 '유지 운전자본' 정규화 참고치에만 쓴다.
+        "accounts_receivable": _instant_block(gaap, "accounts_receivable"),
+        "inventory": _instant_block(gaap, "inventory"),
+        "accounts_payable": _instant_block(gaap, "accounts_payable"),
     }
     latest_bs = build_latest_balance_sheet(gaap)
 
@@ -227,7 +231,8 @@ def extract_financials(payload: dict[str, Any]) -> dict[str, Any]:
             if row:
                 record[f"{name}__filed"] = row.get("filed")
         for name in ("total_assets", "equity", "cash",
-                     "long_term_debt_noncurrent", "long_term_debt_current", "short_term_debt"):
+                     "long_term_debt_noncurrent", "long_term_debt_current", "short_term_debt",
+                     "accounts_receivable", "inventory", "accounts_payable"):
             row = _instant_at(inst_map[name], period_end)
             if row:
                 record[name] = row["value"]
@@ -529,6 +534,12 @@ def build_company_data(
                                   if (s.get("date") or "") <= as_of]}
         splits_info["filtered_by_as_of"] = as_of
 
+    # 1986 OE 입력 — 유지 CapEx·유지 운전자본은 공시 근거(Company Facts custom 개념 또는
+    # 사람이 원문에서 확인한 근거 파일)가 있는 연도만 붙인다. 없으면 OE = N/A.
+    fin["maintenance_evidence"] = maintenance.attach_evidence(
+        fin.get("years") or [], payload=facts.companyfacts, cik=facts.cik,
+        ticker=facts.ticker, as_of=as_of)
+
     normalize_share_units(fin)
     adjusted_years = apply_split_adjustment(fin, splits_info.get("splits") or [])
     fin["shares"]["split_adjusted"] = splits_info.get("api_status") == "ok"
@@ -552,6 +563,9 @@ def build_company_data(
             null_fields.append(f"financials.{name}")
     if (fin.get("latest_bs") or {}).get("status") != "ok":
         null_fields.append("financials.latest_bs")
+    if (fin.get("maintenance_evidence") or {}).get("status") != "complete":
+        # OE 미검증은 판정(HOLD)에 반영되지만, 데이터 결측 목록에도 남겨 화면에서 바로 보이게 한다.
+        null_fields.append("financials.oe.maintenance_evidence")
     if price.get("price") is None:
         null_fields.append("market.price")
     if cap.get("value") is None:

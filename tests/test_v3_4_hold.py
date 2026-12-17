@@ -11,7 +11,10 @@ def test_hsy_quality_does_not_replace_total_when_valuation_disappears():
         "market_cap": 38e9, "dcf": {"status": "ok", "safety_margin": {"base": 0.0898}},
         "owner_earnings_spread": 0.0069047,
     })
-    assert baseline["label"] == "WATCH"
+    # 2단계 규약 변경: base 안전마진 8.98% < 20% 이므로 WATCH 가 아니라 HOLD(가정 민감도)다.
+    assert baseline["label"] == "HOLD"
+    assert baseline["hold_category"] == "assumption"
+    assert "THIN_SAFETY_MARGIN" in baseline["reason_codes"]
     assert baseline["total_score"] == pytest.approx(67.55, abs=0.02)
     after = m.verdict(gate, moat, {"market_cap": None, "dcf": {"status": "unavailable"}})
     assert after["label"] == "HOLD"

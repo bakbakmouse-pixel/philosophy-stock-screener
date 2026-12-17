@@ -462,13 +462,36 @@ def derive_years(years: list[dict[str, Any]], flows: dict[str, Any]) -> list[dic
             buybacks_used = 0.0
             assumptions.append("자사주매입 XBRL 태그 미공시 → 0으로 간주")
 
+        # A = OCF − CapEx (FCF 대리지표, 교차검증용) — 1986 OE 가 아니다.
         owner_earnings = None if (ocf is None or capex is None) else ocf - capex
         depreciation = _num(year.get("depreciation"))
+        # B = OCF − D&A (D&A 를 유지투자로 본 근사, 교차검증용)
         proxy_b = None if (ocf is None or depreciation is None) else ocf - depreciation
-        maint_capex = _num(year.get("maintenance_capex"))
-        maint_wc = _num(year.get("maintenance_working_capital"))
+        # 1986 OE — 유지 CapEx·유지 운전자본은 출처·기간이 있는 근거만 쓴다(없으면 N/A).
+        oe_evidence = year.get("maintenance_evidence") or {}
+        components = oe_evidence.get("components") or {}
+
+        def _evidenced(name: str) -> tuple[float | None, dict[str, Any]]:
+            item = components.get(name) or {}
+            if item.get("status") != "ok" or not (item.get("source") or "").strip():
+                return None, {"status": "missing", "reason": "no_disclosure_evidence"}
+            value = _num(item.get("value"))
+            if value is None:
+                return None, {"status": "missing", "reason": "value_missing"}
+            return value, {
+                "status": "ok", "value": value, "source": item.get("source"),
+                "form": item.get("form"), "accn": item.get("accn"),
+                "filed": item.get("filed"), "period_end": item.get("period_end") or year["period_end"],
+                "unit": item.get("unit") or "USD",
+            }
+
+        maint_capex, maint_capex_provenance = _evidenced("maintenance_capex")
+        maint_wc, maint_wc_provenance = _evidenced("maintenance_working_capital")
+        oe_inputs = {"net_income": net_income, "depreciation": depreciation,
+                     "maintenance_capex": maint_capex, "maintenance_working_capital": maint_wc}
+        oe_missing = [name for name, value in oe_inputs.items() if value is None]
         oe_1986 = (net_income + depreciation - maint_capex - maint_wc
-                   if None not in (net_income, depreciation, maint_capex, maint_wc) else None)
+                   if not oe_missing else None)
         wc_ref = None
         if None not in (_num(year.get("accounts_receivable")), _num(year.get("inventory")), _num(year.get("accounts_payable"))):
             wc_ref = _num(year.get("accounts_receivable")) + _num(year.get("inventory")) - _num(year.get("accounts_payable"))
@@ -506,17 +529,44 @@ def derive_years(years: list[dict[str, Any]], flows: dict[str, Any]) -> list[dic
             "gpa": _div(gross_profit, assets),
             "gpm": _div(gross_profit, revenue),
             "opm": _div(operating_income, revenue),
-            "owner_earnings": owner_earnings,
+            "owner_earnings": owner_earnings,          # A = OCF − CapEx (FCF 대리지표)
             "proxy_a_fcf": owner_earnings,
             "proxy_b_ocf_minus_da": proxy_b,
             "depreciation": depreciation,
+            "maintenance_capex": maint_capex,
+            "maintenance_working_capital": maint_wc,
             "oe_1986": oe_1986,
+            "oe_evidence": {
+                "status": ("complete" if oe_1986 is not None else
+                           "partial" if any(v is not None for v in oe_inputs.values()) else "missing"),
+                "missing": oe_missing,
+                "period_end": year["period_end"],
+                "components": {"maintenance_capex": maint_capex_provenance,
+                               "maintenance_working_capital": maint_wc_provenance},
+                "basis": "1986 shareholder letter",
+            },
             "working_capital_reference": wc_ref,
             "fcf_conversion": conversion,
             "capex_intensity": capex_intensity,
             "shareholder_payout": shareholder_payout,
             "assumptions": assumptions,
         })
+
+    # ④ 운전자본 정규화 — 1986 원문식과 별도 병기(판정 미사용).
+    #   최근 5년 (매출채권 + 재고 − 매입채무) / 매출 비율의 중앙값 × 당해 매출 증분.
+    ratios = [(_div(y["working_capital_reference"], y["revenue"]) if y.get("revenue") else None)
+              for y in derived]
+    for idx, row in enumerate(derived):
+        window = ratios[max(0, idx - config.OE_BASE_YEARS + 1): idx + 1]
+        usable = [v for v in window if v is not None]
+        prev_revenue = _num(derived[idx - 1].get("revenue")) if idx > 0 else None
+        revenue = _num(row.get("revenue"))
+        if len(usable) < config.OE_BASE_YEARS or prev_revenue is None or revenue is None:
+            row["working_capital_normalized"] = None
+            continue
+        med = sorted(usable)[len(usable) // 2] if len(usable) % 2 else (
+            (sorted(usable)[len(usable) // 2 - 1] + sorted(usable)[len(usable) // 2]) / 2.0)
+        row["working_capital_normalized"] = med * (revenue - prev_revenue)
     return derived
 
 
@@ -740,7 +790,7 @@ def moat_score(derived: list[dict[str, Any]], ttm: dict[str, Any], gate: dict[st
     component(
         "gp_over_assets", gpa_pts,
         {"mean": gpa_mean, "years": len([v for v in gpa_values if v is not None])},
-        "GP/A = 매출총이익 / 총자산 (버핏: 회계 왜곡이 적은 수익성 지표)",
+        "GP/A = 매출총이익 / 총자산 (수익성·자산효율 지표 — 팀 설계, 외부 원전 귀속 없음)",
         "0.80↑ 만점, 0.30 0.70, 0.10 0.20")
 
     # --- 마진 수준·추세·안정성 (15) ---------------------------------------
@@ -901,12 +951,61 @@ def valuation(derived: list[dict[str, Any]], ttm: dict[str, Any],
     shares = _num(market_block.get("shares_used"))
     rf = _num(market_block.get("risk_free_10y"))
 
+    # 1986 OE 는 연차 레코드의 oe_1986(공시 근거가 있는 해만 값이 있다)에서 온다.
+    # oe_ttm 은 A(OCF−CapEx) TTM 이며, OE 수익률·스프레드 참고값으로만 쓴다(판정 기준값 아님).
     oe_ttm = _num(ttm.get("owner_earnings"))
-    def _avg(key, n):
-        vals=[_num(y.get(key)) for y in derived[-n:]]
-        return sum(vals)/len(vals) if len(vals)==n and all(v is not None for v in vals) else None
-    oe_5y, oe_3y = _avg("oe_1986",5), _avg("oe_1986",3)
-    proxy_a_5y, proxy_b_5y = _avg("proxy_a_fcf",5), _avg("proxy_b_ocf_minus_da",5)
+
+    def _recent(key: str, n: int) -> tuple[float | None, list[dict[str, Any]]]:
+        window = derived[-n:]
+        vals = [_num(y.get(key)) for y in window]
+        if len(window) < n or any(v is None for v in vals):
+            return None, window
+        return sum(vals) / n, window
+
+    def _median(values: list[float]) -> float | None:
+        xs = sorted(v for v in values if v is not None)
+        if not xs:
+            return None
+        mid = len(xs) // 2
+        return xs[mid] if len(xs) % 2 else (xs[mid - 1] + xs[mid]) / 2.0
+
+    oe_5y, oe_window = _recent("oe_1986", config.OE_BASE_YEARS)
+    oe_3y, _ = _recent("oe_1986", config.OE_COMPARE_YEARS)
+    oe_median_5y = _median([_num(y.get("oe_1986")) for y in oe_window]) if oe_window else None
+    proxy_a_5y, _ = _recent("proxy_a_fcf", config.OE_BASE_YEARS)
+    proxy_b_5y, _ = _recent("proxy_b_ocf_minus_da", config.OE_BASE_YEARS)
+    oe_negative_years = sum(1 for v in (_num(y.get("oe_1986")) for y in oe_window)
+                            if v is not None and v < 0)
+
+    def _oe_gap(year: dict[str, Any]) -> list[str]:
+        evidence = year.get("oe_evidence") or {}
+        return list(evidence.get("missing") or ["oe_1986"])
+
+    oe_missing = [{"period_end": y["period_end"], "missing": _oe_gap(y)}
+                  for y in oe_window if _num(y.get("oe_1986")) is None]
+    oe_status = ("complete" if oe_5y is not None
+                 else "partial" if any(_num(y.get("oe_1986")) is not None for y in oe_window)
+                 else "missing")
+    oe_block = {
+        "basis": ("1986 서한 Owner Earnings = 보고이익 + D&A(SBC 가산 제외) "
+                  "− 유지 CapEx − 유지 운전자본"),
+        "status": oe_status,
+        "periods_used": [y["period_end"] for y in oe_window],
+        "periods_missing": oe_missing,
+        "sources": [{
+            "period_end": y["period_end"],
+            "oe_1986": _r(_num(y.get("oe_1986")), 0),
+            "components": (y.get("oe_evidence") or {}).get("components", {}),
+            "status": (y.get("oe_evidence") or {}).get("status"),
+        } for y in oe_window],
+        "average_5y": _r(oe_5y, 0),
+        "average_3y": _r(oe_3y, 0),
+        "median_5y": _r(oe_median_5y, 0),
+        "negative_years_in_window": oe_negative_years,
+        "note": ("유지 CapEx·유지 운전자본은 공시 근거가 있는 연도만 넣는다. "
+                 "근거가 없으면 0·추정치로 메우지 않고 OE=N/A(판정 HOLD). "
+                 "A=OCF−CapEx·B=OCF−D&A 는 교차검증용이며 OE 대체가 아니다."),
+    }
     ebit_ttm = _num(ttm.get("operating_income"))
     bs = balance_sheet_snapshot(derived, latest_bs)
     debt = bs["debt"]
@@ -917,7 +1016,8 @@ def valuation(derived: list[dict[str, Any]], ttm: dict[str, Any],
     ev = (cap + (debt or 0.0) - (cash or 0.0)) if cap is not None and debt is not None else None
     ev_ebit = _div(ev, ebit_ttm) if (ebit_ttm or 0) > 0 else None
 
-    oe_pairs = [(y["period_end"], _num(y["owner_earnings"])) for y in derived[-config.MAX_YEARS:]]
+    # 성장률은 판정 기준값(1986 OE)의 과거 CAGR 에서 낸다. 값이 있는 해만 이어 붙인다.
+    oe_pairs = [(y["period_end"], _num(y.get("oe_1986"))) for y in derived[-config.MAX_YEARS:]]
     oe_pairs = [(d, v) for d, v in oe_pairs if v is not None and v > 0]
     oe_cagr = _cagr(oe_pairs[0][1], oe_pairs[-1][1], len(oe_pairs) - 1) if len(oe_pairs) >= 4 else None
     growth_base = (_clamp(oe_cagr * config.DCF_GROWTH_HAIRCUT, 0.0, config.DCF_MAX_STAGE1_GROWTH)
@@ -959,20 +1059,77 @@ def valuation(derived: list[dict[str, Any]], ttm: dict[str, Any],
                 if v:
                     margins[key] = _r((v - price) / v, 4)
 
-    sensitivities={}
-    if dcf_status=="ok" and price is not None:
-        r0=max((rf or 0)+config.DCF_ERP, config.DCF_MIN_DISCOUNT)
-        def _margin(cf,g=growth_base,r=r0,tg=config.DCF_TERMINAL_GROWTH,years=config.DCF_STAGE1_YEARS):
-            if cf is None: return None
-            tot=dcf_value(cf,g,r,tg,years)
-            v=tot/shares if tot is not None and shares else None
-            return _r((v-price)/v,4) if v else None
-        ab=[_margin(proxy_a_5y),_margin(proxy_b_5y)]
-        sensitivities={"bear":margins.get("conservative"),"terminal_growth_0":_margin(oe_5y,tg=0.0),
-          "discount_plus_1pp":_margin(oe_5y,r=r0+0.01),
-          "proxy_ab_low": (min(ab) if all(x is not None for x in ab) else None), "proxy_ab_split_20": (-1.0 if any(x is None for x in ab) or min(ab)<config.SAFETY_MARGIN_TARGET<=max(ab) else 0.0),
-          "oe_3y_average":_margin(oe_3y),
-          "period_10y":_margin(oe_5y,years=10)}
+    # 민감도 — 판정 규약(1단계 §3.4.2)의 스트레스 5종 + 병기용 비교값
+    sensitivities: dict[str, Any] = {}
+    stress: dict[str, Any] = {}
+    cross_check: dict[str, Any] = {}
+    period_checks: dict[str, Any] = {}
+    assumption_sensitive = False
+    if dcf_status == "ok" and price is not None:
+        r0 = max((rf or 0) + config.DCF_ERP, config.DCF_MIN_DISCOUNT)
+
+        def _margin(cf: Any, g: float = growth_base, r: float = r0,
+                    tg: float = config.DCF_TERMINAL_GROWTH,
+                    years: int = config.DCF_STAGE1_YEARS) -> float | None:
+            if cf is None or not shares:
+                return None
+            total = dcf_value(cf, g, r, tg, years)
+            v = total / shares if total is not None and shares else None
+            return _r((v - price) / v, 4) if v else None
+
+        a_margin, b_margin = _margin(proxy_a_5y), _margin(proxy_b_5y)
+        ab_present = a_margin is not None and b_margin is not None
+        low_side = min(a_margin, b_margin) if ab_present else None
+        straddle = bool(ab_present and low_side < config.SAFETY_MARGIN_TARGET <= max(a_margin, b_margin))
+        sensitivities = {
+            "bear": margins.get("conservative"),
+            "terminal_growth_0": _margin(oe_5y, tg=0.0),
+            "terminal_growth_2_5": _margin(oe_5y, tg=0.025),
+            "discount_plus_1pp": _margin(oe_5y, r=r0 + 0.01),
+            "discount_minus_1pp": _margin(oe_5y, r=max(r0 - 0.01, config.DCF_MIN_DISCOUNT)),
+            "proxy_ab_a": a_margin,
+            "proxy_ab_b": b_margin,
+            "proxy_ab_low": low_side,
+            "oe_3y_average": _margin(oe_3y),
+            "oe_5y_median": _margin(oe_median_5y),
+            "period_10y": _margin(oe_5y, years=10),
+        }
+        for name in ("bear", "terminal_growth_0", "discount_plus_1pp", "proxy_ab_low", "oe_3y_average"):
+            value = sensitivities.get(name)
+            stress[name] = {
+                "margin": value,
+                "floor": config.OE_STRESS_FLOOR,
+                "status": "missing" if value is None else ("pass" if value >= config.OE_STRESS_FLOOR else "fail"),
+            }
+        cross_check = {
+            "a_ocf_minus_capex_5y": _r(proxy_a_5y, 0),
+            "b_ocf_minus_da_5y": _r(proxy_b_5y, 0),
+            "a_margin": a_margin,
+            "b_margin": b_margin,
+            "both_present": ab_present,
+            "low_side_margin": low_side,
+            "straddles_safety_margin": straddle,
+            "status": ("missing" if not ab_present else
+                       "straddle" if straddle else "ok"),
+        }
+        m3, m10 = sensitivities.get("oe_3y_average"), sensitivities.get("period_10y")
+        base_m = margins.get("base")
+        split_3y_5y = bool(
+            base_m is not None and m3 is not None and (
+                (base_m >= config.SAFETY_MARGIN_TARGET) != (m3 >= config.SAFETY_MARGIN_TARGET)
+                or (base_m >= config.OE_STRESS_FLOOR) != (m3 >= config.OE_STRESS_FLOOR)))
+        period_checks = {
+            "base_5y": base_m,
+            "base_3y": m3,
+            "base_10y": m10,
+            "split_3y_5y": split_3y_5y,
+            "pass_only_at_10y": bool(
+                base_m is not None and m10 is not None
+                and base_m < config.SAFETY_MARGIN_TARGET <= m10),
+        }
+        assumption_sensitive = bool(
+            straddle or split_3y_5y
+            or any(item["status"] == "fail" for item in stress.values()))
     return {
         "price": _r(price, 2),
         "price_as_of": market_block.get("price_as_of"),
@@ -1006,26 +1163,43 @@ def valuation(derived: list[dict[str, Any]], ttm: dict[str, Any],
         "dcf": {
             "status": dcf_status,
             "reason": dcf_reason,
-            "model": ("2단계 Owner Earnings DCF: 1단계 10년 성장 후 영구성장 "
-                      f"{config.DCF_TERMINAL_GROWTH}"),
+            "model": ("1986 Owner Earnings DCF: 1단계 "
+                      f"{config.DCF_STAGE1_YEARS}년 성장 후 영구성장 {config.DCF_TERMINAL_GROWTH}"),
+            "oe": oe_block,
             "assumptions": {
-                "owner_earnings_ttm": _r(oe_ttm, 0),
+                "judgment_input": "1986 OE 5년 평균(공시 근거 있는 연도만)",
+                "owner_earnings_ttm_proxy_a": _r(oe_ttm, 0),
                 "historical_oe_cagr": _r(oe_cagr, 6),
                 "growth_haircut": config.DCF_GROWTH_HAIRCUT,
                 "stage1_growth_base": _r(growth_base, 6),
                 "stage1_years": config.DCF_STAGE1_YEARS,
+                "stage1_years_sensitivity": 10,
                 "terminal_growth": config.DCF_TERMINAL_GROWTH,
+                "terminal_growth_sensitivity": [0.0, 0.025],
                 "equity_risk_premium": config.DCF_ERP,
                 "min_discount_rate": config.DCF_MIN_DISCOUNT,
+                "rate_formula": "r0 = max(8%, 10년 국채 + 4.5%), 민감도 r0 ± 1%p",
                 "risk_free_10y": _r(rf, 6),
+                "sbc_treatment": "SBC 는 실제 경제적 비용이므로 D&A 가산에 포함하지 않는다(팀 설계 선택)",
             },
             "scenarios": scenarios,
             "intrinsic_value_per_share": intrinsic,
             "safety_margin": margins,
             "sensitivities": sensitivities,
-            "cash_flow_inputs": {"oe_1986_5y_average":_r(oe_5y,0),"oe_1986_3y_average":_r(oe_3y,0),
-              "proxy_a_fcf_5y_average":_r(proxy_a_5y,0),"proxy_b_ocf_minus_da_5y_average":_r(proxy_b_5y,0)},
-            "note": ("과거 OE CAGR의 60%만 반영하고 1단계 성장 상한 0.08을 둔 보수적 모델. "
+            "stress_checks": stress,
+            "cross_check": cross_check,
+            "period_checks": period_checks,
+            "assumption_sensitive": assumption_sensitive,
+            "cash_flow_inputs": {
+                "oe_1986_5y_average": _r(oe_5y, 0),
+                "oe_1986_3y_average": _r(oe_3y, 0),
+                "oe_1986_5y_median": _r(oe_median_5y, 0),
+                "proxy_a_fcf_5y_average": _r(proxy_a_5y, 0),
+                "proxy_b_ocf_minus_da_5y_average": _r(proxy_b_5y, 0),
+            },
+            "note": ("판정용 현금흐름은 1986 OE(공시 근거 있는 연도) 5년 평균이다. "
+                     "과거 OE CAGR의 60%만 반영하고 1단계 성장 상한 0.08을 둔다. "
+                     "A·B 는 교차검증용 대리지표이며 OE 대체가 아니다. "
                      "ERP·영구성장·할인율 하한은 config.py 고정 가정. 시세·금리가 null이면 계산하지 않음."),
             "disclaimer": config.DCF_DISCLAIMER,
         },
@@ -1048,8 +1222,8 @@ def verdict(gate: dict[str, Any], moat: dict[str, Any], val: dict[str, Any],
             evidence_mismatch: bool = False) -> dict[str, Any]:
     quality = moat.get("total_score")
     dcf = val.get("dcf", {})
-    margin = (dcf.get("safety_margin") or {}).get("base")
-    bear_margin = (dcf.get("safety_margin") or {}).get("conservative")
+    margin = _num((dcf.get("safety_margin") or {}).get("base"))
+    bear_margin = _num((dcf.get("safety_margin") or {}).get("conservative"))
     spread = val.get("owner_earnings_spread")
 
     # Do not reweight a partial valuation (or substitute quality for the total).
@@ -1071,28 +1245,63 @@ def verdict(gate: dict[str, Any], moat: dict[str, Any], val: dict[str, Any],
 
     codes: list[str] = []
     warnings: list[str] = list(gate.get("warnings", [])) + list(moat.get("notes", []))
-    sens=(dcf.get("sensitivities") or {})
-    sens_fail=any(v is None or v<0 for v in sens.values()) if sens else dcf.get("status")!="ok"
+
+    # 1단계 확정 판정 규약(§3.4.2) — PASS 는 base ≥ 20% 그리고 스트레스 5종 각각 ≥ 0%.
+    stress = dcf.get("stress_checks") or {}
+    cross_check = dcf.get("cross_check") or {}
+    period_checks = dcf.get("period_checks") or {}
+    stress_fail = [name for name, item in stress.items() if item.get("status") == "fail"]
+    stress_missing = [name for name, item in stress.items() if item.get("status") == "missing"]
+    # dcf 블록에 cross_check 가 아예 없는 옛 호출은 '모름'으로 두고, 명시적 누락만 막는다.
+    ab_missing = cross_check.get("both_present") is False
+    ab_straddle = bool(cross_check.get("straddles_safety_margin"))
+    period_split = bool(period_checks.get("split_3y_5y"))
+    thin_margin = margin is not None and margin < config.SAFETY_MARGIN_TARGET
+
     if gate["status"] == "FAIL":
-        label = "FAIL"; codes.extend(gate.get("fail_codes", [])); codes.append("QUALITY_BELOW_THRESHOLD")
+        # 확인된 FAIL 은 근거가 비어 있어도 FAIL 로 유지한다(HOLD 로 덮지 않음).
+        label = "FAIL"
+        codes.extend(gate.get("fail_codes", []))
+        codes.append("QUALITY_BELOW_THRESHOLD")
     elif blocked:
         label = "HOLD"
         codes.append("INSUFFICIENT_DATA")
+        # 근거가 비어 있어도, 함께 확인된 가정 민감 사유는 집계에 남긴다(중복 사유 표기).
+        if thin_margin:
+            codes.append("THIN_SAFETY_MARGIN")
+        if ab_straddle:
+            codes.append("PROXY_AB_STRADDLE")
+        if period_split:
+            codes.append("OE_PERIOD_SPLIT")
+        if stress_fail:
+            codes.append("STRESS_FLOOR_NEGATIVE")
         if gate["status"] == "FAIL":
             codes.extend(gate.get("fail_codes", []))
-    elif total_score >= config.VERDICT_SCORE_PASS and margin >= config.SAFETY_MARGIN_TARGET and bear_margin is not None and bear_margin >= 0 and not sens_fail:
+    elif ab_missing or stress_missing:
+        # A·B 한쪽 누락(또는 스트레스 입력 누락) — PASS·WATCH 판정 근거가 부족하다(근거 부족 HOLD).
+        label = "HOLD"
+        codes.append("AB_INPUT_MISSING")
+    elif (total_score is not None and total_score >= config.VERDICT_SCORE_PASS
+          and margin is not None and margin >= config.SAFETY_MARGIN_TARGET
+          and not stress_fail and not ab_straddle and not period_split):
         label = "PASS"
         codes.append("UNDERVALUED_QUALITY")
-    elif total_score >= config.VERDICT_SCORE_PASS and margin >= config.SAFETY_MARGIN_TARGET:
+    elif thin_margin or stress_fail or ab_straddle or period_split:
+        # 가정 민감도 HOLD — base 20% 미만, 스트레스 하한 < 0%, A·B 문턱 걸침, 3년/5년 판정 갈림.
+        # 발굴 후보는 유지하고 판정만 HOLD 로 둔다(가정이 바뀌면 판정이 바뀐다).
         label = "HOLD"
-        codes.append("ASSUMPTION_SENSITIVE")
-    elif margin < config.SAFETY_MARGIN_TARGET:
-        label = "HOLD"; codes.append("THIN_SAFETY_MARGIN")
+        if thin_margin:
+            codes.append("THIN_SAFETY_MARGIN")
+        if stress_fail:
+            codes.append("STRESS_FLOOR_NEGATIVE")
+            codes.append("ASSUMPTION_SENSITIVE")
+        if ab_straddle:
+            codes.append("PROXY_AB_STRADDLE")
+        if period_split:
+            codes.append("OE_PERIOD_SPLIT")
     elif total_score >= config.VERDICT_SCORE_WATCH:
         label = "WATCH"
         codes.append("GATE_PASSED")
-        if margin < config.SAFETY_MARGIN_TARGET:
-            codes.append("THIN_SAFETY_MARGIN")
         if total_score < config.VERDICT_SCORE_PASS:
             codes.append("SCORE_BELOW_PASS")
     else:
@@ -1128,8 +1337,29 @@ def verdict(gate: dict[str, Any], moat: dict[str, Any], val: dict[str, Any],
 
     unique_codes = list(dict.fromkeys(codes))
     reasons = [config.REASON_CODES[c]["label"] for c in unique_codes if c in config.REASON_CODES]
+    # HOLD 사유를 근거 부족 / 가정 민감도로 나눈다(중복 사유는 양쪽에 모두 남기고,
+    # 대표 범주는 근거 부족 우선 — 데이터가 없으면 가정을 논할 수 없기 때문).
+    hold_breakdown = {"evidence": [], "assumption": []}
+    for code in unique_codes:
+        if label != "HOLD":
+            break
+        category = config.HOLD_REASON_CATEGORY.get(code)
+        if category:
+            hold_breakdown[category].append(code)
+    hold_category = ("evidence" if hold_breakdown["evidence"] else
+                     "assumption" if hold_breakdown["assumption"] else None)
+    if label == "HOLD" and hold_category is None:
+        hold_category = "evidence"
+        hold_breakdown["evidence"].append("INSUFFICIENT_DATA")
     return {
         "label": label,
+        "hold_category": hold_category if label == "HOLD" else None,
+        "hold_category_label": (config.HOLD_CATEGORY_LABELS.get(hold_category)
+                                if label == "HOLD" and hold_category else None),
+        "hold_reasons": {k: [{"code": c, "label": config.REASON_CODES.get(c, {}).get("label", c)}
+                             for c in v] for k, v in hold_breakdown.items()},
+        "stress_checks": stress,
+        "assumption_sensitive": bool(dcf.get("assumption_sensitive")),
         "total_score": _r(total_score, 2),
         "quality_score": _r(quality, 2),
         "valuation_score": _r(val.get("valuation_score"), 2),
@@ -1722,6 +1952,7 @@ def analyze(company: dict[str, Any]) -> dict[str, Any]:
         "price": val.get("price"),
         "market_cap": val.get("market_cap"),
         "owner_earnings_ttm": val.get("owner_earnings_ttm"),
+        "owner_earnings_1986_5y_average": ((val.get("dcf") or {}).get("cash_flow_inputs") or {}).get("oe_1986_5y_average"),
         "owner_earnings_yield": val.get("owner_earnings_yield"),
         "owner_earnings_spread": val.get("owner_earnings_spread"),
         "ev_over_ebit": val.get("ev_over_ebit"),
@@ -1750,6 +1981,7 @@ def analyze(company: dict[str, Any]) -> dict[str, Any]:
                              "moat.balance_sheet", "valuation.enterprise_value"],
             },
             "shares_basis": (company.get("market") or {}).get("shares_basis"),
+            "oe_evidence": financials.get("maintenance_evidence"),
             "shares_diagnostics": financials.get("shares"),
             "tag_usage": {name: {"tag": block.get("tag"), "attempts": block.get("tag_attempts")}
                           for name, block in flows.items()},

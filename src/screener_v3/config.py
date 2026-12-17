@@ -30,15 +30,25 @@ from pathlib import Path
 #          시총/안전마진 N/A + PASS 차단(STALE_SHARES/MARKET_CAP_NA), ② evidence verification_status 를
 #          verified / value_present / mismatch / NOT_EVALUABLE 로 분리하고 핵심 입력 결측 시
 #          MISSING_CORE_INPUT + PASS 보류.
-SCHEMA_VERSION = "3.4.0"
+# 3.5.0 — 2단계 PASS 신뢰성(피클 단독 구현): 판정용 현금흐름을 1986 Owner Earnings(공시 근거
+#          있는 유지 CapEx·유지 운전자본)로 바꾸고, 근거가 없으면 OE=N/A → PASS 보류(HOLD).
+#          판정에 HOLD 범주(근거 부족/가정 민감도)·스트레스 5종·A·B 교차검증·기간 비교를 노출하고
+#          dcf.oe·stress_checks·cross_check·period_checks·hold_category 필드를 더했다.
+SCHEMA_VERSION = "3.5.0"
 # 1.1.0 — ① 같은 최신 시점이면 개념 우선순위(영업이익 > 세전이익)가 이기도록 태그 선택 교정
 #          ② 재무상태표 항목(EV·부채상환연수·자기자본)을 최신 10-Q 스냅샷 기준으로 계산
 # 1.2.0 — ROIC 표준편차 페널티를 소수 단위(0.08)로 바로잡고(기존 8.0 은 100배 축소),
 #          moat 커버리지 하한(잠정 0.60) 미만이면 PASS 를 막고 WATCH 이하로 제한.
-FORMULA_VERSION = "v3-math-1.4.0"
-RULE_VERSION = "v3-rules-1.1.0"
+# 1.5.0 — DCF 입력을 1986 OE 5년 평균(공시 근거 있는 해만)으로 고정, 민감도 5종·교차검증·
+#          기간 비교를 계산하고 GP/A 설명에서 외부 원전 귀속 문구를 제거.
+FORMULA_VERSION = "v3-math-1.5.0"
+# 1.2.0 — PASS: base ≥ 20% + 스트레스 5종 ≥ 0% + A·B 교차검증. HOLD: 근거 부족/가정 민감도 분류.
+#          확인된 게이트 FAIL 은 근거가 비어 있어도 FAIL 유지.
+RULE_VERSION = "v3-rules-1.2.0"
 # 1.4.0 — latest_instant_series·shares 반환에 accn 추가(수치별 출처 계보 연결).
-DATA_VERSION = "v3-data-1.5.0"
+# 1.6.0 — 운전자본 구성(매출채권·재고·매입채무) 잔액과 유지투자 근거(maintenance_evidence)를
+#          연차 레코드에 붙인다. 근거 파일(SCREENER_MAINTENANCE_EVIDENCE)은 선택 입력이다.
+DATA_VERSION = "v3-data-1.6.0"
 # 공시 원문 인용 추출기 버전. 추출 규칙(섹션 탐색·발췌 절단)을 바꾸면 올린다(인용 캐시 무효화 키).
 SOURCE_EXTRACT_VERSION = "sources-extract-1.3.0"
 
@@ -378,7 +388,38 @@ DCF_SCENARIOS = {                    # (성장 배율, 할인율 조정)
 }
 DCF_BULL_GROWTH_CAP = 0.10
 STATUTORY_TAX_RATE = 0.21            # 실효세율을 못 구할 때 쓰는 법정세율 (가정, 플래그 기록)
-SAFETY_MARGIN_TARGET = 0.20          # PASS 조건
+SAFETY_MARGIN_TARGET = 0.20          # PASS 조건 (base 안전마진 하한)
+
+# ---------------------------------------------------------------------------
+# 1986 Owner Earnings 입력 — 유지 투자 근거는 '공시에서 확인된 것'만 쓴다
+#   1986 서한 정의: (a) 보고이익 + (b) 감가상각·상각 등 비현금비용(SBC 제외)
+#                   − (c) 유지에 필요한 평균 연간 설비투자 − 유지에 필요한 추가 운전자본
+#   (a)·(b)는 XBRL 태그로 확인된다. (c)는 표준 태그가 없어 MD&A·주석·PP&E 변동표에서
+#   '유지'와 '성장'을 구분한 근거가 있을 때만 채운다. 근거가 없으면 0·추정치로 메우지 않고
+#   OE = N/A 로 두고 PASS 를 보류한다(발굴 후보는 유지).
+# ---------------------------------------------------------------------------
+OE_BASE_YEARS = 5                    # 판정 기준 평균 기간 (1986 OE 연도별 산출 후 평균)
+OE_COMPARE_YEARS = 3                 # 비교 평균 기간 — 3년·5년 판정이 갈리면 HOLD
+OE_STRESS_FLOOR = 0.0                # 스트레스 5종 각각의 안전마진 하한
+# 유지 투자 근거 파일(사람이 공시 원문에서 확인한 값). 없거나 비어 있으면 OE = N/A.
+MAINTENANCE_EVIDENCE_PATH = "data/v3/maintenance_evidence.json"
+MAINTENANCE_EVIDENCE_ENV = "SCREENER_MAINTENANCE_EVIDENCE"
+# Company Facts 에서 유지투자 개념을 찾을 때 쓰는 이름 패턴(소문자 비교).
+#   표준 us-gaap 태그는 없고, 일부 기업의 custom taxonomy 에만 존재할 수 있다.
+MAINTENANCE_CONCEPT_PATTERNS: dict[str, tuple[str, ...]] = {
+    "maintenance_capex": (
+        "maintenancecapitalexpenditure",
+        "maintenancecapitalexpenses",
+        "capitalexpendituresformaintenance",
+        "maintenancecapex",
+        "propertyplantandequipmentmaintenance",
+    ),
+    "maintenance_working_capital": (
+        "maintenanceworkingcapital",
+        "workingcapitalformaintenance",
+    ),
+}
+MAINTENANCE_COMPONENTS: tuple[str, ...] = ("maintenance_capex", "maintenance_working_capital")
 
 # 종합 판정 임계치
 VERDICT_SCORE_PASS = 75
@@ -572,8 +613,15 @@ REASON_CODES: dict[str, dict[str, str]] = {
                        "detail": "희석주식수 CAGR > +0.02"},
     "NEGATIVE_EQUITY": {"severity": "fail", "label": "자기자본 음수",
                         "detail": "최근 분기(10-Q, 없으면 10-K) 말 자기자본 < 0"},
+    # --- v3.5 2단계: 1986 Owner Earnings 근거 ---
+    "OE_UNVERIFIED": {"severity": "error", "category": "evidence",
+                      "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음",
+                      "detail": "1986 OE = 보고이익 + D&A(SBC 제외) − 유지 CapEx − 유지 운전자본. "
+                                "유지분을 성장분과 구분한 공시 근거가 없으면 0·추정치로 채우지 않고 OE=N/A → PASS 보류(HOLD)"},
+    "AB_INPUT_MISSING": {"severity": "warning", "category": "evidence",
+                         "label": "A·B 교차검증 입력 누락 — 판정 보류",
+                         "detail": "A=OCF−CapEx, B=OCF−D&A 중 한쪽이 N/A 이면 PASS·WATCH 근거가 부족하므로 HOLD"},
     # --- 데이터 부족 ---
-    "OE_UNVERIFIED": {"severity":"error","label":"OE 미검증 — 유지투자 근거 없음"},
     "INSUFFICIENT_DATA": {"severity": "error", "label": "분석 가능한 재무 시계열 부족",
                           "detail": "회계연도 5개 미만 또는 필수 항목 결측"},
     "VALUATION_INCOMPLETE": {"severity": "warning", "label": "가격 평가 불완전 — 종합점수 N/A",
@@ -623,8 +671,21 @@ REASON_CODES: dict[str, dict[str, str]] = {
     "GATE_PASSED": {"severity": "info", "label": "하드 필터 통과", "detail": "탈락 조건 없음"},
     "UNDERVALUED_QUALITY": {"severity": "info", "label": "질 점수·안전마진 조건 충족 (PASS)",
                             "detail": "total_score ≥ 75 이고 안전마진 ≥ 20%"},
-    "THIN_SAFETY_MARGIN": {"severity": "info", "label": "안전마진 20% 미만 (WATCH)",
-                           "detail": "질 점수는 좋지만 가격 여유가 부족"},
+    "THIN_SAFETY_MARGIN": {"severity": "info", "category": "assumption",
+                           "label": "안전마진 20% 미만 (HOLD)",
+                           "detail": "base 안전마진 < 20% — 가격 여유가 부족해 판정 보류"},
+    "ASSUMPTION_SENSITIVE": {"severity": "info", "category": "assumption",
+                             "label": "가정 민감 — 스트레스에서 판정이 뒤집힘 (HOLD)",
+                             "detail": "base ≥ 20% 이지만 스트레스 5종 중 하나라도 0% 미만"},
+    "STRESS_FLOOR_NEGATIVE": {"severity": "info", "category": "assumption",
+                              "label": "스트레스 안전마진 0% 미만 (HOLD)",
+                              "detail": "bear·영구성장 0%·할인율 r0+1%p·A/B 낮은쪽·OE 3년 평균 중 0% 미만 존재"},
+    "PROXY_AB_STRADDLE": {"severity": "info", "category": "assumption",
+                          "label": "A·B가 20% 문턱을 사이에 둠 (HOLD)",
+                          "detail": "A=OCF−CapEx 와 B=OCF−D&A 의 안전마진이 20% 문턱을 걸쳐 판정이 갈림"},
+    "OE_PERIOD_SPLIT": {"severity": "info", "category": "assumption",
+                        "label": "3년·5년 평균 판정이 갈림 (HOLD)",
+                        "detail": "1986 OE 3년 평균과 5년 평균의 안전마진이 문턱(20%·0%)을 사이에 둠"},
     "QUALITY_ONLY_MARGIN_UNKNOWN": {"severity": "info",
                                     "label": "질 점수만 확인, 안전마진 미확인 (WATCH)",
                                     "detail": "시세·금리 결측으로 안전마진 산출 불가"},
@@ -634,6 +695,30 @@ REASON_CODES: dict[str, dict[str, str]] = {
                                 "detail": "total_score < 55"},
 }
 
+# HOLD 사유를 두 갈래로 나눈다(보고서·화면 집계 기준).
+#   evidence   = 근거 부족 (공시 근거·입력 결측) — 데이터가 채워져야 풀린다
+#   assumption = 가정 민감도 (문턱·스트레스) — 가정이 바뀌면 판정이 바뀐다
+HOLD_CATEGORY_LABELS: dict[str, str] = {"evidence": "근거 부족", "assumption": "가정 민감도"}
+_EXTRA_HOLD_CODES: dict[str, str] = {
+    "INSUFFICIENT_DATA": "evidence",
+    "VALUATION_INCOMPLETE": "evidence",
+    "GATE_INPUT_MISSING": "evidence",
+    "LOW_COVERAGE": "evidence",
+    "MISSING_MARKET_PRICE": "evidence",
+    "MISSING_RISK_FREE": "evidence",
+    "MISSING_SHARES": "evidence",
+    "STALE_SHARES": "evidence",
+    "MARKET_CAP_NA": "evidence",
+    "MISSING_CORE_INPUT": "evidence",
+    "MISSING_OWNER_EARNINGS": "evidence",
+    "NEGATIVE_OWNER_EARNINGS": "evidence",
+    "EVIDENCE_MISMATCH": "evidence",
+}
+HOLD_REASON_CATEGORY: dict[str, str] = {
+    **{code: meta["category"] for code, meta in REASON_CODES.items() if meta.get("category")},
+    **_EXTRA_HOLD_CODES,
+}
+
 # 뮤즈 #114: 결과 표현 규칙 — 후보 추천이 아니라 '가설 통과 목록', DCF는 '미검증 가설'
 SCREEN_DISCLAIMER = (
     "이 목록은 발굴 후보가 아니라 버핏 철학 3개 가설을 통과한 종목 목록입니다. "
@@ -641,7 +726,9 @@ SCREEN_DISCLAIMER = (
 )
 DCF_DISCLAIMER = (
     "내재가치·안전마진은 할인율·성장률 가정에 민감한 미검증 가설입니다(백테스트 전). "
-    "입력값인 Owner Earnings(OCF−CapEx)는 감가상각·주식보상 등 비현금 비용 가산과 운전자본·CapEx 현금유출 차감 구조로 순이익과 차이가 날 수 있으며, "
+    "판정용 현금흐름은 1986년 서한의 Owner Earnings(보고이익 + D&A(SBC 제외) − 유지 CapEx − 유지 운전자본)이며, "
+    "유지 투자의 성장분 구분 근거가 공시에 없으면 OE=N/A 로 두고 PASS 를 보류합니다. "
+    "A=OCF−CapEx·B=OCF−D&A 는 판정값이 아니라 교차검증용 대리지표입니다. "
     "가정은 valuation.dcf.assumptions 에 그대로 노출됩니다."
 )
 

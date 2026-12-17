@@ -57,8 +57,16 @@ def _verdict_for_coverage(coverage):
     gate = {"status": "PASS", "fail_codes": [], "warnings": [], "share_cagr": 0.0}
     moat = {"total_score": 90.0, "coverage": coverage, "min_coverage": config.MIN_MOAT_COVERAGE,
             "coverage_ok": coverage >= config.MIN_MOAT_COVERAGE, "notes": [], "components": {}}
+    # 2단계 판정 규약: PASS 는 base ≥ 20% + 스트레스 5종 ≥ 0% + A·B 교차검증 충족이 모두 필요하다.
     val = {"owner_earnings_spread": 0.10,
-           "dcf": {"status": "ok", "safety_margin": {"base": 0.50, "conservative": 0.10}}}
+           "dcf": {"status": "ok",
+                   "safety_margin": {"base": 0.50, "conservative": 0.10},
+                   "stress_checks": {name: {"margin": 0.10, "floor": 0.0, "status": "pass"}
+                                     for name in ("bear", "terminal_growth_0", "discount_plus_1pp",
+                                                  "proxy_ab_low", "oe_3y_average")},
+                   "cross_check": {"both_present": True, "straddles_safety_margin": False,
+                                   "status": "ok"},
+                   "period_checks": {"split_3y_5y": False, "pass_only_at_10y": False}}}
     return M.verdict(gate, moat, val)
 
 

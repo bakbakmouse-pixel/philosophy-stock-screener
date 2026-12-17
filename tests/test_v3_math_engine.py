@@ -206,7 +206,10 @@ def test_valuation_dcf_unavailable_without_risk_free():
 def test_dcf_unavailable_when_owner_earnings_negative():
     years = F.years(10)
     for row in years:
-        row["capex"] = row["ocf"] * 2; row["maintenance_capex"]=row["ocf"]*2          # CapEx > OCF
+        # CapEx > OCF → 1986 OE 도 음수(유지 CapEx 도 같은 크기로 근거에 적혀 있다고 둔다)
+        row["capex"] = row["ocf"] * 2
+        row["maintenance_capex"] = row["ocf"] * 2
+        row["maintenance_evidence"]["components"]["maintenance_capex"]["value"] = row["ocf"] * 2
     bundle = F.company_bundle(years)
     analysis = M.analyze(bundle)
     assert analysis["valuation"]["dcf"]["reason"] == "NEGATIVE_OWNER_EARNINGS"
