@@ -1,0 +1,138 @@
+{
+ "as_of": "2026-12-16",
+ "observed_at": "2026-12-17T22:55:00+09:00",
+ "filings": [
+  {
+   "accession": "0001628280-26-009057",
+   "filed": "2026-02-18",
+   "period": "2025-12-31",
+   "document": "coke-20251231.htm",
+   "ticker": "COKE",
+   "cik": 317540,
+   "url": "https://www.sec.gov/Archives/edgar/data/317540/000162828026009057/coke-20251231.htm",
+   "text_path": "/workspace/work/stage3_run/cache/filings/COKE/10-K_0001628280-26-009057.txt",
+   "chars": 435288
+  },
+  {
+   "accession": "0001628280-26-070175",
+   "filed": "2026-11-04",
+   "period": "2026-10-02",
+   "document": "coke-20261002.htm",
+   "ticker": "COKE",
+   "cik": 317540,
+   "url": "https://www.sec.gov/Archives/edgar/data/317540/000162828026070175/coke-20261002.htm",
+   "text_path": "/workspace/work/stage3_run/cache/filings/COKE/10-Q_0001628280-26-070175.txt",
+   "chars": 213789
+  },
+  {
+   "accession": "0001104659-26-020831",
+   "filed": "2026-02-27",
+   "period": "2025-12-31",
+   "document": "mnst-20251231x10k.htm",
+   "ticker": "MNST",
+   "cik": 865752,
+   "url": "https://www.sec.gov/Archives/edgar/data/865752/000110465926020831/mnst-20251231x10k.htm",
+   "text_path": "/workspace/work/stage3_run/cache/filings/MNST/10-K_0001104659-26-020831.txt",
+   "chars": 464177
+  },
+  {
+   "accession": "0001104659-26-123503",
+   "filed": "2026-11-06",
+   "period": "2026-09-30",
+   "document": "mnst-20260930x10q.htm",
+   "ticker": "MNST",
+   "cik": 865752,
+   "url": "https://www.sec.gov/Archives/edgar/data/865752/000110465926123503/mnst-20260930x10q.htm",
+   "text_path": "/workspace/work/stage3_run/cache/filings/MNST/10-Q_0001104659-26-123503.txt",
+   "chars": 215541
+  },
+  {
+   "accession": "0001628280-26-008586",
+   "filed": "2026-02-17",
+   "period": "2025-12-31",
+   "document": "hsy-20251231.htm",
+   "ticker": "HSY",
+   "cik": 47111,
+   "url": "https://www.sec.gov/Archives/edgar/data/47111/000162828026008586/hsy-20251231.htm",
+   "text_path": "/workspace/work/stage3_run/cache/filings/HSY/10-K_0001628280-26-008586.txt",
+   "chars": 432349
+  },
+  {
+   "accession": "0001628280-26-068136",
+   "filed": "2026-10-29",
+   "period": "2026-09-27",
+   "document": "hsy-20260927.htm",
+   "ticker": "HSY",
+   "cik": 47111,
+   "url": "https://www.sec.gov/Archives/edgar/data/47111/000162828026068136/hsy-20260927.htm",
+   "text_path": "/workspace/work/stage3_run/cache/filings/HSY/10-Q_0001628280-26-068136.txt",
+   "chars": 193031
+  },
+  {
+   "accession": "0000802481-26-000011",
+   "filed": "2026-02-12",
+   "period": "2025-12-28",
+   "document": "ppc-20251228.htm",
+   "ticker": "PPC",
+   "cik": 802481,
+   "url": "https://www.sec.gov/Archives/edgar/data/802481/000080248126000011/ppc-20251228.htm",
+   "text_path": "/workspace/work/stage3_run/cache/filings/PPC/10-K_0000802481-26-000011.txt",
+   "chars": 462868
+  },
+  {
+   "accession": "0000802481-26-000081",
+   "filed": "2026-10-29",
+   "period": "2026-09-27",
+   "document": "ppc-20260927.htm",
+   "ticker": "PPC",
+   "cik": 802481,
+   "url": "https://www.sec.gov/Archives/edgar/data/802481/000080248126000081/ppc-20260927.htm",
+   "text_path": "/workspace/work/stage3_run/cache/filings/PPC/10-Q_0000802481-26-000081.txt",
+   "chars": 200555
+  },
+  {
+   "accession": "0000916540-26-000008",
+   "filed": "2026-03-03",
+   "period": "2026-01-03",
+   "document": "dar-20260103.htm",
+   "ticker": "DAR",
+   "cik": 916540,
+   "url": "https://www.sec.gov/Archives/edgar/data/916540/000091654026000008/dar-20260103.htm",
+   "text_path": "/workspace/work/stage3_run/cache/filings/DAR/10-K_0000916540-26-000008.txt",
+   "chars": 675853
+  },
+  {
+   "accession": "0000916540-26-000029",
+   "filed": "2026-11-10",
+   "period": "2026-10-03",
+   "document": "dar-20261003.htm",
+   "ticker": "DAR",
+   "cik": 916540,
+   "url": "https://www.sec.gov/Archives/edgar/data/916540/000091654026000029/dar-20261003.htm",
+   "text_path": "/workspace/work/stage3_run/cache/filings/DAR/10-Q_0000916540-26-000029.txt",
+   "chars": 301203
+  },
+  {
+   "accession": "0001628280-26-046466",
+   "filed": "2026-07-01",
+   "period": "2026-05-31",
+   "document": "gis-20260531.htm",
+   "ticker": "GIS",
+   "cik": 40704,
+   "url": "https://www.sec.gov/Archives/edgar/data/40704/000162828026046466/gis-20260531.htm",
+   "text_path": "cache/filings/GIS/10-K_0001628280-26-046466.txt",
+   "chars": 392514
+  },
+  {
+   "accession": "0001628280-26-063201",
+   "filed": "2026-09-23",
+   "period": "2026-08-30",
+   "document": "gis-20260830.htm",
+   "ticker": "GIS",
+   "cik": 40704,
+   "url": "https://www.sec.gov/Archives/edgar/data/40704/000162828026063201/gis-20260830.htm",
+   "text_path": "cache/filings/GIS/10-Q_0001628280-26-063201.txt",
+   "chars": 119511
+  }
+ ]
+}

@@ -1,0 +1,7525 @@
+{
+ "method": "B — 단순 ROIC·FCF 필터(00d63b1 §2.2)",
+ "as_of": "2026-12-16",
+ "command": "python3 tools/run_method_b.py",
+ "formula": {
+  "roic": "Σ NOPAT(3년) / Σ 평균 투하자본(3년), NOPAT = OperatingIncomeLoss × (1 − 법인세비용/세전이익)",
+  "ic": "총차입금(장기+단기) + 총자본 − 현금및현금성자산, 연평균=(기초+기말)/2",
+  "fcf_conversion": "Σ(영업현금흐름 − 설비투자) / Σ 순이익",
+  "ranking": "ROIC 순위 + FCF 전환율 순위 합 오름차순(동률: ROIC 높은 순 → 티커 알파벳)"
+ },
+ "rows": [
+  {
+   "ticker": "KO",
+   "status": "계산",
+   "cik": 21344,
+   "name": "COCA COLA CO",
+   "roic": 0.2615738970914627,
+   "fcf_conversion": 0.5742482294206432,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "annual_gaps": [
+    366,
+    365
+   ],
+   "consecutive": true,
+   "base_year_end": "2022-12-31",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 34489,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2023-12-31",
+     "2024-12-31",
+     "2025-12-31"
+    ],
+    "gaps": [
+     366,
+     365
+    ],
+    "consecutive": true,
+    "base_year_end": "2022-12-31",
+    "base_gap_days": 365,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 34489,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2023-12-31",
+       "operating_income": 11311000000,
+       "pretax": 12952000000,
+       "tax": 2249000000,
+       "eff_tax_rate": 0.17364113650401483,
+       "nopat": 9346945105.003088
+      },
+      {
+       "period_end": "2024-12-31",
+       "operating_income": 9992000000,
+       "pretax": 13086000000,
+       "tax": 2437000000,
+       "eff_tax_rate": 0.1862295583065872,
+       "nopat": 8131194253.400581
+      },
+      {
+       "period_end": "2025-12-31",
+       "operating_income": 13762000000,
+       "pretax": 15998000000,
+       "tax": 2861000000,
+       "eff_tax_rate": 0.1788348543567946,
+       "nopat": 11300874734.341793
+      }
+     ],
+     "avg_ics": [
+      55899500000.0,
+      36159500000.0,
+      17963500000.0
+     ],
+     "sum_avg_ic": 110022500000.0,
+     "ic_points": [
+      {
+       "period_end": "2022-12-31",
+       "ic": 53508000000,
+       "date": "2022-12-31",
+       "debt": 38922000000,
+       "equity": 24105000000,
+       "cash": 9519000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "CommercialPaper"
+       },
+       "accn": {
+        "lt_total": "0000021344-24-000009",
+        "st": "0000021344-24-000009"
+       }
+      },
+      {
+       "period_end": "2023-12-31",
+       "ic": 58291000000,
+       "date": "2023-12-31",
+       "debt": 41716000000,
+       "equity": 25941000000,
+       "cash": 9366000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "CommercialPaper"
+       },
+       "accn": {
+        "lt_total": "0000021344-24-000017",
+        "st": "0000021344-25-000047"
+       }
+      },
+      {
+       "period_end": "2024-12-31",
+       "ic": 14028000000.0,
+       "date": "2024-12-31",
+       "debt": 0.0,
+       "equity": 24856000000,
+       "cash": 10828000000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2025-12-31",
+       "ic": 21899000000.0,
+       "date": "2025-12-31",
+       "debt": 0.0,
+       "equity": 32169000000,
+       "cash": 10270000000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2023-12-31",
+       "ocf": 11599000000,
+       "capex": 1852000000,
+       "fcf": 9747000000,
+       "net_income": 10714000000
+      },
+      {
+       "period_end": "2024-12-31",
+       "ocf": 6805000000,
+       "capex": 2064000000,
+       "fcf": 4741000000,
+       "net_income": 10631000000
+      },
+      {
+       "period_end": "2025-12-31",
+       "ocf": 7408000000,
+       "capex": 2112000000,
+       "fcf": 5296000000,
+       "net_income": 13107000000
+      }
+     ],
+     "sum_fcf": 19784000000.0,
+     "sum_ni": 34452000000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 2,
+   "fcf_rank": 15,
+   "rank_sum": 17,
+   "b_rank": 8
+  },
+  {
+   "ticker": "PEP",
+   "status": "계산",
+   "cik": 77476,
+   "name": "PEPSICO INC",
+   "roic": 0.16834992646604457,
+   "fcf_conversion": 0.8472780008924587,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2023-12-30",
+    "2024-12-28",
+    "2025-12-27"
+   ],
+   "annual_gaps": [
+    364,
+    364
+   ],
+   "consecutive": true,
+   "base_year_end": "2022-12-31",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 33428,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ffd",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2023-12-30",
+     "2024-12-28",
+     "2025-12-27"
+    ],
+    "gaps": [
+     364,
+     364
+    ],
+    "consecutive": true,
+    "base_year_end": "2022-12-31",
+    "base_gap_days": 364,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 33428,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ffd",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2023-12-30",
+       "operating_income": 11986000000,
+       "pretax": 11417000000,
+       "tax": 2262000000,
+       "eff_tax_rate": 0.19812560217219935,
+       "nopat": 9611266532.36402
+      },
+      {
+       "period_end": "2024-12-28",
+       "operating_income": 12887000000,
+       "pretax": 11946000000,
+       "tax": 2320000000,
+       "eff_tax_rate": 0.19420726603047045,
+       "nopat": 10384250962.665327
+      },
+      {
+       "period_end": "2025-12-27",
+       "operating_income": 11498000000,
+       "pretax": 10244000000,
+       "tax": 1949000000,
+       "eff_tax_rate": 0.1902577118313159,
+       "nopat": 9310416829.36353
+      }
+     ],
+     "avg_ics": [
+      55591500000.0,
+      57333500000.0,
+      61152500000.0
+     ],
+     "sum_avg_ic": 174077500000.0,
+     "ic_points": [
+      {
+       "period_end": "2022-12-31",
+       "ic": 54362000000,
+       "date": "2022-12-31",
+       "debt": 42167000000,
+       "equity": 17149000000,
+       "cash": 4954000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0000077476-24-000008",
+        "st": "0000077476-23-000058"
+       }
+      },
+      {
+       "period_end": "2023-12-30",
+       "ic": 56821000000,
+       "date": "2023-12-30",
+       "debt": 48029000000,
+       "equity": 18503000000,
+       "cash": 9711000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0000077476-25-000042",
+        "st": "0000077476-24-000052"
+       }
+      },
+      {
+       "period_end": "2024-12-28",
+       "ic": 57846000000,
+       "date": "2024-12-28",
+       "debt": 48310000000,
+       "equity": 18041000000,
+       "cash": 8505000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0000077476-26-000007",
+        "st": "0000077476-25-000053"
+       }
+      },
+      {
+       "period_end": "2025-12-27",
+       "ic": 64459000000,
+       "date": "2025-12-27",
+       "debt": 53212000000,
+       "equity": 20406000000,
+       "cash": 9159000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0000077476-26-000007",
+        "st": "0000077476-26-000048"
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2023-12-30",
+       "ocf": 13442000000,
+       "capex": 5518000000,
+       "fcf": 7924000000,
+       "net_income": 9074000000
+      },
+      {
+       "period_end": "2024-12-28",
+       "ocf": 12507000000,
+       "capex": 5318000000,
+       "fcf": 7189000000,
+       "net_income": 9578000000
+      },
+      {
+       "period_end": "2025-12-27",
+       "ocf": 12087000000,
+       "capex": 4415000000,
+       "fcf": 7672000000,
+       "net_income": 8240000000
+      }
+     ],
+     "sum_fcf": 22785000000.0,
+     "sum_ni": 26892000000.0,
+     "capex_tag": "PaymentsToAcquireProductiveAssets"
+    }
+   },
+   "roic_rank": 5,
+   "fcf_rank": 12,
+   "rank_sum": 17,
+   "b_rank": 9
+  },
+  {
+   "ticker": "MNST",
+   "status": "계산",
+   "cik": 865752,
+   "name": "Monster Beverage Corp",
+   "roic": 0.2915966788106625,
+   "fcf_conversion": 1.0160972183353456,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "annual_gaps": [
+    366,
+    365
+   ],
+   "consecutive": true,
+   "base_year_end": "2022-12-31",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 22224,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2023-12-31",
+     "2024-12-31",
+     "2025-12-31"
+    ],
+    "gaps": [
+     366,
+     365
+    ],
+    "consecutive": true,
+    "base_year_end": "2022-12-31",
+    "base_gap_days": 365,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 22224,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2023-12-31",
+       "operating_income": 1953355000,
+       "pretax": 2068482000,
+       "tax": 437494000,
+       "eff_tax_rate": 0.21150486201958732,
+       "nopat": 1540210920.2497292
+      },
+      {
+       "period_end": "2024-12-31",
+       "operating_income": 1930294000,
+       "pretax": 1989459000,
+       "tax": 480411000,
+       "eff_tax_rate": 0.24147821091060434,
+       "nopat": 1464170058.3485258
+      },
+      {
+       "period_end": "2025-12-31",
+       "operating_income": 2419354000,
+       "pretax": 2482529000,
+       "tax": 577097000,
+       "eff_tax_rate": 0.23246334685314854,
+       "nopat": 1856942871.9374478
+      }
+     ],
+     "avg_ics": [
+      5824484500.0,
+      5364725500.0,
+      5482186500.0
+     ],
+     "sum_avg_ic": 16671396500.0,
+     "ic_points": [
+      {
+       "period_end": "2022-12-31",
+       "ic": 5717900000.0,
+       "date": "2022-12-31",
+       "debt": 0.0,
+       "equity": 7025041000,
+       "cash": 1307141000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2023-12-31",
+       "ic": 5931069000.0,
+       "date": "2023-12-31",
+       "debt": 0.0,
+       "equity": 8228744000,
+       "cash": 2297675000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": null
+       },
+       "accn": {
+        "lt_total": "0001410578-24-001818",
+        "st": null
+       }
+      },
+      {
+       "period_end": "2024-12-31",
+       "ic": 4798382000.0,
+       "date": "2024-12-31",
+       "debt": 373951000.0,
+       "equity": 5957718000,
+       "cash": 1533287000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": null
+       },
+       "accn": {
+        "lt_total": "0001104659-26-020831",
+        "st": null
+       }
+      },
+      {
+       "period_end": "2025-12-31",
+       "ic": 6165991000.0,
+       "date": "2025-12-31",
+       "debt": 0.0,
+       "equity": 8254108000,
+       "cash": 2088117000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2023-12-31",
+       "ocf": 1717753000,
+       "capex": 221428000,
+       "fcf": 1496325000,
+       "net_income": 1630988000
+      },
+      {
+       "period_end": "2024-12-31",
+       "ocf": 1928533000,
+       "capex": 264074000,
+       "fcf": 1664459000,
+       "net_income": 1509048000
+      },
+      {
+       "period_end": "2025-12-31",
+       "ocf": 2098177000,
+       "capex": 132275000,
+       "fcf": 1965902000,
+       "net_income": 1905432000
+      }
+     ],
+     "sum_fcf": 5126686000.0,
+     "sum_ni": 5045468000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 1,
+   "fcf_rank": 10,
+   "rank_sum": 11,
+   "b_rank": 1
+  },
+  {
+   "ticker": "MDLZ",
+   "status": "계산",
+   "cik": 1103982,
+   "name": "Mondelez International, Inc.",
+   "roic": 0.15140553873992926,
+   "fcf_conversion": 0.8618251393394892,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "annual_gaps": [
+    366,
+    365
+   ],
+   "consecutive": true,
+   "base_year_end": "2022-12-31",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 30105,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2023-12-31",
+     "2024-12-31",
+     "2025-12-31"
+    ],
+    "gaps": [
+     366,
+     365
+    ],
+    "consecutive": true,
+    "base_year_end": "2022-12-31",
+    "base_gap_days": 365,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 30105,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2023-12-31",
+       "operating_income": 5502000000,
+       "pretax": 5880000000,
+       "tax": 1537000000,
+       "eff_tax_rate": 0.26139455782312926,
+       "nopat": 4063807142.857143
+      },
+      {
+       "period_end": "2024-12-31",
+       "operating_income": 6345000000,
+       "pretax": 6261000000,
+       "tax": 1469000000,
+       "eff_tax_rate": 0.23462705638076983,
+       "nopat": 4856291327.264015
+      },
+      {
+       "period_end": "2025-12-31",
+       "operating_income": 3548000000,
+       "pretax": 3014000000,
+       "tax": 782000000,
+       "eff_tax_rate": 0.2594558725945587,
+       "nopat": 2627450564.034506
+      }
+     ],
+     "avg_ics": [
+      25691500000.0,
+      25990000000.0,
+      24587500000.0
+     ],
+     "sum_avg_ic": 76269000000.0,
+     "ic_points": [
+      {
+       "period_end": "2022-12-31",
+       "ic": 24935000000.0,
+       "date": "2022-12-31",
+       "debt": 0.0,
+       "equity": 26883000000,
+       "cash": 1948000000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2023-12-31",
+       "ic": 26448000000.0,
+       "date": "2023-12-31",
+       "debt": 0.0,
+       "equity": 28332000000,
+       "cash": 1884000000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2024-12-31",
+       "ic": 25532000000.0,
+       "date": "2024-12-31",
+       "debt": 0.0,
+       "equity": 26932000000,
+       "cash": 1400000000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2025-12-31",
+       "ic": 23643000000.0,
+       "date": "2025-12-31",
+       "debt": 0.0,
+       "equity": 25838000000,
+       "cash": 2195000000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2023-12-31",
+       "ocf": 4714000000,
+       "capex": 1112000000,
+       "fcf": 3602000000,
+       "net_income": 4959000000
+      },
+      {
+       "period_end": "2024-12-31",
+       "ocf": 4910000000,
+       "capex": 1387000000,
+       "fcf": 3523000000,
+       "net_income": 4611000000
+      },
+      {
+       "period_end": "2025-12-31",
+       "ocf": 4514000000,
+       "capex": 1279000000,
+       "fcf": 3235000000,
+       "net_income": 2451000000
+      }
+     ],
+     "sum_fcf": 10360000000.0,
+     "sum_ni": 12021000000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 7,
+   "fcf_rank": 11,
+   "rank_sum": 18,
+   "b_rank": 11
+  },
+  {
+   "ticker": "KDP",
+   "status": "계산",
+   "cik": 1418135,
+   "name": "Keurig Dr Pepper Inc.",
+   "roic": 0.06497000955613558,
+   "fcf_conversion": 0.7130328012629363,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "annual_gaps": [
+    366,
+    365
+   ],
+   "consecutive": true,
+   "base_year_end": "2022-12-31",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 34733,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ecd",
+     "ffd",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2023-12-31",
+     "2024-12-31",
+     "2025-12-31"
+    ],
+    "gaps": [
+     366,
+     365
+    ],
+    "consecutive": true,
+    "base_year_end": "2022-12-31",
+    "base_gap_days": 365,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 34733,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ecd",
+      "ffd",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2023-12-31",
+       "operating_income": 3192000000,
+       "pretax": 2757000000,
+       "tax": 576000000,
+       "eff_tax_rate": 0.2089227421109902,
+       "nopat": 2525118607.1817193
+      },
+      {
+       "period_end": "2024-12-31",
+       "operating_income": 2591000000,
+       "pretax": 1914000000,
+       "tax": 473000000,
+       "eff_tax_rate": 0.2471264367816092,
+       "nopat": 1950695402.2988505
+      },
+      {
+       "period_end": "2025-12-31",
+       "operating_income": 3575000000,
+       "pretax": 2687000000,
+       "tax": 608000000,
+       "eff_tax_rate": 0.22627465574990696,
+       "nopat": 2766068105.6940827
+      }
+     ],
+     "avg_ics": [
+      36331500000.0,
+      37087500000.0,
+      38046000000.0
+     ],
+     "sum_avg_ic": 111465000000.0,
+     "ic_points": [
+      {
+       "period_end": "2022-12-31",
+       "ic": 36159000000.0,
+       "date": "2022-12-31",
+       "debt": 11568000000.0,
+       "equity": 25126000000,
+       "cash": 535000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": null
+       },
+       "accn": {
+        "lt_total": "0001418135-23-000003",
+        "st": null
+       }
+      },
+      {
+       "period_end": "2023-12-31",
+       "ic": 36504000000.0,
+       "date": "2023-12-31",
+       "debt": 11095000000.0,
+       "equity": 25676000000,
+       "cash": 267000000,
+       "debt_components": {
+        "lt_noncurrent": "LongTermDebtNoncurrent",
+        "lt_current": "LongTermDebtCurrent",
+        "st": null
+       },
+       "accn": {
+        "lt_noncurrent": "0001418135-25-000013",
+        "lt_current": "0001418135-25-000013",
+        "st": null
+       }
+      },
+      {
+       "period_end": "2024-12-31",
+       "ic": 37671000000.0,
+       "date": "2024-12-31",
+       "debt": 13938000000.0,
+       "equity": 24243000000,
+       "cash": 510000000,
+       "debt_components": {
+        "lt_noncurrent": "LongTermDebtNoncurrent",
+        "lt_current": "LongTermDebtCurrent",
+        "st": null
+       },
+       "accn": {
+        "lt_noncurrent": "0001418135-26-000016",
+        "lt_current": "0001418135-26-000016",
+        "st": null
+       }
+      },
+      {
+       "period_end": "2025-12-31",
+       "ic": 38421000000.0,
+       "date": "2025-12-31",
+       "debt": 13931000000.0,
+       "equity": 25516000000,
+       "cash": 1026000000,
+       "debt_components": {
+        "lt_noncurrent": "LongTermDebtNoncurrent",
+        "lt_current": "LongTermDebtCurrent",
+        "st": null
+       },
+       "accn": {
+        "lt_noncurrent": "0001418135-26-000066",
+        "lt_current": "0001418135-26-000066",
+        "st": null
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2023-12-31",
+       "ocf": 1329000000,
+       "capex": 425000000,
+       "fcf": 904000000,
+       "net_income": 2181000000
+      },
+      {
+       "period_end": "2024-12-31",
+       "ocf": 2219000000,
+       "capex": 563000000,
+       "fcf": 1656000000,
+       "net_income": 1441000000
+      },
+      {
+       "period_end": "2025-12-31",
+       "ocf": 1991000000,
+       "capex": 486000000,
+       "fcf": 1505000000,
+       "net_income": 2079000000
+      }
+     ],
+     "sum_fcf": 4065000000.0,
+     "sum_ni": 5701000000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 14,
+   "fcf_rank": 13,
+   "rank_sum": 27,
+   "b_rank": 16
+  },
+  {
+   "ticker": "HSY",
+   "status": "계산",
+   "cik": 47111,
+   "name": "HERSHEY CO",
+   "roic": 0.22512799444655357,
+   "fcf_conversion": 1.067292755047284,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "annual_gaps": [
+    366,
+    365
+   ],
+   "consecutive": true,
+   "base_year_end": "2022-12-31",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 30584,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "invest",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2023-12-31",
+     "2024-12-31",
+     "2025-12-31"
+    ],
+    "gaps": [
+     366,
+     365
+    ],
+    "consecutive": true,
+    "base_year_end": "2022-12-31",
+    "base_gap_days": 365,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 30584,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "invest",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2023-12-31",
+       "operating_income": 2560867000,
+       "pretax": 2171864000,
+       "tax": 310077000,
+       "eff_tax_rate": 0.1427699892810968,
+       "nopat": 2195252045.8596854
+      },
+      {
+       "period_end": "2024-12-31",
+       "operating_income": 2898232000,
+       "pretax": 2473936000,
+       "tax": 252697000,
+       "eff_tax_rate": 0.10214370945731821,
+       "nopat": 2602195832.6520977
+      },
+      {
+       "period_end": "2025-12-31",
+       "operating_income": 1441528000,
+       "pretax": 1214208000,
+       "tax": 330949000,
+       "eff_tax_rate": 0.2725636793695973,
+       "nopat": 1048619824.4057031
+      }
+     ],
+     "avg_ics": [
+      8069106500.0,
+      8798636000.0,
+      9100008500.0
+     ],
+     "sum_avg_ic": 25967751000.0,
+     "ic_points": [
+      {
+       "period_end": "2022-12-31",
+       "ic": 7627000000,
+       "date": "2022-12-31",
+       "debt": 4791345000,
+       "equity": 3299544000,
+       "cash": 463889000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0000047111-23-000065",
+        "st": "0000047111-24-000009"
+       }
+      },
+      {
+       "period_end": "2023-12-31",
+       "ic": 8511213000,
+       "date": "2023-12-31",
+       "debt": 4814029000,
+       "equity": 4099086000,
+       "cash": 401902000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0000047111-24-000055",
+        "st": "0000047111-25-000014"
+       }
+      },
+      {
+       "period_end": "2024-12-31",
+       "ic": 9086059000,
+       "date": "2024-12-31",
+       "debt": 5102151000,
+       "equity": 4714654000,
+       "cash": 730746000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0001628280-25-047471",
+        "st": "0001628280-26-008586"
+       }
+      },
+      {
+       "period_end": "2025-12-31",
+       "ic": 9113958000,
+       "date": "2025-12-31",
+       "debt": 5403067000,
+       "equity": 4636750000,
+       "cash": 925859000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0001628280-26-068136",
+        "st": "0001628280-26-068136"
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2023-12-31",
+       "ocf": 2323190000,
+       "capex": 771109000,
+       "fcf": 1552081000,
+       "net_income": 1861787000
+      },
+      {
+       "period_end": "2024-12-31",
+       "ocf": 2531596000,
+       "capex": 605942000,
+       "fcf": 1925654000,
+       "net_income": 2221239000
+      },
+      {
+       "period_end": "2025-12-31",
+       "ocf": 2277367000,
+       "capex": 454622000,
+       "fcf": 1822745000,
+       "net_income": 883259000
+      }
+     ],
+     "sum_fcf": 5300480000.0,
+     "sum_ni": 4966285000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 3,
+   "fcf_rank": 9,
+   "rank_sum": 12,
+   "b_rank": 2
+  },
+  {
+   "ticker": "ADM",
+   "status": "결측",
+   "cik": 7084,
+   "name": "Archer-Daniels-Midland Co",
+   "roic": null,
+   "fcf_conversion": 1.3200754598333595,
+   "roic_missing": [
+    "OperatingIncomeLoss 태그 없음(세전이익 대체 금지)"
+   ],
+   "fcf_missing": [],
+   "years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "annual_gaps": [
+    366,
+    365
+   ],
+   "consecutive": true,
+   "base_year_end": "2022-12-31",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 31215,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ffd",
+     "srt",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2023-12-31",
+     "2024-12-31",
+     "2025-12-31"
+    ],
+    "gaps": [
+     366,
+     365
+    ],
+    "consecutive": true,
+    "base_year_end": "2022-12-31",
+    "base_gap_days": 365,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 31215,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ffd",
+      "srt",
+      "us-gaap"
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2023-12-31",
+       "ocf": 4460000000,
+       "capex": 1494000000,
+       "fcf": 2966000000,
+       "net_income": 3483000000
+      },
+      {
+       "period_end": "2024-12-31",
+       "ocf": 2790000000,
+       "capex": 1563000000,
+       "fcf": 1227000000,
+       "net_income": 1800000000
+      },
+      {
+       "period_end": "2025-12-31",
+       "ocf": 5452000000,
+       "capex": 1248000000,
+       "fcf": 4204000000,
+       "net_income": 1078000000
+      }
+     ],
+     "sum_fcf": 8397000000.0,
+     "sum_ni": 6361000000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   }
+  },
+  {
+   "ticker": "KHC",
+   "status": "결측",
+   "cik": 1637459,
+   "name": "Kraft Heinz Co",
+   "roic": 0.030947049398904792,
+   "fcf_conversion": null,
+   "roic_missing": [],
+   "fcf_missing": [
+    "Σ순이익 <= 0 (-247,000,000)"
+   ],
+   "years": [
+    "2023-12-30",
+    "2024-12-28",
+    "2025-12-27"
+   ],
+   "annual_gaps": [
+    364,
+    364
+   ],
+   "consecutive": true,
+   "base_year_end": "2022-12-31",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 22870,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ffd",
+     "srt",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2023-12-30",
+     "2024-12-28",
+     "2025-12-27"
+    ],
+    "gaps": [
+     364,
+     364
+    ],
+    "consecutive": true,
+    "base_year_end": "2022-12-31",
+    "base_gap_days": 364,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 22870,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ffd",
+      "srt",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2023-12-30",
+       "operating_income": 4572000000,
+       "pretax": 3633000000,
+       "tax": 787000000,
+       "eff_tax_rate": 0.21662537847508945,
+       "nopat": 3581588769.6118913
+      },
+      {
+       "period_end": "2024-12-28",
+       "operating_income": 1683000000,
+       "pretax": 856000000,
+       "tax": -1890000000,
+       "eff_tax_rate": -2.207943925233645,
+       "nopat": 5398969626.168224
+      },
+      {
+       "period_end": "2025-12-27",
+       "operating_income": -4669000000,
+       "pretax": -5445000000,
+       "tax": 403000000,
+       "eff_tax_rate": 0.0,
+       "nopat": -4669000000.0
+      }
+     ],
+     "avg_ics": [
+      47882000000.0,
+      47988500000.0,
+      43450000000.0
+     ],
+     "sum_avg_ic": 139320500000.0,
+     "ic_points": [
+      {
+       "period_end": "2022-12-31",
+       "ic": 47638000000.0,
+       "date": "2022-12-31",
+       "debt": 0.0,
+       "equity": 48678000000,
+       "cash": 1040000000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2023-12-30",
+       "ic": 48126000000.0,
+       "date": "2023-12-30",
+       "debt": 0.0,
+       "equity": 49526000000,
+       "cash": 1400000000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2024-12-28",
+       "ic": 47851000000.0,
+       "date": "2024-12-28",
+       "debt": 0.0,
+       "equity": 49185000000,
+       "cash": 1334000000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2025-12-27",
+       "ic": 39049000000.0,
+       "date": "2025-12-27",
+       "debt": 0.0,
+       "equity": 41664000000,
+       "cash": 2615000000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2023-12-30",
+       "ocf": 3976000000,
+       "capex": 1013000000,
+       "fcf": 2963000000,
+       "net_income": 2855000000
+      },
+      {
+       "period_end": "2024-12-28",
+       "ocf": 4184000000,
+       "capex": 1024000000,
+       "fcf": 3160000000,
+       "net_income": 2744000000
+      },
+      {
+       "period_end": "2025-12-27",
+       "ocf": 4462000000,
+       "capex": 801000000,
+       "fcf": 3661000000,
+       "net_income": -5846000000
+      }
+     ],
+     "sum_fcf": 9784000000.0,
+     "sum_ni": -247000000.0
+    }
+   }
+  },
+  {
+   "ticker": "STZ",
+   "status": "계산",
+   "cik": 16918,
+   "name": "CONSTELLATION BRANDS, INC.",
+   "roic": 0.0821831557007009,
+   "fcf_conversion": 1.5731989077924806,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2024-02-29",
+    "2025-02-28",
+    "2026-02-28"
+   ],
+   "annual_gaps": [
+    365,
+    365
+   ],
+   "consecutive": true,
+   "base_year_end": "2023-02-28",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 25354,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ecd",
+     "ffd",
+     "invest",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2024-02-29",
+     "2025-02-28",
+     "2026-02-28"
+    ],
+    "gaps": [
+     365,
+     365
+    ],
+    "consecutive": true,
+    "base_year_end": "2023-02-28",
+    "base_gap_days": 366,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 25354,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ecd",
+      "ffd",
+      "invest",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2024-02-29",
+       "operating_income": 3169700000,
+       "pretax": 2221800000,
+       "tax": 456600000,
+       "eff_tax_rate": 0.2055090467188766,
+       "nopat": 2518297974.6151767
+      },
+      {
+       "period_end": "2025-02-28",
+       "operating_income": 354900000,
+       "pretax": -82800000,
+       "tax": -51700000,
+       "eff_tax_rate": 0.0,
+       "nopat": 354900000.0
+      },
+      {
+       "period_end": "2026-02-28",
+       "operating_income": 2721400000,
+       "pretax": 2377800000,
+       "tax": 621000000,
+       "eff_tax_rate": 0.2611657834973505,
+       "nopat": 2010663436.7903106
+      }
+     ],
+     "avg_ics": [
+      21105700000.0,
+      19890800000.0,
+      18430050000.0
+     ],
+     "sum_avg_ic": 59426550000.0,
+     "ic_points": [
+      {
+       "period_end": "2023-02-28",
+       "ic": 20741400000,
+       "date": "2023-02-28",
+       "debt": 12461300000,
+       "equity": 8413600000,
+       "cash": 133500000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0000016918-24-000054",
+        "st": "0000016918-24-000054"
+       }
+      },
+      {
+       "period_end": "2024-02-29",
+       "ic": 21470000000,
+       "date": "2024-02-29",
+       "debt": 11879300000,
+       "equity": 9743100000,
+       "cash": 152400000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0000016918-25-000022",
+        "st": "0000016918-25-000022"
+       }
+      },
+      {
+       "period_end": "2025-02-28",
+       "ic": 18311600000,
+       "date": "2025-02-28",
+       "debt": 11497700000,
+       "equity": 6882000000,
+       "cash": 68100000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0000016918-26-000011",
+        "st": "0000016918-26-000011"
+       }
+      },
+      {
+       "period_end": "2026-02-28",
+       "ic": 18548500000,
+       "date": "2026-02-28",
+       "debt": 10568500000,
+       "equity": 8082400000,
+       "cash": 102400000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0000016918-26-000040",
+        "st": "0000016918-26-000040"
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2024-02-29",
+       "ocf": 2780000000,
+       "capex": 1269100000,
+       "fcf": 1510900000,
+       "net_income": 1727400000
+      },
+      {
+       "period_end": "2025-02-28",
+       "ocf": 3152200000,
+       "capex": 1214100000,
+       "fcf": 1938100000,
+       "net_income": -81400000
+      },
+      {
+       "period_end": "2026-02-28",
+       "ocf": 2669000000,
+       "capex": 875000000,
+       "fcf": 1794000000,
+       "net_income": 1686700000
+      }
+     ],
+     "sum_fcf": 5243000000.0,
+     "sum_ni": 3332700000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 12,
+   "fcf_rank": 2,
+   "rank_sum": 14,
+   "b_rank": 6
+  },
+  {
+   "ticker": "TSN",
+   "status": "계산",
+   "cik": 100493,
+   "name": "TYSON FOODS, INC.",
+   "roic": 0.0482911843338975,
+   "fcf_conversion": 2.3851276359600444,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2024-09-28",
+    "2025-09-27",
+    "2026-10-03"
+   ],
+   "annual_gaps": [
+    364,
+    371
+   ],
+   "consecutive": true,
+   "base_year_end": "2023-09-30",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 24202,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ecd",
+     "ffd",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2024-09-28",
+     "2025-09-27",
+     "2026-10-03"
+    ],
+    "gaps": [
+     364,
+     371
+    ],
+    "consecutive": true,
+    "base_year_end": "2023-09-30",
+    "base_gap_days": 364,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 24202,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ecd",
+      "ffd",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2024-09-28",
+       "operating_income": 1409000000,
+       "pretax": 1092000000,
+       "tax": 270000000,
+       "eff_tax_rate": 0.24725274725274726,
+       "nopat": 1060620879.120879
+      },
+      {
+       "period_end": "2025-09-27",
+       "operating_income": 1098000000,
+       "pretax": 769000000,
+       "tax": 262000000,
+       "eff_tax_rate": 0.34070221066319895,
+       "nopat": 723908972.6918075
+      },
+      {
+       "period_end": "2026-10-03",
+       "operating_income": 1100000000,
+       "pretax": 669000000,
+       "tax": 196000000,
+       "eff_tax_rate": 0.2929745889387145,
+       "nopat": 777727952.1674141
+      }
+     ],
+     "avg_ics": [
+      18101000000.0,
+      17256000000.0,
+      17701500000.0
+     ],
+     "sum_avg_ic": 53058500000.0,
+     "ic_points": [
+      {
+       "period_end": "2023-09-30",
+       "ic": 19455000000,
+       "date": "2023-09-30",
+       "debt": 1895000000,
+       "equity": 18133000000,
+       "cash": 573000000,
+       "debt_components": {
+        "debt_current": "DebtCurrent"
+       },
+       "accn": {
+        "debt_current": "0000100493-24-000119"
+       }
+      },
+      {
+       "period_end": "2024-09-28",
+       "ic": 16747000000,
+       "date": "2024-09-28",
+       "debt": 74000000,
+       "equity": 18390000000,
+       "cash": 1717000000,
+       "debt_components": {
+        "debt_current": "DebtCurrent"
+       },
+       "accn": {
+        "debt_current": "0000100493-25-000095"
+       }
+      },
+      {
+       "period_end": "2025-09-27",
+       "ic": 17765000000,
+       "date": "2025-09-27",
+       "debt": 909000000,
+       "equity": 18085000000,
+       "cash": 1229000000,
+       "debt_components": {
+        "debt_current": "DebtCurrent"
+       },
+       "accn": {
+        "debt_current": "0000100493-26-000079"
+       }
+      },
+      {
+       "period_end": "2026-10-03",
+       "ic": 17638000000,
+       "date": "2026-10-03",
+       "debt": 848000000,
+       "equity": 17614000000,
+       "cash": 824000000,
+       "debt_components": {
+        "debt_current": "DebtCurrent"
+       },
+       "accn": {
+        "debt_current": "0000100493-26-000079"
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2024-09-28",
+       "ocf": 2590000000,
+       "capex": 1132000000,
+       "fcf": 1458000000,
+       "net_income": 822000000
+      },
+      {
+       "period_end": "2025-09-27",
+       "ocf": 2155000000,
+       "capex": 978000000,
+       "fcf": 1177000000,
+       "net_income": 507000000
+      },
+      {
+       "period_end": "2026-10-03",
+       "ocf": 2433000000,
+       "capex": 770000000,
+       "fcf": 1663000000,
+       "net_income": 473000000
+      }
+     ],
+     "sum_fcf": 4298000000.0,
+     "sum_ni": 1802000000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 16,
+   "fcf_rank": 1,
+   "rank_sum": 17,
+   "b_rank": 10
+  },
+  {
+   "ticker": "COKE",
+   "status": "결측",
+   "cik": 317540,
+   "name": "Coca-Cola Consolidated, Inc.",
+   "roic": null,
+   "fcf_conversion": 1.0255787236629401,
+   "roic_missing": [
+    "자본 음수 연도 존재 ['2025-12-31'] → 투하자본 결측(설계 §2.2)"
+   ],
+   "fcf_missing": [],
+   "years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "annual_gaps": [
+    366,
+    365
+   ],
+   "consecutive": true,
+   "base_year_end": "2022-12-31",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 25031,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ffd",
+     "invest",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2023-12-31",
+     "2024-12-31",
+     "2025-12-31"
+    ],
+    "gaps": [
+     366,
+     365
+    ],
+    "consecutive": true,
+    "base_year_end": "2022-12-31",
+    "base_gap_days": 365,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 25031,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ffd",
+      "invest",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "ic_points": [
+      {
+       "period_end": "2022-12-31",
+       "ic": 1516557000.0,
+       "date": "2022-12-31",
+       "debt": 598817000.0,
+       "equity": 1115388000,
+       "cash": 197648000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": null
+       },
+       "accn": {
+        "lt_total": "0000317540-23-000049",
+        "st": null
+       }
+      },
+      {
+       "period_end": "2023-12-31",
+       "ic": 1399488000.0,
+       "date": "2023-12-31",
+       "debt": 599159000.0,
+       "equity": 1435598000,
+       "cash": 635269000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": null
+       },
+       "accn": {
+        "lt_total": "0000317540-25-000025",
+        "st": null
+       }
+      },
+      {
+       "period_end": "2024-12-31",
+       "ic": 2068135000.0,
+       "date": "2024-12-31",
+       "debt": 1786348000.0,
+       "equity": 1417611000,
+       "cash": 1135824000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": null
+       },
+       "accn": {
+        "lt_total": "0001628280-26-009057",
+        "st": null
+       }
+      },
+      {
+       "period_end": "2025-12-31",
+       "ic": 1764368000.0,
+       "date": "2025-12-31",
+       "debt": 2786009000.0,
+       "equity": -739723000,
+       "cash": 281918000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": null
+       },
+       "accn": {
+        "lt_total": "0001628280-26-070175",
+        "st": null
+       }
+      }
+     ],
+     "negative_equity_years": [
+      "2025-12-31"
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2023-12-31",
+       "ocf": 810690000,
+       "capex": 282304000,
+       "fcf": 528386000,
+       "net_income": 408375000
+      },
+      {
+       "period_end": "2024-12-31",
+       "ocf": 876357000,
+       "capex": 371015000,
+       "fcf": 505342000,
+       "net_income": 633125000
+      },
+      {
+       "period_end": "2025-12-31",
+       "ocf": 931904000,
+       "capex": 312315000,
+       "fcf": 619589000,
+       "net_income": 570582000
+      }
+     ],
+     "sum_fcf": 1653317000.0,
+     "sum_ni": 1612082000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   }
+  },
+  {
+   "ticker": "BG",
+   "status": "결측",
+   "cik": 1996862,
+   "name": "Bunge Global SA",
+   "roic": null,
+   "fcf_conversion": 0.4363679694947569,
+   "roic_missing": [
+    "OperatingIncomeLoss 태그 없음(세전이익 대체 금지)"
+   ],
+   "fcf_missing": [],
+   "years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "annual_gaps": [
+    366,
+    365
+   ],
+   "consecutive": true,
+   "base_year_end": "2022-12-31",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 5726,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ecd",
+     "srt",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2023-12-31",
+     "2024-12-31",
+     "2025-12-31"
+    ],
+    "gaps": [
+     366,
+     365
+    ],
+    "consecutive": true,
+    "base_year_end": "2022-12-31",
+    "base_gap_days": 365,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 5726,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ecd",
+      "srt",
+      "us-gaap"
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2023-12-31",
+       "ocf": 3308000000,
+       "capex": 1122000000,
+       "fcf": 2186000000,
+       "net_income": 2243000000
+      },
+      {
+       "period_end": "2024-12-31",
+       "ocf": 1900000000,
+       "capex": 1376000000,
+       "fcf": 524000000,
+       "net_income": 1137000000
+      },
+      {
+       "period_end": "2025-12-31",
+       "ocf": 844000000,
+       "capex": 1723000000,
+       "fcf": -879000000,
+       "net_income": 816000000
+      }
+     ],
+     "sum_fcf": 1831000000.0,
+     "sum_ni": 4196000000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   }
+  },
+  {
+   "ticker": "GIS",
+   "status": "계산",
+   "cik": 40704,
+   "name": "GENERAL MILLS INC",
+   "roic": 0.1123240616657128,
+   "fcf_conversion": 1.3565537555228278,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2024-05-26",
+    "2025-05-25",
+    "2026-05-31"
+   ],
+   "annual_gaps": [
+    364,
+    371
+   ],
+   "consecutive": true,
+   "base_year_end": "2023-05-28",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 29943,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ecd",
+     "ffd",
+     "srt",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2024-05-26",
+     "2025-05-25",
+     "2026-05-31"
+    ],
+    "gaps": [
+     364,
+     371
+    ],
+    "consecutive": true,
+    "base_year_end": "2023-05-28",
+    "base_gap_days": 364,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 29943,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ecd",
+      "ffd",
+      "srt",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2024-05-26",
+       "operating_income": 3431700000,
+       "pretax": 3028300000,
+       "tax": 594500000,
+       "eff_tax_rate": 0.19631476405904302,
+       "nopat": 2758006624.178582
+      },
+      {
+       "period_end": "2025-05-25",
+       "operating_income": 3304800000,
+       "pretax": 2835000000,
+       "tax": 573700000,
+       "eff_tax_rate": 0.20236331569664903,
+       "nopat": 2636029714.285714
+      },
+      {
+       "period_end": "2026-05-31",
+       "operating_income": 885800000,
+       "pretax": 405500000,
+       "tax": 414300000,
+       "eff_tax_rate": 1.0217016029593096,
+       "nopat": -19223279.90135641
+      }
+     ],
+     "avg_ics": [
+      9421400000.0,
+      16346300000.0,
+      22083250000.0
+     ],
+     "sum_avg_ic": 47850950000.0,
+     "ic_points": [
+      {
+       "period_end": "2023-05-28",
+       "ic": 9864100000.0,
+       "date": "2023-05-28",
+       "debt": 0.0,
+       "equity": 10449600000,
+       "cash": 585500000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2024-05-26",
+       "ic": 8978700000.0,
+       "date": "2024-05-26",
+       "debt": 0.0,
+       "equity": 9396700000,
+       "cash": 418000000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2025-05-25",
+       "ic": 23713900000,
+       "date": "2025-05-25",
+       "debt": 14878600000,
+       "equity": 9199200000,
+       "cash": 363900000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0001628280-26-046466",
+        "st": "0001628280-26-046466"
+       }
+      },
+      {
+       "period_end": "2026-05-31",
+       "ic": 20452600000,
+       "date": "2026-05-31",
+       "debt": 13538000000,
+       "equity": 7368400000,
+       "cash": 453800000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0001628280-26-046466",
+        "st": "0001628280-26-063201"
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2024-05-26",
+       "ocf": 3302600000,
+       "capex": 774100000,
+       "fcf": 2528500000,
+       "net_income": 2519000000
+      },
+      {
+       "period_end": "2025-05-25",
+       "ocf": 2918200000,
+       "capex": 625300000,
+       "fcf": 2292900000,
+       "net_income": 2319000000
+      },
+      {
+       "period_end": "2026-05-31",
+       "ocf": 2166200000,
+       "capex": 539900000,
+       "fcf": 1626300000,
+       "net_income": -85000000
+      }
+     ],
+     "sum_fcf": 6447700000.0,
+     "sum_ni": 4753000000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 10,
+   "fcf_rank": 4,
+   "rank_sum": 14,
+   "b_rank": 5
+  },
+  {
+   "ticker": "BF-A",
+   "status": "계산",
+   "cik": 14693,
+   "name": "BROWN FORMAN CORP",
+   "roic": 0.15239942751471833,
+   "fcf_conversion": 0.6683282208588958,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2024-04-30",
+    "2025-04-30",
+    "2026-04-30"
+   ],
+   "annual_gaps": [
+    365,
+    365
+   ],
+   "consecutive": true,
+   "base_year_end": "2023-04-30",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 21205,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ecd",
+     "ffd",
+     "invest",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2024-04-30",
+     "2025-04-30",
+     "2026-04-30"
+    ],
+    "gaps": [
+     365,
+     365
+    ],
+    "consecutive": true,
+    "base_year_end": "2023-04-30",
+    "base_gap_days": 366,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 21205,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ecd",
+      "ffd",
+      "invest",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2024-04-30",
+       "operating_income": 1414000000,
+       "pretax": 1298000000,
+       "tax": 274000000,
+       "eff_tax_rate": 0.2110939907550077,
+       "nopat": 1115513097.0724192
+      },
+      {
+       "period_end": "2025-04-30",
+       "operating_income": 1107000000,
+       "pretax": 1081000000,
+       "tax": 212000000,
+       "eff_tax_rate": 0.19611470860314523,
+       "nopat": 889901017.5763183
+      },
+      {
+       "period_end": "2026-04-30",
+       "operating_income": 1001000000,
+       "pretax": 885000000,
+       "tax": 170000000,
+       "eff_tax_rate": 0.192090395480226,
+       "nopat": 808717514.1242938
+      }
+     ],
+     "avg_ics": [
+      5989500000.0,
+      6227500000.0,
+      6248500000.0
+     ],
+     "sum_avg_ic": 18465500000.0,
+     "ic_points": [
+      {
+       "period_end": "2023-04-30",
+       "ic": 5807000000,
+       "date": "2023-04-30",
+       "debt": 2913000000,
+       "equity": 3268000000,
+       "cash": 374000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "CommercialPaper"
+       },
+       "accn": {
+        "lt_total": "0000014693-24-000086",
+        "st": "0000014693-24-000086"
+       }
+      },
+      {
+       "period_end": "2024-04-30",
+       "ic": 6172000000,
+       "date": "2024-04-30",
+       "debt": 3101000000,
+       "equity": 3517000000,
+       "cash": 446000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "CommercialPaper"
+       },
+       "accn": {
+        "lt_total": "0000014693-25-000062",
+        "st": "0000014693-25-000062"
+       }
+      },
+      {
+       "period_end": "2025-04-30",
+       "ic": 6283000000,
+       "date": "2025-04-30",
+       "debt": 2734000000,
+       "equity": 3993000000,
+       "cash": 444000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "CommercialPaper"
+       },
+       "accn": {
+        "lt_total": "0000014693-26-000024",
+        "st": "0000014693-26-000024"
+       }
+      },
+      {
+       "period_end": "2026-04-30",
+       "ic": 6214000000,
+       "date": "2026-04-30",
+       "debt": 2502000000,
+       "equity": 4020000000,
+       "cash": 308000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "CommercialPaper"
+       },
+       "accn": {
+        "lt_total": "0000014693-26-000059",
+        "st": "0000014693-26-000024"
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2024-04-30",
+       "ocf": 647000000,
+       "capex": 228000000,
+       "fcf": 419000000,
+       "net_income": 1024000000
+      },
+      {
+       "period_end": "2025-04-30",
+       "ocf": 598000000,
+       "capex": 167000000,
+       "fcf": 431000000,
+       "net_income": 869000000
+      },
+      {
+       "period_end": "2026-04-30",
+       "ocf": 1000000000,
+       "capex": 107000000,
+       "fcf": 893000000,
+       "net_income": 715000000
+      }
+     ],
+     "sum_fcf": 1743000000.0,
+     "sum_ni": 2608000000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 6,
+   "fcf_rank": 14,
+   "rank_sum": 20,
+   "b_rank": 13
+  },
+  {
+   "ticker": "SJM",
+   "status": "결측",
+   "cik": 91419,
+   "name": "J M SMUCKER Co",
+   "roic": 0.01597973410932088,
+   "fcf_conversion": null,
+   "roic_missing": [],
+   "fcf_missing": [
+    "Σ순이익 <= 0 (-625,500,000)"
+   ],
+   "years": [
+    "2024-04-30",
+    "2025-04-30",
+    "2026-04-30"
+   ],
+   "annual_gaps": [
+    365,
+    365
+   ],
+   "consecutive": true,
+   "base_year_end": "2023-04-30",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 23958,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ecd",
+     "ffd",
+     "srt",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2024-04-30",
+     "2025-04-30",
+     "2026-04-30"
+    ],
+    "gaps": [
+     365,
+     365
+    ],
+    "consecutive": true,
+    "base_year_end": "2023-04-30",
+    "base_gap_days": 366,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 23958,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ecd",
+      "ffd",
+      "srt",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2024-04-30",
+       "operating_income": 1305800000,
+       "pretax": 996400000,
+       "tax": 252400000,
+       "eff_tax_rate": 0.2533119229225211,
+       "nopat": 975025291.0477719
+      },
+      {
+       "period_end": "2025-04-30",
+       "operating_income": -673900000,
+       "pretax": -1046800000,
+       "tax": 184000000,
+       "eff_tax_rate": 0.0,
+       "nopat": -673900000.0
+      },
+      {
+       "period_end": "2026-04-30",
+       "operating_income": 360200000,
+       "pretax": -62400000,
+       "tax": 76300000,
+       "eff_tax_rate": 0.0,
+       "nopat": 360200000.0
+      }
+     ],
+     "avg_ics": [
+      13472550000.0,
+      14843100000.0,
+      13069600000.0
+     ],
+     "sum_avg_ic": 41385250000.0,
+     "ic_points": [
+      {
+       "period_end": "2023-04-30",
+       "ic": 10949200000.0,
+       "date": "2023-04-30",
+       "debt": 4314200000.0,
+       "equity": 7290800000,
+       "cash": 655800000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0000091419-24-000054",
+        "st": "0000091419-24-000054"
+       }
+      },
+      {
+       "period_end": "2024-04-30",
+       "ic": 15995900000,
+       "date": "2024-04-30",
+       "debt": 8364000000,
+       "equity": 7693900000,
+       "cash": 62000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0000091419-25-000056",
+        "st": "0000091419-25-000056"
+       }
+      },
+      {
+       "period_end": "2025-04-30",
+       "ic": 13690300000,
+       "date": "2025-04-30",
+       "debt": 7677600000,
+       "equity": 6082600000,
+       "cash": 69900000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0000091419-26-000050",
+        "st": "0000091419-26-000050"
+       }
+      },
+      {
+       "period_end": "2026-04-30",
+       "ic": 12448900000,
+       "date": "2026-04-30",
+       "debt": 6963700000,
+       "equity": 5543800000,
+       "cash": 58600000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0000091419-26-000111",
+        "st": "0000091419-26-000111"
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2024-04-30",
+       "ocf": 1229400000,
+       "capex": 586500000,
+       "fcf": 642900000,
+       "net_income": 744000000
+      },
+      {
+       "period_end": "2025-04-30",
+       "ocf": 1210400000,
+       "capex": 393800000,
+       "fcf": 816600000,
+       "net_income": -1230800000
+      },
+      {
+       "period_end": "2026-04-30",
+       "ocf": 1473600000,
+       "capex": 317400000,
+       "fcf": 1156200000,
+       "net_income": -138700000
+      }
+     ],
+     "sum_fcf": 2615700000.0,
+     "sum_ni": -625500000.0
+    }
+   }
+  },
+  {
+   "ticker": "MKC",
+   "status": "결측",
+   "cik": 63754,
+   "name": "MCCORMICK & CO INC",
+   "roic": 0.08628153554331641,
+   "fcf_conversion": null,
+   "roic_missing": [],
+   "fcf_missing": [
+    "2023-11-30 OCF·CapEx·순이익 중 결측"
+   ],
+   "years": [
+    "2023-11-30",
+    "2024-11-30",
+    "2025-11-30"
+   ],
+   "annual_gaps": [
+    366,
+    365
+   ],
+   "consecutive": true,
+   "base_year_end": "2022-11-30",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 22364,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "invest",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2023-11-30",
+     "2024-11-30",
+     "2025-11-30"
+    ],
+    "gaps": [
+     366,
+     365
+    ],
+    "consecutive": true,
+    "base_year_end": "2022-11-30",
+    "base_gap_days": 365,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 22364,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "invest",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2023-11-30",
+       "operating_income": 963000000,
+       "pretax": 798700000,
+       "tax": 174500000,
+       "eff_tax_rate": 0.21848003004882935,
+       "nopat": 752603731.0629773
+      },
+      {
+       "period_end": "2024-11-30",
+       "operating_income": 1060300000,
+       "pretax": 898300000,
+       "tax": 184000000,
+       "eff_tax_rate": 0.2048313481019704,
+       "nopat": 843117321.6074809
+      },
+      {
+       "period_end": "2025-11-30",
+       "operating_income": 1070800000,
+       "pretax": 913000000,
+       "tax": 195800000,
+       "eff_tax_rate": 0.21445783132530122,
+       "nopat": 841158554.2168676
+      }
+     ],
+     "avg_ics": [
+      9393350000.0,
+      9348850000.0,
+      9501150000.0
+     ],
+     "sum_avg_ic": 28243350000.0,
+     "ic_points": [
+      {
+       "period_end": "2022-11-30",
+       "ic": 9484000000,
+       "date": "2022-11-30",
+       "debt": 5137500000,
+       "equity": 4680500000,
+       "cash": 334000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "CommercialPaper"
+       },
+       "accn": {
+        "lt_total": "0000063754-24-000027",
+        "st": "0000063754-24-000027"
+       }
+      },
+      {
+       "period_end": "2023-11-30",
+       "ic": 9302700000,
+       "date": "2023-11-30",
+       "debt": 4408600000,
+       "equity": 5060700000,
+       "cash": 166600000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "CommercialPaper"
+       },
+       "accn": {
+        "lt_total": "0000063754-25-000005",
+        "st": "0000063754-25-000005"
+       }
+      },
+      {
+       "period_end": "2024-11-30",
+       "ic": 9395000000,
+       "date": "2024-11-30",
+       "debt": 4290100000,
+       "equity": 5291000000,
+       "cash": 186100000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "CommercialPaper"
+       },
+       "accn": {
+        "lt_total": "0000063754-26-000037",
+        "st": "0000063754-26-000037"
+       }
+      },
+      {
+       "period_end": "2025-11-30",
+       "ic": 9607300000,
+       "date": "2025-11-30",
+       "debt": 3966700000,
+       "equity": 5736500000,
+       "cash": 95900000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "CommercialPaper"
+       },
+       "accn": {
+        "lt_total": "0000063754-26-000329",
+        "st": "0000063754-26-000037"
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "ticker": "HRL",
+   "status": "계산",
+   "cik": 48465,
+   "name": "HORMEL FOODS CORP /DE/",
+   "roic": 0.06292254954644651,
+   "fcf_conversion": 1.317135271101174,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2024-10-27",
+    "2025-10-26",
+    "2026-10-25"
+   ],
+   "annual_gaps": [
+    364,
+    364
+   ],
+   "consecutive": true,
+   "base_year_end": "2023-10-29",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 23796,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ecd",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2024-10-27",
+     "2025-10-26",
+     "2026-10-25"
+    ],
+    "gaps": [
+     364,
+     364
+    ],
+    "consecutive": true,
+    "base_year_end": "2023-10-29",
+    "base_gap_days": 364,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 23796,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ecd",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2024-10-27",
+       "operating_income": 1067932000,
+       "pretax": 1035434000,
+       "tax": 230803000,
+       "eff_tax_rate": 0.22290459845823105,
+       "nopat": 829885046.3593044
+      },
+      {
+       "period_end": "2025-10-26",
+       "operating_income": 718603000,
+       "pretax": 663449000,
+       "tax": 185684000,
+       "eff_tax_rate": 0.27987682549826737,
+       "nopat": 517482673.5664686
+      },
+      {
+       "period_end": "2026-10-25",
+       "operating_income": 746953000,
+       "pretax": 680944000,
+       "tax": 175629000,
+       "eff_tax_rate": 0.257919887685331,
+       "nopat": 554298966.1337789
+      }
+     ],
+     "avg_ics": [
+      10208948500.0,
+      10099106000.0,
+      9914285500.0
+     ],
+     "sum_avg_ic": 30222340000.0,
+     "ic_points": [
+      {
+       "period_end": "2023-10-29",
+       "ic": 10307601000.0,
+       "date": "2023-10-29",
+       "debt": 3309248000.0,
+       "equity": 7734885000,
+       "cash": 736532000,
+       "debt_components": {
+        "lt_noncurrent": "LongTermDebtNoncurrent",
+        "lt_current": "LongTermDebtCurrent",
+        "st": null
+       },
+       "accn": {
+        "lt_noncurrent": "0000048465-24-000051",
+        "lt_current": "0000048465-24-000051",
+        "st": null
+       }
+      },
+      {
+       "period_end": "2024-10-27",
+       "ic": 10110296000.0,
+       "date": "2024-10-27",
+       "debt": 2858757000.0,
+       "equity": 7993420000,
+       "cash": 741881000,
+       "debt_components": {
+        "lt_noncurrent": "LongTermDebtNoncurrent",
+        "lt_current": "LongTermDebtCurrent",
+        "st": null
+       },
+       "accn": {
+        "lt_noncurrent": "0000048465-25-000059",
+        "lt_current": "0000048465-25-000059",
+        "st": null
+       }
+      },
+      {
+       "period_end": "2025-10-26",
+       "ic": 10087916000.0,
+       "date": "2025-10-26",
+       "debt": 2857424000.0,
+       "equity": 7901171000,
+       "cash": 670679000,
+       "debt_components": {
+        "lt_noncurrent": "LongTermDebtNoncurrent",
+        "lt_current": "LongTermDebtCurrent",
+        "st": null
+       },
+       "accn": {
+        "lt_noncurrent": "0000048465-26-000071",
+        "lt_current": "0000048465-26-000071",
+        "st": null
+       }
+      },
+      {
+       "period_end": "2026-10-25",
+       "ic": 9740655000.0,
+       "date": "2026-10-25",
+       "debt": 2855663000.0,
+       "equity": 7890987000,
+       "cash": 1005995000,
+       "debt_components": {
+        "lt_noncurrent": "LongTermDebtNoncurrent",
+        "lt_current": "LongTermDebtCurrent",
+        "st": null
+       },
+       "accn": {
+        "lt_noncurrent": "0000048465-26-000071",
+        "lt_current": "0000048465-26-000071",
+        "st": null
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2024-10-27",
+       "ocf": 1266738000,
+       "capex": 256441000,
+       "fcf": 1010297000,
+       "net_income": 805000000
+      },
+      {
+       "period_end": "2025-10-26",
+       "ocf": 845251000,
+       "capex": 310902000,
+       "fcf": 534349000,
+       "net_income": 478000000
+      },
+      {
+       "period_end": "2026-10-25",
+       "ocf": 1118211000,
+       "capex": 306502000,
+       "fcf": 811709000,
+       "net_income": 506000000
+      }
+     ],
+     "sum_fcf": 2356355000.0,
+     "sum_ni": 1789000000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 15,
+   "fcf_rank": 5,
+   "rank_sum": 20,
+   "b_rank": 14
+  },
+  {
+   "ticker": "CELH",
+   "status": "결측",
+   "cik": 1341766,
+   "name": "Celsius Holdings, Inc.",
+   "roic": null,
+   "fcf_conversion": 1.430933953496126,
+   "roic_missing": [
+    "Σ평균투하자본 <= 0 (-539,472,500)"
+   ],
+   "fcf_missing": [],
+   "years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "annual_gaps": [
+    366,
+    365
+   ],
+   "consecutive": true,
+   "base_year_end": "2022-12-31",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 12895,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ecd",
+     "srt",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2023-12-31",
+     "2024-12-31",
+     "2025-12-31"
+    ],
+    "gaps": [
+     366,
+     365
+    ],
+    "consecutive": true,
+    "base_year_end": "2022-12-31",
+    "base_gap_days": 365,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 12895,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ecd",
+      "srt",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2023-12-31",
+       "operating_income": 266366000,
+       "pretax": 291749000,
+       "tax": 64948000,
+       "eff_tax_rate": 0.22261601582181945,
+       "nopat": 207068662.32960525
+      },
+      {
+       "period_end": "2024-12-31",
+       "operating_income": 155728000,
+       "pretax": 195050000,
+       "tax": 49976000,
+       "eff_tax_rate": 0.2562214816713663,
+       "nopat": 115827141.10228145
+      },
+      {
+       "period_end": "2025-12-31",
+       "operating_income": 141062000,
+       "pretax": 125033000,
+       "tax": 17034000,
+       "eff_tax_rate": 0.1362360336871066,
+       "nopat": 121844272.61602937
+      }
+     ],
+     "avg_ics": [
+      -533004500.0,
+      -491101000.0,
+      484633000.0
+     ],
+     "sum_avg_ic": -539472500.0,
+     "ic_points": [
+      {
+       "period_end": "2022-12-31",
+       "ic": -574068000.0,
+       "date": "2022-12-31",
+       "debt": 0.0,
+       "equity": 40091000,
+       "cash": 614159000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2023-12-31",
+       "ic": -491941000.0,
+       "date": "2023-12-31",
+       "debt": 0.0,
+       "equity": 264040000,
+       "cash": 755981000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2024-12-31",
+       "ic": -490261000,
+       "date": "2024-12-31",
+       "debt": 0,
+       "equity": 399929000,
+       "cash": 890190000,
+       "debt_components": {
+        "lt_noncurrent": "LongTermDebtNoncurrent"
+       },
+       "accn": {
+        "lt_noncurrent": "0001341766-26-000024"
+       }
+      },
+      {
+       "period_end": "2025-12-31",
+       "ic": 1459527000.0,
+       "date": "2025-12-31",
+       "debt": 676926000.0,
+       "equity": 1181467000,
+       "cash": 398866000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": null
+       },
+       "accn": {
+        "lt_total": "0001341766-26-000024",
+        "st": null
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2023-12-31",
+       "ocf": 141218000,
+       "capex": 17433000,
+       "fcf": 123785000,
+       "net_income": 226801000
+      },
+      {
+       "period_end": "2024-12-31",
+       "ocf": 262898000,
+       "capex": 23390000,
+       "fcf": 239508000,
+       "net_income": 145074000
+      },
+      {
+       "period_end": "2025-12-31",
+       "ocf": 359442000,
+       "capex": 36067000,
+       "fcf": 323375000,
+       "net_income": 107999000
+      }
+     ],
+     "sum_fcf": 686668000.0,
+     "sum_ni": 479874000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   }
+  },
+  {
+   "ticker": "TAP",
+   "status": "결측",
+   "cik": 24545,
+   "name": "MOLSON COORS BEVERAGE CO",
+   "roic": 0.002074464506028457,
+   "fcf_conversion": null,
+   "roic_missing": [],
+   "fcf_missing": [
+    "Σ순이익 <= 0 (-68,300,000)"
+   ],
+   "years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "annual_gaps": [
+    366,
+    365
+   ],
+   "consecutive": true,
+   "base_year_end": "2022-12-31",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 30301,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ffd",
+     "invest",
+     "srt",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2023-12-31",
+     "2024-12-31",
+     "2025-12-31"
+    ],
+    "gaps": [
+     366,
+     365
+    ],
+    "consecutive": true,
+    "base_year_end": "2022-12-31",
+    "base_gap_days": 365,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 30301,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ffd",
+      "invest",
+      "srt",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2023-12-31",
+       "operating_income": 1438200000,
+       "pretax": 1252500000,
+       "tax": 296100000,
+       "eff_tax_rate": 0.23640718562874252,
+       "nopat": 1098199185.6287425
+      },
+      {
+       "period_end": "2024-12-31",
+       "operating_income": 1753200000,
+       "pretax": 1503000000,
+       "tax": 345300000,
+       "eff_tax_rate": 0.22974051896207584,
+       "nopat": 1350418922.1556888
+      },
+      {
+       "period_end": "2025-12-31",
+       "operating_income": -2336900000,
+       "pretax": -2518000000,
+       "tax": -337800000,
+       "eff_tax_rate": 0.0,
+       "nopat": -2336900000.0
+      }
+     ],
+     "avg_ics": [
+      18557050000.0,
+      18374950000.0,
+      16921950000.0
+     ],
+     "sum_avg_ic": 53853950000.0,
+     "ic_points": [
+      {
+       "period_end": "2022-12-31",
+       "ic": 18604800000,
+       "date": "2022-12-31",
+       "debt": 6515100000,
+       "equity": 12689700000,
+       "cash": 600000000,
+       "debt_components": {
+        "combined": "DebtLongtermAndShorttermCombinedAmount"
+       },
+       "accn": {
+        "combined": "0000024545-23-000006"
+       }
+      },
+      {
+       "period_end": "2023-12-31",
+       "ic": 18509300000,
+       "date": "2023-12-31",
+       "debt": 6182200000,
+       "equity": 13196000000,
+       "cash": 868900000,
+       "debt_components": {
+        "combined": "DebtLongtermAndShorttermCombinedAmount"
+       },
+       "accn": {
+        "combined": "0000024545-24-000005"
+       }
+      },
+      {
+       "period_end": "2024-12-31",
+       "ic": 18240600000,
+       "date": "2024-12-31",
+       "debt": 6117500000,
+       "equity": 13092400000,
+       "cash": 969300000,
+       "debt_components": {
+        "combined": "DebtLongtermAndShorttermCombinedAmount"
+       },
+       "accn": {
+        "combined": "0000024545-25-000007"
+       }
+      },
+      {
+       "period_end": "2025-12-31",
+       "ic": 15603300000,
+       "date": "2025-12-31",
+       "debt": 6269500000,
+       "equity": 10230300000,
+       "cash": 896500000,
+       "debt_components": {
+        "combined": "DebtLongtermAndShorttermCombinedAmount"
+       },
+       "accn": {
+        "combined": "0000024545-26-000006"
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2023-12-31",
+       "ocf": 2079000000,
+       "capex": 671500000,
+       "fcf": 1407500000,
+       "net_income": 948900000
+      },
+      {
+       "period_end": "2024-12-31",
+       "ocf": 1910300000,
+       "capex": 674100000,
+       "fcf": 1236200000,
+       "net_income": 1122400000
+      },
+      {
+       "period_end": "2025-12-31",
+       "ocf": 1784400000,
+       "capex": 716600000,
+       "fcf": 1067800000,
+       "net_income": -2139600000
+      }
+     ],
+     "sum_fcf": 3711500000.0,
+     "sum_ni": -68300000.0
+    }
+   }
+  },
+  {
+   "ticker": "DAR",
+   "status": "계산",
+   "cik": 916540,
+   "name": "DARLING INGREDIENTS INC.",
+   "roic": 0.13342168214231906,
+   "fcf_conversion": 1.5462235069384784,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2023-12-30",
+    "2024-12-28",
+    "2026-01-03"
+   ],
+   "annual_gaps": [
+    364,
+    371
+   ],
+   "consecutive": true,
+   "base_year_end": "2022-12-31",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 29922,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ffd",
+     "srt",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2023-12-30",
+     "2024-12-28",
+     "2026-01-03"
+    ],
+    "gaps": [
+     364,
+     371
+    ],
+    "consecutive": true,
+    "base_year_end": "2022-12-31",
+    "base_gap_days": 364,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 29922,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ffd",
+      "srt",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2023-12-30",
+       "operating_income": 949726000,
+       "pretax": 719957000,
+       "tax": 59568000,
+       "eff_tax_rate": 0.08273827464695808,
+       "nopat": 871147309.3726431
+      },
+      {
+       "period_end": "2024-12-28",
+       "operating_income": 468217000,
+       "pretax": 247508000,
+       "tax": -38337000,
+       "eff_tax_rate": -0.1548919630880618,
+       "nopat": 540740050.281203
+      },
+      {
+       "period_end": "2026-01-03",
+       "operating_income": 273440000,
+       "pretax": 61026000,
+       "tax": -9359000,
+       "eff_tax_rate": -0.15336086258316128,
+       "nopat": 315374994.26473963
+      }
+     ],
+     "avg_ics": [
+      4080468000.0,
+      4390383000.0,
+      4475038500.0
+     ],
+     "sum_avg_ic": 12945889500.0,
+     "ic_points": [
+      {
+       "period_end": "2022-12-31",
+       "ic": 3682007000.0,
+       "date": "2022-12-31",
+       "debt": 0.0,
+       "equity": 3809023000,
+       "cash": 127016000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2023-12-30",
+       "ic": 4478929000.0,
+       "date": "2023-12-30",
+       "debt": 0.0,
+       "equity": 4605431000,
+       "cash": 126502000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2024-12-28",
+       "ic": 4301837000.0,
+       "date": "2024-12-28",
+       "debt": 0.0,
+       "equity": 4377810000,
+       "cash": 75973000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2026-01-03",
+       "ic": 4648240000.0,
+       "date": "2026-01-03",
+       "debt": 0.0,
+       "equity": 4736911000,
+       "cash": 88671000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2023-12-30",
+       "ocf": 899263000,
+       "capex": 555480000,
+       "fcf": 343783000,
+       "net_income": 647726000
+      },
+      {
+       "period_end": "2024-12-28",
+       "ocf": 839289000,
+       "capex": 332465000,
+       "fcf": 506824000,
+       "net_income": 278880000
+      },
+      {
+       "period_end": "2026-01-03",
+       "ocf": 1059719000,
+       "capex": 380477000,
+       "fcf": 679242000,
+       "net_income": 62804000
+      }
+     ],
+     "sum_fcf": 1529849000.0,
+     "sum_ni": 989410000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 9,
+   "fcf_rank": 3,
+   "rank_sum": 12,
+   "b_rank": 4
+  },
+  {
+   "ticker": "PPC",
+   "status": "계산",
+   "cik": 802481,
+   "name": "PILGRIMS PRIDE CORP",
+   "roic": 0.1971636873952206,
+   "fcf_conversion": 1.1116632822980994,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2023-12-31",
+    "2024-12-29",
+    "2025-12-28"
+   ],
+   "annual_gaps": [
+    364,
+    364
+   ],
+   "consecutive": true,
+   "base_year_end": "2022-12-25",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 24986,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2023-12-31",
+     "2024-12-29",
+     "2025-12-28"
+    ],
+    "gaps": [
+     364,
+     364
+    ],
+    "consecutive": true,
+    "base_year_end": "2022-12-25",
+    "base_gap_days": 371,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 24986,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2023-12-31",
+       "operating_income": 522286000,
+       "pretax": 365222000,
+       "tax": 42905000,
+       "eff_tax_rate": 0.11747649374900745,
+       "nopat": 460929671.98580587
+      },
+      {
+       "period_end": "2024-12-29",
+       "operating_income": 1506069000,
+       "pretax": 1412269000,
+       "tax": 325046000,
+       "eff_tax_rate": 0.23015870206030153,
+       "nopat": 1159434113.7467437
+      },
+      {
+       "period_end": "2025-12-28",
+       "operating_income": 1613539000,
+       "pretax": 1502138000,
+       "tax": 418794000,
+       "eff_tax_rate": 0.27879861903500214,
+       "nopat": 1163686555.0408816
+      }
+     ],
+     "avg_ics": [
+      4207482500.0,
+      5690341000.0,
+      4222679000.0
+     ],
+     "sum_avg_ic": 14120502500.0,
+     "ic_points": [
+      {
+       "period_end": "2022-12-25",
+       "ic": 2439826000.0,
+       "date": "2022-12-25",
+       "debt": 0.0,
+       "equity": 2840814000,
+       "cash": 400988000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2023-12-31",
+       "ic": 5975139000.0,
+       "date": "2023-12-31",
+       "debt": 3341515000.0,
+       "equity": 3331372000,
+       "cash": 697748000,
+       "debt_components": {
+        "lt_noncurrent": "LongTermDebtNoncurrent",
+        "lt_current": "LongTermDebtCurrent",
+        "st": null
+       },
+       "accn": {
+        "lt_noncurrent": "0000802481-25-000011",
+        "lt_current": "0000802481-25-000011",
+        "st": null
+       }
+      },
+      {
+       "period_end": "2024-12-29",
+       "ic": 5405543000.0,
+       "date": "2024-12-29",
+       "debt": 3206971000.0,
+       "equity": 4239406000,
+       "cash": 2040834000,
+       "debt_components": {
+        "lt_noncurrent": "LongTermDebtNoncurrent",
+        "lt_current": "LongTermDebtCurrent",
+        "st": null
+       },
+       "accn": {
+        "lt_noncurrent": "0000802481-25-000011",
+        "lt_current": "0000802481-26-000011",
+        "st": null
+       }
+      },
+      {
+       "period_end": "2025-12-28",
+       "ic": 3039815000.0,
+       "date": "2025-12-28",
+       "debt": 0.0,
+       "equity": 3680050000,
+       "cash": 640235000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2023-12-31",
+       "ocf": 677877000,
+       "capex": 557800000,
+       "fcf": 120077000,
+       "net_income": 321574000
+      },
+      {
+       "period_end": "2024-12-29",
+       "ocf": 1990127000,
+       "capex": 458500000,
+       "fcf": 1531627000,
+       "net_income": 1086438000
+      },
+      {
+       "period_end": "2025-12-28",
+       "ocf": 1371650000,
+       "capex": 254900000,
+       "fcf": 1116750000,
+       "net_income": 1082359000
+      }
+     ],
+     "sum_fcf": 2768454000.0,
+     "sum_ni": 2490371000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 4,
+   "fcf_rank": 8,
+   "rank_sum": 12,
+   "b_rank": 3
+  },
+  {
+   "ticker": "LW",
+   "status": "계산",
+   "cik": 1679273,
+   "name": "Lamb Weston Holdings, Inc.",
+   "roic": 0.10067778804063528,
+   "fcf_conversion": 0.4654042243262928,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2024-05-26",
+    "2025-05-25",
+    "2026-05-31"
+   ],
+   "annual_gaps": [
+    364,
+    371
+   ],
+   "consecutive": true,
+   "base_year_end": "2023-05-28",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 15167,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ecd",
+     "srt",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2024-05-26",
+     "2025-05-25",
+     "2026-05-31"
+    ],
+    "gaps": [
+     364,
+     371
+    ],
+    "consecutive": true,
+    "base_year_end": "2023-05-28",
+    "base_gap_days": 364,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 15167,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ecd",
+      "srt",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2024-05-26",
+       "operating_income": 1065300000,
+       "pretax": 955500000,
+       "tax": 230000000,
+       "eff_tax_rate": 0.24071166928309787,
+       "nopat": 808869858.7127159
+      },
+      {
+       "period_end": "2025-05-25",
+       "operating_income": 665100000,
+       "pretax": 500300000,
+       "tax": 143100000,
+       "eff_tax_rate": 0.2860283829702179,
+       "nopat": 474862522.4865081
+      },
+      {
+       "period_end": "2026-05-31",
+       "operating_income": 591100000,
+       "pretax": 418100000,
+       "tax": 128100000,
+       "eff_tax_rate": 0.30638603204974885,
+       "nopat": 409995216.45539343
+      }
+     ],
+     "avg_ics": [
+      5232850000.0,
+      5844700000.0,
+      5745700000.0
+     ],
+     "sum_avg_ic": 16823250000.0,
+     "ic_points": [
+      {
+       "period_end": "2023-05-28",
+       "ic": 4586300000,
+       "date": "2023-05-28",
+       "debt": 3479800000,
+       "equity": 1411300000,
+       "cash": 304800000,
+       "debt_components": {
+        "combined": "DebtLongtermAndShorttermCombinedAmount"
+       },
+       "accn": {
+        "combined": "0001558370-23-012203"
+       }
+      },
+      {
+       "period_end": "2024-05-26",
+       "ic": 5879400000,
+       "date": "2024-05-26",
+       "debt": 4163000000,
+       "equity": 1787800000,
+       "cash": 71400000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0001679273-24-000036",
+        "st": "0001679273-25-000049"
+       }
+      },
+      {
+       "period_end": "2025-05-25",
+       "ic": 5810000000,
+       "date": "2025-05-25",
+       "debt": 4143000000,
+       "equity": 1737700000,
+       "cash": 70700000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0001679273-25-000049",
+        "st": "0001679273-26-000026"
+       }
+      },
+      {
+       "period_end": "2026-05-31",
+       "ic": 5681400000,
+       "date": "2026-05-31",
+       "debt": 3924700000,
+       "equity": 1824900000,
+       "cash": 68200000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0001679273-26-000026",
+        "st": "0001679273-26-000052"
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2024-05-26",
+       "ocf": 798200000,
+       "capex": 929500000,
+       "fcf": -131300000,
+       "net_income": 726000000
+      },
+      {
+       "period_end": "2025-05-25",
+       "ocf": 868300000,
+       "capex": 638200000,
+       "fcf": 230100000,
+       "net_income": 357000000
+      },
+      {
+       "period_end": "2026-05-31",
+       "ocf": 942900000,
+       "capex": 402700000,
+       "fcf": 540200000,
+       "net_income": 290000000
+      }
+     ],
+     "sum_fcf": 639000000.0,
+     "sum_ni": 1373000000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 11,
+   "fcf_rank": 16,
+   "rank_sum": 27,
+   "b_rank": 15
+  },
+  {
+   "ticker": "CAG",
+   "status": "결측",
+   "cik": 23217,
+   "name": "CONAGRA BRANDS INC.",
+   "roic": 0.004410768136388365,
+   "fcf_conversion": null,
+   "roic_missing": [],
+   "fcf_missing": [
+    "Σ순이익 <= 0 (-416,000,000)"
+   ],
+   "years": [
+    "2024-05-26",
+    "2025-05-25",
+    "2026-05-31"
+   ],
+   "annual_gaps": [
+    364,
+    371
+   ],
+   "consecutive": true,
+   "base_year_end": "2023-05-28",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 32466,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ecd",
+     "ffd",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2024-05-26",
+     "2025-05-25",
+     "2026-05-31"
+    ],
+    "gaps": [
+     364,
+     371
+    ],
+    "consecutive": true,
+    "base_year_end": "2023-05-28",
+    "base_gap_days": 364,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 32466,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ecd",
+      "ffd",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2024-05-26",
+       "operating_income": 852800000,
+       "pretax": 610200000,
+       "tax": 262500000,
+       "eff_tax_rate": 0.4301868239921337,
+       "nopat": 485936676.4995084
+      },
+      {
+       "period_end": "2025-05-25",
+       "operating_income": 1364600000,
+       "pretax": 1156200000,
+       "tax": 3700000,
+       "eff_tax_rate": 0.003200138384362567,
+       "nopat": 1360233091.160699
+      },
+      {
+       "period_end": "2026-05-31",
+       "operating_income": -1628400000,
+       "pretax": -1824400000,
+       "tax": 91800000,
+       "eff_tax_rate": 0.0,
+       "nopat": -1628400000.0
+      }
+     ],
+     "avg_ics": [
+      17340450000.0,
+      16865250000.0,
+      15166600000.0
+     ],
+     "sum_avg_ic": 49372300000.0,
+     "ic_points": [
+      {
+       "period_end": "2023-05-28",
+       "ic": 17879800000,
+       "date": "2023-05-28",
+       "debt": 9236300000,
+       "equity": 8736800000,
+       "cash": 93300000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0001558370-24-009764",
+        "st": "0001558370-24-009764"
+       }
+      },
+      {
+       "period_end": "2024-05-26",
+       "ic": 16801100000,
+       "date": "2024-05-26",
+       "debt": 8438400000,
+       "equity": 8440400000,
+       "cash": 77700000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0001558370-25-009180",
+        "st": "0001558370-25-009180"
+       }
+      },
+      {
+       "period_end": "2025-05-25",
+       "ic": 16929400000,
+       "date": "2025-05-25",
+       "debt": 8064700000,
+       "equity": 8932700000,
+       "cash": 68000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0001104659-26-083905",
+        "st": "0001104659-26-083905"
+       }
+      },
+      {
+       "period_end": "2026-05-31",
+       "ic": 13403800000,
+       "date": "2026-05-31",
+       "debt": 7264200000,
+       "equity": 6357600000,
+       "cash": 218000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0001104659-26-112354",
+        "st": "0001104659-26-112354"
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2024-05-26",
+       "ocf": 2015600000,
+       "capex": 388100000,
+       "fcf": 1627500000,
+       "net_income": 347700000
+      },
+      {
+       "period_end": "2025-05-25",
+       "ocf": 1691900000,
+       "capex": 389300000,
+       "fcf": 1302600000,
+       "net_income": 1152500000
+      },
+      {
+       "period_end": "2026-05-31",
+       "ocf": 1402100000,
+       "capex": 423400000,
+       "fcf": 978700000,
+       "net_income": -1916200000
+      }
+     ],
+     "sum_fcf": 3908800000.0,
+     "sum_ni": -416000000.0
+    }
+   }
+  },
+  {
+   "ticker": "CPB",
+   "status": "계산",
+   "cik": 16732,
+   "name": "CAMPBELL'S Co",
+   "roic": 0.07292080336622567,
+   "fcf_conversion": 1.3030495552731893,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2024-07-28",
+    "2025-08-03",
+    "2026-08-02"
+   ],
+   "annual_gaps": [
+    371,
+    364
+   ],
+   "consecutive": true,
+   "base_year_end": "2023-07-30",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 32079,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ecd",
+     "ffd",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2024-07-28",
+     "2025-08-03",
+     "2026-08-02"
+    ],
+    "gaps": [
+     371,
+     364
+    ],
+    "consecutive": true,
+    "base_year_end": "2023-07-30",
+    "base_gap_days": 364,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 32079,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ecd",
+      "ffd",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2024-07-28",
+       "operating_income": 1000000000,
+       "pretax": 757000000,
+       "tax": 190000000,
+       "eff_tax_rate": 0.2509907529722589,
+       "nopat": 749009247.0277411
+      },
+      {
+       "period_end": "2025-08-03",
+       "operating_income": 1124000000,
+       "pretax": 796000000,
+       "tax": 194000000,
+       "eff_tax_rate": 0.24371859296482412,
+       "nopat": 850060301.5075377
+      },
+      {
+       "period_end": "2026-08-02",
+       "operating_income": 852000000,
+       "pretax": 529000000,
+       "tax": 124000000,
+       "eff_tax_rate": 0.23440453686200377,
+       "nopat": 652287334.5935727
+      }
+     ],
+     "avg_ics": [
+      9515500000.0,
+      10748500000.0,
+      10610000000.0
+     ],
+     "sum_avg_ic": 30874000000.0,
+     "ic_points": [
+      {
+       "period_end": "2023-07-30",
+       "ic": 8161000000,
+       "date": "2023-07-30",
+       "debt": 4689000000,
+       "equity": 3661000000,
+       "cash": 189000000,
+       "debt_components": {
+        "combined": "DebtLongtermAndShorttermCombinedAmount"
+       },
+       "accn": {
+        "combined": "0000016732-24-000130"
+       }
+      },
+      {
+       "period_end": "2024-07-28",
+       "ic": 10870000000,
+       "date": "2024-07-28",
+       "debt": 7184000000,
+       "equity": 3794000000,
+       "cash": 108000000,
+       "debt_components": {
+        "combined": "DebtLongtermAndShorttermCombinedAmount"
+       },
+       "accn": {
+        "combined": "0000016732-25-000112"
+       }
+      },
+      {
+       "period_end": "2025-08-03",
+       "ic": 10627000000,
+       "date": "2025-08-03",
+       "debt": 6857000000,
+       "equity": 3902000000,
+       "cash": 132000000,
+       "debt_components": {
+        "combined": "DebtLongtermAndShorttermCombinedAmount"
+       },
+       "accn": {
+        "combined": "0000016732-26-000026"
+       }
+      },
+      {
+       "period_end": "2026-08-02",
+       "ic": 10593000000,
+       "date": "2026-08-02",
+       "debt": 7137000000,
+       "equity": 3850000000,
+       "cash": 394000000,
+       "debt_components": {
+        "combined": "DebtLongtermAndShorttermCombinedAmount"
+       },
+       "accn": {
+        "combined": "0000016732-26-000042"
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2024-07-28",
+       "ocf": 1185000000,
+       "capex": 517000000,
+       "fcf": 668000000,
+       "net_income": 567000000
+      },
+      {
+       "period_end": "2025-08-03",
+       "ocf": 1131000000,
+       "capex": 426000000,
+       "fcf": 705000000,
+       "net_income": 602000000
+      },
+      {
+       "period_end": "2026-08-02",
+       "ocf": 1039000000,
+       "capex": 361000000,
+       "fcf": 678000000,
+       "net_income": 405000000
+      }
+     ],
+     "sum_fcf": 2051000000.0,
+     "sum_ni": 1574000000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 13,
+   "fcf_rank": 6,
+   "rank_sum": 19,
+   "b_rank": 12
+  },
+  {
+   "ticker": "INGR",
+   "status": "계산",
+   "cik": 1046257,
+   "name": "Ingredion Inc",
+   "roic": 0.1403819979549865,
+   "fcf_conversion": 1.1862308073303616,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "annual_gaps": [
+    366,
+    365
+   ],
+   "consecutive": true,
+   "base_year_end": "2022-12-31",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 22025,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ecd",
+     "srt",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2023-12-31",
+     "2024-12-31",
+     "2025-12-31"
+    ],
+    "gaps": [
+     366,
+     365
+    ],
+    "consecutive": true,
+    "base_year_end": "2022-12-31",
+    "base_gap_days": 365,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 22025,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ecd",
+      "srt",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2023-12-31",
+       "operating_income": 957000000,
+       "pretax": 839000000,
+       "tax": 188000000,
+       "eff_tax_rate": 0.22407628128724671,
+       "nopat": 742558998.8081049
+      },
+      {
+       "period_end": "2024-12-31",
+       "operating_income": 883000000,
+       "pretax": 931000000,
+       "tax": 277000000,
+       "eff_tax_rate": 0.2975295381310419,
+       "nopat": 620281417.83029
+      },
+      {
+       "period_end": "2025-12-31",
+       "operating_income": 1016000000,
+       "pretax": 974000000,
+       "tax": 238000000,
+       "eff_tax_rate": 0.24435318275154005,
+       "nopat": 767737166.3244354
+      }
+     ],
+     "avg_ics": [
+      5359500000.0,
+      4981500000.0,
+      4836000000.0
+     ],
+     "sum_avg_ic": 15177000000.0,
+     "ic_points": [
+      {
+       "period_end": "2022-12-31",
+       "ic": 5394000000,
+       "date": "2022-12-31",
+       "debt": 2483000000,
+       "equity": 3147000000,
+       "cash": 236000000,
+       "debt_components": {
+        "combined": "DebtLongtermAndShorttermCombinedAmount"
+       },
+       "accn": {
+        "combined": "0001046257-24-000005"
+       }
+      },
+      {
+       "period_end": "2023-12-31",
+       "ic": 5325000000,
+       "date": "2023-12-31",
+       "debt": 2188000000,
+       "equity": 3538000000,
+       "cash": 401000000,
+       "debt_components": {
+        "combined": "DebtLongtermAndShorttermCombinedAmount"
+       },
+       "accn": {
+        "combined": "0001046257-25-000018"
+       }
+      },
+      {
+       "period_end": "2024-12-31",
+       "ic": 4638000000,
+       "date": "2024-12-31",
+       "debt": 1831000000,
+       "equity": 3804000000,
+       "cash": 997000000,
+       "debt_components": {
+        "combined": "DebtLongtermAndShorttermCombinedAmount"
+       },
+       "accn": {
+        "combined": "0001628280-26-008603"
+       }
+      },
+      {
+       "period_end": "2025-12-31",
+       "ic": 5034000000,
+       "date": "2025-12-31",
+       "debt": 1790000000,
+       "equity": 4274000000,
+       "cash": 1030000000,
+       "debt_components": {
+        "combined": "DebtLongtermAndShorttermCombinedAmount"
+       },
+       "accn": {
+        "combined": "0001628280-26-071518"
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2023-12-31",
+       "ocf": 1057000000,
+       "capex": 314000000,
+       "fcf": 743000000,
+       "net_income": 643000000
+      },
+      {
+       "period_end": "2024-12-31",
+       "ocf": 1436000000,
+       "capex": 295000000,
+       "fcf": 1141000000,
+       "net_income": 647000000
+      },
+      {
+       "period_end": "2025-12-31",
+       "ocf": 944000000,
+       "capex": 433000000,
+       "fcf": 511000000,
+       "net_income": 729000000
+      }
+     ],
+     "sum_fcf": 2395000000.0,
+     "sum_ni": 2019000000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 8,
+   "fcf_rank": 7,
+   "rank_sum": 15,
+   "b_rank": 7
+  }
+ ],
+ "ranked": [
+  {
+   "ticker": "MNST",
+   "status": "계산",
+   "cik": 865752,
+   "name": "Monster Beverage Corp",
+   "roic": 0.2915966788106625,
+   "fcf_conversion": 1.0160972183353456,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "annual_gaps": [
+    366,
+    365
+   ],
+   "consecutive": true,
+   "base_year_end": "2022-12-31",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 22224,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2023-12-31",
+     "2024-12-31",
+     "2025-12-31"
+    ],
+    "gaps": [
+     366,
+     365
+    ],
+    "consecutive": true,
+    "base_year_end": "2022-12-31",
+    "base_gap_days": 365,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 22224,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2023-12-31",
+       "operating_income": 1953355000,
+       "pretax": 2068482000,
+       "tax": 437494000,
+       "eff_tax_rate": 0.21150486201958732,
+       "nopat": 1540210920.2497292
+      },
+      {
+       "period_end": "2024-12-31",
+       "operating_income": 1930294000,
+       "pretax": 1989459000,
+       "tax": 480411000,
+       "eff_tax_rate": 0.24147821091060434,
+       "nopat": 1464170058.3485258
+      },
+      {
+       "period_end": "2025-12-31",
+       "operating_income": 2419354000,
+       "pretax": 2482529000,
+       "tax": 577097000,
+       "eff_tax_rate": 0.23246334685314854,
+       "nopat": 1856942871.9374478
+      }
+     ],
+     "avg_ics": [
+      5824484500.0,
+      5364725500.0,
+      5482186500.0
+     ],
+     "sum_avg_ic": 16671396500.0,
+     "ic_points": [
+      {
+       "period_end": "2022-12-31",
+       "ic": 5717900000.0,
+       "date": "2022-12-31",
+       "debt": 0.0,
+       "equity": 7025041000,
+       "cash": 1307141000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2023-12-31",
+       "ic": 5931069000.0,
+       "date": "2023-12-31",
+       "debt": 0.0,
+       "equity": 8228744000,
+       "cash": 2297675000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": null
+       },
+       "accn": {
+        "lt_total": "0001410578-24-001818",
+        "st": null
+       }
+      },
+      {
+       "period_end": "2024-12-31",
+       "ic": 4798382000.0,
+       "date": "2024-12-31",
+       "debt": 373951000.0,
+       "equity": 5957718000,
+       "cash": 1533287000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": null
+       },
+       "accn": {
+        "lt_total": "0001104659-26-020831",
+        "st": null
+       }
+      },
+      {
+       "period_end": "2025-12-31",
+       "ic": 6165991000.0,
+       "date": "2025-12-31",
+       "debt": 0.0,
+       "equity": 8254108000,
+       "cash": 2088117000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2023-12-31",
+       "ocf": 1717753000,
+       "capex": 221428000,
+       "fcf": 1496325000,
+       "net_income": 1630988000
+      },
+      {
+       "period_end": "2024-12-31",
+       "ocf": 1928533000,
+       "capex": 264074000,
+       "fcf": 1664459000,
+       "net_income": 1509048000
+      },
+      {
+       "period_end": "2025-12-31",
+       "ocf": 2098177000,
+       "capex": 132275000,
+       "fcf": 1965902000,
+       "net_income": 1905432000
+      }
+     ],
+     "sum_fcf": 5126686000.0,
+     "sum_ni": 5045468000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 1,
+   "fcf_rank": 10,
+   "rank_sum": 11,
+   "b_rank": 1
+  },
+  {
+   "ticker": "HSY",
+   "status": "계산",
+   "cik": 47111,
+   "name": "HERSHEY CO",
+   "roic": 0.22512799444655357,
+   "fcf_conversion": 1.067292755047284,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "annual_gaps": [
+    366,
+    365
+   ],
+   "consecutive": true,
+   "base_year_end": "2022-12-31",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 30584,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "invest",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2023-12-31",
+     "2024-12-31",
+     "2025-12-31"
+    ],
+    "gaps": [
+     366,
+     365
+    ],
+    "consecutive": true,
+    "base_year_end": "2022-12-31",
+    "base_gap_days": 365,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 30584,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "invest",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2023-12-31",
+       "operating_income": 2560867000,
+       "pretax": 2171864000,
+       "tax": 310077000,
+       "eff_tax_rate": 0.1427699892810968,
+       "nopat": 2195252045.8596854
+      },
+      {
+       "period_end": "2024-12-31",
+       "operating_income": 2898232000,
+       "pretax": 2473936000,
+       "tax": 252697000,
+       "eff_tax_rate": 0.10214370945731821,
+       "nopat": 2602195832.6520977
+      },
+      {
+       "period_end": "2025-12-31",
+       "operating_income": 1441528000,
+       "pretax": 1214208000,
+       "tax": 330949000,
+       "eff_tax_rate": 0.2725636793695973,
+       "nopat": 1048619824.4057031
+      }
+     ],
+     "avg_ics": [
+      8069106500.0,
+      8798636000.0,
+      9100008500.0
+     ],
+     "sum_avg_ic": 25967751000.0,
+     "ic_points": [
+      {
+       "period_end": "2022-12-31",
+       "ic": 7627000000,
+       "date": "2022-12-31",
+       "debt": 4791345000,
+       "equity": 3299544000,
+       "cash": 463889000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0000047111-23-000065",
+        "st": "0000047111-24-000009"
+       }
+      },
+      {
+       "period_end": "2023-12-31",
+       "ic": 8511213000,
+       "date": "2023-12-31",
+       "debt": 4814029000,
+       "equity": 4099086000,
+       "cash": 401902000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0000047111-24-000055",
+        "st": "0000047111-25-000014"
+       }
+      },
+      {
+       "period_end": "2024-12-31",
+       "ic": 9086059000,
+       "date": "2024-12-31",
+       "debt": 5102151000,
+       "equity": 4714654000,
+       "cash": 730746000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0001628280-25-047471",
+        "st": "0001628280-26-008586"
+       }
+      },
+      {
+       "period_end": "2025-12-31",
+       "ic": 9113958000,
+       "date": "2025-12-31",
+       "debt": 5403067000,
+       "equity": 4636750000,
+       "cash": 925859000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0001628280-26-068136",
+        "st": "0001628280-26-068136"
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2023-12-31",
+       "ocf": 2323190000,
+       "capex": 771109000,
+       "fcf": 1552081000,
+       "net_income": 1861787000
+      },
+      {
+       "period_end": "2024-12-31",
+       "ocf": 2531596000,
+       "capex": 605942000,
+       "fcf": 1925654000,
+       "net_income": 2221239000
+      },
+      {
+       "period_end": "2025-12-31",
+       "ocf": 2277367000,
+       "capex": 454622000,
+       "fcf": 1822745000,
+       "net_income": 883259000
+      }
+     ],
+     "sum_fcf": 5300480000.0,
+     "sum_ni": 4966285000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 3,
+   "fcf_rank": 9,
+   "rank_sum": 12,
+   "b_rank": 2
+  },
+  {
+   "ticker": "PPC",
+   "status": "계산",
+   "cik": 802481,
+   "name": "PILGRIMS PRIDE CORP",
+   "roic": 0.1971636873952206,
+   "fcf_conversion": 1.1116632822980994,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2023-12-31",
+    "2024-12-29",
+    "2025-12-28"
+   ],
+   "annual_gaps": [
+    364,
+    364
+   ],
+   "consecutive": true,
+   "base_year_end": "2022-12-25",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 24986,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2023-12-31",
+     "2024-12-29",
+     "2025-12-28"
+    ],
+    "gaps": [
+     364,
+     364
+    ],
+    "consecutive": true,
+    "base_year_end": "2022-12-25",
+    "base_gap_days": 371,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 24986,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2023-12-31",
+       "operating_income": 522286000,
+       "pretax": 365222000,
+       "tax": 42905000,
+       "eff_tax_rate": 0.11747649374900745,
+       "nopat": 460929671.98580587
+      },
+      {
+       "period_end": "2024-12-29",
+       "operating_income": 1506069000,
+       "pretax": 1412269000,
+       "tax": 325046000,
+       "eff_tax_rate": 0.23015870206030153,
+       "nopat": 1159434113.7467437
+      },
+      {
+       "period_end": "2025-12-28",
+       "operating_income": 1613539000,
+       "pretax": 1502138000,
+       "tax": 418794000,
+       "eff_tax_rate": 0.27879861903500214,
+       "nopat": 1163686555.0408816
+      }
+     ],
+     "avg_ics": [
+      4207482500.0,
+      5690341000.0,
+      4222679000.0
+     ],
+     "sum_avg_ic": 14120502500.0,
+     "ic_points": [
+      {
+       "period_end": "2022-12-25",
+       "ic": 2439826000.0,
+       "date": "2022-12-25",
+       "debt": 0.0,
+       "equity": 2840814000,
+       "cash": 400988000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2023-12-31",
+       "ic": 5975139000.0,
+       "date": "2023-12-31",
+       "debt": 3341515000.0,
+       "equity": 3331372000,
+       "cash": 697748000,
+       "debt_components": {
+        "lt_noncurrent": "LongTermDebtNoncurrent",
+        "lt_current": "LongTermDebtCurrent",
+        "st": null
+       },
+       "accn": {
+        "lt_noncurrent": "0000802481-25-000011",
+        "lt_current": "0000802481-25-000011",
+        "st": null
+       }
+      },
+      {
+       "period_end": "2024-12-29",
+       "ic": 5405543000.0,
+       "date": "2024-12-29",
+       "debt": 3206971000.0,
+       "equity": 4239406000,
+       "cash": 2040834000,
+       "debt_components": {
+        "lt_noncurrent": "LongTermDebtNoncurrent",
+        "lt_current": "LongTermDebtCurrent",
+        "st": null
+       },
+       "accn": {
+        "lt_noncurrent": "0000802481-25-000011",
+        "lt_current": "0000802481-26-000011",
+        "st": null
+       }
+      },
+      {
+       "period_end": "2025-12-28",
+       "ic": 3039815000.0,
+       "date": "2025-12-28",
+       "debt": 0.0,
+       "equity": 3680050000,
+       "cash": 640235000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2023-12-31",
+       "ocf": 677877000,
+       "capex": 557800000,
+       "fcf": 120077000,
+       "net_income": 321574000
+      },
+      {
+       "period_end": "2024-12-29",
+       "ocf": 1990127000,
+       "capex": 458500000,
+       "fcf": 1531627000,
+       "net_income": 1086438000
+      },
+      {
+       "period_end": "2025-12-28",
+       "ocf": 1371650000,
+       "capex": 254900000,
+       "fcf": 1116750000,
+       "net_income": 1082359000
+      }
+     ],
+     "sum_fcf": 2768454000.0,
+     "sum_ni": 2490371000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 4,
+   "fcf_rank": 8,
+   "rank_sum": 12,
+   "b_rank": 3
+  },
+  {
+   "ticker": "DAR",
+   "status": "계산",
+   "cik": 916540,
+   "name": "DARLING INGREDIENTS INC.",
+   "roic": 0.13342168214231906,
+   "fcf_conversion": 1.5462235069384784,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2023-12-30",
+    "2024-12-28",
+    "2026-01-03"
+   ],
+   "annual_gaps": [
+    364,
+    371
+   ],
+   "consecutive": true,
+   "base_year_end": "2022-12-31",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 29922,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ffd",
+     "srt",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2023-12-30",
+     "2024-12-28",
+     "2026-01-03"
+    ],
+    "gaps": [
+     364,
+     371
+    ],
+    "consecutive": true,
+    "base_year_end": "2022-12-31",
+    "base_gap_days": 364,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 29922,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ffd",
+      "srt",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2023-12-30",
+       "operating_income": 949726000,
+       "pretax": 719957000,
+       "tax": 59568000,
+       "eff_tax_rate": 0.08273827464695808,
+       "nopat": 871147309.3726431
+      },
+      {
+       "period_end": "2024-12-28",
+       "operating_income": 468217000,
+       "pretax": 247508000,
+       "tax": -38337000,
+       "eff_tax_rate": -0.1548919630880618,
+       "nopat": 540740050.281203
+      },
+      {
+       "period_end": "2026-01-03",
+       "operating_income": 273440000,
+       "pretax": 61026000,
+       "tax": -9359000,
+       "eff_tax_rate": -0.15336086258316128,
+       "nopat": 315374994.26473963
+      }
+     ],
+     "avg_ics": [
+      4080468000.0,
+      4390383000.0,
+      4475038500.0
+     ],
+     "sum_avg_ic": 12945889500.0,
+     "ic_points": [
+      {
+       "period_end": "2022-12-31",
+       "ic": 3682007000.0,
+       "date": "2022-12-31",
+       "debt": 0.0,
+       "equity": 3809023000,
+       "cash": 127016000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2023-12-30",
+       "ic": 4478929000.0,
+       "date": "2023-12-30",
+       "debt": 0.0,
+       "equity": 4605431000,
+       "cash": 126502000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2024-12-28",
+       "ic": 4301837000.0,
+       "date": "2024-12-28",
+       "debt": 0.0,
+       "equity": 4377810000,
+       "cash": 75973000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2026-01-03",
+       "ic": 4648240000.0,
+       "date": "2026-01-03",
+       "debt": 0.0,
+       "equity": 4736911000,
+       "cash": 88671000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2023-12-30",
+       "ocf": 899263000,
+       "capex": 555480000,
+       "fcf": 343783000,
+       "net_income": 647726000
+      },
+      {
+       "period_end": "2024-12-28",
+       "ocf": 839289000,
+       "capex": 332465000,
+       "fcf": 506824000,
+       "net_income": 278880000
+      },
+      {
+       "period_end": "2026-01-03",
+       "ocf": 1059719000,
+       "capex": 380477000,
+       "fcf": 679242000,
+       "net_income": 62804000
+      }
+     ],
+     "sum_fcf": 1529849000.0,
+     "sum_ni": 989410000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 9,
+   "fcf_rank": 3,
+   "rank_sum": 12,
+   "b_rank": 4
+  },
+  {
+   "ticker": "GIS",
+   "status": "계산",
+   "cik": 40704,
+   "name": "GENERAL MILLS INC",
+   "roic": 0.1123240616657128,
+   "fcf_conversion": 1.3565537555228278,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2024-05-26",
+    "2025-05-25",
+    "2026-05-31"
+   ],
+   "annual_gaps": [
+    364,
+    371
+   ],
+   "consecutive": true,
+   "base_year_end": "2023-05-28",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 29943,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ecd",
+     "ffd",
+     "srt",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2024-05-26",
+     "2025-05-25",
+     "2026-05-31"
+    ],
+    "gaps": [
+     364,
+     371
+    ],
+    "consecutive": true,
+    "base_year_end": "2023-05-28",
+    "base_gap_days": 364,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 29943,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ecd",
+      "ffd",
+      "srt",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2024-05-26",
+       "operating_income": 3431700000,
+       "pretax": 3028300000,
+       "tax": 594500000,
+       "eff_tax_rate": 0.19631476405904302,
+       "nopat": 2758006624.178582
+      },
+      {
+       "period_end": "2025-05-25",
+       "operating_income": 3304800000,
+       "pretax": 2835000000,
+       "tax": 573700000,
+       "eff_tax_rate": 0.20236331569664903,
+       "nopat": 2636029714.285714
+      },
+      {
+       "period_end": "2026-05-31",
+       "operating_income": 885800000,
+       "pretax": 405500000,
+       "tax": 414300000,
+       "eff_tax_rate": 1.0217016029593096,
+       "nopat": -19223279.90135641
+      }
+     ],
+     "avg_ics": [
+      9421400000.0,
+      16346300000.0,
+      22083250000.0
+     ],
+     "sum_avg_ic": 47850950000.0,
+     "ic_points": [
+      {
+       "period_end": "2023-05-28",
+       "ic": 9864100000.0,
+       "date": "2023-05-28",
+       "debt": 0.0,
+       "equity": 10449600000,
+       "cash": 585500000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2024-05-26",
+       "ic": 8978700000.0,
+       "date": "2024-05-26",
+       "debt": 0.0,
+       "equity": 9396700000,
+       "cash": 418000000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2025-05-25",
+       "ic": 23713900000,
+       "date": "2025-05-25",
+       "debt": 14878600000,
+       "equity": 9199200000,
+       "cash": 363900000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0001628280-26-046466",
+        "st": "0001628280-26-046466"
+       }
+      },
+      {
+       "period_end": "2026-05-31",
+       "ic": 20452600000,
+       "date": "2026-05-31",
+       "debt": 13538000000,
+       "equity": 7368400000,
+       "cash": 453800000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0001628280-26-046466",
+        "st": "0001628280-26-063201"
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2024-05-26",
+       "ocf": 3302600000,
+       "capex": 774100000,
+       "fcf": 2528500000,
+       "net_income": 2519000000
+      },
+      {
+       "period_end": "2025-05-25",
+       "ocf": 2918200000,
+       "capex": 625300000,
+       "fcf": 2292900000,
+       "net_income": 2319000000
+      },
+      {
+       "period_end": "2026-05-31",
+       "ocf": 2166200000,
+       "capex": 539900000,
+       "fcf": 1626300000,
+       "net_income": -85000000
+      }
+     ],
+     "sum_fcf": 6447700000.0,
+     "sum_ni": 4753000000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 10,
+   "fcf_rank": 4,
+   "rank_sum": 14,
+   "b_rank": 5
+  },
+  {
+   "ticker": "STZ",
+   "status": "계산",
+   "cik": 16918,
+   "name": "CONSTELLATION BRANDS, INC.",
+   "roic": 0.0821831557007009,
+   "fcf_conversion": 1.5731989077924806,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2024-02-29",
+    "2025-02-28",
+    "2026-02-28"
+   ],
+   "annual_gaps": [
+    365,
+    365
+   ],
+   "consecutive": true,
+   "base_year_end": "2023-02-28",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 25354,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ecd",
+     "ffd",
+     "invest",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2024-02-29",
+     "2025-02-28",
+     "2026-02-28"
+    ],
+    "gaps": [
+     365,
+     365
+    ],
+    "consecutive": true,
+    "base_year_end": "2023-02-28",
+    "base_gap_days": 366,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 25354,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ecd",
+      "ffd",
+      "invest",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2024-02-29",
+       "operating_income": 3169700000,
+       "pretax": 2221800000,
+       "tax": 456600000,
+       "eff_tax_rate": 0.2055090467188766,
+       "nopat": 2518297974.6151767
+      },
+      {
+       "period_end": "2025-02-28",
+       "operating_income": 354900000,
+       "pretax": -82800000,
+       "tax": -51700000,
+       "eff_tax_rate": 0.0,
+       "nopat": 354900000.0
+      },
+      {
+       "period_end": "2026-02-28",
+       "operating_income": 2721400000,
+       "pretax": 2377800000,
+       "tax": 621000000,
+       "eff_tax_rate": 0.2611657834973505,
+       "nopat": 2010663436.7903106
+      }
+     ],
+     "avg_ics": [
+      21105700000.0,
+      19890800000.0,
+      18430050000.0
+     ],
+     "sum_avg_ic": 59426550000.0,
+     "ic_points": [
+      {
+       "period_end": "2023-02-28",
+       "ic": 20741400000,
+       "date": "2023-02-28",
+       "debt": 12461300000,
+       "equity": 8413600000,
+       "cash": 133500000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0000016918-24-000054",
+        "st": "0000016918-24-000054"
+       }
+      },
+      {
+       "period_end": "2024-02-29",
+       "ic": 21470000000,
+       "date": "2024-02-29",
+       "debt": 11879300000,
+       "equity": 9743100000,
+       "cash": 152400000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0000016918-25-000022",
+        "st": "0000016918-25-000022"
+       }
+      },
+      {
+       "period_end": "2025-02-28",
+       "ic": 18311600000,
+       "date": "2025-02-28",
+       "debt": 11497700000,
+       "equity": 6882000000,
+       "cash": 68100000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0000016918-26-000011",
+        "st": "0000016918-26-000011"
+       }
+      },
+      {
+       "period_end": "2026-02-28",
+       "ic": 18548500000,
+       "date": "2026-02-28",
+       "debt": 10568500000,
+       "equity": 8082400000,
+       "cash": 102400000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0000016918-26-000040",
+        "st": "0000016918-26-000040"
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2024-02-29",
+       "ocf": 2780000000,
+       "capex": 1269100000,
+       "fcf": 1510900000,
+       "net_income": 1727400000
+      },
+      {
+       "period_end": "2025-02-28",
+       "ocf": 3152200000,
+       "capex": 1214100000,
+       "fcf": 1938100000,
+       "net_income": -81400000
+      },
+      {
+       "period_end": "2026-02-28",
+       "ocf": 2669000000,
+       "capex": 875000000,
+       "fcf": 1794000000,
+       "net_income": 1686700000
+      }
+     ],
+     "sum_fcf": 5243000000.0,
+     "sum_ni": 3332700000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 12,
+   "fcf_rank": 2,
+   "rank_sum": 14,
+   "b_rank": 6
+  },
+  {
+   "ticker": "INGR",
+   "status": "계산",
+   "cik": 1046257,
+   "name": "Ingredion Inc",
+   "roic": 0.1403819979549865,
+   "fcf_conversion": 1.1862308073303616,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "annual_gaps": [
+    366,
+    365
+   ],
+   "consecutive": true,
+   "base_year_end": "2022-12-31",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 22025,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ecd",
+     "srt",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2023-12-31",
+     "2024-12-31",
+     "2025-12-31"
+    ],
+    "gaps": [
+     366,
+     365
+    ],
+    "consecutive": true,
+    "base_year_end": "2022-12-31",
+    "base_gap_days": 365,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 22025,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ecd",
+      "srt",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2023-12-31",
+       "operating_income": 957000000,
+       "pretax": 839000000,
+       "tax": 188000000,
+       "eff_tax_rate": 0.22407628128724671,
+       "nopat": 742558998.8081049
+      },
+      {
+       "period_end": "2024-12-31",
+       "operating_income": 883000000,
+       "pretax": 931000000,
+       "tax": 277000000,
+       "eff_tax_rate": 0.2975295381310419,
+       "nopat": 620281417.83029
+      },
+      {
+       "period_end": "2025-12-31",
+       "operating_income": 1016000000,
+       "pretax": 974000000,
+       "tax": 238000000,
+       "eff_tax_rate": 0.24435318275154005,
+       "nopat": 767737166.3244354
+      }
+     ],
+     "avg_ics": [
+      5359500000.0,
+      4981500000.0,
+      4836000000.0
+     ],
+     "sum_avg_ic": 15177000000.0,
+     "ic_points": [
+      {
+       "period_end": "2022-12-31",
+       "ic": 5394000000,
+       "date": "2022-12-31",
+       "debt": 2483000000,
+       "equity": 3147000000,
+       "cash": 236000000,
+       "debt_components": {
+        "combined": "DebtLongtermAndShorttermCombinedAmount"
+       },
+       "accn": {
+        "combined": "0001046257-24-000005"
+       }
+      },
+      {
+       "period_end": "2023-12-31",
+       "ic": 5325000000,
+       "date": "2023-12-31",
+       "debt": 2188000000,
+       "equity": 3538000000,
+       "cash": 401000000,
+       "debt_components": {
+        "combined": "DebtLongtermAndShorttermCombinedAmount"
+       },
+       "accn": {
+        "combined": "0001046257-25-000018"
+       }
+      },
+      {
+       "period_end": "2024-12-31",
+       "ic": 4638000000,
+       "date": "2024-12-31",
+       "debt": 1831000000,
+       "equity": 3804000000,
+       "cash": 997000000,
+       "debt_components": {
+        "combined": "DebtLongtermAndShorttermCombinedAmount"
+       },
+       "accn": {
+        "combined": "0001628280-26-008603"
+       }
+      },
+      {
+       "period_end": "2025-12-31",
+       "ic": 5034000000,
+       "date": "2025-12-31",
+       "debt": 1790000000,
+       "equity": 4274000000,
+       "cash": 1030000000,
+       "debt_components": {
+        "combined": "DebtLongtermAndShorttermCombinedAmount"
+       },
+       "accn": {
+        "combined": "0001628280-26-071518"
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2023-12-31",
+       "ocf": 1057000000,
+       "capex": 314000000,
+       "fcf": 743000000,
+       "net_income": 643000000
+      },
+      {
+       "period_end": "2024-12-31",
+       "ocf": 1436000000,
+       "capex": 295000000,
+       "fcf": 1141000000,
+       "net_income": 647000000
+      },
+      {
+       "period_end": "2025-12-31",
+       "ocf": 944000000,
+       "capex": 433000000,
+       "fcf": 511000000,
+       "net_income": 729000000
+      }
+     ],
+     "sum_fcf": 2395000000.0,
+     "sum_ni": 2019000000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 8,
+   "fcf_rank": 7,
+   "rank_sum": 15,
+   "b_rank": 7
+  },
+  {
+   "ticker": "KO",
+   "status": "계산",
+   "cik": 21344,
+   "name": "COCA COLA CO",
+   "roic": 0.2615738970914627,
+   "fcf_conversion": 0.5742482294206432,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "annual_gaps": [
+    366,
+    365
+   ],
+   "consecutive": true,
+   "base_year_end": "2022-12-31",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 34489,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2023-12-31",
+     "2024-12-31",
+     "2025-12-31"
+    ],
+    "gaps": [
+     366,
+     365
+    ],
+    "consecutive": true,
+    "base_year_end": "2022-12-31",
+    "base_gap_days": 365,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 34489,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2023-12-31",
+       "operating_income": 11311000000,
+       "pretax": 12952000000,
+       "tax": 2249000000,
+       "eff_tax_rate": 0.17364113650401483,
+       "nopat": 9346945105.003088
+      },
+      {
+       "period_end": "2024-12-31",
+       "operating_income": 9992000000,
+       "pretax": 13086000000,
+       "tax": 2437000000,
+       "eff_tax_rate": 0.1862295583065872,
+       "nopat": 8131194253.400581
+      },
+      {
+       "period_end": "2025-12-31",
+       "operating_income": 13762000000,
+       "pretax": 15998000000,
+       "tax": 2861000000,
+       "eff_tax_rate": 0.1788348543567946,
+       "nopat": 11300874734.341793
+      }
+     ],
+     "avg_ics": [
+      55899500000.0,
+      36159500000.0,
+      17963500000.0
+     ],
+     "sum_avg_ic": 110022500000.0,
+     "ic_points": [
+      {
+       "period_end": "2022-12-31",
+       "ic": 53508000000,
+       "date": "2022-12-31",
+       "debt": 38922000000,
+       "equity": 24105000000,
+       "cash": 9519000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "CommercialPaper"
+       },
+       "accn": {
+        "lt_total": "0000021344-24-000009",
+        "st": "0000021344-24-000009"
+       }
+      },
+      {
+       "period_end": "2023-12-31",
+       "ic": 58291000000,
+       "date": "2023-12-31",
+       "debt": 41716000000,
+       "equity": 25941000000,
+       "cash": 9366000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "CommercialPaper"
+       },
+       "accn": {
+        "lt_total": "0000021344-24-000017",
+        "st": "0000021344-25-000047"
+       }
+      },
+      {
+       "period_end": "2024-12-31",
+       "ic": 14028000000.0,
+       "date": "2024-12-31",
+       "debt": 0.0,
+       "equity": 24856000000,
+       "cash": 10828000000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2025-12-31",
+       "ic": 21899000000.0,
+       "date": "2025-12-31",
+       "debt": 0.0,
+       "equity": 32169000000,
+       "cash": 10270000000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2023-12-31",
+       "ocf": 11599000000,
+       "capex": 1852000000,
+       "fcf": 9747000000,
+       "net_income": 10714000000
+      },
+      {
+       "period_end": "2024-12-31",
+       "ocf": 6805000000,
+       "capex": 2064000000,
+       "fcf": 4741000000,
+       "net_income": 10631000000
+      },
+      {
+       "period_end": "2025-12-31",
+       "ocf": 7408000000,
+       "capex": 2112000000,
+       "fcf": 5296000000,
+       "net_income": 13107000000
+      }
+     ],
+     "sum_fcf": 19784000000.0,
+     "sum_ni": 34452000000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 2,
+   "fcf_rank": 15,
+   "rank_sum": 17,
+   "b_rank": 8
+  },
+  {
+   "ticker": "PEP",
+   "status": "계산",
+   "cik": 77476,
+   "name": "PEPSICO INC",
+   "roic": 0.16834992646604457,
+   "fcf_conversion": 0.8472780008924587,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2023-12-30",
+    "2024-12-28",
+    "2025-12-27"
+   ],
+   "annual_gaps": [
+    364,
+    364
+   ],
+   "consecutive": true,
+   "base_year_end": "2022-12-31",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 33428,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ffd",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2023-12-30",
+     "2024-12-28",
+     "2025-12-27"
+    ],
+    "gaps": [
+     364,
+     364
+    ],
+    "consecutive": true,
+    "base_year_end": "2022-12-31",
+    "base_gap_days": 364,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 33428,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ffd",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2023-12-30",
+       "operating_income": 11986000000,
+       "pretax": 11417000000,
+       "tax": 2262000000,
+       "eff_tax_rate": 0.19812560217219935,
+       "nopat": 9611266532.36402
+      },
+      {
+       "period_end": "2024-12-28",
+       "operating_income": 12887000000,
+       "pretax": 11946000000,
+       "tax": 2320000000,
+       "eff_tax_rate": 0.19420726603047045,
+       "nopat": 10384250962.665327
+      },
+      {
+       "period_end": "2025-12-27",
+       "operating_income": 11498000000,
+       "pretax": 10244000000,
+       "tax": 1949000000,
+       "eff_tax_rate": 0.1902577118313159,
+       "nopat": 9310416829.36353
+      }
+     ],
+     "avg_ics": [
+      55591500000.0,
+      57333500000.0,
+      61152500000.0
+     ],
+     "sum_avg_ic": 174077500000.0,
+     "ic_points": [
+      {
+       "period_end": "2022-12-31",
+       "ic": 54362000000,
+       "date": "2022-12-31",
+       "debt": 42167000000,
+       "equity": 17149000000,
+       "cash": 4954000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0000077476-24-000008",
+        "st": "0000077476-23-000058"
+       }
+      },
+      {
+       "period_end": "2023-12-30",
+       "ic": 56821000000,
+       "date": "2023-12-30",
+       "debt": 48029000000,
+       "equity": 18503000000,
+       "cash": 9711000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0000077476-25-000042",
+        "st": "0000077476-24-000052"
+       }
+      },
+      {
+       "period_end": "2024-12-28",
+       "ic": 57846000000,
+       "date": "2024-12-28",
+       "debt": 48310000000,
+       "equity": 18041000000,
+       "cash": 8505000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0000077476-26-000007",
+        "st": "0000077476-25-000053"
+       }
+      },
+      {
+       "period_end": "2025-12-27",
+       "ic": 64459000000,
+       "date": "2025-12-27",
+       "debt": 53212000000,
+       "equity": 20406000000,
+       "cash": 9159000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0000077476-26-000007",
+        "st": "0000077476-26-000048"
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2023-12-30",
+       "ocf": 13442000000,
+       "capex": 5518000000,
+       "fcf": 7924000000,
+       "net_income": 9074000000
+      },
+      {
+       "period_end": "2024-12-28",
+       "ocf": 12507000000,
+       "capex": 5318000000,
+       "fcf": 7189000000,
+       "net_income": 9578000000
+      },
+      {
+       "period_end": "2025-12-27",
+       "ocf": 12087000000,
+       "capex": 4415000000,
+       "fcf": 7672000000,
+       "net_income": 8240000000
+      }
+     ],
+     "sum_fcf": 22785000000.0,
+     "sum_ni": 26892000000.0,
+     "capex_tag": "PaymentsToAcquireProductiveAssets"
+    }
+   },
+   "roic_rank": 5,
+   "fcf_rank": 12,
+   "rank_sum": 17,
+   "b_rank": 9
+  },
+  {
+   "ticker": "TSN",
+   "status": "계산",
+   "cik": 100493,
+   "name": "TYSON FOODS, INC.",
+   "roic": 0.0482911843338975,
+   "fcf_conversion": 2.3851276359600444,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2024-09-28",
+    "2025-09-27",
+    "2026-10-03"
+   ],
+   "annual_gaps": [
+    364,
+    371
+   ],
+   "consecutive": true,
+   "base_year_end": "2023-09-30",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 24202,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ecd",
+     "ffd",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2024-09-28",
+     "2025-09-27",
+     "2026-10-03"
+    ],
+    "gaps": [
+     364,
+     371
+    ],
+    "consecutive": true,
+    "base_year_end": "2023-09-30",
+    "base_gap_days": 364,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 24202,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ecd",
+      "ffd",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2024-09-28",
+       "operating_income": 1409000000,
+       "pretax": 1092000000,
+       "tax": 270000000,
+       "eff_tax_rate": 0.24725274725274726,
+       "nopat": 1060620879.120879
+      },
+      {
+       "period_end": "2025-09-27",
+       "operating_income": 1098000000,
+       "pretax": 769000000,
+       "tax": 262000000,
+       "eff_tax_rate": 0.34070221066319895,
+       "nopat": 723908972.6918075
+      },
+      {
+       "period_end": "2026-10-03",
+       "operating_income": 1100000000,
+       "pretax": 669000000,
+       "tax": 196000000,
+       "eff_tax_rate": 0.2929745889387145,
+       "nopat": 777727952.1674141
+      }
+     ],
+     "avg_ics": [
+      18101000000.0,
+      17256000000.0,
+      17701500000.0
+     ],
+     "sum_avg_ic": 53058500000.0,
+     "ic_points": [
+      {
+       "period_end": "2023-09-30",
+       "ic": 19455000000,
+       "date": "2023-09-30",
+       "debt": 1895000000,
+       "equity": 18133000000,
+       "cash": 573000000,
+       "debt_components": {
+        "debt_current": "DebtCurrent"
+       },
+       "accn": {
+        "debt_current": "0000100493-24-000119"
+       }
+      },
+      {
+       "period_end": "2024-09-28",
+       "ic": 16747000000,
+       "date": "2024-09-28",
+       "debt": 74000000,
+       "equity": 18390000000,
+       "cash": 1717000000,
+       "debt_components": {
+        "debt_current": "DebtCurrent"
+       },
+       "accn": {
+        "debt_current": "0000100493-25-000095"
+       }
+      },
+      {
+       "period_end": "2025-09-27",
+       "ic": 17765000000,
+       "date": "2025-09-27",
+       "debt": 909000000,
+       "equity": 18085000000,
+       "cash": 1229000000,
+       "debt_components": {
+        "debt_current": "DebtCurrent"
+       },
+       "accn": {
+        "debt_current": "0000100493-26-000079"
+       }
+      },
+      {
+       "period_end": "2026-10-03",
+       "ic": 17638000000,
+       "date": "2026-10-03",
+       "debt": 848000000,
+       "equity": 17614000000,
+       "cash": 824000000,
+       "debt_components": {
+        "debt_current": "DebtCurrent"
+       },
+       "accn": {
+        "debt_current": "0000100493-26-000079"
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2024-09-28",
+       "ocf": 2590000000,
+       "capex": 1132000000,
+       "fcf": 1458000000,
+       "net_income": 822000000
+      },
+      {
+       "period_end": "2025-09-27",
+       "ocf": 2155000000,
+       "capex": 978000000,
+       "fcf": 1177000000,
+       "net_income": 507000000
+      },
+      {
+       "period_end": "2026-10-03",
+       "ocf": 2433000000,
+       "capex": 770000000,
+       "fcf": 1663000000,
+       "net_income": 473000000
+      }
+     ],
+     "sum_fcf": 4298000000.0,
+     "sum_ni": 1802000000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 16,
+   "fcf_rank": 1,
+   "rank_sum": 17,
+   "b_rank": 10
+  },
+  {
+   "ticker": "MDLZ",
+   "status": "계산",
+   "cik": 1103982,
+   "name": "Mondelez International, Inc.",
+   "roic": 0.15140553873992926,
+   "fcf_conversion": 0.8618251393394892,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "annual_gaps": [
+    366,
+    365
+   ],
+   "consecutive": true,
+   "base_year_end": "2022-12-31",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 30105,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2023-12-31",
+     "2024-12-31",
+     "2025-12-31"
+    ],
+    "gaps": [
+     366,
+     365
+    ],
+    "consecutive": true,
+    "base_year_end": "2022-12-31",
+    "base_gap_days": 365,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 30105,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2023-12-31",
+       "operating_income": 5502000000,
+       "pretax": 5880000000,
+       "tax": 1537000000,
+       "eff_tax_rate": 0.26139455782312926,
+       "nopat": 4063807142.857143
+      },
+      {
+       "period_end": "2024-12-31",
+       "operating_income": 6345000000,
+       "pretax": 6261000000,
+       "tax": 1469000000,
+       "eff_tax_rate": 0.23462705638076983,
+       "nopat": 4856291327.264015
+      },
+      {
+       "period_end": "2025-12-31",
+       "operating_income": 3548000000,
+       "pretax": 3014000000,
+       "tax": 782000000,
+       "eff_tax_rate": 0.2594558725945587,
+       "nopat": 2627450564.034506
+      }
+     ],
+     "avg_ics": [
+      25691500000.0,
+      25990000000.0,
+      24587500000.0
+     ],
+     "sum_avg_ic": 76269000000.0,
+     "ic_points": [
+      {
+       "period_end": "2022-12-31",
+       "ic": 24935000000.0,
+       "date": "2022-12-31",
+       "debt": 0.0,
+       "equity": 26883000000,
+       "cash": 1948000000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2023-12-31",
+       "ic": 26448000000.0,
+       "date": "2023-12-31",
+       "debt": 0.0,
+       "equity": 28332000000,
+       "cash": 1884000000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2024-12-31",
+       "ic": 25532000000.0,
+       "date": "2024-12-31",
+       "debt": 0.0,
+       "equity": 26932000000,
+       "cash": 1400000000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      },
+      {
+       "period_end": "2025-12-31",
+       "ic": 23643000000.0,
+       "date": "2025-12-31",
+       "debt": 0.0,
+       "equity": 25838000000,
+       "cash": 2195000000,
+       "debt_components": {
+        "none": null
+       },
+       "accn": {
+        "none": null
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2023-12-31",
+       "ocf": 4714000000,
+       "capex": 1112000000,
+       "fcf": 3602000000,
+       "net_income": 4959000000
+      },
+      {
+       "period_end": "2024-12-31",
+       "ocf": 4910000000,
+       "capex": 1387000000,
+       "fcf": 3523000000,
+       "net_income": 4611000000
+      },
+      {
+       "period_end": "2025-12-31",
+       "ocf": 4514000000,
+       "capex": 1279000000,
+       "fcf": 3235000000,
+       "net_income": 2451000000
+      }
+     ],
+     "sum_fcf": 10360000000.0,
+     "sum_ni": 12021000000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 7,
+   "fcf_rank": 11,
+   "rank_sum": 18,
+   "b_rank": 11
+  },
+  {
+   "ticker": "CPB",
+   "status": "계산",
+   "cik": 16732,
+   "name": "CAMPBELL'S Co",
+   "roic": 0.07292080336622567,
+   "fcf_conversion": 1.3030495552731893,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2024-07-28",
+    "2025-08-03",
+    "2026-08-02"
+   ],
+   "annual_gaps": [
+    371,
+    364
+   ],
+   "consecutive": true,
+   "base_year_end": "2023-07-30",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 32079,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ecd",
+     "ffd",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2024-07-28",
+     "2025-08-03",
+     "2026-08-02"
+    ],
+    "gaps": [
+     371,
+     364
+    ],
+    "consecutive": true,
+    "base_year_end": "2023-07-30",
+    "base_gap_days": 364,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 32079,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ecd",
+      "ffd",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2024-07-28",
+       "operating_income": 1000000000,
+       "pretax": 757000000,
+       "tax": 190000000,
+       "eff_tax_rate": 0.2509907529722589,
+       "nopat": 749009247.0277411
+      },
+      {
+       "period_end": "2025-08-03",
+       "operating_income": 1124000000,
+       "pretax": 796000000,
+       "tax": 194000000,
+       "eff_tax_rate": 0.24371859296482412,
+       "nopat": 850060301.5075377
+      },
+      {
+       "period_end": "2026-08-02",
+       "operating_income": 852000000,
+       "pretax": 529000000,
+       "tax": 124000000,
+       "eff_tax_rate": 0.23440453686200377,
+       "nopat": 652287334.5935727
+      }
+     ],
+     "avg_ics": [
+      9515500000.0,
+      10748500000.0,
+      10610000000.0
+     ],
+     "sum_avg_ic": 30874000000.0,
+     "ic_points": [
+      {
+       "period_end": "2023-07-30",
+       "ic": 8161000000,
+       "date": "2023-07-30",
+       "debt": 4689000000,
+       "equity": 3661000000,
+       "cash": 189000000,
+       "debt_components": {
+        "combined": "DebtLongtermAndShorttermCombinedAmount"
+       },
+       "accn": {
+        "combined": "0000016732-24-000130"
+       }
+      },
+      {
+       "period_end": "2024-07-28",
+       "ic": 10870000000,
+       "date": "2024-07-28",
+       "debt": 7184000000,
+       "equity": 3794000000,
+       "cash": 108000000,
+       "debt_components": {
+        "combined": "DebtLongtermAndShorttermCombinedAmount"
+       },
+       "accn": {
+        "combined": "0000016732-25-000112"
+       }
+      },
+      {
+       "period_end": "2025-08-03",
+       "ic": 10627000000,
+       "date": "2025-08-03",
+       "debt": 6857000000,
+       "equity": 3902000000,
+       "cash": 132000000,
+       "debt_components": {
+        "combined": "DebtLongtermAndShorttermCombinedAmount"
+       },
+       "accn": {
+        "combined": "0000016732-26-000026"
+       }
+      },
+      {
+       "period_end": "2026-08-02",
+       "ic": 10593000000,
+       "date": "2026-08-02",
+       "debt": 7137000000,
+       "equity": 3850000000,
+       "cash": 394000000,
+       "debt_components": {
+        "combined": "DebtLongtermAndShorttermCombinedAmount"
+       },
+       "accn": {
+        "combined": "0000016732-26-000042"
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2024-07-28",
+       "ocf": 1185000000,
+       "capex": 517000000,
+       "fcf": 668000000,
+       "net_income": 567000000
+      },
+      {
+       "period_end": "2025-08-03",
+       "ocf": 1131000000,
+       "capex": 426000000,
+       "fcf": 705000000,
+       "net_income": 602000000
+      },
+      {
+       "period_end": "2026-08-02",
+       "ocf": 1039000000,
+       "capex": 361000000,
+       "fcf": 678000000,
+       "net_income": 405000000
+      }
+     ],
+     "sum_fcf": 2051000000.0,
+     "sum_ni": 1574000000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 13,
+   "fcf_rank": 6,
+   "rank_sum": 19,
+   "b_rank": 12
+  },
+  {
+   "ticker": "BF-A",
+   "status": "계산",
+   "cik": 14693,
+   "name": "BROWN FORMAN CORP",
+   "roic": 0.15239942751471833,
+   "fcf_conversion": 0.6683282208588958,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2024-04-30",
+    "2025-04-30",
+    "2026-04-30"
+   ],
+   "annual_gaps": [
+    365,
+    365
+   ],
+   "consecutive": true,
+   "base_year_end": "2023-04-30",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 21205,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ecd",
+     "ffd",
+     "invest",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2024-04-30",
+     "2025-04-30",
+     "2026-04-30"
+    ],
+    "gaps": [
+     365,
+     365
+    ],
+    "consecutive": true,
+    "base_year_end": "2023-04-30",
+    "base_gap_days": 366,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 21205,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ecd",
+      "ffd",
+      "invest",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2024-04-30",
+       "operating_income": 1414000000,
+       "pretax": 1298000000,
+       "tax": 274000000,
+       "eff_tax_rate": 0.2110939907550077,
+       "nopat": 1115513097.0724192
+      },
+      {
+       "period_end": "2025-04-30",
+       "operating_income": 1107000000,
+       "pretax": 1081000000,
+       "tax": 212000000,
+       "eff_tax_rate": 0.19611470860314523,
+       "nopat": 889901017.5763183
+      },
+      {
+       "period_end": "2026-04-30",
+       "operating_income": 1001000000,
+       "pretax": 885000000,
+       "tax": 170000000,
+       "eff_tax_rate": 0.192090395480226,
+       "nopat": 808717514.1242938
+      }
+     ],
+     "avg_ics": [
+      5989500000.0,
+      6227500000.0,
+      6248500000.0
+     ],
+     "sum_avg_ic": 18465500000.0,
+     "ic_points": [
+      {
+       "period_end": "2023-04-30",
+       "ic": 5807000000,
+       "date": "2023-04-30",
+       "debt": 2913000000,
+       "equity": 3268000000,
+       "cash": 374000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "CommercialPaper"
+       },
+       "accn": {
+        "lt_total": "0000014693-24-000086",
+        "st": "0000014693-24-000086"
+       }
+      },
+      {
+       "period_end": "2024-04-30",
+       "ic": 6172000000,
+       "date": "2024-04-30",
+       "debt": 3101000000,
+       "equity": 3517000000,
+       "cash": 446000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "CommercialPaper"
+       },
+       "accn": {
+        "lt_total": "0000014693-25-000062",
+        "st": "0000014693-25-000062"
+       }
+      },
+      {
+       "period_end": "2025-04-30",
+       "ic": 6283000000,
+       "date": "2025-04-30",
+       "debt": 2734000000,
+       "equity": 3993000000,
+       "cash": 444000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "CommercialPaper"
+       },
+       "accn": {
+        "lt_total": "0000014693-26-000024",
+        "st": "0000014693-26-000024"
+       }
+      },
+      {
+       "period_end": "2026-04-30",
+       "ic": 6214000000,
+       "date": "2026-04-30",
+       "debt": 2502000000,
+       "equity": 4020000000,
+       "cash": 308000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "CommercialPaper"
+       },
+       "accn": {
+        "lt_total": "0000014693-26-000059",
+        "st": "0000014693-26-000024"
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2024-04-30",
+       "ocf": 647000000,
+       "capex": 228000000,
+       "fcf": 419000000,
+       "net_income": 1024000000
+      },
+      {
+       "period_end": "2025-04-30",
+       "ocf": 598000000,
+       "capex": 167000000,
+       "fcf": 431000000,
+       "net_income": 869000000
+      },
+      {
+       "period_end": "2026-04-30",
+       "ocf": 1000000000,
+       "capex": 107000000,
+       "fcf": 893000000,
+       "net_income": 715000000
+      }
+     ],
+     "sum_fcf": 1743000000.0,
+     "sum_ni": 2608000000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 6,
+   "fcf_rank": 14,
+   "rank_sum": 20,
+   "b_rank": 13
+  },
+  {
+   "ticker": "HRL",
+   "status": "계산",
+   "cik": 48465,
+   "name": "HORMEL FOODS CORP /DE/",
+   "roic": 0.06292254954644651,
+   "fcf_conversion": 1.317135271101174,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2024-10-27",
+    "2025-10-26",
+    "2026-10-25"
+   ],
+   "annual_gaps": [
+    364,
+    364
+   ],
+   "consecutive": true,
+   "base_year_end": "2023-10-29",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 23796,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ecd",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2024-10-27",
+     "2025-10-26",
+     "2026-10-25"
+    ],
+    "gaps": [
+     364,
+     364
+    ],
+    "consecutive": true,
+    "base_year_end": "2023-10-29",
+    "base_gap_days": 364,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 23796,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ecd",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2024-10-27",
+       "operating_income": 1067932000,
+       "pretax": 1035434000,
+       "tax": 230803000,
+       "eff_tax_rate": 0.22290459845823105,
+       "nopat": 829885046.3593044
+      },
+      {
+       "period_end": "2025-10-26",
+       "operating_income": 718603000,
+       "pretax": 663449000,
+       "tax": 185684000,
+       "eff_tax_rate": 0.27987682549826737,
+       "nopat": 517482673.5664686
+      },
+      {
+       "period_end": "2026-10-25",
+       "operating_income": 746953000,
+       "pretax": 680944000,
+       "tax": 175629000,
+       "eff_tax_rate": 0.257919887685331,
+       "nopat": 554298966.1337789
+      }
+     ],
+     "avg_ics": [
+      10208948500.0,
+      10099106000.0,
+      9914285500.0
+     ],
+     "sum_avg_ic": 30222340000.0,
+     "ic_points": [
+      {
+       "period_end": "2023-10-29",
+       "ic": 10307601000.0,
+       "date": "2023-10-29",
+       "debt": 3309248000.0,
+       "equity": 7734885000,
+       "cash": 736532000,
+       "debt_components": {
+        "lt_noncurrent": "LongTermDebtNoncurrent",
+        "lt_current": "LongTermDebtCurrent",
+        "st": null
+       },
+       "accn": {
+        "lt_noncurrent": "0000048465-24-000051",
+        "lt_current": "0000048465-24-000051",
+        "st": null
+       }
+      },
+      {
+       "period_end": "2024-10-27",
+       "ic": 10110296000.0,
+       "date": "2024-10-27",
+       "debt": 2858757000.0,
+       "equity": 7993420000,
+       "cash": 741881000,
+       "debt_components": {
+        "lt_noncurrent": "LongTermDebtNoncurrent",
+        "lt_current": "LongTermDebtCurrent",
+        "st": null
+       },
+       "accn": {
+        "lt_noncurrent": "0000048465-25-000059",
+        "lt_current": "0000048465-25-000059",
+        "st": null
+       }
+      },
+      {
+       "period_end": "2025-10-26",
+       "ic": 10087916000.0,
+       "date": "2025-10-26",
+       "debt": 2857424000.0,
+       "equity": 7901171000,
+       "cash": 670679000,
+       "debt_components": {
+        "lt_noncurrent": "LongTermDebtNoncurrent",
+        "lt_current": "LongTermDebtCurrent",
+        "st": null
+       },
+       "accn": {
+        "lt_noncurrent": "0000048465-26-000071",
+        "lt_current": "0000048465-26-000071",
+        "st": null
+       }
+      },
+      {
+       "period_end": "2026-10-25",
+       "ic": 9740655000.0,
+       "date": "2026-10-25",
+       "debt": 2855663000.0,
+       "equity": 7890987000,
+       "cash": 1005995000,
+       "debt_components": {
+        "lt_noncurrent": "LongTermDebtNoncurrent",
+        "lt_current": "LongTermDebtCurrent",
+        "st": null
+       },
+       "accn": {
+        "lt_noncurrent": "0000048465-26-000071",
+        "lt_current": "0000048465-26-000071",
+        "st": null
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2024-10-27",
+       "ocf": 1266738000,
+       "capex": 256441000,
+       "fcf": 1010297000,
+       "net_income": 805000000
+      },
+      {
+       "period_end": "2025-10-26",
+       "ocf": 845251000,
+       "capex": 310902000,
+       "fcf": 534349000,
+       "net_income": 478000000
+      },
+      {
+       "period_end": "2026-10-25",
+       "ocf": 1118211000,
+       "capex": 306502000,
+       "fcf": 811709000,
+       "net_income": 506000000
+      }
+     ],
+     "sum_fcf": 2356355000.0,
+     "sum_ni": 1789000000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 15,
+   "fcf_rank": 5,
+   "rank_sum": 20,
+   "b_rank": 14
+  },
+  {
+   "ticker": "LW",
+   "status": "계산",
+   "cik": 1679273,
+   "name": "Lamb Weston Holdings, Inc.",
+   "roic": 0.10067778804063528,
+   "fcf_conversion": 0.4654042243262928,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2024-05-26",
+    "2025-05-25",
+    "2026-05-31"
+   ],
+   "annual_gaps": [
+    364,
+    371
+   ],
+   "consecutive": true,
+   "base_year_end": "2023-05-28",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 15167,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ecd",
+     "srt",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2024-05-26",
+     "2025-05-25",
+     "2026-05-31"
+    ],
+    "gaps": [
+     364,
+     371
+    ],
+    "consecutive": true,
+    "base_year_end": "2023-05-28",
+    "base_gap_days": 364,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 15167,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ecd",
+      "srt",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2024-05-26",
+       "operating_income": 1065300000,
+       "pretax": 955500000,
+       "tax": 230000000,
+       "eff_tax_rate": 0.24071166928309787,
+       "nopat": 808869858.7127159
+      },
+      {
+       "period_end": "2025-05-25",
+       "operating_income": 665100000,
+       "pretax": 500300000,
+       "tax": 143100000,
+       "eff_tax_rate": 0.2860283829702179,
+       "nopat": 474862522.4865081
+      },
+      {
+       "period_end": "2026-05-31",
+       "operating_income": 591100000,
+       "pretax": 418100000,
+       "tax": 128100000,
+       "eff_tax_rate": 0.30638603204974885,
+       "nopat": 409995216.45539343
+      }
+     ],
+     "avg_ics": [
+      5232850000.0,
+      5844700000.0,
+      5745700000.0
+     ],
+     "sum_avg_ic": 16823250000.0,
+     "ic_points": [
+      {
+       "period_end": "2023-05-28",
+       "ic": 4586300000,
+       "date": "2023-05-28",
+       "debt": 3479800000,
+       "equity": 1411300000,
+       "cash": 304800000,
+       "debt_components": {
+        "combined": "DebtLongtermAndShorttermCombinedAmount"
+       },
+       "accn": {
+        "combined": "0001558370-23-012203"
+       }
+      },
+      {
+       "period_end": "2024-05-26",
+       "ic": 5879400000,
+       "date": "2024-05-26",
+       "debt": 4163000000,
+       "equity": 1787800000,
+       "cash": 71400000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0001679273-24-000036",
+        "st": "0001679273-25-000049"
+       }
+      },
+      {
+       "period_end": "2025-05-25",
+       "ic": 5810000000,
+       "date": "2025-05-25",
+       "debt": 4143000000,
+       "equity": 1737700000,
+       "cash": 70700000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0001679273-25-000049",
+        "st": "0001679273-26-000026"
+       }
+      },
+      {
+       "period_end": "2026-05-31",
+       "ic": 5681400000,
+       "date": "2026-05-31",
+       "debt": 3924700000,
+       "equity": 1824900000,
+       "cash": 68200000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": "ShortTermBorrowings"
+       },
+       "accn": {
+        "lt_total": "0001679273-26-000026",
+        "st": "0001679273-26-000052"
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2024-05-26",
+       "ocf": 798200000,
+       "capex": 929500000,
+       "fcf": -131300000,
+       "net_income": 726000000
+      },
+      {
+       "period_end": "2025-05-25",
+       "ocf": 868300000,
+       "capex": 638200000,
+       "fcf": 230100000,
+       "net_income": 357000000
+      },
+      {
+       "period_end": "2026-05-31",
+       "ocf": 942900000,
+       "capex": 402700000,
+       "fcf": 540200000,
+       "net_income": 290000000
+      }
+     ],
+     "sum_fcf": 639000000.0,
+     "sum_ni": 1373000000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 11,
+   "fcf_rank": 16,
+   "rank_sum": 27,
+   "b_rank": 15
+  },
+  {
+   "ticker": "KDP",
+   "status": "계산",
+   "cik": 1418135,
+   "name": "Keurig Dr Pepper Inc.",
+   "roic": 0.06497000955613558,
+   "fcf_conversion": 0.7130328012629363,
+   "roic_missing": [],
+   "fcf_missing": [],
+   "years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "annual_gaps": [
+    366,
+    365
+   ],
+   "consecutive": true,
+   "base_year_end": "2022-12-31",
+   "as_of_filter": {
+    "as_of": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+    "facts_kept": 34733,
+    "facts_dropped_after_as_of": 0,
+    "facts_dropped_without_filed": 0,
+    "namespaces": [
+     "dei",
+     "ecd",
+     "ffd",
+     "us-gaap"
+    ]
+   },
+   "detail": {
+    "years": [
+     "2023-12-31",
+     "2024-12-31",
+     "2025-12-31"
+    ],
+    "gaps": [
+     366,
+     365
+    ],
+    "consecutive": true,
+    "base_year_end": "2022-12-31",
+    "base_gap_days": 365,
+    "as_of_filter": {
+     "as_of": "2026-12-16",
+     "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용",
+     "facts_kept": 34733,
+     "facts_dropped_after_as_of": 0,
+     "facts_dropped_without_filed": 0,
+     "namespaces": [
+      "dei",
+      "ecd",
+      "ffd",
+      "us-gaap"
+     ]
+    },
+    "roic_detail": {
+     "nopats": [
+      {
+       "period_end": "2023-12-31",
+       "operating_income": 3192000000,
+       "pretax": 2757000000,
+       "tax": 576000000,
+       "eff_tax_rate": 0.2089227421109902,
+       "nopat": 2525118607.1817193
+      },
+      {
+       "period_end": "2024-12-31",
+       "operating_income": 2591000000,
+       "pretax": 1914000000,
+       "tax": 473000000,
+       "eff_tax_rate": 0.2471264367816092,
+       "nopat": 1950695402.2988505
+      },
+      {
+       "period_end": "2025-12-31",
+       "operating_income": 3575000000,
+       "pretax": 2687000000,
+       "tax": 608000000,
+       "eff_tax_rate": 0.22627465574990696,
+       "nopat": 2766068105.6940827
+      }
+     ],
+     "avg_ics": [
+      36331500000.0,
+      37087500000.0,
+      38046000000.0
+     ],
+     "sum_avg_ic": 111465000000.0,
+     "ic_points": [
+      {
+       "period_end": "2022-12-31",
+       "ic": 36159000000.0,
+       "date": "2022-12-31",
+       "debt": 11568000000.0,
+       "equity": 25126000000,
+       "cash": 535000000,
+       "debt_components": {
+        "lt_total": "LongTermDebt",
+        "st": null
+       },
+       "accn": {
+        "lt_total": "0001418135-23-000003",
+        "st": null
+       }
+      },
+      {
+       "period_end": "2023-12-31",
+       "ic": 36504000000.0,
+       "date": "2023-12-31",
+       "debt": 11095000000.0,
+       "equity": 25676000000,
+       "cash": 267000000,
+       "debt_components": {
+        "lt_noncurrent": "LongTermDebtNoncurrent",
+        "lt_current": "LongTermDebtCurrent",
+        "st": null
+       },
+       "accn": {
+        "lt_noncurrent": "0001418135-25-000013",
+        "lt_current": "0001418135-25-000013",
+        "st": null
+       }
+      },
+      {
+       "period_end": "2024-12-31",
+       "ic": 37671000000.0,
+       "date": "2024-12-31",
+       "debt": 13938000000.0,
+       "equity": 24243000000,
+       "cash": 510000000,
+       "debt_components": {
+        "lt_noncurrent": "LongTermDebtNoncurrent",
+        "lt_current": "LongTermDebtCurrent",
+        "st": null
+       },
+       "accn": {
+        "lt_noncurrent": "0001418135-26-000016",
+        "lt_current": "0001418135-26-000016",
+        "st": null
+       }
+      },
+      {
+       "period_end": "2025-12-31",
+       "ic": 38421000000.0,
+       "date": "2025-12-31",
+       "debt": 13931000000.0,
+       "equity": 25516000000,
+       "cash": 1026000000,
+       "debt_components": {
+        "lt_noncurrent": "LongTermDebtNoncurrent",
+        "lt_current": "LongTermDebtCurrent",
+        "st": null
+       },
+       "accn": {
+        "lt_noncurrent": "0001418135-26-000066",
+        "lt_current": "0001418135-26-000066",
+        "st": null
+       }
+      }
+     ]
+    },
+    "fcf_detail": {
+     "rows": [
+      {
+       "period_end": "2023-12-31",
+       "ocf": 1329000000,
+       "capex": 425000000,
+       "fcf": 904000000,
+       "net_income": 2181000000
+      },
+      {
+       "period_end": "2024-12-31",
+       "ocf": 2219000000,
+       "capex": 563000000,
+       "fcf": 1656000000,
+       "net_income": 1441000000
+      },
+      {
+       "period_end": "2025-12-31",
+       "ocf": 1991000000,
+       "capex": 486000000,
+       "fcf": 1505000000,
+       "net_income": 2079000000
+      }
+     ],
+     "sum_fcf": 4065000000.0,
+     "sum_ni": 5701000000.0,
+     "capex_tag": "PaymentsToAcquirePropertyPlantAndEquipment"
+    }
+   },
+   "roic_rank": 14,
+   "fcf_rank": 13,
+   "rank_sum": 27,
+   "b_rank": 16
+  }
+ ],
+ "missing_count": 9,
+ "top5": [
+  "MNST",
+  "HSY",
+  "PPC",
+  "DAR",
+  "GIS"
+ ]
+}

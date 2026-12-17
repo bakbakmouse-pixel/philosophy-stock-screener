@@ -1,0 +1,321 @@
+[
+ {
+  "ticker": "MNST",
+  "name": "Monster Beverage Corp",
+  "cik": 865752,
+  "filings": {
+   "10-K": "0001104659-26-020831",
+   "10-Q": "0001104659-26-123503"
+  },
+  "items": {
+   "1": {
+    "score": 2,
+    "evidence": "10-K Item 1 Business 'Distribution Agreements' — 병입사와 최대 20년 초기 계약, 국제 매출 41%; Item 7 'Case sales' 959.0백만 케이스(+13.3%)",
+    "accn": "0001104659-26-020831",
+    "loc": "Item 1 Business (Distribution Agreements) / Item 7 MD&A Case sales"
+   },
+   "2": {
+    "score": 2,
+    "evidence": "'Pricing Actions' 2024Q4·2025Q4 시행 → 매출총이익률 55.8%(2024 54.0%), 케이스 물량 +13.3% 동시 증가",
+    "accn": "0001104659-26-020831",
+    "loc": "Item 7 MD&A 'Pricing Actions', 'Gross profit as a percentage of net sales'"
+   },
+   "3": {
+    "score": 1,
+    "evidence": "Coca-Cola Consolidated, Inc. 가 2025·2024·2023 각 연도 순매출의 약 10% — 집중 있으나 다수 병입사·국제 채널 병존",
+    "accn": "0001104659-26-020831",
+    "loc": "Item 7 MD&A (customer concentration)"
+   },
+   "4": {
+    "score": 2,
+    "evidence": "차입금 잔액 0(2025-12-31), Term Loan 2025-04 상환, Revolving Credit Facility $500M 만기 2029-05, covenants 준수",
+    "accn": "0001104659-26-020831",
+    "loc": "Item 7 MD&A 'Long-term debt' / Note"
+   },
+   "5": {
+    "score": 1,
+    "evidence": "비GAAP 'gross billings' 사용 + Alcohol Brands 부문 무형자산 손상 $38.4M·유형자산 $15.3M(2025) — 조정 항목과 설명 공시, ICFR 적정 의견",
+    "accn": "0001104659-26-020831",
+    "loc": "Item 1A Risk Factors(acquisition) / Item 7 Non-GAAP / 내부회계감사 의견"
+   },
+   "6": {
+    "score": 1,
+    "evidence": "2024-08 자사주 $500M 승인 후 2025년 매입 0(잔여 $500M), 인수(Bang·Monster Brewing) 관련 손상 일부",
+    "accn": "0001104659-26-020831",
+    "loc": "Item 5 'Share Repurchase Programs' / Note 손상"
+   },
+   "7": {
+    "score": 1,
+    "evidence": "TCCC 보유지분 20% 초과 시 의결권 제한·변경지배 조항, 'control by insiders or TCCC' 위험 공시 — 지배구조 우려 일부",
+    "accn": "0001104659-26-020831",
+    "loc": "Item 1A Risk Factors (change in control)"
+   },
+   "8": {
+    "score": 1,
+    "evidence": "가격 경쟁·브랜드 침식, 알루미늄 관세, Alcohol Brands 케이스 -22.6% — 반론 있으나 Energy 부문 성장으로 완화",
+    "accn": "0001104659-26-020831",
+    "loc": "Item 1A Risk Factors / Item 7 MD&A"
+   }
+  },
+  "unidentified": [],
+  "fatal": [],
+  "total": 11,
+  "status": "평가 완료"
+ },
+ {
+  "ticker": "HSY",
+  "name": "HERSHEY CO",
+  "cik": 47111,
+  "filings": {
+   "10-K": "0001628280-26-008586",
+   "10-Q": "0001628280-26-068136"
+  },
+  "items": {
+   "1": {
+    "score": 1,
+    "evidence": "브랜드 포트폴리오(Hershey's·Reese's 등) 및 3개 부문 — 다만 2025 순매출 +4.4%가 가격 인상 효과 중심이고 물량 -1%, International -0.7%",
+    "accn": "0001628280-26-008586",
+    "loc": "Item 1 Business 'Products and Brands' / Item 7 MD&A"
+   },
+   "2": {
+    "score": 1,
+    "evidence": "가격실현 +6%(전 부문 list price 인상)이나 물량 -1% — 'price elasticity impacts' 공시",
+    "accn": "0001628280-26-008586",
+    "loc": "Item 7 MD&A 'Results of Operations'"
+   },
+   "3": {
+    "score": 1,
+    "evidence": "최대 고객 McLane Company가 연결 순매출의 약 27%(2025) — 도매 유통업체로 다수 소매 채널에 공급",
+    "accn": "0001628280-26-008586",
+    "loc": "Item 1 Business 'Principal Customers'"
+   },
+   "4": {
+    "score": 2,
+    "evidence": "2025-02 발행 4.550%(2028)·4.750%(2030)·4.950%(2032)·5.100%(2035) 노트, 2025년 만기 노트 상환, $1.875B 리볼버(2030), covenants 준수",
+    "accn": "0001628280-26-008586",
+    "loc": "Item 7 MD&A 'Long-term debt' / Note"
+   },
+   "5": {
+    "score": 1,
+    "evidence": "부문이익이 비GAAP(구조조정·손상·상품 파생 평가손익 제외), 2025년 상품파생 평가손실 $491.0M — 조정 항목과 설명 공시, ICFR 적정 의견",
+    "accn": "0001628280-26-008586",
+    "loc": "Item 7 MD&A / 내부회계감사 의견"
+   },
+   "6": {
+    "score": 1,
+    "evidence": "배당 $1,085.3M + 자사주 매입, 2023-02 Hershey Trust로부터 100만주를 $239.91(현 주가 $167.28)에 매입한 관련자 거래",
+    "accn": "0001628280-26-008586",
+    "loc": "Item 5 'Purchases of Equity Securities' / Item 7 배당"
+   },
+   "7": {
+    "score": 1,
+    "evidence": "Hershey Trust Company가 의결권 있는 Class B 54,613,514주 보유(비상장) — 지배구조 우려 일부",
+    "accn": "0001628280-26-008586",
+    "loc": "표지(Class B 주식수) / Item 5 자본구성"
+   },
+   "8": {
+    "score": 1,
+    "evidence": "코코아 가격 'structurally elevated', 물량 감소, 27% 단일 유통고객 — 반론 있으나 브랜드·가격실현으로 완화",
+    "accn": "0001628280-26-008586",
+    "loc": "Item 1 Business 'Raw Materials and Pricing' / Item 1A"
+   }
+  },
+  "unidentified": [],
+  "fatal": [],
+  "total": 9,
+  "status": "평가 완료"
+ },
+ {
+  "ticker": "PPC",
+  "name": "PILGRIMS PRIDE CORP",
+  "cik": 802481,
+  "filings": {
+   "10-K": "0000802481-26-000011",
+   "10-Q": "0000802481-26-000081"
+  },
+  "items": {
+   "1": {
+    "score": 1,
+    "evidence": "수직계열화된 육계·돈육 사업, 브랜드·소비자 제품 — 다만 상품성 가격 구조로 매출이 시장가격에 연동",
+    "accn": "0000802481-26-000011",
+    "loc": "Item 1 Business"
+   },
+   "2": {
+    "score": 0,
+    "evidence": "미국 부문 순매출 +3.5% 중 물량 +3.4%p·파운드당 가격 +0.1%p(가격 인상 효과 사실상 없음), 고객들이 'opposing price increases' — 가격 결정력 반대 근거 공시",
+    "accn": "0000802481-26-000011",
+    "loc": "Item 7 MD&A 'U.S. Reportable Segment' / Item 1A Risk Factors(고객 통합)"
+   },
+   "3": {
+    "score": 2,
+    "evidence": "최대 2개 고객 합계 16.8%(2025), 단일 10% 이상 고객 없음",
+    "accn": "0000802481-26-000011",
+    "loc": "Item 1 Business 'Customers'"
+   },
+   "4": {
+    "score": 2,
+    "evidence": "Senior Notes 2031(4.25%)·2034(6.875%), 리볼빙(2027·2028) 대부분 미인출, covenants 준수",
+    "accn": "0000802481-26-000011",
+    "loc": "Item 7 MD&A 'Liquidity' / Note 13 Debt"
+   },
+   "5": {
+    "score": 1,
+    "evidence": "Adjusted EBITDA·Adjusted Net Income 조정 6종(소송합의, 구조조정, 연금정산, 허리케인 재고평가 등) — 조정 항목과 설명 공시, ICFR 적정 의견",
+    "accn": "0000802481-26-000011",
+    "loc": "Item 7 'Reconciliation of Net Income to EBITDA, Adjusted EBITDA...'"
+   },
+   "6": {
+    "score": 2,
+    "evidence": "2025-03 특별배당 주당 $6.30(약 $1.5B, 2025-04 지급)을 보유현금으로 지급 — 현금 창출에 상응하는 주주환원",
+    "accn": "0000802481-26-000011",
+    "loc": "Item 5 'Dividends' / Item 7 MD&A"
+   },
+   "7": {
+    "score": 0,
+    "evidence": "JBS가 82.28% 보유, 이사 10명 중 8명 선임권, 최종 지배주주의 2009~2015년 불법 지급 관련 Brazilian leniency agreement(벌금 R$3.5B) 공시 — 이해상충·불투명한 특수관계",
+    "accn": "0000802481-26-000011",
+    "loc": "Item 1 Business(JBS 지분) / Item 1A Risk Factors(leniency agreement)"
+   },
+   "8": {
+    "score": 1,
+    "evidence": "사료 원가 변동성·고객 통합·JBS 지배 — 반론 있으나 수직계열화·물량 성장으로 완화",
+    "accn": "0000802481-26-000011",
+    "loc": "Item 1A Risk Factors"
+   }
+  },
+  "unidentified": [],
+  "fatal": [],
+  "total": 9,
+  "status": "평가 완료"
+ },
+ {
+  "ticker": "DAR",
+  "name": "DARLING INGREDIENTS INC.",
+  "cik": 916540,
+  "filings": {
+   "10-K": "0000916540-26-000008",
+   "10-Q": "0000916540-26-000029"
+  },
+  "items": {
+   "1": {
+    "score": 1,
+    "evidence": "미국 원료 물량의 약 91%가 다년 'formula' 계약 — 다만 완제품 가격이 상품가에 연동되고 원료 공급에 의존",
+    "accn": "0000916540-26-000008",
+    "loc": "Item 1 Business 'Raw materials pricing and supply contracts'"
+   },
+   "2": {
+    "score": 1,
+    "evidence": "고급 제품이 'premium prices'를 받고 Fuel Ingredients 순매출이 가격·물량 상승으로 증가 — 상품가 연동으로 결정력 제한",
+    "accn": "0000916540-26-000008",
+    "loc": "Item 1 Business(Processing) / Item 7 MD&A"
+   },
+   "3": {
+    "score": 1,
+    "evidence": "상위 10개 고객이 제품매출의 약 40%, 상위 10개 원료 공급사가 원료의 약 27%(북미 최대 1개 9%) — 공급·판매 양쪽 집중",
+    "accn": "0000916540-26-000008",
+    "loc": "Item 1 Business 'Customers and Suppliers' / Item 1A"
+   },
+   "4": {
+    "score": 2,
+    "evidence": "총차입금 약 $3.9B(2026-01-03), Senior Notes 2027·2030·2032, 리볼버 약 $1.3B 중 $601.2M 인출, covenants 준수",
+    "accn": "0000916540-26-000008",
+    "loc": "Item 1A(유동성) / Item 7 'Senior Secured Credit Facilities', Notes"
+   },
+   "5": {
+    "score": 1,
+    "evidence": "Adjusted EBITDA가 구조조정·자산손상·인수비용·우발대가 평가변동 등을 제외 — 조정 항목과 설명 공시, ICFR 적정 의견",
+    "accn": "0000916540-26-000008",
+    "loc": "Item 7 MD&A 'Adjusted EBITDA' 정의"
+   },
+   "6": {
+    "score": 1,
+    "evidence": "1989년 이후 배당 없음, 성장은 인수·합작(DGD JV) 중심 — 자사주·배당 이력 없음",
+    "accn": "0000916540-26-000008",
+    "loc": "Item 1A 'We have not paid any dividends... since January 3, 1989'"
+   },
+   "7": {
+    "score": null,
+    "evidence": "10-K Part III(Item 10~12)가 위임장(proxy)을 참조로 편입되어 10-K·10-Q 안에 경영진 보유·보상 구조 공시가 없음 — 근거를 찾지 못함",
+    "accn": "0000916540-26-000008",
+    "loc": "10-K Part III Item 10~12('incorporated by reference')"
+   },
+   "8": {
+    "score": 1,
+    "evidence": "상품·에너지 가격, 규제(CFPC 세액공제 전환·2026년 SAF 단가 인하), 공급사 의존 — 반론 있으나 계약 구조로 일부 완화",
+    "accn": "0000916540-26-000008",
+    "loc": "Item 1A Risk Factors / Item 7 거시"
+   }
+  },
+  "unidentified": [
+   "7"
+  ],
+  "fatal": [],
+  "total": null,
+  "status": "평가 보류(미확인 1개: 항목 7)"
+ },
+ {
+  "ticker": "GIS",
+  "name": "GENERAL MILLS INC",
+  "cik": 40704,
+  "filings": {
+   "10-K": "0001628280-26-046466",
+   "10-Q": "0001628280-26-063201"
+  },
+  "items": {
+   "1": {
+    "score": 1,
+    "evidence": "Cheerios·Pillsbury 등 브랜드 포트폴리오 — 다만 유기적 순매출 -2%, '볼륨 성장 목표 미달' 공시",
+    "accn": "0001628280-26-046466",
+    "loc": "Item 1 Business / Item 7 MD&A 'Net sales'"
+   },
+   "2": {
+    "score": 1,
+    "evidence": "'favorable net price realization and mix'로 원가 상승 일부 상쇄했으나 유기적 순매출 -2%·볼륨 감소 — 물량 반응 혼재",
+    "accn": "0001628280-26-046466",
+    "loc": "Item 7 MD&A 'Operating profit'"
+   },
+   "3": {
+    "score": 1,
+    "evidence": "상위 5개 고객이 부문 순매출의 54~66%, Walmart가 10% 이상(그 외 단일 10% 이상 없음)",
+    "accn": "0001628280-26-046466",
+    "loc": "Item 8 재무제표 주석(주요 고객 집중)"
+   },
+   "4": {
+    "score": 2,
+    "evidence": "Notes due 2027(1.500%)·2029(3.907%)·2030(3.650%)·2032(3.600%) 등 만기 분산",
+    "accn": "0001628280-26-046466",
+    "loc": "표지(등록증권 목록) / Item 8 Notes"
+   },
+   "5": {
+    "score": 1,
+    "evidence": "FY2026 영업이익 $886M(-73%)에 $1,750M 비현금 손상 포함, 조정 영업이익(비GAAP) $2,812M — 조정 설명 공시, ICFR 적정 의견",
+    "accn": "0001628280-26-046466",
+    "loc": "Item 7 MD&A / Item 8 손상 주석"
+   },
+   "6": {
+    "score": 0,
+    "evidence": "North America Pet 영업권 $1,500M + Nudges·Uncle Toby's·True Chews 브랜드 $303M 손상(합계 $1,750M) — 고가 인수·큰 손상차손이 공시에 있음",
+    "accn": "0001628280-26-046466",
+    "loc": "Item 7 MD&A(손상) / Item 8 'Goodwill and Other Intangible Assets'"
+   },
+   "7": {
+    "score": null,
+    "evidence": "10-K Part III(Item 10~12)가 위임장을 참조로 편입되어 10-K·10-Q 안에 보유·보상 구조 공시가 없음 — 근거를 찾지 못함",
+    "accn": "0001628280-26-046466",
+    "loc": "10-K Part III Item 10~12('incorporated by reference')"
+   },
+   "8": {
+    "score": 1,
+    "evidence": "소비 심리 악화·카테고리 성장 둔화·투입원가 4~5% 상승 전망·영업권 손상 — 반론 있으나 브랜드·가격실현으로 완화",
+    "accn": "0001628280-26-046466",
+    "loc": "Item 7 MD&A 전망 / Item 1A Risk Factors"
+   }
+  },
+  "unidentified": [
+   "7"
+  ],
+  "fatal": [],
+  "total": null,
+  "status": "평가 보류(미확인 1개: 항목 7)"
+ }
+]

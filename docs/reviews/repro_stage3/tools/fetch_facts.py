@@ -15,7 +15,7 @@ REPO = os.environ.get("SCREENER_REPO", "/workspace/work/stage2_pickle_impl/repo"
 RUN = os.environ.get("STAGE3_RUN", os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, f"{REPO}/src")
 os.environ.setdefault("SCREENER_CACHE_DIR", f"{RUN}/cache/screener")
-os.environ.setdefault("EDGAR_IDENTITY", "Junseo Screener v3 hanjo2952@gmail.com")
+os.environ.setdefault("EDGAR_IDENTITY", "<YOUR_NAME> <YOUR_EMAIL>")
 
 from screener_v3 import edgar  # noqa: E402
 

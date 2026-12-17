@@ -1,0 +1,1475 @@
+{
+ "method": "A — 승인 엔진 d83f3b5 그대로(service.analyze_ticker)",
+ "as_of": "2026-12-16",
+ "base_sha": "d83f3b566c7d65fda1ae6f03a0452bbf59a8c92c",
+ "command": "python3 tools/run_method_a.py    # service.analyze_ticker(ticker, as_of='2026-12-16')",
+ "formula_version": "v3-math-1.5.0",
+ "elapsed_s": 0.1,
+ "rows": [
+  {
+   "ticker": "KO",
+   "status": "OK",
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 81.74,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "hold_category": "evidence",
+   "hold_reasons": {
+    "evidence": [
+     {
+      "code": "INSUFFICIENT_DATA",
+      "label": "분석 가능한 재무 시계열 부족"
+     },
+     {
+      "code": "OE_UNVERIFIED",
+      "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+     },
+     {
+      "code": "VALUATION_INCOMPLETE",
+      "label": "가격 평가 불완전 — 종합점수 N/A"
+     }
+    ],
+    "assumption": []
+   },
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": null,
+   "gate_checks": [],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ],
+   "roic_mean": 0.151718,
+   "roe_mean": 0.351747,
+   "opm_mean": 0.249788,
+   "gpa_mean": 0.265142,
+   "owner_earnings_yield": 0.035644,
+   "ev_over_ebit": 27.97,
+   "market_cap": 400679183482.0,
+   "price": 93.14,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-10-02",
+   "balance_sheet_form": "10-Q",
+   "as_of_mode": {
+    "requested": "2026-12-16",
+    "filed_cutoff": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다",
+    "price_basis": "historical_close_on_or_before_as_of",
+    "price_quote_date": "2026-12-16",
+    "risk_free_basis": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
+    "risk_free_quote_date": "2026-12-16",
+    "note": "시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. as_of 이후 시점의 데이터는 섞지 않는다."
+   },
+   "price_api": "ok",
+   "diagnostics": null,
+   "secs": 0.1
+  },
+  {
+   "ticker": "PEP",
+   "status": "OK",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 77.88,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "hold_category": null,
+   "hold_reasons": {
+    "evidence": [],
+    "assumption": []
+   },
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": null,
+   "gate_checks": [],
+   "warnings": [
+    "DECLINING_MARGIN"
+   ],
+   "roic_mean": 0.177302,
+   "roe_mean": 0.547645,
+   "opm_mean": 0.143815,
+   "gpa_mean": 0.467337,
+   "owner_earnings_yield": 0.056457,
+   "ev_over_ebit": 15.16,
+   "market_cap": 185469062621.0,
+   "price": 136.1,
+   "as_of": "2025-12-27",
+   "balance_sheet_as_of": "2026-09-05",
+   "balance_sheet_form": "10-Q",
+   "as_of_mode": {
+    "requested": "2026-12-16",
+    "filed_cutoff": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다",
+    "price_basis": "historical_close_on_or_before_as_of",
+    "price_quote_date": "2026-12-16",
+    "risk_free_basis": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
+    "risk_free_quote_date": "2026-12-16",
+    "note": "시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. as_of 이후 시점의 데이터는 섞지 않는다."
+   },
+   "price_api": "ok",
+   "diagnostics": null,
+   "secs": 0.0
+  },
+  {
+   "ticker": "MNST",
+   "status": "OK",
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 90.13,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "MISSING_CORE_INPUT",
+    "GATE_INPUT_MISSING"
+   ],
+   "hold_category": "evidence",
+   "hold_reasons": {
+    "evidence": [
+     {
+      "code": "INSUFFICIENT_DATA",
+      "label": "분석 가능한 재무 시계열 부족"
+     },
+     {
+      "code": "OE_UNVERIFIED",
+      "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+     },
+     {
+      "code": "VALUATION_INCOMPLETE",
+      "label": "가격 평가 불완전 — 종합점수 N/A"
+     },
+     {
+      "code": "MISSING_CORE_INPUT",
+      "label": "핵심 입력 결측 — 판정 보류"
+     },
+     {
+      "code": "GATE_INPUT_MISSING",
+      "label": "필수 게이트 평가 불가 — 판정 보류"
+     }
+    ],
+    "assumption": []
+   },
+   "missing_core_inputs": [
+    "roic"
+   ],
+   "core_input_coverage": 0.833,
+   "gate_status": null,
+   "gate_checks": [],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ],
+   "roic_mean": 0.282412,
+   "roe_mean": 0.23976,
+   "opm_mean": 0.313637,
+   "gpa_mean": 0.451,
+   "owner_earnings_yield": 0.022339,
+   "ev_over_ebit": null,
+   "market_cap": 86013073853.0,
+   "price": 43.94,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "as_of_mode": {
+    "requested": "2026-12-16",
+    "filed_cutoff": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다",
+    "price_basis": "historical_close_on_or_before_as_of",
+    "price_quote_date": "2026-12-16",
+    "risk_free_basis": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
+    "risk_free_quote_date": "2026-12-16",
+    "note": "시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. as_of 이후 시점의 데이터는 섞지 않는다."
+   },
+   "price_api": "ok",
+   "diagnostics": null,
+   "secs": 0.0
+  },
+  {
+   "ticker": "MDLZ",
+   "status": "OK",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 54.86,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "hold_category": null,
+   "hold_reasons": {
+    "evidence": [],
+    "assumption": []
+   },
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": null,
+   "gate_checks": [],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ],
+   "roic_mean": 0.070957,
+   "roe_mean": 0.127249,
+   "opm_mean": 0.134658,
+   "gpa_mean": 0.168386,
+   "owner_earnings_yield": 0.04617,
+   "ev_over_ebit": 18.17,
+   "market_cap": 79228824142.0,
+   "price": 62.59,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "as_of_mode": {
+    "requested": "2026-12-16",
+    "filed_cutoff": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다",
+    "price_basis": "historical_close_on_or_before_as_of",
+    "price_quote_date": "2026-12-16",
+    "risk_free_basis": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
+    "risk_free_quote_date": "2026-12-16",
+    "note": "시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. as_of 이후 시점의 데이터는 섞지 않는다."
+   },
+   "price_api": "ok",
+   "diagnostics": null,
+   "secs": 0.1
+  },
+  {
+   "ticker": "KDP",
+   "status": "OK",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 44.68,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "SHARE_DILUTION",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "hold_category": null,
+   "hold_reasons": {
+    "evidence": [],
+    "assumption": []
+   },
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": null,
+   "gate_checks": [],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "roic_mean": 0.058329,
+   "roe_mean": 0.072928,
+   "opm_mean": 0.201858,
+   "gpa_mean": 0.147443,
+   "owner_earnings_yield": 0.052887,
+   "ev_over_ebit": 19.89,
+   "market_cap": 43999460156.0,
+   "price": 32.33,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "as_of_mode": {
+    "requested": "2026-12-16",
+    "filed_cutoff": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다",
+    "price_basis": "historical_close_on_or_before_as_of",
+    "price_quote_date": "2026-12-16",
+    "risk_free_basis": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
+    "risk_free_quote_date": "2026-12-16",
+    "note": "시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. as_of 이후 시점의 데이터는 섞지 않는다."
+   },
+   "price_api": "ok",
+   "diagnostics": null,
+   "secs": 0.0
+  },
+  {
+   "ticker": "HSY",
+   "status": "OK",
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 81.97,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "STALE_SHARES",
+    "MARKET_CAP_NA",
+    "GATE_INPUT_MISSING"
+   ],
+   "hold_category": "evidence",
+   "hold_reasons": {
+    "evidence": [
+     {
+      "code": "INSUFFICIENT_DATA",
+      "label": "분석 가능한 재무 시계열 부족"
+     },
+     {
+      "code": "OE_UNVERIFIED",
+      "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+     },
+     {
+      "code": "VALUATION_INCOMPLETE",
+      "label": "가격 평가 불완전 — 종합점수 N/A"
+     },
+     {
+      "code": "STALE_SHARES",
+      "label": "주식수 기준일 오래됨 — 시총 N/A, PASS 차단"
+     },
+     {
+      "code": "MARKET_CAP_NA",
+      "label": "시총 N/A — 판정 보류"
+     },
+     {
+      "code": "GATE_INPUT_MISSING",
+      "label": "필수 게이트 평가 불가 — 판정 보류"
+     }
+    ],
+    "assumption": []
+   },
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": null,
+   "gate_checks": [],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ],
+   "roic_mean": 0.239435,
+   "roe_mean": 0.646952,
+   "opm_mean": 0.206433,
+   "gpa_mean": 0.442488,
+   "owner_earnings_yield": null,
+   "ev_over_ebit": null,
+   "market_cap": null,
+   "price": 167.28,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-27",
+   "balance_sheet_form": "10-Q",
+   "as_of_mode": {
+    "requested": "2026-12-16",
+    "filed_cutoff": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다",
+    "price_basis": "historical_close_on_or_before_as_of",
+    "price_quote_date": "2026-12-16",
+    "risk_free_basis": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
+    "risk_free_quote_date": "2026-12-16",
+    "note": "시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. as_of 이후 시점의 데이터는 섞지 않는다."
+   },
+   "price_api": "ok",
+   "diagnostics": null,
+   "secs": 0.0
+  },
+  {
+   "ticker": "ADM",
+   "status": "OK",
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 37.94,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "hold_category": "evidence",
+   "hold_reasons": {
+    "evidence": [
+     {
+      "code": "INSUFFICIENT_DATA",
+      "label": "분석 가능한 재무 시계열 부족"
+     },
+     {
+      "code": "OE_UNVERIFIED",
+      "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+     },
+     {
+      "code": "VALUATION_INCOMPLETE",
+      "label": "가격 평가 불완전 — 종합점수 N/A"
+     }
+    ],
+    "assumption": []
+   },
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": null,
+   "gate_checks": [],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_FCF_CONVERSION",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "roic_mean": 0.07272,
+   "roe_mean": 0.100598,
+   "opm_mean": 0.124877,
+   "gpa_mean": 0.104057,
+   "owner_earnings_yield": 0.011952,
+   "ev_over_ebit": 12.56,
+   "market_cap": 28950164449.0,
+   "price": 60.83,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "as_of_mode": {
+    "requested": "2026-12-16",
+    "filed_cutoff": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다",
+    "price_basis": "historical_close_on_or_before_as_of",
+    "price_quote_date": "2026-12-16",
+    "risk_free_basis": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
+    "risk_free_quote_date": "2026-12-16",
+    "note": "시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. as_of 이후 시점의 데이터는 섞지 않는다."
+   },
+   "price_api": "ok",
+   "diagnostics": null,
+   "secs": 0.0
+  },
+  {
+   "ticker": "KHC",
+   "status": "OK",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 31.91,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "MISSING_CORE_INPUT"
+   ],
+   "hold_category": null,
+   "hold_reasons": {
+    "evidence": [],
+    "assumption": []
+   },
+   "missing_core_inputs": [
+    "fcf_conversion"
+   ],
+   "core_input_coverage": 0.833,
+   "gate_status": null,
+   "gate_checks": [],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "roic_mean": 0.011991,
+   "roe_mean": 0.016494,
+   "opm_mean": 0.058055,
+   "gpa_mean": 0.089426,
+   "owner_earnings_yield": 0.127994,
+   "ev_over_ebit": null,
+   "market_cap": 27595052731.0,
+   "price": 23.31,
+   "as_of": "2025-12-27",
+   "balance_sheet_as_of": "2026-09-26",
+   "balance_sheet_form": "10-Q",
+   "as_of_mode": {
+    "requested": "2026-12-16",
+    "filed_cutoff": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다",
+    "price_basis": "historical_close_on_or_before_as_of",
+    "price_quote_date": "2026-12-16",
+    "risk_free_basis": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
+    "risk_free_quote_date": "2026-12-16",
+    "note": "시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. as_of 이후 시점의 데이터는 섞지 않는다."
+   },
+   "price_api": "ok",
+   "diagnostics": null,
+   "secs": 0.0
+  },
+  {
+   "ticker": "STZ",
+   "status": "OK",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 46.01,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "FREQUENT_LOSSES",
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "MARKET_CAP_NA",
+    "GATE_INPUT_MISSING"
+   ],
+   "hold_category": null,
+   "hold_reasons": {
+    "evidence": [],
+    "assumption": []
+   },
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": null,
+   "gate_checks": [],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "roic_mean": 0.091035,
+   "roe_mean": 0.14165,
+   "opm_mean": 0.272232,
+   "gpa_mean": 0.186242,
+   "owner_earnings_yield": null,
+   "ev_over_ebit": null,
+   "market_cap": null,
+   "price": 137.92,
+   "as_of": "2026-02-28",
+   "balance_sheet_as_of": "2026-08-31",
+   "balance_sheet_form": "10-Q",
+   "as_of_mode": {
+    "requested": "2026-12-16",
+    "filed_cutoff": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다",
+    "price_basis": "historical_close_on_or_before_as_of",
+    "price_quote_date": "2026-12-16",
+    "risk_free_basis": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
+    "risk_free_quote_date": "2026-12-16",
+    "note": "시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. as_of 이후 시점의 데이터는 섞지 않는다."
+   },
+   "price_api": "ok",
+   "diagnostics": null,
+   "secs": 0.0
+  },
+  {
+   "ticker": "TSN",
+   "status": "OK",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 37.32,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "hold_category": null,
+   "hold_reasons": {
+    "evidence": [],
+    "assumption": []
+   },
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": null,
+   "gate_checks": [],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "roic_mean": 0.076701,
+   "roe_mean": 0.113105,
+   "opm_mean": 0.028279,
+   "gpa_mean": 0.138532,
+   "owner_earnings_yield": 0.074179,
+   "ev_over_ebit": 26.68,
+   "market_cap": 22418820000.0,
+   "price": 63.33,
+   "as_of": "2026-10-03",
+   "balance_sheet_as_of": "2026-10-03",
+   "balance_sheet_form": "10-K",
+   "as_of_mode": {
+    "requested": "2026-12-16",
+    "filed_cutoff": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다",
+    "price_basis": "historical_close_on_or_before_as_of",
+    "price_quote_date": "2026-12-16",
+    "risk_free_basis": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
+    "risk_free_quote_date": "2026-12-16",
+    "note": "시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. as_of 이후 시점의 데이터는 섞지 않는다."
+   },
+   "price_api": "ok",
+   "diagnostics": null,
+   "secs": 0.0
+  },
+  {
+   "ticker": "COKE",
+   "status": "OK",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 67.41,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NEGATIVE_EQUITY",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "STALE_SHARES",
+    "MARKET_CAP_NA"
+   ],
+   "hold_category": null,
+   "hold_reasons": {
+    "evidence": [],
+    "assumption": []
+   },
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": null,
+   "gate_checks": [],
+   "warnings": [
+    "EQUITY_SHRED_BY_BUYBACKS",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "roic_mean": 0.212928,
+   "roe_mean": 0.408707,
+   "opm_mean": 0.07508,
+   "gpa_mean": 0.554818,
+   "owner_earnings_yield": null,
+   "ev_over_ebit": null,
+   "market_cap": null,
+   "price": 211.89,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-10-02",
+   "balance_sheet_form": "10-Q",
+   "as_of_mode": {
+    "requested": "2026-12-16",
+    "filed_cutoff": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다",
+    "price_basis": "historical_close_on_or_before_as_of",
+    "price_quote_date": "2026-12-16",
+    "risk_free_basis": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
+    "risk_free_quote_date": "2026-12-16",
+    "note": "시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. as_of 이후 시점의 데이터는 섞지 않는다."
+   },
+   "price_api": "ok",
+   "diagnostics": null,
+   "secs": 0.0
+  },
+  {
+   "ticker": "BG",
+   "status": "OK",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 36.25,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "SHARE_DILUTION",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "hold_category": null,
+   "hold_reasons": {
+    "evidence": [],
+    "assumption": []
+   },
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": null,
+   "gate_checks": [],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_FCF_CONVERSION",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "roic_mean": 0.101121,
+   "roe_mean": 0.162054,
+   "opm_mean": 0.117331,
+   "gpa_mean": 0.138955,
+   "owner_earnings_yield": -0.160081,
+   "ev_over_ebit": 20.41,
+   "market_cap": 16591615748.0,
+   "price": 86.35,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "as_of_mode": {
+    "requested": "2026-12-16",
+    "filed_cutoff": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다",
+    "price_basis": "historical_close_on_or_before_as_of",
+    "price_quote_date": "2026-12-16",
+    "risk_free_basis": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
+    "risk_free_quote_date": "2026-12-16",
+    "note": "시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. as_of 이후 시점의 데이터는 섞지 않는다."
+   },
+   "price_api": "ok",
+   "diagnostics": null,
+   "secs": 0.0
+  },
+  {
+   "ticker": "GIS",
+   "status": "OK",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 61.06,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "MISSING_CORE_INPUT"
+   ],
+   "hold_category": null,
+   "hold_reasons": {
+    "evidence": [],
+    "assumption": []
+   },
+   "missing_core_inputs": [
+    "gpa",
+    "fcf_conversion"
+   ],
+   "core_input_coverage": 0.667,
+   "gate_status": null,
+   "gate_checks": [],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "roic_mean": 0.109968,
+   "roe_mean": 0.251595,
+   "opm_mean": 0.154791,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.095464,
+   "ev_over_ebit": null,
+   "market_cap": 16195673592.0,
+   "price": 30.29,
+   "as_of": "2026-05-31",
+   "balance_sheet_as_of": "2026-08-30",
+   "balance_sheet_form": "10-Q",
+   "as_of_mode": {
+    "requested": "2026-12-16",
+    "filed_cutoff": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다",
+    "price_basis": "historical_close_on_or_before_as_of",
+    "price_quote_date": "2026-12-16",
+    "risk_free_basis": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
+    "risk_free_quote_date": "2026-12-16",
+    "note": "시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. as_of 이후 시점의 데이터는 섞지 않는다."
+   },
+   "price_api": "ok",
+   "diagnostics": null,
+   "secs": 0.0
+  },
+  {
+   "ticker": "BF-A",
+   "status": "OK",
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 80.13,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "hold_category": "evidence",
+   "hold_reasons": {
+    "evidence": [
+     {
+      "code": "INSUFFICIENT_DATA",
+      "label": "분석 가능한 재무 시계열 부족"
+     },
+     {
+      "code": "OE_UNVERIFIED",
+      "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+     },
+     {
+      "code": "VALUATION_INCOMPLETE",
+      "label": "가격 평가 불완전 — 종합점수 N/A"
+     }
+    ],
+    "assumption": []
+   },
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": null,
+   "gate_checks": [],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ],
+   "roic_mean": 0.199573,
+   "roe_mean": 0.371574,
+   "opm_mean": 0.310993,
+   "gpa_mean": 0.358713,
+   "owner_earnings_yield": 0.073675,
+   "ev_over_ebit": 15.3,
+   "market_cap": 13138848990.0,
+   "price": 28.59,
+   "as_of": "2026-04-30",
+   "balance_sheet_as_of": "2026-10-31",
+   "balance_sheet_form": "10-Q",
+   "as_of_mode": {
+    "requested": "2026-12-16",
+    "filed_cutoff": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다",
+    "price_basis": "historical_close_on_or_before_as_of",
+    "price_quote_date": "2026-12-16",
+    "risk_free_basis": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
+    "risk_free_quote_date": "2026-12-16",
+    "note": "시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. as_of 이후 시점의 데이터는 섞지 않는다."
+   },
+   "price_api": "ok",
+   "diagnostics": null,
+   "secs": 0.0
+  },
+  {
+   "ticker": "SJM",
+   "status": "OK",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 38.86,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "FREQUENT_LOSSES",
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "MISSING_CORE_INPUT"
+   ],
+   "hold_category": null,
+   "hold_reasons": {
+    "evidence": [],
+    "assumption": []
+   },
+   "missing_core_inputs": [
+    "fcf_conversion"
+   ],
+   "core_input_coverage": 0.833,
+   "gate_status": null,
+   "gate_checks": [],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "roic_mean": 0.04569,
+   "roe_mean": 0.049942,
+   "opm_mean": 0.100018,
+   "gpa_mean": 0.179934,
+   "owner_earnings_yield": 0.113698,
+   "ev_over_ebit": 24.39,
+   "market_cap": 13298330983.0,
+   "price": 124.34,
+   "as_of": "2026-04-30",
+   "balance_sheet_as_of": "2026-10-31",
+   "balance_sheet_form": "10-Q",
+   "as_of_mode": {
+    "requested": "2026-12-16",
+    "filed_cutoff": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다",
+    "price_basis": "historical_close_on_or_before_as_of",
+    "price_quote_date": "2026-12-16",
+    "risk_free_basis": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
+    "risk_free_quote_date": "2026-12-16",
+    "note": "시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. as_of 이후 시점의 데이터는 섞지 않는다."
+   },
+   "price_api": "ok",
+   "diagnostics": null,
+   "secs": 0.0
+  },
+  {
+   "ticker": "MKC",
+   "status": "OK",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 62.52,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "hold_category": null,
+   "hold_reasons": {
+    "evidence": [],
+    "assumption": []
+   },
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": null,
+   "gate_checks": [],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "SLOW_DILUTION"
+   ],
+   "roic_mean": 0.093119,
+   "roe_mean": 0.20167,
+   "opm_mean": 0.157427,
+   "gpa_mean": 0.212501,
+   "owner_earnings_yield": 0.072747,
+   "ev_over_ebit": 16.78,
+   "market_cap": 12632863000.0,
+   "price": 46.91,
+   "as_of": "2025-11-30",
+   "balance_sheet_as_of": "2026-08-31",
+   "balance_sheet_form": "10-Q",
+   "as_of_mode": {
+    "requested": "2026-12-16",
+    "filed_cutoff": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다",
+    "price_basis": "historical_close_on_or_before_as_of",
+    "price_quote_date": "2026-12-16",
+    "risk_free_basis": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
+    "risk_free_quote_date": "2026-12-16",
+    "note": "시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. as_of 이후 시점의 데이터는 섞지 않는다."
+   },
+   "price_api": "ok",
+   "diagnostics": null,
+   "secs": 0.0
+  },
+  {
+   "ticker": "HRL",
+   "status": "OK",
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 55.02,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "hold_category": "evidence",
+   "hold_reasons": {
+    "evidence": [
+     {
+      "code": "INSUFFICIENT_DATA",
+      "label": "분석 가능한 재무 시계열 부족"
+     },
+     {
+      "code": "OE_UNVERIFIED",
+      "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+     },
+     {
+      "code": "VALUATION_INCOMPLETE",
+      "label": "가격 평가 불완전 — 종합점수 N/A"
+     }
+    ],
+    "assumption": []
+   },
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": null,
+   "gate_checks": [],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ],
+   "roic_mean": 0.114753,
+   "roe_mean": 0.128368,
+   "opm_mean": 0.100668,
+   "gpa_mean": 0.1845,
+   "owner_earnings_yield": 0.080948,
+   "ev_over_ebit": 15.9,
+   "market_cap": 10027526600.0,
+   "price": 18.2,
+   "as_of": "2026-10-25",
+   "balance_sheet_as_of": "2026-10-25",
+   "balance_sheet_form": "10-K",
+   "as_of_mode": {
+    "requested": "2026-12-16",
+    "filed_cutoff": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다",
+    "price_basis": "historical_close_on_or_before_as_of",
+    "price_quote_date": "2026-12-16",
+    "risk_free_basis": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
+    "risk_free_quote_date": "2026-12-16",
+    "note": "시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. as_of 이후 시점의 데이터는 섞지 않는다."
+   },
+   "price_api": "ok",
+   "diagnostics": null,
+   "secs": 0.0
+  },
+  {
+   "ticker": "CELH",
+   "status": "OK",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 33.29,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "FREQUENT_LOSSES",
+    "SHARE_DILUTION",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "hold_category": null,
+   "hold_reasons": {
+    "evidence": [],
+    "assumption": []
+   },
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": null,
+   "gate_checks": [],
+   "warnings": [
+    "LOW_FCF_CONVERSION",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "roic_mean": 0.030065,
+   "roe_mean": -0.064405,
+   "opm_mean": 0.032905,
+   "gpa_mean": 0.421171,
+   "owner_earnings_yield": 0.031458,
+   "ev_over_ebit": 20.67,
+   "market_cap": 8551486826.0,
+   "price": 34.13,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "as_of_mode": {
+    "requested": "2026-12-16",
+    "filed_cutoff": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다",
+    "price_basis": "historical_close_on_or_before_as_of",
+    "price_quote_date": "2026-12-16",
+    "risk_free_basis": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
+    "risk_free_quote_date": "2026-12-16",
+    "note": "시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. as_of 이후 시점의 데이터는 섞지 않는다."
+   },
+   "price_api": "ok",
+   "diagnostics": null,
+   "secs": 0.0
+  },
+  {
+   "ticker": "TAP",
+   "status": "OK",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 31.78,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "FREQUENT_LOSSES",
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "MISSING_CORE_INPUT"
+   ],
+   "hold_category": null,
+   "hold_reasons": {
+    "evidence": [],
+    "assumption": []
+   },
+   "missing_core_inputs": [
+    "fcf_conversion"
+   ],
+   "core_input_coverage": 0.833,
+   "gate_status": null,
+   "gate_checks": [],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "roic_mean": 0.026192,
+   "roe_mean": 0.033776,
+   "opm_mean": 0.029289,
+   "gpa_mean": 0.145991,
+   "owner_earnings_yield": 0.170248,
+   "ev_over_ebit": 9.39,
+   "market_cap": 6867640000.0,
+   "price": 36.53,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "as_of_mode": {
+    "requested": "2026-12-16",
+    "filed_cutoff": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다",
+    "price_basis": "historical_close_on_or_before_as_of",
+    "price_quote_date": "2026-12-16",
+    "risk_free_basis": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
+    "risk_free_quote_date": "2026-12-16",
+    "note": "시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. as_of 이후 시점의 데이터는 섞지 않는다."
+   },
+   "price_api": "ok",
+   "diagnostics": null,
+   "secs": 0.0
+  },
+  {
+   "ticker": "DAR",
+   "status": "OK",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 43.37,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "hold_category": null,
+   "hold_reasons": {
+    "evidence": [],
+    "assumption": []
+   },
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": null,
+   "gate_checks": [],
+   "warnings": [
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "roic_mean": 0.075397,
+   "roe_mean": 0.104449,
+   "opm_mean": 0.103973,
+   "gpa_mean": 0.146225,
+   "owner_earnings_yield": 0.168413,
+   "ev_over_ebit": 8.69,
+   "market_cap": 7171944159.0,
+   "price": 46.29,
+   "as_of": "2026-01-03",
+   "balance_sheet_as_of": "2026-10-03",
+   "balance_sheet_form": "10-Q",
+   "as_of_mode": {
+    "requested": "2026-12-16",
+    "filed_cutoff": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다",
+    "price_basis": "historical_close_on_or_before_as_of",
+    "price_quote_date": "2026-12-16",
+    "risk_free_basis": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
+    "risk_free_quote_date": "2026-12-16",
+    "note": "시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. as_of 이후 시점의 데이터는 섞지 않는다."
+   },
+   "price_api": "ok",
+   "diagnostics": null,
+   "secs": 0.0
+  },
+  {
+   "ticker": "PPC",
+   "status": "OK",
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 56.19,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "hold_category": "evidence",
+   "hold_reasons": {
+    "evidence": [
+     {
+      "code": "INSUFFICIENT_DATA",
+      "label": "분석 가능한 재무 시계열 부족"
+     },
+     {
+      "code": "OE_UNVERIFIED",
+      "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+     },
+     {
+      "code": "VALUATION_INCOMPLETE",
+      "label": "가격 평가 불완전 — 종합점수 N/A"
+     }
+    ],
+    "assumption": []
+   },
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": null,
+   "gate_checks": [],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "roic_mean": 0.176831,
+   "roe_mean": 0.187706,
+   "opm_mean": 0.058911,
+   "gpa_mean": 0.176852,
+   "owner_earnings_yield": 0.065577,
+   "ev_over_ebit": 15.35,
+   "market_cap": 7107643498.0,
+   "price": 29.85,
+   "as_of": "2025-12-28",
+   "balance_sheet_as_of": "2026-09-27",
+   "balance_sheet_form": "10-Q",
+   "as_of_mode": {
+    "requested": "2026-12-16",
+    "filed_cutoff": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다",
+    "price_basis": "historical_close_on_or_before_as_of",
+    "price_quote_date": "2026-12-16",
+    "risk_free_basis": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
+    "risk_free_quote_date": "2026-12-16",
+    "note": "시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. as_of 이후 시점의 데이터는 섞지 않는다."
+   },
+   "price_api": "ok",
+   "diagnostics": null,
+   "secs": 0.0
+  },
+  {
+   "ticker": "LW",
+   "status": "OK",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 64.27,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "hold_category": null,
+   "hold_reasons": {
+    "evidence": [],
+    "assumption": []
+   },
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": null,
+   "gate_checks": [],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ],
+   "roic_mean": 0.156911,
+   "roe_mean": 0.918128,
+   "opm_mean": 0.130516,
+   "gpa_mean": 0.238559,
+   "owner_earnings_yield": 0.058469,
+   "ev_over_ebit": 20.91,
+   "market_cap": 7044714255.0,
+   "price": 51.13,
+   "as_of": "2026-05-31",
+   "balance_sheet_as_of": "2026-08-30",
+   "balance_sheet_form": "10-Q",
+   "as_of_mode": {
+    "requested": "2026-12-16",
+    "filed_cutoff": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다",
+    "price_basis": "historical_close_on_or_before_as_of",
+    "price_quote_date": "2026-12-16",
+    "risk_free_basis": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
+    "risk_free_quote_date": "2026-12-16",
+    "note": "시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. as_of 이후 시점의 데이터는 섞지 않는다."
+   },
+   "price_api": "ok",
+   "diagnostics": null,
+   "secs": 0.0
+  },
+  {
+   "ticker": "CAG",
+   "status": "OK",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 36.61,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "MISSING_CORE_INPUT"
+   ],
+   "hold_category": null,
+   "hold_reasons": {
+    "evidence": [],
+    "assumption": []
+   },
+   "missing_core_inputs": [
+    "fcf_conversion"
+   ],
+   "core_input_coverage": 0.833,
+   "gate_status": null,
+   "gate_checks": [],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_ROIC",
+    "SLOW_DILUTION",
+    "VOLATILE_MARGINS"
+   ],
+   "roic_mean": 0.067289,
+   "roe_mean": 0.085023,
+   "opm_mean": 0.11333,
+   "gpa_mean": 0.151878,
+   "owner_earnings_yield": 0.141307,
+   "ev_over_ebit": null,
+   "market_cap": 6206349721.0,
+   "price": 13.0,
+   "as_of": "2026-05-31",
+   "balance_sheet_as_of": "2026-08-30",
+   "balance_sheet_form": "10-Q",
+   "as_of_mode": {
+    "requested": "2026-12-16",
+    "filed_cutoff": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다",
+    "price_basis": "historical_close_on_or_before_as_of",
+    "price_quote_date": "2026-12-16",
+    "risk_free_basis": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
+    "risk_free_quote_date": "2026-12-16",
+    "note": "시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. as_of 이후 시점의 데이터는 섞지 않는다."
+   },
+   "price_api": "ok",
+   "diagnostics": null,
+   "secs": 0.0
+  },
+  {
+   "ticker": "CPB",
+   "status": "OK",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 59.18,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "MISSING_CORE_INPUT"
+   ],
+   "hold_category": null,
+   "hold_reasons": {
+    "evidence": [],
+    "assumption": []
+   },
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
+   "gate_status": null,
+   "gate_checks": [],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ],
+   "roic_mean": 0.108674,
+   "roe_mean": 0.30082,
+   "opm_mean": 0.140515,
+   "gpa_mean": null,
+   "owner_earnings_yield": 0.10552,
+   "ev_over_ebit": 17.19,
+   "market_cap": 6027267738.0,
+   "price": 20.16,
+   "as_of": "2026-08-02",
+   "balance_sheet_as_of": "2026-11-01",
+   "balance_sheet_form": "10-Q",
+   "as_of_mode": {
+    "requested": "2026-12-16",
+    "filed_cutoff": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다",
+    "price_basis": "historical_close_on_or_before_as_of",
+    "price_quote_date": "2026-12-16",
+    "risk_free_basis": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
+    "risk_free_quote_date": "2026-12-16",
+    "note": "시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. as_of 이후 시점의 데이터는 섞지 않는다."
+   },
+   "price_api": "ok",
+   "diagnostics": null,
+   "secs": 0.0
+  },
+  {
+   "ticker": "INGR",
+   "status": "OK",
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 62.91,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "hold_category": "evidence",
+   "hold_reasons": {
+    "evidence": [
+     {
+      "code": "INSUFFICIENT_DATA",
+      "label": "분석 가능한 재무 시계열 부족"
+     },
+     {
+      "code": "OE_UNVERIFIED",
+      "label": "OE 미검증 — 유지 CapEx·유지 운전자본 공시 근거 없음"
+     },
+     {
+      "code": "VALUATION_INCOMPLETE",
+      "label": "가격 평가 불완전 — 종합점수 N/A"
+     }
+    ],
+    "assumption": []
+   },
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": null,
+   "gate_checks": [],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "roic_mean": 0.121797,
+   "roe_mean": 0.15769,
+   "opm_mean": 0.110885,
+   "gpa_mean": 0.221464,
+   "owner_earnings_yield": 0.065965,
+   "ev_over_ebit": 7.43,
+   "market_cap": 5245233575.0,
+   "price": 84.21,
+   "as_of": "2025-12-31",
+   "balance_sheet_as_of": "2026-09-30",
+   "balance_sheet_form": "10-Q",
+   "as_of_mode": {
+    "requested": "2026-12-16",
+    "filed_cutoff": "2026-12-16",
+    "basis": "SEC companyfacts 의 filed(제출일) <= as_of 인 사실만 사용 — as_of 이후 제출된 공시는 시계열·TTM·게이트·점수에 들어가지 않는다",
+    "price_basis": "historical_close_on_or_before_as_of",
+    "price_quote_date": "2026-12-16",
+    "risk_free_basis": "Yahoo Finance chart API v8 (^TNX) + US Treasury CSV",
+    "risk_free_quote_date": "2026-12-16",
+    "note": "시세·금리는 as_of 시점(휴장일이면 직전 거래일) 종가·고시값이다. as_of 이후 시점의 데이터는 섞지 않는다."
+   },
+   "price_api": "ok",
+   "diagnostics": null,
+   "secs": 0.0
+  }
+ ]
+}
