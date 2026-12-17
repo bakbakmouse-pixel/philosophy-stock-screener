@@ -1,0 +1,690 @@
+{
+ "as_of": "2026-12-16",
+ "note": "10-K 연결 재무상태표(SEC R-file) 차입금 줄 합을 기대값으로 쓴다",
+ "cases": {
+  "DAR": {
+   "cik": 916540,
+   "by_date": {
+    "2022-12-31": {
+     "accn": "0000916540-23-000007",
+     "bs_source": null,
+     "bs_rows": [
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+       "label": "Current portion of long-term debt",
+       "val": 69846000.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligations",
+       "label": "Long-term debt, net of current portion",
+       "val": 3314969000.0
+      }
+     ],
+     "instants": {
+      "us-gaap_LongTermDebtAndCapitalLeaseObligations": 3314969000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent": 69846000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 3402956000
+     },
+     "expected_debt": 3384815000.0,
+     "old_debt": 0.0
+    },
+    "2023-12-30": {
+     "accn": "0000916540-24-000009",
+     "bs_source": null,
+     "bs_rows": [
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+       "label": "Current portion of long-term debt",
+       "val": 60703000.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligations",
+       "label": "Long-term debt, net of current portion",
+       "val": 4366370000.0
+      }
+     ],
+     "instants": {
+      "us-gaap_LongTermDebtAndCapitalLeaseObligations": 4366370000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent": 60703000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 4442677000
+     },
+     "expected_debt": 4427073000.0,
+     "old_debt": 0.0
+    },
+    "2024-12-28": {
+     "accn": "0000916540-25-000008",
+     "bs_source": null,
+     "bs_rows": [
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+       "label": "Current portion of long-term debt",
+       "val": 133020000.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligations",
+       "label": "Long-term debt, net of current portion",
+       "val": 3908978000.0
+      }
+     ],
+     "instants": {
+      "us-gaap_LongTermDebtAndCapitalLeaseObligations": 3908978000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent": 133020000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 4053566000
+     },
+     "expected_debt": 4041998000.0,
+     "old_debt": 0.0
+    },
+    "2026-01-03": {
+     "accn": "0000916540-26-000008",
+     "bs_source": null,
+     "bs_rows": [
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+       "label": "Current portion of long-term debt",
+       "val": 75217000.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligations",
+       "label": "Long-term debt, net of current portion",
+       "val": 3862243000.0
+      }
+     ],
+     "instants": {
+      "us-gaap_LongTermDebtAndCapitalLeaseObligations": 3862243000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent": 75217000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 3957157000
+     },
+     "expected_debt": 3937460000.0,
+     "old_debt": 0.0
+    }
+   }
+  },
+  "KO": {
+   "cik": 21344,
+   "by_date": {
+    "2022-12-31": {
+     "accn": "0000021344-23-000011",
+     "bs_source": null,
+     "bs_rows": [
+      {
+       "tag": "ShortTermBorrowings",
+       "label": "Loans and notes payable",
+       "val": 2373000000.0
+      },
+      {
+       "tag": "LongTermDebtCurrent",
+       "label": "Current maturities of long-term debt",
+       "val": 399000000.0
+      },
+      {
+       "tag": "LongTermDebtNoncurrent",
+       "label": "Long-term debt",
+       "val": 36377000000.0
+      }
+     ],
+     "instants": {
+      "us-gaap_CommercialPaper": 2146000000,
+      "us-gaap_LongTermDebt": 36776000000,
+      "us-gaap_LongTermDebtCurrent": 399000000,
+      "us-gaap_LongTermDebtNoncurrent": 36377000000,
+      "us-gaap_NotesAndLoansPayable": 2373000000,
+      "us-gaap_OtherShortTermBorrowings": 227000000,
+      "us-gaap_ShortTermBorrowings": 2373000000
+     },
+     "expected_debt": 39149000000.0,
+     "old_debt": 38922000000
+    },
+    "2023-12-31": {
+     "accn": "0000021344-24-000009",
+     "bs_source": null,
+     "bs_rows": [
+      {
+       "tag": "NotesAndLoansPayable",
+       "label": "Loans and notes payable",
+       "val": 4557000000.0
+      },
+      {
+       "tag": "LongTermDebtCurrent",
+       "label": "Current maturities of long-term debt",
+       "val": 1960000000.0
+      },
+      {
+       "tag": "LongTermDebtNoncurrent",
+       "label": "Long-term debt",
+       "val": 35547000000.0
+      }
+     ],
+     "instants": {
+      "us-gaap_CommercialPaper": 4209000000,
+      "us-gaap_LongTermDebt": 37507000000,
+      "us-gaap_LongTermDebtCurrent": 1960000000,
+      "us-gaap_LongTermDebtNoncurrent": 35547000000,
+      "us-gaap_NotesAndLoansPayable": 4557000000,
+      "us-gaap_OtherShortTermBorrowings": 348000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligations": 35547000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent": 1960000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 37507000000
+     },
+     "expected_debt": 42064000000.0,
+     "old_debt": 41716000000
+    },
+    "2024-12-31": {
+     "accn": "0000021344-25-000011",
+     "bs_source": null,
+     "bs_rows": [
+      {
+       "tag": "NotesAndLoansPayable",
+       "label": "Loans and notes payable",
+       "val": 1499000000.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+       "label": "Current maturities of long-term debt",
+       "val": 648000000.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligations",
+       "label": "Long-term debt",
+       "val": 42375000000.0
+      }
+     ],
+     "instants": {
+      "us-gaap_CommercialPaper": 1139000000,
+      "us-gaap_NotesAndLoansPayable": 1499000000,
+      "us-gaap_OtherShortTermBorrowings": 360000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligations": 42375000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent": 648000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 43023000000
+     },
+     "expected_debt": 44522000000.0,
+     "old_debt": 0.0
+    },
+    "2025-12-31": {
+     "accn": "0001628280-26-010047",
+     "bs_source": null,
+     "bs_rows": [
+      {
+       "tag": "NotesAndLoansPayable",
+       "label": "Loans and notes payable",
+       "val": 1551000000.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+       "label": "Current maturities of long-term debt",
+       "val": 1822000000.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligations",
+       "label": "Long-term debt",
+       "val": 42119000000.0
+      }
+     ],
+     "instants": {
+      "us-gaap_CommercialPaper": 1495000000,
+      "us-gaap_NotesAndLoansPayable": 1551000000,
+      "us-gaap_OtherShortTermBorrowings": 56000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligations": 42119000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent": 1822000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 43941000000
+     },
+     "expected_debt": 45492000000.0,
+     "old_debt": 0.0
+    }
+   }
+  },
+  "MDLZ": {
+   "cik": 1103982,
+   "by_date": {
+    "2022-12-31": {
+     "accn": "0001103982-23-000006",
+     "bs_source": null,
+     "bs_rows": [
+      {
+       "tag": "ShortTermBorrowings",
+       "label": "Short-term borrowings",
+       "val": 2299000000.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+       "label": "Current portion of long-term debt",
+       "val": 383000000.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligations",
+       "label": "Long-term debt",
+       "val": 20251000000.0
+      }
+     ],
+     "instants": {
+      "us-gaap_LongTermDebtAndCapitalLeaseObligations": 20251000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent": 383000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 20634000000,
+      "us-gaap_ShortTermBorrowings": 2299000000
+     },
+     "expected_debt": 22933000000.0,
+     "old_debt": 0.0
+    },
+    "2023-12-31": {
+     "accn": "0001103982-24-000019",
+     "bs_source": null,
+     "bs_rows": [
+      {
+       "tag": "ShortTermBorrowings",
+       "label": "Short-term borrowings",
+       "val": 420000000.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+       "label": "Current portion of long-term debt",
+       "val": 2101000000.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligations",
+       "label": "Long-term debt",
+       "val": 16887000000.0
+      }
+     ],
+     "instants": {
+      "us-gaap_LongTermDebtAndCapitalLeaseObligations": 16887000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent": 2101000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 18988000000,
+      "us-gaap_ShortTermBorrowings": 420000000
+     },
+     "expected_debt": 19408000000.0,
+     "old_debt": 0.0
+    },
+    "2024-12-31": {
+     "accn": "0001103982-25-000030",
+     "bs_source": null,
+     "bs_rows": [
+      {
+       "tag": "ShortTermBorrowings",
+       "label": "Short-term borrowings",
+       "val": 71000000.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+       "label": "Current portion of long-term debt",
+       "val": 2014000000.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligations",
+       "label": "Long-term debt",
+       "val": 15664000000.0
+      }
+     ],
+     "instants": {
+      "us-gaap_LongTermDebtAndCapitalLeaseObligations": 15664000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent": 2014000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 17678000000,
+      "us-gaap_ShortTermBorrowings": 71000000
+     },
+     "expected_debt": 17749000000.0,
+     "old_debt": 0.0
+    },
+    "2025-12-31": {
+     "accn": "0001628280-26-005345",
+     "bs_source": null,
+     "bs_rows": [
+      {
+       "tag": "ShortTermBorrowings",
+       "label": "Short-term borrowings",
+       "val": 2688000000.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+       "label": "Current portion of long-term debt",
+       "val": 1295000000.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligations",
+       "label": "Long-term debt",
+       "val": 17222000000.0
+      }
+     ],
+     "instants": {
+      "us-gaap_LongTermDebtAndCapitalLeaseObligations": 17222000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent": 1295000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 18517000000,
+      "us-gaap_ShortTermBorrowings": 2688000000
+     },
+     "expected_debt": 21205000000.0,
+     "old_debt": 0.0
+    }
+   }
+  },
+  "KHC": {
+   "cik": 1637459,
+   "by_date": {
+    "2022-12-31": {
+     "accn": "0001637459-23-000009",
+     "bs_source": null,
+     "bs_rows": [
+      {
+       "tag": "ShortTermBorrowings",
+       "label": "Commercial paper and other short-term debt",
+       "val": 6000000.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+       "label": "Current portion of long-term debt",
+       "val": 831000000.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligations",
+       "label": "Long-term debt",
+       "val": 19233000000.0
+      }
+     ],
+     "instants": {
+      "us-gaap_LongTermDebtAndCapitalLeaseObligations": 19233000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent": 831000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 20064000000,
+      "us-gaap_ShortTermBorrowings": 6000000
+     },
+     "expected_debt": 20070000000.0,
+     "old_debt": 0.0
+    },
+    "2023-12-30": {
+     "accn": "0001637459-24-000018",
+     "bs_source": null,
+     "bs_rows": [
+      {
+       "tag": "ShortTermBorrowings",
+       "label": "Commercial paper and other short-term debt",
+       "val": 0.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+       "label": "Current portion of long-term debt",
+       "val": 638000000.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligations",
+       "label": "Long-term debt",
+       "val": 19394000000.0
+      }
+     ],
+     "instants": {
+      "us-gaap_LongTermDebtAndCapitalLeaseObligations": 19394000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent": 638000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 20032000000,
+      "us-gaap_ShortTermBorrowings": 0
+     },
+     "expected_debt": 20032000000.0,
+     "old_debt": 0.0
+    },
+    "2024-12-28": {
+     "accn": "0001637459-25-000011",
+     "bs_source": null,
+     "bs_rows": [
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+       "label": "Current portion of long-term debt",
+       "val": 654000000.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligations",
+       "label": "Long-term debt",
+       "val": 19215000000.0
+      }
+     ],
+     "instants": {
+      "us-gaap_LongTermDebtAndCapitalLeaseObligations": 19215000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent": 654000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 19869000000
+     },
+     "expected_debt": 19869000000.0,
+     "old_debt": 0.0
+    },
+    "2025-12-27": {
+     "accn": "0001637459-26-000009",
+     "bs_source": null,
+     "bs_rows": [
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+       "label": "Current portion of long-term debt",
+       "val": 1908000000.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligations",
+       "label": "Long-term debt",
+       "val": 19311000000.0
+      }
+     ],
+     "instants": {
+      "us-gaap_LongTermDebtAndCapitalLeaseObligations": 19311000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent": 1908000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 21219000000
+     },
+     "expected_debt": 21219000000.0,
+     "old_debt": 0.0
+    }
+   }
+  },
+  "GIS": {
+   "cik": 40704,
+   "by_date": {
+    "2023-05-28": {
+     "accn": "0001193125-23-177500",
+     "bs_source": null,
+     "bs_rows": [
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+       "label": "Current portion of long-term debt",
+       "val": 1709100000.0
+      },
+      {
+       "tag": "ShortTermBorrowings",
+       "label": "Notes payable",
+       "val": 31700000.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligations",
+       "label": "Long-term debt",
+       "val": 9965100000.0
+      }
+     ],
+     "instants": {
+      "us-gaap_LongTermDebtAndCapitalLeaseObligations": 9965100000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent": 1709100000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 11674200000,
+      "us-gaap_ShortTermBorrowings": 31700000
+     },
+     "expected_debt": 11705900000.0,
+     "old_debt": 0.0
+    },
+    "2024-05-26": {
+     "accn": "0001193125-24-168943",
+     "bs_source": null,
+     "bs_rows": [
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+       "label": "Current portion of long-term debt",
+       "val": 1614100000.0
+      },
+      {
+       "tag": "ShortTermBorrowings",
+       "label": "Notes payable",
+       "val": 11800000.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligations",
+       "label": "Long-term debt",
+       "val": 11304200000.0
+      }
+     ],
+     "instants": {
+      "us-gaap_LongTermDebtAndCapitalLeaseObligations": 11304200000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent": 1614100000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 12918300000,
+      "us-gaap_ShortTermBorrowings": 11800000
+     },
+     "expected_debt": 12930100000.0,
+     "old_debt": 0.0
+    },
+    "2025-05-25": {
+     "accn": "0001193125-25-147079",
+     "bs_source": null,
+     "bs_rows": [
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+       "label": "Current portion of long-term debt",
+       "val": 1528400000.0
+      },
+      {
+       "tag": "ShortTermBorrowings",
+       "label": "Notes payable",
+       "val": 677000000.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligations",
+       "label": "Long-term debt",
+       "val": 12673200000.0
+      }
+     ],
+     "instants": {
+      "us-gaap_LongTermDebt": 14201600000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligations": 12673200000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent": 1528400000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 14201600000,
+      "us-gaap_LongTermDebtCurrent": 1528400000,
+      "us-gaap_LongTermDebtNoncurrent": 12673200000,
+      "us-gaap_ShortTermBorrowings": 677000000
+     },
+     "expected_debt": 14878600000.0,
+     "old_debt": 14878600000
+    },
+    "2026-05-31": {
+     "accn": "0001628280-26-046466",
+     "bs_source": null,
+     "bs_rows": [
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+       "label": "Current portion of long-term debt",
+       "val": 1053599999.9999999
+      },
+      {
+       "tag": "ShortTermBorrowings",
+       "label": "Notes payable",
+       "val": 68400000.0
+      },
+      {
+       "tag": "LongTermDebtAndCapitalLeaseObligations",
+       "label": "Long-term debt",
+       "val": 12416000000.0
+      }
+     ],
+     "instants": {
+      "us-gaap_LongTermDebt": 13469600000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligations": 12416000000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent": 1053600000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 13469600000,
+      "us-gaap_LongTermDebtCurrent": 1053600000,
+      "us-gaap_LongTermDebtNoncurrent": 12416000000,
+      "us-gaap_ShortTermBorrowings": 68400000
+     },
+     "expected_debt": 13538000000.0,
+     "old_debt": 13538000000
+    }
+   }
+  },
+  "PPC": {
+   "cik": 802481,
+   "by_date": {
+    "2022-12-25": {
+     "accn": "0000802481-23-000013",
+     "bs_source": null,
+     "bs_rows": [
+      {
+       "tag": "LongTermDebtCurrent",
+       "label": "Current maturities of long-term debt",
+       "val": 26279000.0
+      },
+      {
+       "tag": "ppc_LongtermDebtExcludingCurrentMaturitiesNet",
+       "label": "Long-term debt, less current maturities",
+       "val": 3166432000.0
+      }
+     ],
+     "instants": {
+      "us-gaap_LongTermDebtAndCapitalLeaseObligations": 3166432000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent": 26279000,
+      "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 3221976000,
+      "us-gaap_LongTermDebtCurrent": 26279000
+     },
+     "expected_debt": 3192711000.0,
+     "old_debt": 0.0
+    },
+    "2023-12-31": {
+     "accn": "0000802481-24-000015",
+     "bs_source": null,
+     "bs_rows": [
+      {
+       "tag": "LongTermDebtCurrent",
+       "label": "Current maturities of long-term debt",
+       "val": 674000.0
+      },
+      {
+       "tag": "ppc_LongtermDebtExcludingCurrentMaturitiesNet",
+       "label": "Long-term debt, less current maturities",
+       "val": 3340841000.0
+      }
+     ],
+     "instants": {
+      "us-gaap_LongTermDebtAndCapitalLeaseObligations": 3340841000,
+      "us-gaap_LongTermDebtCurrent": 674000,
+      "us-gaap_LongTermDebtNoncurrent": 3340841000
+     },
+     "expected_debt": 3341515000.0,
+     "old_debt": 3341515000.0
+    },
+    "2024-12-29": {
+     "accn": "0000802481-25-000011",
+     "bs_source": null,
+     "bs_rows": [
+      {
+       "tag": "LongTermDebtCurrent",
+       "label": "Current maturities of long-term debt",
+       "val": 858000.0
+      },
+      {
+       "tag": "LongTermDebtNoncurrent",
+       "label": "Long-term debt, less current maturities",
+       "val": 3206113000.0
+      }
+     ],
+     "instants": {
+      "us-gaap_LongTermDebtAndCapitalLeaseObligations": 3206113000,
+      "us-gaap_LongTermDebtCurrent": 858000,
+      "us-gaap_LongTermDebtNoncurrent": 3206113000
+     },
+     "expected_debt": 3206971000.0,
+     "old_debt": 3206971000.0
+    },
+    "2025-12-28": {
+     "accn": "0000802481-26-000011",
+     "bs_source": null,
+     "bs_rows": [
+      {
+       "tag": "LongTermDebtCurrent",
+       "label": "Current maturities of long-term debt",
+       "val": 924000.0
+      },
+      {
+       "tag": "ppc_LongTermDebtExcludingCurrentMaturitiesNet",
+       "label": "Long-term debt, less current maturities",
+       "val": 3093113000.0
+      }
+     ],
+     "instants": {
+      "us-gaap_LongTermDebtAndCapitalLeaseObligations": 3093113000,
+      "us-gaap_LongTermDebtCurrent": 924000
+     },
+     "expected_debt": 3094037000.0,
+     "old_debt": 0.0
+    }
+   }
+  }
+ }
+}

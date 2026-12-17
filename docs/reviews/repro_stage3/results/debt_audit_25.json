@@ -1,0 +1,3680 @@
+{
+ "KO": {
+  "cik": 21344,
+  "name": "COCA COLA CO",
+  "dates": [
+   "2022-12-31",
+   "2023-12-31",
+   "2024-12-31",
+   "2025-12-31"
+  ],
+  "by_date": {
+   "2022-12-31": {
+    "accn": "0000021344-23-000011",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Loans and notes payable",
+      "val": 2373000000.0
+     },
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current maturities of long-term debt",
+      "val": 399000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 36377000000.0
+     }
+    ],
+    "bs_sum": 39149000000.0,
+    "bs_error": null,
+    "old_debt": 38922000000,
+    "old_tags": [
+     "LongTermDebt",
+     "CommercialPaper"
+    ],
+    "new_debt": 39149000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "us-gaap_ShortTermBorrowings == us-gaap_NotesAndLoansPayable (같은 항목) → us-gaap_ShortTermBorrowings 만 사용",
+     "us-gaap_ShortTermBorrowings = us-gaap_CommercialPaper+us-gaap_OtherShortTermBorrowings (구성합) → us-gaap_ShortTermBorrowings 만 사용"
+    ],
+    "new_reason": null
+   },
+   "2023-12-31": {
+    "accn": "0000021344-24-000009",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "NotesAndLoansPayable",
+      "label": "Loans and notes payable",
+      "val": 4557000000.0
+     },
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current maturities of long-term debt",
+      "val": 1960000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 35547000000.0
+     }
+    ],
+    "bs_sum": 42064000000.0,
+    "bs_error": null,
+    "old_debt": 41716000000,
+    "old_tags": [
+     "LongTermDebt",
+     "CommercialPaper"
+    ],
+    "new_debt": 42064000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_NotesAndLoansPayable"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=35,547,000,000, LongTermDebtAndCapitalLeaseObligations=35,547,000,000",
+     "us-gaap_NotesAndLoansPayable = us-gaap_CommercialPaper+us-gaap_OtherShortTermBorrowings (구성합) → us-gaap_NotesAndLoansPayable 만 사용",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities = 장기비유동+유동분 확인"
+    ],
+    "new_reason": null
+   },
+   "2024-12-31": {
+    "accn": "0000021344-25-000011",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "NotesAndLoansPayable",
+      "label": "Loans and notes payable",
+      "val": 1499000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current maturities of long-term debt",
+      "val": 648000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt",
+      "val": 42375000000.0
+     }
+    ],
+    "bs_sum": 44522000000.0,
+    "bs_error": null,
+    "old_debt": 0.0,
+    "old_tags": [],
+    "new_debt": 44522000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+     "us-gaap_NotesAndLoansPayable"
+    ],
+    "new_checks": [
+     "us-gaap_NotesAndLoansPayable = us-gaap_CommercialPaper+us-gaap_OtherShortTermBorrowings (구성합) → us-gaap_NotesAndLoansPayable 만 사용",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities = 장기비유동+유동분 확인"
+    ],
+    "new_reason": null
+   },
+   "2025-12-31": {
+    "accn": "0001628280-26-010047",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "NotesAndLoansPayable",
+      "label": "Loans and notes payable",
+      "val": 1551000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current maturities of long-term debt",
+      "val": 1822000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt",
+      "val": 42119000000.0
+     }
+    ],
+    "bs_sum": 45492000000.0,
+    "bs_error": null,
+    "old_debt": 0.0,
+    "old_tags": [],
+    "new_debt": 45492000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+     "us-gaap_NotesAndLoansPayable"
+    ],
+    "new_checks": [
+     "us-gaap_NotesAndLoansPayable = us-gaap_CommercialPaper+us-gaap_OtherShortTermBorrowings (구성합) → us-gaap_NotesAndLoansPayable 만 사용",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities = 장기비유동+유동분 확인"
+    ],
+    "new_reason": null
+   }
+  }
+ },
+ "PEP": {
+  "cik": 77476,
+  "name": "PEPSICO INC",
+  "dates": [
+   "2022-12-31",
+   "2023-12-30",
+   "2024-12-28",
+   "2025-12-27"
+  ],
+  "by_date": {
+   "2022-12-31": {
+    "accn": "0000077476-23-000007",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "DebtCurrent",
+      "label": "Short-term debt obligations",
+      "val": 3414000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-Term Debt Obligations",
+      "val": 35657000000.0
+     }
+    ],
+    "bs_sum": 39071000000.0,
+    "bs_error": null,
+    "old_debt": 42167000000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 39071000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=35,657,000,000, LongTermDebtAndCapitalLeaseObligations=35,657,000,000",
+     "us-gaap_DebtCurrent = 구성합(3,414,000,000) → 유동 총액으로 사용"
+    ],
+    "new_reason": null
+   },
+   "2023-12-30": {
+    "accn": "0000077476-24-000008",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "DebtCurrent",
+      "label": "Short-term debt obligations",
+      "val": 6510000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-Term Debt Obligations",
+      "val": 37595000000.0
+     }
+    ],
+    "bs_sum": 44105000000.0,
+    "bs_error": null,
+    "old_debt": 48029000000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 44105000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=37,595,000,000, LongTermDebtAndCapitalLeaseObligations=37,595,000,000",
+     "us-gaap_DebtCurrent = 구성합(6,510,000,000) → 유동 총액으로 사용"
+    ],
+    "new_reason": null
+   },
+   "2024-12-28": {
+    "accn": "0000077476-25-000007",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "DebtCurrent",
+      "label": "Short-term debt obligations",
+      "val": 7082000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-Term Debt Obligations",
+      "val": 37224000000.0
+     }
+    ],
+    "bs_sum": 44306000000.0,
+    "bs_error": null,
+    "old_debt": 48310000000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 44306000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=37,224,000,000, LongTermDebtAndCapitalLeaseObligations=37,224,000,000",
+     "us-gaap_DebtCurrent = 구성합(7,082,000,000) → 유동 총액으로 사용"
+    ],
+    "new_reason": null
+   },
+   "2025-12-27": {
+    "accn": "0000077476-26-000007",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "DebtCurrent",
+      "label": "Short-term debt obligations",
+      "val": 6861000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-Term Debt Obligations",
+      "val": 42321000000.0
+     }
+    ],
+    "bs_sum": 49182000000.0,
+    "bs_error": null,
+    "old_debt": 53212000000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 49182000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=42,321,000,000, LongTermDebtAndCapitalLeaseObligations=42,321,000,000",
+     "us-gaap_DebtCurrent = 구성합(6,861,000,000) → 유동 총액으로 사용"
+    ],
+    "new_reason": null
+   }
+  }
+ },
+ "MNST": {
+  "cik": 865752,
+  "name": "Monster Beverage Corp",
+  "dates": [
+   "2022-12-31",
+   "2023-12-31",
+   "2024-12-31",
+   "2025-12-31"
+  ],
+  "by_date": {
+   "2022-12-31": {
+    "accn": "0001104659-23-027245",
+    "bs_url": null,
+    "bs_rows": [],
+    "bs_sum": 0,
+    "bs_error": null,
+    "old_debt": 0.0,
+    "old_tags": [],
+    "new_debt": 0.0,
+    "new_status": "무차입",
+    "new_used": [],
+    "new_checks": [
+     "차입금 태그 전무(us-gaap·회사 고유 네임스페이스 전수) → 무차입"
+    ],
+    "new_reason": null
+   },
+   "2023-12-31": {
+    "accn": "0001104659-24-029425",
+    "bs_url": null,
+    "bs_rows": [],
+    "bs_sum": 0,
+    "bs_error": null,
+    "old_debt": 0.0,
+    "old_tags": [
+     "LongTermDebt"
+    ],
+    "new_debt": 0.0,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=0, OtherLongTermDebtNoncurrent=0"
+    ],
+    "new_reason": null
+   },
+   "2024-12-31": {
+    "accn": "0001410578-25-000248",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "OtherLongTermDebtNoncurrent",
+      "label": "LONG-TERM DEBT",
+      "val": 373951000.0
+     }
+    ],
+    "bs_sum": 373951000.0,
+    "bs_error": null,
+    "old_debt": 373951000.0,
+    "old_tags": [
+     "LongTermDebt"
+    ],
+    "new_debt": 373951000.0,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=373,951,000, OtherLongTermDebtNoncurrent=373,951,000"
+    ],
+    "new_reason": null
+   },
+   "2025-12-31": {
+    "accn": "0001104659-26-020831",
+    "bs_url": null,
+    "bs_rows": [],
+    "bs_sum": 0,
+    "bs_error": null,
+    "old_debt": 0.0,
+    "old_tags": [],
+    "new_debt": 0.0,
+    "new_status": "무차입",
+    "new_used": [],
+    "new_checks": [
+     "차입금 태그 전무(us-gaap·회사 고유 네임스페이스 전수) → 무차입"
+    ],
+    "new_reason": null
+   }
+  }
+ },
+ "MDLZ": {
+  "cik": 1103982,
+  "name": "Mondelez International, Inc.",
+  "dates": [
+   "2022-12-31",
+   "2023-12-31",
+   "2024-12-31",
+   "2025-12-31"
+  ],
+  "by_date": {
+   "2022-12-31": {
+    "accn": "0001103982-23-000006",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term borrowings",
+      "val": 2299000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 383000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt",
+      "val": 20251000000.0
+     }
+    ],
+    "bs_sum": 22933000000.0,
+    "bs_error": null,
+    "old_debt": 0.0,
+    "old_tags": [],
+    "new_debt": 22933000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities = 장기비유동+유동분 확인"
+    ],
+    "new_reason": null
+   },
+   "2023-12-31": {
+    "accn": "0001103982-24-000019",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term borrowings",
+      "val": 420000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 2101000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt",
+      "val": 16887000000.0
+     }
+    ],
+    "bs_sum": 19408000000.0,
+    "bs_error": null,
+    "old_debt": 0.0,
+    "old_tags": [],
+    "new_debt": 19408000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities = 장기비유동+유동분 확인"
+    ],
+    "new_reason": null
+   },
+   "2024-12-31": {
+    "accn": "0001103982-25-000030",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term borrowings",
+      "val": 71000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 2014000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt",
+      "val": 15664000000.0
+     }
+    ],
+    "bs_sum": 17749000000.0,
+    "bs_error": null,
+    "old_debt": 0.0,
+    "old_tags": [],
+    "new_debt": 17749000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities = 장기비유동+유동분 확인"
+    ],
+    "new_reason": null
+   },
+   "2025-12-31": {
+    "accn": "0001628280-26-005345",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term borrowings",
+      "val": 2688000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 1295000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt",
+      "val": 17222000000.0
+     }
+    ],
+    "bs_sum": 21205000000.0,
+    "bs_error": null,
+    "old_debt": 0.0,
+    "old_tags": [],
+    "new_debt": 21205000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities = 장기비유동+유동분 확인"
+    ],
+    "new_reason": null
+   }
+  }
+ },
+ "KDP": {
+  "cik": 1418135,
+  "name": "Keurig Dr Pepper Inc.",
+  "dates": [
+   "2022-12-31",
+   "2023-12-31",
+   "2024-12-31",
+   "2025-12-31"
+  ],
+  "by_date": {
+   "2022-12-31": {
+    "accn": "0001418135-23-000003",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "DebtCurrent",
+      "label": "Short-term borrowings and current portion of long-term obligations",
+      "val": 895000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term obligations",
+      "val": 11072000000.0
+     }
+    ],
+    "bs_sum": 11967000000.0,
+    "bs_error": null,
+    "old_debt": 11568000000.0,
+    "old_tags": [
+     "LongTermDebt"
+    ],
+    "new_debt": 11967000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "us-gaap_DebtCurrent > 구성합(496,000,000) → 유동 총액으로 사용(구성 일부 미태깅)"
+    ],
+    "new_reason": null
+   },
+   "2023-12-31": {
+    "accn": "0001418135-24-000007",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "DebtCurrent",
+      "label": "Short-term borrowings and current portion of long-term obligations",
+      "val": 3246000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term obligations",
+      "val": 9945000000.0
+     }
+    ],
+    "bs_sum": 13191000000.0,
+    "bs_error": null,
+    "old_debt": 11095000000.0,
+    "old_tags": [
+     "LongTermDebtNoncurrent",
+     "LongTermDebtCurrent"
+    ],
+    "new_debt": 13191000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "us-gaap_DebtCurrent > 구성합(1,150,000,000) → 유동 총액으로 사용(구성 일부 미태깅)"
+    ],
+    "new_reason": null
+   },
+   "2024-12-31": {
+    "accn": "0001418135-25-000013",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "DebtCurrent",
+      "label": "Short-term borrowings and current portion of long-term obligations",
+      "val": 2642000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term obligations",
+      "val": 12912000000.0
+     }
+    ],
+    "bs_sum": 15554000000.0,
+    "bs_error": null,
+    "old_debt": 13938000000.0,
+    "old_tags": [
+     "LongTermDebtNoncurrent",
+     "LongTermDebtCurrent"
+    ],
+    "new_debt": 15554000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "us-gaap_DebtCurrent > 구성합(1,026,000,000) → 유동 총액으로 사용(구성 일부 미태깅)"
+    ],
+    "new_reason": null
+   },
+   "2025-12-31": {
+    "accn": "0001418135-26-000016",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "DebtCurrent",
+      "label": "Short-term borrowings and current portion of long-term obligations",
+      "val": 3105000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term obligations",
+      "val": 13036000000.0
+     }
+    ],
+    "bs_sum": 16141000000.0,
+    "bs_error": null,
+    "old_debt": 13931000000.0,
+    "old_tags": [
+     "LongTermDebtNoncurrent",
+     "LongTermDebtCurrent"
+    ],
+    "new_debt": 16141000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "us-gaap_DebtCurrent > 구성합(895,000,000) → 유동 총액으로 사용(구성 일부 미태깅)"
+    ],
+    "new_reason": null
+   }
+  }
+ },
+ "HSY": {
+  "cik": 47111,
+  "name": "HERSHEY CO",
+  "dates": [
+   "2022-12-31",
+   "2023-12-31",
+   "2024-12-31",
+   "2025-12-31"
+  ],
+  "by_date": {
+   "2022-12-31": {
+    "accn": "0000047111-23-000012",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term debt",
+      "val": 693790000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 753578000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt",
+      "val": 3343977000.0
+     }
+    ],
+    "bs_sum": 4791345000.0,
+    "bs_error": null,
+    "old_debt": 4791345000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 4791345000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=3,343,977,000, LongTermDebtAndCapitalLeaseObligations=3,343,977,000"
+    ],
+    "new_reason": null
+   },
+   "2023-12-31": {
+    "accn": "0000047111-24-000009",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term debt",
+      "val": 719839000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 305058000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt",
+      "val": 3789132000.0
+     }
+    ],
+    "bs_sum": 4814029000.0,
+    "bs_error": null,
+    "old_debt": 4814029000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 4814029000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=3,789,132,000, LongTermDebtAndCapitalLeaseObligations=3,789,132,000"
+    ],
+    "new_reason": null
+   },
+   "2024-12-31": {
+    "accn": "0000047111-25-000014",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term debt",
+      "val": 1306976000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 604965000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt",
+      "val": 3190210000.0
+     }
+    ],
+    "bs_sum": 5102151000.0,
+    "bs_error": null,
+    "old_debt": 5102151000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 5102151000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=3,190,210,000, LongTermDebtAndCapitalLeaseObligations=3,190,210,000"
+    ],
+    "new_reason": null
+   },
+   "2025-12-31": {
+    "accn": "0001628280-26-008586",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term debt",
+      "val": 218546000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 503327000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt",
+      "val": 4681194000.0
+     }
+    ],
+    "bs_sum": 5403067000.0,
+    "bs_error": null,
+    "old_debt": 5403067000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 5403067000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=4,681,194,000, LongTermDebtAndCapitalLeaseObligations=4,681,194,000"
+    ],
+    "new_reason": null
+   }
+  }
+ },
+ "ADM": {
+  "cik": 7084,
+  "name": "Archer-Daniels-Midland Co",
+  "dates": [
+   "2022-12-31",
+   "2023-12-31",
+   "2024-12-31",
+   "2025-12-31"
+  ],
+  "by_date": {
+   "2022-12-31": {
+    "accn": "0000007084-23-000010",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term debt",
+      "val": 503000000.0
+     },
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current maturities of long-term debt",
+      "val": 942000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 7735000000.0
+     }
+    ],
+    "bs_sum": 9180000000.0,
+    "bs_error": null,
+    "old_debt": 9180000000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 9180000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [],
+    "new_reason": null
+   },
+   "2023-12-31": {
+    "accn": "0000007084-24-000009",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term debt",
+      "val": 105000000.0
+     },
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current maturities of long-term debt",
+      "val": 1000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 8259000000.0
+     }
+    ],
+    "bs_sum": 8365000000.0,
+    "bs_error": null,
+    "old_debt": 8365000000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 8365000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [],
+    "new_reason": null
+   },
+   "2024-12-31": {
+    "accn": "0000007084-25-000011",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term debt",
+      "val": 1903000000.0
+     },
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current maturities of long-term debt",
+      "val": 674000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 7580000000.0
+     }
+    ],
+    "bs_sum": 10157000000.0,
+    "bs_error": null,
+    "old_debt": 10157000000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 10157000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [],
+    "new_reason": null
+   },
+   "2025-12-31": {
+    "accn": "0000007084-26-000011",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term debt",
+      "val": 798000000.0
+     },
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current maturities of long-term debt",
+      "val": 1006000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 6606000000.0
+     }
+    ],
+    "bs_sum": 8410000000.0,
+    "bs_error": null,
+    "old_debt": 8410000000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 8410000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "us-gaap_ShortTermBorrowings(798,000,000) ≥ 나머지 구성합(83,000,000) → 구성(us-gaap_OtherShortTermBorrowings)은 총액에 포함된 것으로 보고 총액만 사용"
+    ],
+    "new_reason": null
+   }
+  }
+ },
+ "KHC": {
+  "cik": 1637459,
+  "name": "Kraft Heinz Co",
+  "dates": [
+   "2022-12-31",
+   "2023-12-30",
+   "2024-12-28",
+   "2025-12-27"
+  ],
+  "by_date": {
+   "2022-12-31": {
+    "accn": "0001637459-23-000009",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Commercial paper and other short-term debt",
+      "val": 6000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 831000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt",
+      "val": 19233000000.0
+     }
+    ],
+    "bs_sum": 20070000000.0,
+    "bs_error": null,
+    "old_debt": 0.0,
+    "old_tags": [],
+    "new_debt": 20070000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities = 장기비유동+유동분 확인"
+    ],
+    "new_reason": null
+   },
+   "2023-12-30": {
+    "accn": "0001637459-24-000018",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Commercial paper and other short-term debt",
+      "val": 0.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 638000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt",
+      "val": 19394000000.0
+     }
+    ],
+    "bs_sum": 20032000000.0,
+    "bs_error": null,
+    "old_debt": 0.0,
+    "old_tags": [],
+    "new_debt": 20032000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities = 장기비유동+유동분 확인"
+    ],
+    "new_reason": null
+   },
+   "2024-12-28": {
+    "accn": "0001637459-25-000011",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 654000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt",
+      "val": 19215000000.0
+     }
+    ],
+    "bs_sum": 19869000000.0,
+    "bs_error": null,
+    "old_debt": 0.0,
+    "old_tags": [],
+    "new_debt": 19869000000.0,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent"
+    ],
+    "new_checks": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities = 장기비유동+유동분 확인"
+    ],
+    "new_reason": null
+   },
+   "2025-12-27": {
+    "accn": "0001637459-26-000009",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 1908000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt",
+      "val": 19311000000.0
+     }
+    ],
+    "bs_sum": 21219000000.0,
+    "bs_error": null,
+    "old_debt": 0.0,
+    "old_tags": [],
+    "new_debt": 21219000000.0,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent"
+    ],
+    "new_checks": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities = 장기비유동+유동분 확인"
+    ],
+    "new_reason": null
+   }
+  }
+ },
+ "STZ": {
+  "cik": 16918,
+  "name": "CONSTELLATION BRANDS, INC.",
+  "dates": [
+   "2023-02-28",
+   "2024-02-29",
+   "2025-02-28",
+   "2026-02-28"
+  ],
+  "by_date": {
+   "2023-02-28": {
+    "accn": "0000016918-23-000045",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term borrowings",
+      "val": 1165300000.0
+     },
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current maturities of long-term debt",
+      "val": 9500000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt, less current maturities",
+      "val": 11286500000.0
+     }
+    ],
+    "bs_sum": 12461300000.0,
+    "bs_error": null,
+    "old_debt": 12461300000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 12461300000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=11,286,500,000, OtherLongTermDebtNoncurrent=16,700,000, OtherLongTermDebt=26,200,000"
+    ],
+    "new_reason": null
+   },
+   "2024-02-29": {
+    "accn": "0000016918-24-000054",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term borrowings",
+      "val": 241400000.0
+     },
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current maturities of long-term debt",
+      "val": 956800000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt, less current maturities",
+      "val": 10681100000.0
+     }
+    ],
+    "bs_sum": 11879300000.0,
+    "bs_error": null,
+    "old_debt": 11879300000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 11879300000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=10,681,100,000, OtherLongTermDebtNoncurrent=10,300,000, OtherLongTermDebt=17,800,000"
+    ],
+    "new_reason": null
+   },
+   "2025-02-28": {
+    "accn": "0000016918-25-000022",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term borrowings",
+      "val": 806700000.0
+     },
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current maturities of long-term debt",
+      "val": 1402000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt, less current maturities",
+      "val": 9289000000.0
+     }
+    ],
+    "bs_sum": 11497700000.0,
+    "bs_error": null,
+    "old_debt": 11497700000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 11497700000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=9,289,000,000, OtherLongTermDebtNoncurrent=4,600,000, OtherLongTermDebt=8,700,000"
+    ],
+    "new_reason": null
+   },
+   "2026-02-28": {
+    "accn": "0000016918-26-000011",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term borrowings",
+      "val": 272000000.0
+     },
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current maturities of long-term debt",
+      "val": 603600000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt, less current maturities",
+      "val": 9692900000.0
+     }
+    ],
+    "bs_sum": 10568500000.0,
+    "bs_error": null,
+    "old_debt": 10568500000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 10568500000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=9,692,900,000, OtherLongTermDebtNoncurrent=7,100,000, OtherLongTermDebt=11,200,000"
+    ],
+    "new_reason": null
+   }
+  }
+ },
+ "TSN": {
+  "cik": 100493,
+  "name": "TYSON FOODS, INC.",
+  "dates": [
+   "2023-09-30",
+   "2024-09-28",
+   "2025-09-27",
+   "2026-10-03"
+  ],
+  "by_date": {
+   "2023-09-30": {
+    "accn": "0000100493-23-000105",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "DebtCurrent",
+      "label": "Current debt",
+      "val": 1895000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Total long-term debt",
+      "val": 7611000000.0
+     }
+    ],
+    "bs_sum": 9506000000.0,
+    "bs_error": null,
+    "old_debt": 1895000000,
+    "old_tags": [
+     "DebtCurrent"
+    ],
+    "new_debt": 9506000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtAndCapitalLeaseObligations=7,611,000,000, OtherLongTermDebt=90,000,000",
+     "us-gaap_DebtCurrent 단독 사용(구성 태그 없음)"
+    ],
+    "new_reason": null
+   },
+   "2024-09-28": {
+    "accn": "0000100493-24-000119",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "DebtCurrent",
+      "label": "Current debt",
+      "val": 74000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Total long-term debt",
+      "val": 9713000000.0
+     }
+    ],
+    "bs_sum": 9787000000.0,
+    "bs_error": null,
+    "old_debt": 74000000,
+    "old_tags": [
+     "DebtCurrent"
+    ],
+    "new_debt": 9787000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtAndCapitalLeaseObligations=9,713,000,000, OtherLongTermDebt=168,000,000",
+     "us-gaap_DebtCurrent 단독 사용(구성 태그 없음)"
+    ],
+    "new_reason": null
+   },
+   "2025-09-27": {
+    "accn": "0000100493-25-000095",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "DebtCurrent",
+      "label": "Current debt",
+      "val": 909000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Total long-term debt",
+      "val": 7921000000.0
+     }
+    ],
+    "bs_sum": 8830000000.0,
+    "bs_error": null,
+    "old_debt": 909000000,
+    "old_tags": [
+     "DebtCurrent"
+    ],
+    "new_debt": 8830000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtAndCapitalLeaseObligations=7,921,000,000, OtherLongTermDebt=251,000,000",
+     "us-gaap_DebtCurrent 단독 사용(구성 태그 없음)"
+    ],
+    "new_reason": null
+   },
+   "2026-10-03": {
+    "accn": "0000100493-26-000079",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "DebtCurrent",
+      "label": "Current debt",
+      "val": 848000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Total long-term debt",
+      "val": 6902000000.0
+     }
+    ],
+    "bs_sum": 7750000000.0,
+    "bs_error": null,
+    "old_debt": 848000000,
+    "old_tags": [
+     "DebtCurrent"
+    ],
+    "new_debt": 7750000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtAndCapitalLeaseObligations=6,902,000,000, OtherLongTermDebt=237,000,000",
+     "us-gaap_DebtCurrent 단독 사용(구성 태그 없음)"
+    ],
+    "new_reason": null
+   }
+  }
+ },
+ "COKE": {
+  "cik": 317540,
+  "name": "Coca-Cola Consolidated, Inc.",
+  "dates": [
+   "2022-12-31",
+   "2023-12-31",
+   "2024-12-31",
+   "2025-12-31"
+  ],
+  "by_date": {
+   "2022-12-31": {
+    "accn": "0000317540-23-000009",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 598817000.0
+     }
+    ],
+    "bs_sum": 598817000.0,
+    "bs_error": null,
+    "old_debt": 598817000.0,
+    "old_tags": [
+     "LongTermDebt"
+    ],
+    "new_debt": 598817000.0,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [],
+    "new_reason": null
+   },
+   "2023-12-31": {
+    "accn": "0000317540-24-000009",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 599159000.0
+     }
+    ],
+    "bs_sum": 599159000.0,
+    "bs_error": null,
+    "old_debt": 599159000.0,
+    "old_tags": [
+     "LongTermDebt"
+    ],
+    "new_debt": 599159000.0,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [],
+    "new_reason": null
+   },
+   "2024-12-31": {
+    "accn": "0000317540-25-000025",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current portion of debt",
+      "val": 349699000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 1436649000.0
+     }
+    ],
+    "bs_sum": 1786348000.0,
+    "bs_error": null,
+    "old_debt": 1786348000.0,
+    "old_tags": [
+     "LongTermDebt"
+    ],
+    "new_debt": 1786348000.0,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [],
+    "new_reason": null
+   },
+   "2025-12-31": {
+    "accn": "0001628280-26-009057",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current portion of debt",
+      "val": 100000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 2686009000.0
+     }
+    ],
+    "bs_sum": 2786009000.0,
+    "bs_error": null,
+    "old_debt": 2786009000.0,
+    "old_tags": [
+     "LongTermDebt"
+    ],
+    "new_debt": 2786009000.0,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [],
+    "new_reason": null
+   }
+  }
+ },
+ "BG": {
+  "cik": 1996862,
+  "name": "Bunge Global SA",
+  "dates": [
+   "2022-12-31",
+   "2023-12-31",
+   "2024-12-31",
+   "2025-12-31"
+  ],
+  "by_date": {
+   "2022-12-31": {
+    "accn": "0001996862-24-000007",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term debt (Note 17)",
+      "val": 546000000.0
+     },
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current portion of long-term debt (Note 18)",
+      "val": 846000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt (Note 18)",
+      "val": 3259000000.0
+     }
+    ],
+    "bs_sum": 4651000000.0,
+    "bs_error": null,
+    "old_debt": 4651000000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 4651000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [],
+    "new_reason": null
+   },
+   "2023-12-31": {
+    "accn": "0001996862-24-000007",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term debt (Note 17)",
+      "val": 797000000.0
+     },
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current portion of long-term debt (Note 18)",
+      "val": 5000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt (Note 18)",
+      "val": 4080000000.0
+     }
+    ],
+    "bs_sum": 4882000000.0,
+    "bs_error": null,
+    "old_debt": 4882000000,
+    "old_tags": [
+     "DebtLongtermAndShorttermCombinedAmount"
+    ],
+    "new_debt": 4882000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "us-gaap_DebtCurrent = 구성합(802,000,000) → 유동 총액으로 사용"
+    ],
+    "new_reason": null
+   },
+   "2024-12-31": {
+    "accn": "0001996862-25-000008",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term debt (Note 17)",
+      "val": 875000000.0
+     },
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current portion of long-term debt (Note 17)",
+      "val": 669000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt (Note 17)",
+      "val": 4694000000.0
+     }
+    ],
+    "bs_sum": 6238000000.0,
+    "bs_error": null,
+    "old_debt": 6238000000,
+    "old_tags": [
+     "DebtLongtermAndShorttermCombinedAmount"
+    ],
+    "new_debt": 6238000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "us-gaap_DebtCurrent = 구성합(1,544,000,000) → 유동 총액으로 사용"
+    ],
+    "new_reason": null
+   },
+   "2025-12-31": {
+    "accn": "0001628280-26-009842",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term debt (Note 17)",
+      "val": 3883000000.0
+     },
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current portion of long-term debt (Note 17)",
+      "val": 1337000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt (Note 17)",
+      "val": 8831000000.0
+     }
+    ],
+    "bs_sum": 14051000000.0,
+    "bs_error": null,
+    "old_debt": 14051000000,
+    "old_tags": [
+     "DebtLongtermAndShorttermCombinedAmount"
+    ],
+    "new_debt": 14051000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "us-gaap_DebtCurrent = 구성합(5,220,000,000) → 유동 총액으로 사용"
+    ],
+    "new_reason": null
+   }
+  }
+ },
+ "GIS": {
+  "cik": 40704,
+  "name": "GENERAL MILLS INC",
+  "dates": [
+   "2023-05-28",
+   "2024-05-26",
+   "2025-05-25",
+   "2026-05-31"
+  ],
+  "by_date": {
+   "2023-05-28": {
+    "accn": "0001193125-23-177500",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 1709100000.0
+     },
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Notes payable",
+      "val": 31700000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt",
+      "val": 9965100000.0
+     }
+    ],
+    "bs_sum": 11705900000.0,
+    "bs_error": null,
+    "old_debt": 0.0,
+    "old_tags": [],
+    "new_debt": 11705900000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities = 장기비유동+유동분 확인"
+    ],
+    "new_reason": null
+   },
+   "2024-05-26": {
+    "accn": "0001193125-24-168943",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 1614100000.0
+     },
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Notes payable",
+      "val": 11800000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt",
+      "val": 11304200000.0
+     }
+    ],
+    "bs_sum": 12930100000.0,
+    "bs_error": null,
+    "old_debt": 0.0,
+    "old_tags": [],
+    "new_debt": 12930100000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities = 장기비유동+유동분 확인"
+    ],
+    "new_reason": null
+   },
+   "2025-05-25": {
+    "accn": "0001193125-25-147079",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 1528400000.0
+     },
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Notes payable",
+      "val": 677000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt",
+      "val": 12673200000.0
+     }
+    ],
+    "bs_sum": 14878600000.0,
+    "bs_error": null,
+    "old_debt": 14878600000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 14878600000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=12,673,200,000, LongTermDebtAndCapitalLeaseObligations=12,673,200,000",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities = 장기비유동+유동분 확인"
+    ],
+    "new_reason": null
+   },
+   "2026-05-31": {
+    "accn": "0001628280-26-046466",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 1053599999.9999999
+     },
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Notes payable",
+      "val": 68400000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt",
+      "val": 12416000000.0
+     }
+    ],
+    "bs_sum": 13538000000.0,
+    "bs_error": null,
+    "old_debt": 13538000000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 13538000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=12,416,000,000, LongTermDebtAndCapitalLeaseObligations=12,416,000,000",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities = 장기비유동+유동분 확인"
+    ],
+    "new_reason": null
+   }
+  }
+ },
+ "BF-A": {
+  "cik": 14693,
+  "name": "BROWN FORMAN CORP",
+  "dates": [
+   "2023-04-30",
+   "2024-04-30",
+   "2025-04-30",
+   "2026-04-30"
+  ],
+  "by_date": {
+   "2023-04-30": {
+    "accn": "0000014693-23-000074",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term borrowings",
+      "val": 235000000.0
+     },
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 0.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 2678000000.0
+     }
+    ],
+    "bs_sum": 2913000000.0,
+    "bs_error": null,
+    "old_debt": 2913000000,
+    "old_tags": [
+     "LongTermDebt",
+     "CommercialPaper"
+    ],
+    "new_debt": 2913000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "us-gaap_ShortTermBorrowings == us-gaap_CommercialPaper (같은 항목) → us-gaap_ShortTermBorrowings 만 사용"
+    ],
+    "new_reason": null
+   },
+   "2024-04-30": {
+    "accn": "0000014693-24-000086",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term borrowings",
+      "val": 428000000.0
+     },
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 300000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 2372000000.0
+     }
+    ],
+    "bs_sum": 3100000000.0,
+    "bs_error": null,
+    "old_debt": 3101000000,
+    "old_tags": [
+     "LongTermDebt",
+     "CommercialPaper"
+    ],
+    "new_debt": 3101000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_CommercialPaper",
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "us-gaap_CommercialPaper == us-gaap_ShortTermBorrowings (같은 항목) → us-gaap_CommercialPaper 만 사용"
+    ],
+    "new_reason": null
+   },
+   "2025-04-30": {
+    "accn": "0000014693-25-000062",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term borrowings",
+      "val": 312000000.0
+     },
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 0.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 2421000000.0
+     }
+    ],
+    "bs_sum": 2733000000.0,
+    "bs_error": null,
+    "old_debt": 2734000000,
+    "old_tags": [
+     "LongTermDebt",
+     "CommercialPaper"
+    ],
+    "new_debt": 2734000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_CommercialPaper",
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "us-gaap_CommercialPaper == us-gaap_ShortTermBorrowings (같은 항목) → us-gaap_CommercialPaper 만 사용"
+    ],
+    "new_reason": null
+   },
+   "2026-04-30": {
+    "accn": "0000014693-26-000024",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term borrowings",
+      "val": 68000000.0
+     },
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 351000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 2083000000.0
+     }
+    ],
+    "bs_sum": 2502000000.0,
+    "bs_error": null,
+    "old_debt": 2502000000,
+    "old_tags": [
+     "LongTermDebt",
+     "CommercialPaper"
+    ],
+    "new_debt": 2502000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "us-gaap_ShortTermBorrowings == us-gaap_CommercialPaper (같은 항목) → us-gaap_ShortTermBorrowings 만 사용"
+    ],
+    "new_reason": null
+   }
+  }
+ },
+ "SJM": {
+  "cik": 91419,
+  "name": "J M SMUCKER Co",
+  "dates": [
+   "2023-04-30",
+   "2024-04-30",
+   "2025-04-30",
+   "2026-04-30"
+  ],
+  "by_date": {
+   "2023-04-30": {
+    "accn": "0000091419-23-000072",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term borrowings",
+      "val": 0.0
+     },
+     {
+      "tag": "LongTermDebt",
+      "label": "Long-term debt",
+      "val": 4314200000.0
+     }
+    ],
+    "bs_sum": 4314200000.0,
+    "bs_error": null,
+    "old_debt": 4314200000.0,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 4314200000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [],
+    "new_reason": null
+   },
+   "2024-04-30": {
+    "accn": "0000091419-24-000054",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 999300000.0
+     },
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term borrowings",
+      "val": 591000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt, less current portion",
+      "val": 6773700000.0
+     }
+    ],
+    "bs_sum": 8364000000.0,
+    "bs_error": null,
+    "old_debt": 8364000000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 8364000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [],
+    "new_reason": null
+   },
+   "2025-04-30": {
+    "accn": "0000091419-25-000056",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 0.0
+     },
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term borrowings",
+      "val": 640800000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt, less current portion",
+      "val": 7036800000.0
+     }
+    ],
+    "bs_sum": 7677600000.0,
+    "bs_error": null,
+    "old_debt": 7677600000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 7677600000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [],
+    "new_reason": null
+   },
+   "2026-04-30": {
+    "accn": "0000091419-26-000050",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 150000000.0
+     },
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term borrowings",
+      "val": 420900000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt, less current portion",
+      "val": 6392800000.0
+     }
+    ],
+    "bs_sum": 6963700000.0,
+    "bs_error": null,
+    "old_debt": 6963700000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 6963700000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [],
+    "new_reason": null
+   }
+  }
+ },
+ "MKC": {
+  "cik": 63754,
+  "name": "MCCORMICK & CO INC",
+  "dates": [
+   "2022-11-30",
+   "2023-11-30",
+   "2024-11-30",
+   "2025-11-30"
+  ],
+  "by_date": {
+   "2022-11-30": {
+    "accn": "0000063754-23-000005",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term borrowings",
+      "val": 1236700000.0
+     },
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 270600000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 3642300000.0
+     }
+    ],
+    "bs_sum": 5149600000.0,
+    "bs_error": null,
+    "old_debt": 5137500000,
+    "old_tags": [
+     "LongTermDebt",
+     "CommercialPaper"
+    ],
+    "new_debt": 5149600000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=3,642,300,000, OtherLongTermDebt=176,100,000",
+     "us-gaap_ShortTermBorrowings == us-gaap_CommercialPaper (같은 항목) → us-gaap_ShortTermBorrowings 만 사용",
+     "us-gaap_ShortTermBorrowings(1,236,700,000) ≥ 나머지 구성합(12,100,000) → 구성(us-gaap_OtherShortTermBorrowings)은 총액에 포함된 것으로 보고 총액만 사용"
+    ],
+    "new_reason": null
+   },
+   "2023-11-30": {
+    "accn": "0000063754-24-000027",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term borrowings",
+      "val": 272200000.0
+     },
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 799300000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 3339900000.0
+     }
+    ],
+    "bs_sum": 4411400000.0,
+    "bs_error": null,
+    "old_debt": 4408600000,
+    "old_tags": [
+     "LongTermDebt",
+     "CommercialPaper"
+    ],
+    "new_debt": 4411400000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=3,339,900,000, OtherLongTermDebt=159,100,000",
+     "us-gaap_ShortTermBorrowings = us-gaap_CommercialPaper+us-gaap_OtherShortTermBorrowings (구성합) → us-gaap_ShortTermBorrowings 만 사용"
+    ],
+    "new_reason": null
+   },
+   "2024-11-30": {
+    "accn": "0000063754-25-000005",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term borrowings",
+      "val": 483100000.0
+     },
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 265200000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 3593600000.0
+     }
+    ],
+    "bs_sum": 4341900000.0,
+    "bs_error": null,
+    "old_debt": 4290100000,
+    "old_tags": [
+     "LongTermDebt",
+     "CommercialPaper"
+    ],
+    "new_debt": 4341900000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=3,593,600,000, OtherLongTermDebt=119,800,000",
+     "us-gaap_ShortTermBorrowings = us-gaap_CommercialPaper+us-gaap_OtherShortTermBorrowings (구성합) → us-gaap_ShortTermBorrowings 만 사용"
+    ],
+    "new_reason": null
+   },
+   "2025-11-30": {
+    "accn": "0000063754-26-000037",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Short-term borrowings",
+      "val": 381400000.0
+     },
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 509100000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 3105800000.0
+     }
+    ],
+    "bs_sum": 3996300000.0,
+    "bs_error": null,
+    "old_debt": 3966700000,
+    "old_tags": [
+     "LongTermDebt",
+     "CommercialPaper"
+    ],
+    "new_debt": 3996300000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=3,105,800,000, OtherLongTermDebt=104,700,000",
+     "us-gaap_ShortTermBorrowings = us-gaap_CommercialPaper+us-gaap_OtherShortTermBorrowings (구성합) → us-gaap_ShortTermBorrowings 만 사용"
+    ],
+    "new_reason": null
+   }
+  }
+ },
+ "HRL": {
+  "cik": 48465,
+  "name": "HORMEL FOODS CORP /DE/",
+  "dates": [
+   "2023-10-29",
+   "2024-10-27",
+   "2025-10-26",
+   "2026-10-25"
+  ],
+  "by_date": {
+   "2023-10-29": {
+    "accn": "0000048465-23-000083",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current Maturities of Long-term Debt",
+      "val": 950529000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term Debt Less Current Maturities",
+      "val": 2358719000.0
+     }
+    ],
+    "bs_sum": 3309248000.0,
+    "bs_error": null,
+    "old_debt": 3309248000.0,
+    "old_tags": [
+     "LongTermDebtNoncurrent",
+     "LongTermDebtCurrent"
+    ],
+    "new_debt": 3309248000.0,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=2,358,719,000, LongTermDebtAndCapitalLeaseObligations=2,358,719,000, OtherLongTermDebtNoncurrent=3,908,000",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities = 장기비유동+유동분 확인"
+    ],
+    "new_reason": null
+   },
+   "2024-10-27": {
+    "accn": "0000048465-24-000051",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current Maturities of Long-term Debt",
+      "val": 7813000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term Debt Less Current Maturities",
+      "val": 2850944000.0
+     }
+    ],
+    "bs_sum": 2858757000.0,
+    "bs_error": null,
+    "old_debt": 2858757000.0,
+    "old_tags": [
+     "LongTermDebtNoncurrent",
+     "LongTermDebtCurrent"
+    ],
+    "new_debt": 2858757000.0,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=2,850,944,000, LongTermDebtAndCapitalLeaseObligations=2,850,944,000, OtherLongTermDebtNoncurrent=3,530,000",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities = 장기비유동+유동분 확인"
+    ],
+    "new_reason": null
+   },
+   "2025-10-26": {
+    "accn": "0000048465-25-000059",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current Maturities of Long-term Debt",
+      "val": 6646000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term Debt Less Current Maturities",
+      "val": 2850778000.0
+     }
+    ],
+    "bs_sum": 2857424000.0,
+    "bs_error": null,
+    "old_debt": 2857424000.0,
+    "old_tags": [
+     "LongTermDebtNoncurrent",
+     "LongTermDebtCurrent"
+    ],
+    "new_debt": 2857424000.0,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=2,850,778,000, LongTermDebtAndCapitalLeaseObligations=2,850,778,000, OtherLongTermDebtNoncurrent=2,924,000",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities = 장기비유동+유동분 확인"
+    ],
+    "new_reason": null
+   },
+   "2026-10-25": {
+    "accn": "0000048465-26-000071",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current Maturities of Long-term Debt",
+      "val": 506093000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term Debt Less Current Maturities",
+      "val": 2349570000.0
+     }
+    ],
+    "bs_sum": 2855663000.0,
+    "bs_error": null,
+    "old_debt": 2855663000.0,
+    "old_tags": [
+     "LongTermDebtNoncurrent",
+     "LongTermDebtCurrent"
+    ],
+    "new_debt": 2855663000.0,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=2,349,570,000, LongTermDebtAndCapitalLeaseObligations=2,349,570,000, OtherLongTermDebtNoncurrent=736,000",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities = 장기비유동+유동분 확인"
+    ],
+    "new_reason": null
+   }
+  }
+ },
+ "CELH": {
+  "cik": 1341766,
+  "name": "Celsius Holdings, Inc.",
+  "dates": [
+   "2022-12-31",
+   "2023-12-31",
+   "2024-12-31",
+   "2025-12-31"
+  ],
+  "by_date": {
+   "2022-12-31": {
+    "accn": "0000950170-23-005612",
+    "bs_url": null,
+    "bs_rows": [],
+    "bs_sum": 0,
+    "bs_error": null,
+    "old_debt": 0.0,
+    "old_tags": [],
+    "new_debt": 0.0,
+    "new_status": "무차입",
+    "new_used": [],
+    "new_checks": [
+     "차입금 태그 전무(us-gaap·회사 고유 네임스페이스 전수) → 무차입"
+    ],
+    "new_reason": null
+   },
+   "2023-12-31": {
+    "accn": "0001341766-24-000015",
+    "bs_url": null,
+    "bs_rows": [],
+    "bs_sum": 0,
+    "bs_error": null,
+    "old_debt": 0.0,
+    "old_tags": [],
+    "new_debt": 0.0,
+    "new_status": "무차입",
+    "new_used": [],
+    "new_checks": [
+     "차입금 태그 전무(us-gaap·회사 고유 네임스페이스 전수) → 무차입"
+    ],
+    "new_reason": null
+   },
+   "2024-12-31": {
+    "accn": "0001341766-25-000024",
+    "bs_url": null,
+    "bs_rows": [],
+    "bs_sum": 0,
+    "bs_error": null,
+    "old_debt": 0,
+    "old_tags": [
+     "LongTermDebtNoncurrent"
+    ],
+    "new_debt": 0.0,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [],
+    "new_reason": null
+   },
+   "2025-12-31": {
+    "accn": "0001341766-26-000024",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 669926000.0
+     }
+    ],
+    "bs_sum": 669926000.0,
+    "bs_error": null,
+    "old_debt": 676926000.0,
+    "old_tags": [
+     "LongTermDebt"
+    ],
+    "new_debt": 676926000.0,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [],
+    "new_reason": null
+   }
+  }
+ },
+ "TAP": {
+  "cik": 24545,
+  "name": "MOLSON COORS BEVERAGE CO",
+  "dates": [
+   "2022-12-31",
+   "2023-12-31",
+   "2024-12-31",
+   "2025-12-31"
+  ],
+  "by_date": {
+   "2022-12-31": {
+    "accn": "0000024545-23-000006",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "DebtCurrent",
+      "label": "Current portion of long-term debt and short-term borrowings",
+      "val": 397100000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 6165200000.0
+     }
+    ],
+    "bs_sum": 6562300000.0,
+    "bs_error": null,
+    "old_debt": 6515100000,
+    "old_tags": [
+     "DebtLongtermAndShorttermCombinedAmount"
+    ],
+    "new_debt": 6562300000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "us-gaap_DebtCurrent = 구성합(397,100,000) → 유동 총액으로 사용"
+    ],
+    "new_reason": null
+   },
+   "2023-12-31": {
+    "accn": "0000024545-24-000005",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "DebtCurrent",
+      "label": "Current portion of long-term debt and short-term borrowings",
+      "val": 911800000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 5312100000.0
+     }
+    ],
+    "bs_sum": 6223900000.0,
+    "bs_error": null,
+    "old_debt": 6182200000,
+    "old_tags": [
+     "DebtLongtermAndShorttermCombinedAmount"
+    ],
+    "new_debt": 6223900000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "us-gaap_DebtCurrent = 구성합(911,800,000) → 유동 총액으로 사용"
+    ],
+    "new_reason": null
+   },
+   "2024-12-31": {
+    "accn": "0000024545-25-000007",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "DebtCurrent",
+      "label": "Current portion of long-term debt and short-term borrowings",
+      "val": 32200000.000000004
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 6113900000.0
+     }
+    ],
+    "bs_sum": 6146100000.0,
+    "bs_error": null,
+    "old_debt": 6117500000,
+    "old_tags": [
+     "DebtLongtermAndShorttermCombinedAmount"
+    ],
+    "new_debt": 6146100000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "us-gaap_DebtCurrent = 구성합(32,200,000) → 유동 총액으로 사용"
+    ],
+    "new_reason": null
+   },
+   "2025-12-31": {
+    "accn": "0000024545-26-000006",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "DebtCurrent",
+      "label": "Current portion of long-term debt and short-term borrowings",
+      "val": 2434100000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 3865400000.0
+     }
+    ],
+    "bs_sum": 6299500000.0,
+    "bs_error": null,
+    "old_debt": 6269500000,
+    "old_tags": [
+     "DebtLongtermAndShorttermCombinedAmount"
+    ],
+    "new_debt": 6299500000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "us-gaap_OtherShortTermBorrowings(39,400,000) ≥ 나머지 구성합(0) → 구성(us-gaap_CommercialPaper)은 총액에 포함된 것으로 보고 총액만 사용",
+     "us-gaap_DebtCurrent = 구성합(2,434,100,000) → 유동 총액으로 사용"
+    ],
+    "new_reason": null
+   }
+  }
+ },
+ "DAR": {
+  "cik": 916540,
+  "name": "DARLING INGREDIENTS INC.",
+  "dates": [
+   "2022-12-31",
+   "2023-12-30",
+   "2024-12-28",
+   "2026-01-03"
+  ],
+  "by_date": {
+   "2022-12-31": {
+    "accn": "0000916540-23-000007",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 69846000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt, net of current portion",
+      "val": 3314969000.0
+     }
+    ],
+    "bs_sum": 3384815000.0,
+    "bs_error": null,
+    "old_debt": 0.0,
+    "old_tags": [],
+    "new_debt": 3384815000.0,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent"
+    ],
+    "new_checks": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities = 장기비유동+유동분 확인"
+    ],
+    "new_reason": null
+   },
+   "2023-12-30": {
+    "accn": "0000916540-24-000009",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 60703000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt, net of current portion",
+      "val": 4366370000.0
+     }
+    ],
+    "bs_sum": 4427073000.0,
+    "bs_error": null,
+    "old_debt": 0.0,
+    "old_tags": [],
+    "new_debt": 4427073000.0,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent"
+    ],
+    "new_checks": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities = 장기비유동+유동분 확인"
+    ],
+    "new_reason": null
+   },
+   "2024-12-28": {
+    "accn": "0000916540-25-000008",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 133020000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt, net of current portion",
+      "val": 3908978000.0
+     }
+    ],
+    "bs_sum": 4041998000.0,
+    "bs_error": null,
+    "old_debt": 0.0,
+    "old_tags": [],
+    "new_debt": 4041998000.0,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent"
+    ],
+    "new_checks": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities = 장기비유동+유동분 확인"
+    ],
+    "new_reason": null
+   },
+   "2026-01-03": {
+    "accn": "0000916540-26-000008",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current portion of long-term debt",
+      "val": 75217000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt, net of current portion",
+      "val": 3862243000.0
+     }
+    ],
+    "bs_sum": 3937460000.0,
+    "bs_error": null,
+    "old_debt": 0.0,
+    "old_tags": [],
+    "new_debt": 3937460000.0,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent"
+    ],
+    "new_checks": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities = 장기비유동+유동분 확인"
+    ],
+    "new_reason": null
+   }
+  }
+ },
+ "PPC": {
+  "cik": 802481,
+  "name": "PILGRIMS PRIDE CORP",
+  "dates": [
+   "2022-12-25",
+   "2023-12-31",
+   "2024-12-29",
+   "2025-12-28"
+  ],
+  "by_date": {
+   "2022-12-25": {
+    "accn": "0000802481-23-000013",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current maturities of long-term debt",
+      "val": 26279000.0
+     },
+     {
+      "tag": "ppc_LongtermDebtExcludingCurrentMaturitiesNet",
+      "label": "Long-term debt, less current maturities",
+      "val": 3166432000.0
+     }
+    ],
+    "bs_sum": 3192711000.0,
+    "bs_error": null,
+    "old_debt": 0.0,
+    "old_tags": [],
+    "new_debt": 3192711000.0,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "us-gaap_LongTermDebtCurrent"
+    ],
+    "new_checks": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities = 장기비유동+유동분 확인"
+    ],
+    "new_reason": null
+   },
+   "2023-12-31": {
+    "accn": "0000802481-24-000015",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current maturities of long-term debt",
+      "val": 674000.0
+     },
+     {
+      "tag": "ppc_LongtermDebtExcludingCurrentMaturitiesNet",
+      "label": "Long-term debt, less current maturities",
+      "val": 3340841000.0
+     }
+    ],
+    "bs_sum": 3341515000.0,
+    "bs_error": null,
+    "old_debt": 3341515000.0,
+    "old_tags": [
+     "LongTermDebtNoncurrent",
+     "LongTermDebtCurrent"
+    ],
+    "new_debt": 3341515000.0,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=3,340,841,000, LongTermDebtAndCapitalLeaseObligations=3,340,841,000"
+    ],
+    "new_reason": null
+   },
+   "2024-12-29": {
+    "accn": "0000802481-25-000011",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current maturities of long-term debt",
+      "val": 858000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt, less current maturities",
+      "val": 3206113000.0
+     }
+    ],
+    "bs_sum": 3206971000.0,
+    "bs_error": null,
+    "old_debt": 3206971000.0,
+    "old_tags": [
+     "LongTermDebtNoncurrent",
+     "LongTermDebtCurrent"
+    ],
+    "new_debt": 3206971000.0,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "장기비유동 후보 복수: LongTermDebtNoncurrent=3,206,113,000, LongTermDebtAndCapitalLeaseObligations=3,206,113,000"
+    ],
+    "new_reason": null
+   },
+   "2025-12-28": {
+    "accn": "0000802481-26-000011",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "LongTermDebtCurrent",
+      "label": "Current maturities of long-term debt",
+      "val": 924000.0
+     },
+     {
+      "tag": "ppc_LongTermDebtExcludingCurrentMaturitiesNet",
+      "label": "Long-term debt, less current maturities",
+      "val": 3093113000.0
+     }
+    ],
+    "bs_sum": 3094037000.0,
+    "bs_error": null,
+    "old_debt": 0.0,
+    "old_tags": [],
+    "new_debt": 3094037000.0,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "us-gaap_LongTermDebtCurrent"
+    ],
+    "new_checks": [],
+    "new_reason": null
+   }
+  }
+ },
+ "LW": {
+  "cik": 1679273,
+  "name": "Lamb Weston Holdings, Inc.",
+  "dates": [
+   "2023-05-28",
+   "2024-05-26",
+   "2025-05-25",
+   "2026-05-31"
+  ],
+  "by_date": {
+   "2023-05-28": {
+    "accn": "0001558370-23-012203",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "lw_ShortTermBorrowingsNetOfDebtDiscounts",
+      "label": "Short-term borrowings",
+      "val": 158500000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current portion of long-term debt and financing obligations",
+      "val": 55300000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt and financing obligations, excluding current portion",
+      "val": 3248400000.0
+     }
+    ],
+    "bs_sum": 3462200000.0,
+    "bs_error": null,
+    "old_debt": 3479800000,
+    "old_tags": [
+     "DebtLongtermAndShorttermCombinedAmount"
+    ],
+    "new_debt": 3464300000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [],
+    "new_reason": null
+   },
+   "2024-05-26": {
+    "accn": "0001679273-24-000036",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "lw_ShortTermBorrowingsNetOfDebtDiscounts",
+      "label": "Short-term borrowings",
+      "val": 326300000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current portion of long-term debt and financing obligations",
+      "val": 56400000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt and financing obligations, excluding current portion",
+      "val": 3440700000.0
+     }
+    ],
+    "bs_sum": 3823400000.0,
+    "bs_error": null,
+    "old_debt": 4163000000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 3823400000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [
+     "us-gaap_LongTermDebt 참고값 3,836,700,000 (장기비유동+유동분 3,497,100,000 와 차이 — 참고)"
+    ],
+    "new_reason": null
+   },
+   "2025-05-25": {
+    "accn": "0001679273-25-000049",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "lw_ShortTermBorrowingsNetOfDebtDiscounts",
+      "label": "Short-term borrowings",
+      "val": 370800000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current portion of long-term debt and financing obligations",
+      "val": 77800000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt and financing obligations, excluding current portion",
+      "val": 3682800000.0
+     }
+    ],
+    "bs_sum": 4131400000.0,
+    "bs_error": null,
+    "old_debt": 4143000000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 4131400000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [],
+    "new_reason": null
+   },
+   "2026-05-31": {
+    "accn": "0001679273-26-000026",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "lw_ShortTermBorrowingsNetOfDebtDiscounts",
+      "label": "Short-term borrowings",
+      "val": 249400000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current portion of long-term debt and financing obligations",
+      "val": 70600000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt and financing obligations, excluding current portion",
+      "val": 3595200000.0
+     }
+    ],
+    "bs_sum": 3915200000.0,
+    "bs_error": null,
+    "old_debt": 3924700000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 3915200000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [],
+    "new_reason": null
+   }
+  }
+ },
+ "CAG": {
+  "cik": 23217,
+  "name": "CONAGRA BRANDS INC.",
+  "dates": [
+   "2023-05-28",
+   "2024-05-26",
+   "2025-05-25",
+   "2026-05-31"
+  ],
+  "by_date": {
+   "2023-05-28": {
+    "accn": "0001437749-23-019879",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Notes payable",
+      "val": 641400000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current installments of long-term debt",
+      "val": 1516000000.0
+     },
+     {
+      "tag": "SeniorLongTermNotes",
+      "label": "Senior long-term debt, excluding current installments",
+      "val": 7081300000.0
+     }
+    ],
+    "bs_sum": 9238700000.0,
+    "bs_error": null,
+    "old_debt": 9236300000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 9233600000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [],
+    "new_reason": null
+   },
+   "2024-05-26": {
+    "accn": "0001558370-24-009764",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Notes payable",
+      "val": 928400000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current installments of long-term debt",
+      "val": 20300000.0
+     },
+     {
+      "tag": "SeniorLongTermNotes",
+      "label": "Senior long-term debt, excluding current installments",
+      "val": 7492600000.0
+     }
+    ],
+    "bs_sum": 8441300000.0,
+    "bs_error": null,
+    "old_debt": 8438400000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 8441300000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [],
+    "new_reason": null
+   },
+   "2025-05-25": {
+    "accn": "0001558370-25-009180",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Notes payable",
+      "val": 804700000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current installments of long-term debt",
+      "val": 1028800000.0
+     },
+     {
+      "tag": "SeniorLongTermNotes",
+      "label": "Senior long-term debt, excluding current installments",
+      "val": 6234100000.0
+     }
+    ],
+    "bs_sum": 8067600000.0,
+    "bs_error": null,
+    "old_debt": 8064700000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 8067600000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [],
+    "new_reason": null
+   },
+   "2026-05-31": {
+    "accn": "0001104659-26-083905",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "ShortTermBorrowings",
+      "label": "Notes payable",
+      "val": 34200000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligationsCurrent",
+      "label": "Current installments of long-term debt",
+      "val": 778200000.0
+     },
+     {
+      "tag": "SeniorLongTermNotes",
+      "label": "Senior long-term debt, excluding current installments",
+      "val": 6456000000.0
+     }
+    ],
+    "bs_sum": 7268400000.0,
+    "bs_error": null,
+    "old_debt": 7264200000,
+    "old_tags": [
+     "LongTermDebt",
+     "ShortTermBorrowings"
+    ],
+    "new_debt": 7268400000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_LongTermDebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent",
+     "us-gaap_ShortTermBorrowings"
+    ],
+    "new_checks": [],
+    "new_reason": null
+   }
+  }
+ },
+ "CPB": {
+  "cik": 16732,
+  "name": "CAMPBELL'S Co",
+  "dates": [
+   "2023-07-30",
+   "2024-07-28",
+   "2025-08-03",
+   "2026-08-02"
+  ],
+  "by_date": {
+   "2023-07-30": {
+    "accn": "0000016732-23-000109",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "DebtCurrent",
+      "label": "Short-term borrowings",
+      "val": 191000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt",
+      "val": 4498000000.0
+     }
+    ],
+    "bs_sum": 4689000000.0,
+    "bs_error": null,
+    "old_debt": 4689000000,
+    "old_tags": [
+     "DebtLongtermAndShorttermCombinedAmount"
+    ],
+    "new_debt": 4689000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations"
+    ],
+    "new_checks": [
+     "us-gaap_DebtCurrent > 구성합(178,000,000) → 유동 총액으로 사용(구성 일부 미태깅)"
+    ],
+    "new_reason": null
+   },
+   "2024-07-28": {
+    "accn": "0000016732-24-000130",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "DebtCurrent",
+      "label": "Short-term borrowings",
+      "val": 1423000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt",
+      "val": 5761000000.0
+     }
+    ],
+    "bs_sum": 7184000000.0,
+    "bs_error": null,
+    "old_debt": 7184000000,
+    "old_tags": [
+     "DebtLongtermAndShorttermCombinedAmount"
+    ],
+    "new_debt": 7184000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations"
+    ],
+    "new_checks": [
+     "us-gaap_DebtCurrent > 구성합(1,400,000,000) → 유동 총액으로 사용(구성 일부 미태깅)"
+    ],
+    "new_reason": null
+   },
+   "2025-08-03": {
+    "accn": "0000016732-25-000112",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "DebtCurrent",
+      "label": "Short-term borrowings",
+      "val": 762000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt",
+      "val": 6095000000.0
+     }
+    ],
+    "bs_sum": 6857000000.0,
+    "bs_error": null,
+    "old_debt": 6857000000,
+    "old_tags": [
+     "DebtLongtermAndShorttermCombinedAmount"
+    ],
+    "new_debt": 6857000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations"
+    ],
+    "new_checks": [
+     "us-gaap_DebtCurrent > 구성합(732,000,000) → 유동 총액으로 사용(구성 일부 미태깅)"
+    ],
+    "new_reason": null
+   },
+   "2026-08-02": {
+    "accn": "0000016732-26-000026",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "DebtCurrent",
+      "label": "Short-term borrowings",
+      "val": 977000000.0
+     },
+     {
+      "tag": "LongTermDebtAndCapitalLeaseObligations",
+      "label": "Long-term debt",
+      "val": 6160000000.0
+     }
+    ],
+    "bs_sum": 7137000000.0,
+    "bs_error": null,
+    "old_debt": 7137000000,
+    "old_tags": [
+     "DebtLongtermAndShorttermCombinedAmount"
+    ],
+    "new_debt": 7137000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtAndCapitalLeaseObligations"
+    ],
+    "new_checks": [
+     "us-gaap_DebtCurrent > 구성합(873,000,000) → 유동 총액으로 사용(구성 일부 미태깅)"
+    ],
+    "new_reason": null
+   }
+  }
+ },
+ "INGR": {
+  "cik": 1046257,
+  "name": "Ingredion Inc",
+  "dates": [
+   "2022-12-31",
+   "2023-12-31",
+   "2024-12-31",
+   "2025-12-31"
+  ],
+  "by_date": {
+   "2022-12-31": {
+    "accn": "0001046257-23-000006",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "DebtCurrent",
+      "label": "Short-term borrowings",
+      "val": 543000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 1940000000.0
+     }
+    ],
+    "bs_sum": 2483000000.0,
+    "bs_error": null,
+    "old_debt": 2483000000,
+    "old_tags": [
+     "DebtLongtermAndShorttermCombinedAmount"
+    ],
+    "new_debt": 2483000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "us-gaap_DebtCurrent 단독 사용(구성 태그 없음)"
+    ],
+    "new_reason": null
+   },
+   "2023-12-31": {
+    "accn": "0001046257-24-000005",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "DebtCurrent",
+      "label": "Short-term borrowings",
+      "val": 448000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 1740000000.0
+     }
+    ],
+    "bs_sum": 2188000000.0,
+    "bs_error": null,
+    "old_debt": 2188000000,
+    "old_tags": [
+     "DebtLongtermAndShorttermCombinedAmount"
+    ],
+    "new_debt": 2188000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "us-gaap_DebtCurrent 단독 사용(구성 태그 없음)"
+    ],
+    "new_reason": null
+   },
+   "2024-12-31": {
+    "accn": "0001046257-25-000018",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "DebtCurrent",
+      "label": "Short-term borrowings",
+      "val": 44000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 1787000000.0
+     }
+    ],
+    "bs_sum": 1831000000.0,
+    "bs_error": null,
+    "old_debt": 1831000000,
+    "old_tags": [
+     "DebtLongtermAndShorttermCombinedAmount"
+    ],
+    "new_debt": 1831000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "us-gaap_DebtCurrent 단독 사용(구성 태그 없음)"
+    ],
+    "new_reason": null
+   },
+   "2025-12-31": {
+    "accn": "0001628280-26-008603",
+    "bs_url": null,
+    "bs_rows": [
+     {
+      "tag": "DebtCurrent",
+      "label": "Short-term borrowings",
+      "val": 48000000.0
+     },
+     {
+      "tag": "LongTermDebtNoncurrent",
+      "label": "Long-term debt",
+      "val": 1742000000.0
+     }
+    ],
+    "bs_sum": 1790000000.0,
+    "bs_error": null,
+    "old_debt": 1790000000,
+    "old_tags": [
+     "DebtLongtermAndShorttermCombinedAmount"
+    ],
+    "new_debt": 1790000000,
+    "new_status": "확인",
+    "new_used": [
+     "us-gaap_DebtCurrent",
+     "us-gaap_LongTermDebtNoncurrent"
+    ],
+    "new_checks": [
+     "us-gaap_DebtCurrent 단독 사용(구성 태그 없음)"
+    ],
+    "new_reason": null
+   }
+  }
+ }
+}

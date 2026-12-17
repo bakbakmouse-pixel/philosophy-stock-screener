@@ -12,10 +12,15 @@
 - 엔진 소스는 한 줄도 고치지 않는다. 패치는 이 프로세스 안에서만(monkeypatch) 적용된다.
 - 결과 비교는 실행 시각 필드(`elapsed_s`·`secs`·`observed_at`·`generated_at`)를 뺀 **stable 다이제스트**.
 
+입력은 **번들 그대로** 쓰고, 실행 코드(도구)는 `--tools` 로 고른다.
+- `--tools repo`(기본): 저장소 `docs/reviews/repro_stage3/tools/` 의 최신 스크립트(차입금 수정 반영).
+- `--tools bundle`: 번들 안의 스크립트(=`238ca5d` 당시 코드, 수정 전 재현용).
+
 사용
     python3 docs/reviews/repro_stage3/tools/replay_offline.py --bundle /path/to/stage3-frozen-inputs-238ca5d
     # zip 을 그대로 주면 임시 폴더에 풀어서 실행한다.
     python3 docs/reviews/repro_stage3/tools/replay_offline.py --bundle stage3-frozen-inputs-238ca5d.zip
+    python3 docs/reviews/repro_stage3/tools/replay_offline.py --bundle stage3-frozen-inputs-238ca5d.zip --tools bundle
 
 종료 코드 0 = A·B 모두 기대 다이제스트와 일치.
 """
@@ -37,8 +42,17 @@ from pathlib import Path
 
 VOLATILE = {"elapsed_s", "secs", "observed_at", "generated_at"}
 EXPECTED = {
+    # A(승인 엔진)는 수정 전과 바이트 동일해야 한다.
     "method_a.json": "74f7905289a487644e77a4df47004dd6a79c23975ef3d940b381b2e4abdb9cde",
-    "method_b.json": "e556bf5c6d5ba0a935c352c079d244891af3e88d6b41035755362cdb193ef96b",
+    # B 는 차입금 처리 수정(방식 B 스크립트) 반영 후 다이제스트.
+    "method_b.json": "13d2f97ef34f96dea8517414d43ec5867d25954dfa263b512817bf96e88141f7",
+}
+# 수정 전(fb73b61) 방식 B 스크립트로 돌릴 때의 기대 다이제스트
+EXPECTED_BY_TOOLS = {
+    "bundle": {
+        "method_a.json": "74f7905289a487644e77a4df47004dd6a79c23975ef3d940b381b2e4abdb9cde",
+        "method_b.json": "e556bf5c6d5ba0a935c352c079d244891af3e88d6b41035755362cdb193ef96b",
+    },
 }
 AS_OF = "2026-12-16"
 
@@ -166,6 +180,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--bundle", required=True, help="stage3-frozen-inputs-238ca5d 디렉터리 또는 zip")
     ap.add_argument("--workdir", default=None, help="실행 디렉터리(기본: 현재 디렉터리의 stage3_offline_run)")
     ap.add_argument("--repo", default=None, help="엔진 저장소 경로(기본: 이 파일 기준 저장소 루트)")
+    ap.add_argument("--tools", choices=("repo", "bundle"), default="repo",
+                    help="실행 스크립트 위치(기본 repo = 수정 반영본, bundle = 238ca5d 당시 코드)")
     args = ap.parse_args(argv[1:])
 
     repo = Path(args.repo).resolve() if args.repo else Path(__file__).resolve().parents[4]
@@ -192,11 +208,19 @@ def main(argv: list[str]) -> int:
     print(f"offline  : socket/urlopen 차단 · 기록 응답 {len(offline.table)}개 URL")
     print(f"as_of    : {AS_OF}\n")
 
+    tools_dir = (repo / "docs" / "reviews" / "repro_stage3" / "tools") if args.tools == "repo" else (bundle / "tools")
+    expected_table = EXPECTED_BY_TOOLS.get(args.tools, EXPECTED)
+    print(f"tools    : {tools_dir}")
+    for script in ("run_method_a.py", "run_method_b.py"):
+        p = tools_dir / script
+        print(f"  {script:18} sha256 {hashlib.sha256(p.read_bytes()).hexdigest()[:16]}")
+    print()
+
     results: dict[str, dict] = {}
     for label, script, out_name in (("A", "run_method_a.py", "method_a.json"),
                                     ("B", "run_method_b.py", "method_b.json")):
         t0 = time.time()
-        module = load_tool(bundle / "tools" / script, f"stage3_{label.lower()}")
+        module = load_tool(tools_dir / script, f"stage3_{label.lower()}")
         module.REPO = str(repo)
         module.RUN = str(work)
         try:
@@ -208,7 +232,7 @@ def main(argv: list[str]) -> int:
             return 2
         out_path = work / "out" / out_name
         digest = stable_digest(out_path)
-        expected = EXPECTED[out_name]
+        expected = expected_table[out_name]
         results[out_name] = {"digest": digest, "expected": expected, "match": digest == expected,
                              "path": str(out_path), "secs": round(time.time() - t0, 1)}
 

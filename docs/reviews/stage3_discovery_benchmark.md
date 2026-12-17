@@ -139,8 +139,14 @@ bulk submissions 1,002,974개 회사 JSON을 **전수** 훑어 `sic` 이 2000~20
 
 ## 3. 방식 B — 단순 ROIC·FCF 필터
 
-- 실행: `python3 tools/run_method_b.py`. 계산식은 설계 §2.2 그대로(§7.2에 구현 규칙 명시).
-- 결과: **16개 계산 · 9개 결측**, top 5 = **MNST·HSY·PPC·DAR·GIS**.
+> **⚠ 차입금 처리 수정(2026-12-17, 4차)**: 이 절의 표는 **수정 전(`fb73b61`)** 결과다.
+> 그 시점 방식 B는 차입금 태그를 사다리에서 못 찾으면 **차입금을 0으로 넣는 경로**가 있었고,
+> 그 때문에 `KO`(2024·2025), `MDLZ`(4개년), `KHC`(4개년), `GIS`(2개년), `DAR`(4개년), `PPC`(2개년) 등에서
+> 차입금이 0 또는 부분 합산으로 들어갔다. 수정 후 결과·전후 비교·25종목 원공시 대조는 **§8**에 있다.
+> **Top 5가 바뀌었다**: 수정 전 `MNST·HSY·PPC·DAR·GIS` → 수정 후 `MNST·HSY·STZ·PPC·INGR`(§8.4).
+
+- 실행: `python3 tools/run_method_b.py`. 계산식은 설계 §2.2 그대로(§7.2에 구현 규칙 명시, 차입금은 §8.1).
+- 결과(수정 전): **16개 계산 · 9개 결측**, top 5 = **MNST·HSY·PPC·DAR·GIS**.
 
 | B순위 | 티커 | ROIC(3년 합산) | ROIC순위 | FCF 전환율 | FCF순위 | 순위합 | 기존 50 |
 |---|---|---|---|---|---|---|---|
@@ -189,6 +195,9 @@ bulk submissions 1,002,974개 회사 JSON을 **전수** 훑어 `sic` 이 2000~20
 | A만 찾은 기업 | 없음 | — |
 | B만 찾은 기업 | — | 5개 전부 |
 | top 5 중 기존 50 밖 | — | **4개**(MNST·PPC·DAR·GIS), HSY는 50 안 |
+
+> 위 표는 **수정 전(`fb73b61`)** 방식 B 기준이다. 차입금 처리 수정(§8) 후 방식 B의 top 5는
+> `MNST·HSY·STZ·PPC·INGR` 로 바뀌었고, 방식 A(비교 가능 후보 0)와의 관계·우위 결론 보류는 그대로다(§8.5).
 
 ---
 
@@ -253,7 +262,12 @@ bulk submissions 1,002,974개 회사 JSON을 **전수** 훑어 `sic` 이 2000~20
 | `docs/reviews/repro_stage3/selection/` | 선정 입력·출력 JSON + `selection_checksums.txt`(sha256) |
 | `docs/reviews/repro_stage3/tools/` | 선정·실행·채점 스크립트(collect_sic20xx·select_step1·fetch_facts·compute_mcap·freeze_25·run_method_a·run_method_b·fetch_filings·multifile) |
 | `docs/reviews/repro_stage3/results/method_a.json` | 25종목 엔진 결과(라벨·사유·가격·기준일 메타) |
-| `docs/reviews/repro_stage3/results/method_b.json` | 25종목 ROIC/FCF 계산·결측 사유·순위 |
+| `docs/reviews/repro_stage3/results/method_b.json` | 25종목 ROIC/FCF 계산·결측 사유·순위 (**차입금 수정 후**, §8) |
+| `docs/reviews/repro_stage3/results/method_b_fb73b61.json` | **수정 전**(`fb73b61`) 방식 B 결과 사본 — 전후 비교 기준 |
+| `docs/reviews/repro_stage3/results/debt_audit_25.json` | 25종목 × 4시점 차입금 원공시 대조(대차대조표 줄·accession·수정 전/후·판정) |
+| `docs/reviews/repro_stage3/DEBT_AUDIT_25.md` | 위 대조표의 표본(100시점, 종목별) — §8.3 |
+| `docs/reviews/repro_stage3/tests/test_method_b_debt.py` | 방식 B 차입금 회귀 테스트(6종목 24시점 + 합계·결측 경로) |
+| `docs/reviews/repro_stage3/tools/audit_debt_25.py` | 위 대조표 생성기(10-K R-file 대차대조표 ↔ 해석기) |
 | `docs/reviews/repro_stage3/results/disclosure_scores.json` | 8항목 채점표(점수·근거·accession·위치·미확인) — **참고 평가·블라인드 `미검증` 표기 포함** |
 | `docs/reviews/repro_stage3/results/filings_index.json` | 채점에 쓴 10-K/10-Q accession·URL·글자수 |
 | `docs/reviews/repro_stage3/results/results_checksums.txt` | 결과·입력 sha256 |
@@ -264,16 +278,20 @@ bulk submissions 1,002,974개 회사 JSON을 **전수** 훑어 `sic` 이 2000~20
 
 - 연차 값: `filed ≤ 2026-12-16` 인 XBRL 사실만, 340~380일 구간, `period_end` 별 최신 `filed`.
 - 영업이익: `us-gaap:OperatingIncomeLoss` **만**(세전이익 대체 없음). 세전이익: `IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest` → `…MinorityInterestAndIncomeLossFromEquityMethodInvestments`. 법인세: `IncomeTaxExpenseBenefit`. 순이익: `NetIncomeLoss` → `NetIncomeLossAvailableToCommonStockholdersBasic` → `ProfitLoss`. CapEx: `PaymentsToAcquirePropertyPlantAndEquipment` → `PaymentsToAcquireProductiveAssets` → `PaymentsToAcquireOtherPropertyPlantAndEquipment` → `PaymentsForCapitalImprovements`.
-- 투하자본(날짜별 단일 개념 선택으로 이중계상 방지): ①`DebtLongtermAndShorttermCombinedAmount` ②`LongTermDebt`(총액)+단기 ③`LongTermDebtNoncurrent`+`LongTermDebtCurrent`+단기 ④`LongTermDebtNoncurrent`+`DebtCurrent` ⑤`LongTermDebtNoncurrent` ⑥차입금 태그가 없는 해는 0(무차입). 단기: `CommercialPaper` → `ShortTermBorrowings`/`OtherShortTermBorrowings` 중 하나.
+- 투하자본 = **총차입금 + 총자본 − 현금및현금성자산**(연평균 (기초+기말)/2).
+- **총차입금(2026-12-17 수정)**: 대차대조표 차입금 **줄 단위 합산** — 장기차입금(비유동) + 장기차입금 유동분(current portion) + 단기차입금(상업어음·지급어음·단기차입). `us-gaap` 표준 태그와 회사 고유 네임스페이스 태그를 이름 규칙으로 전수 검색한다.
+  - 합계 태그(`DebtLongtermAndShorttermCombinedAmount`, `LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities`, `LongTermDebt` 등)와 구성항목이 같은 값이면 **합계만** 쓴다(이중계상 금지). 값이 같은 중복 태그도 하나만 센다.
+  - 차입금 태그가 **전무**할 때만 0(무차입). 태그는 있는데 장기/유동분/단기 구분이나 합계 여부를 확정할 수 없으면 **차입금 미확인 → ROIC 결측**(0으로 채우지 않는다).
+  - 차입금 정의에서 **금융리스부채는 제외**한다(회사가 차입금 줄에 포함해 공시한 경우는 그대로 반영). 근거·원공시 대조는 §8.3.
 - 재무상태표 시점 4개(3년 전 연말 포함) 필수, Σ평균투하자본 > 0, 자본 음수 연도 없음. 연속 3개 회계연도(간격 340~400일) 필수. 하나라도 어긋나면 ROIC 결측.
 
 ### 7.3 최종 SHA 검증
 
 - `python3 -m pytest -q` → **396 passed**(`src/`·`tests/` 변경 0줄).
 - 재현: `run_method_a.py` → `method_a.json`, `run_method_b.py` → `method_b.json` 재실행 시 체크섬 동일(§7.1 `results_checksums.txt`).
-- **오프라인 재현(3차 추가)**: 고정 입력 번들만으로 네트워크를 코드로 차단한 재실행에서
-  A `74f7905289a487644e77a4df47004dd6a79c23975ef3d940b381b2e4abdb9cde`,
-  B `e556bf5c6d5ba0a935c352c079d244891af3e88d6b41035755362cdb193ef96b` — §7.4.
+- **오프라인 재현(3차 추가, 4차 갱신)**: 고정 입력 번들만으로 네트워크를 코드로 차단한 재실행에서
+  A `74f7905289a487644e77a4df47004dd6a79c23975ef3d940b381b2e4abdb9cde`(**수정 전후 동일**, 승인 엔진 무변경),
+  B `13d2f97ef34f96dea8517414d43ec5867d25954dfa263b512817bf96e88141f7`(4차 차입금 수정 반영 — 수정 전 값은 `e556bf5c…`) — §7.4·§8.6.
 - 채점표 `disclosure_scores.json` stable 다이제스트는 2차 `21a1eb45…` → 3차 `3a1bcb6f…` 로 바뀌었다.
   원인은 **HSY 항목 6 근거의 시장 주가 언급 제거**와 **참고 평가·블라인드 `미검증` 필드 추가**뿐이며, 점수·총점·종목은 그대로다.
   방식 A·B 결과 파일은 2차와 **바이트 동일**하다(`2fec6cb5…`, `9e1c86d1…`).
@@ -304,6 +322,7 @@ curl -fL -o stage3-frozen-inputs-238ca5d.zip \
   https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/repro/stage3-frozen-inputs/stage3-frozen-inputs-238ca5d.zip
 # 3) 오프라인 재실행(A·B) — socket·urlopen 차단, 기대 stable 다이제스트와 일치하면 exit 0
 python3 docs/reviews/repro_stage3/tools/replay_offline.py --bundle stage3-frozen-inputs-238ca5d.zip
+#    (입력은 번들 그대로. 실행 코드는 기본이 저장소 최신본이며 `--tools bundle` 로 238ca5d 당시 코드를 돌릴 수 있다)
 ```
 
 **내가 실제로 돌린 출력(원문확인, 2026-12-17 KST)**:
@@ -311,8 +330,8 @@ python3 docs/reviews/repro_stage3/tools/replay_offline.py --bundle stage3-frozen
 ```
 method_a.json   74f7905289a487644e77a4df47004dd6a79c23975ef3d940b381b2e4abdb9cde
                 기대 74f7905289a487644e77a4df47004dd6a79c23975ef3d940b381b2e4abdb9cde  → 일치
-method_b.json   e556bf5c6d5ba0a935c352c079d244891af3e88d6b41035755362cdb193ef96b
-                기대 e556bf5c6d5ba0a935c352c079d244891af3e88d6b41035755362cdb193ef96b  → 일치
+method_b.json   13d2f97ef34f96dea8517414d43ec5867d25954dfa263b512817bf96e88141f7
+                기대 13d2f97ef34f96dea8517414d43ec5867d25954dfa263b512817bf96e88141f7  → 일치
 기록 응답 사용: 52~58건 / 서로 다른 URL 52개  ← 호출 건수는 스레드 메모리 캐시 경합으로 달라진다(URL 52개는 고정)
 차단된 네트워크 시도: 0건
 판정: 재현 성공 — 238ca5d 결과와 100% 동일(stable)
@@ -334,3 +353,135 @@ method_b.json   e556bf5c6d5ba0a935c352c079d244891af3e88d6b41035755362cdb193ef96b
 - raw(내려받기): `https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/review/stage3-discovery-benchmark/docs/reviews/repro_stage3/results/method_b.json`
 - 고정 입력 번들(zip·raw, HTTP 200 확인): `https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/repro/stage3-frozen-inputs/stage3-frozen-inputs-238ca5d.zip`
 - 입력 체크섬: `https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/repro/stage3-frozen-inputs/input_checksums.txt`
+
+---
+
+## 8. 차입금 처리 수정(2026-12-17) — 방식 B 재계산
+
+### 8.1 무엇을 고쳤나
+
+**문제**: `fb73b61` 방식 B의 투하자본 차입금 사다리는 정해진 태그 순서(`DebtLongtermAndShorttermCombinedAmount` → `LongTermDebt` → `LongTermDebtNoncurrent` …)로만 찾고,
+**어느 단계에서도 태그를 못 찾으면 차입금을 `0`(무차입)으로 넣는 경로**(`else: debt = 0.0; used = {"none": True}`)가 있었다.
+그래서 실제로는 대차대조표에 장기차입금이 있는데도 태그 이름이 사다리 밖이면(예: `LongTermDebtAndCapitalLeaseObligations` 만 쓰는 회사) 차입금 0 → **투하자본 과소 → ROIC 과대**가 됐다.
+
+**수정 내용**(`docs/reviews/repro_stage3/tools/run_method_b.py`):
+
+1. **0 으로 채우는 경로 제거.** 차입금 태그가 **전무**한 경우에만 0(무차입). 태그는 있는데 장기/유동분/단기 구분이나 합계 여부를 확정할 수 없으면 **차입금 미확인 → ROIC 결측**.
+2. **대차대조표 줄 단위 합산**: 장기차입금(비유동) + 장기차입금 유동분(current portion) + 단기차입금(상업어음·지급어음·단기차입). `us-gaap` 표준 태그뿐 아니라 **회사 고유 네임스페이스 태그**까지 이름 규칙으로 전수 검색하고, 자산·공정가치·만기표·발행비용 등 차입금이 아닌 태그는 제외.
+3. **이중계상 금지**: 값이 같은 중복 태그는 하나만, 어떤 태그 값이 다른 항목들의 합과 같으면 그 태그가 **합계**이므로 구성항목을 빼고 합계만 사용. `DebtCurrent`(단기+유동분 총액)가 구성합보다 크면 총액만 사용.
+4. **교차검증**: `...IncludingCurrentMaturities`(유동분 포함 총액)와 `DebtLongtermAndShorttermCombinedAmount`(장단기 합계)가 구성합과 1% 넘게 어긋나면 **결측**.
+5. 근거 보존: 시점별로 사용한 태그·accession·검증 메모를 `method_b.json` 의 `detail.roic_detail.ic_points[].debt_*` 에 남긴다.
+
+### 8.2 6종목 집중 회귀 검증 (원공시 대조)
+
+10-K 연결 재무상태표(SEC R-file)의 차입금 줄과 대조한 값이다. `수정 전` 이 0 또는 부분 합산이던 시점이 모두 바로잡혔다.
+
+| 티커 | 회계연도 말 | 공시 accession | 원공시 차입금 줄(태그) | 수정 전 | 수정 후 |
+|---|---|---|---:|---:|---:|
+| `DAR` | 2022-12-31 | 0000916540-23-000007 | Current portion of long-term debt(`LongTermDebtAndCapitalLeaseObligationsCurrent`); Long-term debt, net of current portion(`LongTermDebtAndCapitalLeaseObligations`) | 0 | 3,384,815,000 |
+| `DAR` | 2023-12-30 | 0000916540-24-000009 | 〃 | 0 | 4,427,073,000 |
+| `DAR` | 2024-12-28 | 0000916540-25-000008 | 〃 | 0 | 4,041,998,000 |
+| `DAR` | 2026-01-03 | 0000916540-26-000008 | 〃 | 0 | 3,937,460,000 |
+| `KO` | 2022-12-31 | 0000021344-23-000011 | Loans and notes payable(`ShortTermBorrowings`); Current maturities of long-term debt(`LongTermDebtCurrent`); Long-term debt(`LongTermDebtNoncurrent`) | 38,922,000,000 | 39,149,000,000 |
+| `KO` | 2023-12-31 | 0000021344-24-000009 | Loans and notes payable(`NotesAndLoansPayable`); Current maturities(`LongTermDebtCurrent`); Long-term debt(`LongTermDebtNoncurrent`) | 41,716,000,000 | 42,064,000,000 |
+| `KO` | 2024-12-31 | 0000021344-25-000011 | Loans and notes payable(`NotesAndLoansPayable`); Current maturities(`LongTermDebtAndCapitalLeaseObligationsCurrent`); Long-term debt(`LongTermDebtAndCapitalLeaseObligations`) | **0** | 44,522,000,000 |
+| `KO` | 2025-12-31 | 0001628280-26-010047 | 〃 | **0** | 45,492,000,000 |
+| `MDLZ` | 2022-12-31 | 0001103982-23-000006 | Short-term borrowings(`ShortTermBorrowings`); Current portion(`LongTermDebtAndCapitalLeaseObligationsCurrent`); Long-term debt(`LongTermDebtAndCapitalLeaseObligations`) | **0** | 22,933,000,000 |
+| `MDLZ` | 2023-12-31 | 0001103982-24-000019 | 〃 | **0** | 19,408,000,000 |
+| `MDLZ` | 2024-12-31 | 0001103982-25-000030 | 〃 | **0** | 17,749,000,000 |
+| `MDLZ` | 2025-12-31 | 0001628280-26-005345 | 〃 | **0** | 21,205,000,000 |
+| `KHC` | 2022-12-31 | 0001637459-23-000009 | Commercial paper and other short-term debt(`ShortTermBorrowings`); Current portion(`LongTermDebtAndCapitalLeaseObligationsCurrent`); Long-term debt(`LongTermDebtAndCapitalLeaseObligations`) | **0** | 20,070,000,000 |
+| `KHC` | 2023-12-30 | 0001637459-24-000018 | 〃 | **0** | 20,032,000,000 |
+| `KHC` | 2024-12-28 | 0001637459-25-000011 | Current portion(`LongTermDebtAndCapitalLeaseObligationsCurrent`); Long-term debt(`LongTermDebtAndCapitalLeaseObligations`) | **0** | 19,869,000,000 |
+| `KHC` | 2025-12-27 | 0001637459-26-000009 | 〃 | **0** | 21,219,000,000 |
+| `GIS` | 2023-05-28 | 0001193125-23-177500 | Current portion(`LongTermDebtAndCapitalLeaseObligationsCurrent`); Notes payable(`ShortTermBorrowings`); Long-term debt(`LongTermDebtAndCapitalLeaseObligations`) | **0** | 11,705,900,000 |
+| `GIS` | 2024-05-26 | 0001193125-24-168943 | 〃 | **0** | 12,930,100,000 |
+| `GIS` | 2025-05-25 | 0001193125-25-147079 | 〃 | 14,878,600,000 | 14,878,600,000 |
+| `GIS` | 2026-05-31 | 0001628280-26-046466 | 〃 | 13,538,000,000 | 13,538,000,000 |
+| `PPC` | 2022-12-25 | 0000802481-23-000013 | Current maturities(`LongTermDebtCurrent`); Long-term debt, less current maturities(`ppc_LongtermDebtExcludingCurrentMaturitiesNet`) | **0** | 3,192,711,000 |
+| `PPC` | 2023-12-31 | 0000802481-24-000015 | 〃 | 3,341,515,000 | 3,341,515,000 |
+| `PPC` | 2024-12-29 | 0000802481-25-000011 | Current maturities(`LongTermDebtCurrent`); Long-term debt, less current maturities(`LongTermDebtNoncurrent`) | 3,206,971,000 | 3,206,971,000 |
+| `PPC` | 2025-12-28 | 0000802481-26-000011 | Current maturities(`LongTermDebtCurrent`); Long-term debt, less current maturities(`ppc_LongTermDebtExcludingCurrentMaturitiesNet`) | **0** | 3,094,037,000 |
+
+- `PPC`는 장기차입금 줄을 회사 고유 태그(`ppc_…`)로 공시한다 — 사다리가 찾지 못해 0이 되던 대표 사례다.
+- 회귀 테스트로 고정: `docs/reviews/repro_stage3/tests/test_method_b_debt.py`(6종목 24시점 + 합계·결측 경로).
+
+### 8.3 25종목 전수 대조 (100시점)
+
+- **25종목 × 4개 연말 = 100시점 전부**를 10-K 연결 재무상태표와 대조했다(표본: `DEBT_AUDIT_25.md`, 원자료: `results/debt_audit_25.json`).
+- **수정 전 차입금이 대차대조표와 불일치한 시점 39개** → **수정 후 1개**(`CELH` 2025-12-31, 아래 주석).
+- 차입금 0(무차입) 시점 6개 — `MNST` 2022·2023·2025, `CELH` 2022·2023·2024. 모두 대차대조표에 차입금 줄이 없는 것을 확인했다(금융리스부채는 차입금 정의에서 제외 → `CELH` 2022~2024 는 금융리스만 있고 이자부 차입 없음).
+- **차입금 미확인으로 결측이 된 시점은 0개** — 25종목 모두 대차대조표 줄과 합계 태그로 확정됐다(결측 경로 자체는 회귀 테스트로 고정).
+- 주석 — `CELH` 2025-12-31: 대차대조표에 유동분 줄을 따로 두지 않고 $7,000,000 유동분이 다른 줄에 포함돼 있다. `LongTermDebt`(676,926,000) = `LongTermDebtNoncurrent`(669,926,000) + `LongTermDebtCurrent`(7,000,000) 로 확인되므로 676,926,000 을 쓴다(대차대조표 차입금 줄 합 669,926,000 과 1.0% 차이).
+
+### 8.4 수정 전(`fb73b61`) vs 수정 후 — ROIC·순위·Top 5
+
+| 티커 | 수정 전 ROIC | 수정 후 ROIC | B순위 전→후 | 비고 |
+|---|---:|---:|---|---|
+| `KO` | 26.2% | **16.2%** | 8→11 | 2024·2025 차입금 0 → 44.5B·45.5B |
+| `PEP` | 16.8% | **18.0%** | 9→6 | 장기차입금 유동분 3.1~4.0B 이중계상 제거 |
+| `MNST` | 29.2% | 29.2% | 1→1 | 변동 없음(무차입 확인) |
+| `MDLZ` | 15.1% | **8.5%** | 11→14 | 4개년 차입금 0 → 17.7~22.9B |
+| `KDP` | 6.5% | 6.2% | 16→16 | 단기차입+유동분 총액 반영 |
+| `HSY` | 22.5% | 22.5% | 2→2 | 변동 없음(기존 계산이 원공시와 일치) |
+| `ADM` | 결측 | 결측 | — | 사유 동일(`OperatingIncomeLoss` 없음) |
+| `KHC` | 3.1% | **2.2%** | — | 4개년 차입금 0 → 약 20B. FCF 결측이라 순위 없음 |
+| `STZ` | 8.2% | 8.2% | 6→**3** | 값 동일, 다른 종목 하락으로 순위 상승 |
+| `TSN` | 4.8% | **3.3%** | 10→9 | 장기차입금 7.6~9.7B 누락 보정 |
+| `COKE` | 결측 | 결측 | — | 사유 동일(자본 음수) |
+| `BG` | 결측 | 결측 | — | 사유 동일(`OperatingIncomeLoss` 없음) |
+| `GIS` | 11.2% | **8.1%** | 5→7 | 2023·2024 차입금 0 → 11.7B·12.9B |
+| `BF-A` | 15.2% | 15.2% | 13→13 | 변동 없음 |
+| `SJM` | 1.6% | 1.6% | — | FCF 결측 |
+| `MKC` | 8.6% | 8.6% | — | FCF 결측 |
+| `HRL` | 6.3% | 6.3% | 14→12 | 값 동일 |
+| `CELH` | 결측 | 결측 | — | ROIC 결측(Σ평균투하자본 ≤ 0) 유지 |
+| `TAP` | 0.2% | 0.2% | — | FCF 결측 |
+| `DAR` | 13.3% | **6.9%** | 4→8 | 4개년 차입금 0 → 3.4~4.4B |
+| `PPC` | 19.7% | **16.1%** | 3→4 | 2022·2025 차입금 0 → 3.2B·3.1B |
+| `LW` | 10.1% | 10.3% | 15→15 | 중복 합산 제거(4.16B→3.82B 등) |
+| `CAG` | 0.4% | 0.4% | — | FCF 결측 |
+| `CPB` | 7.3% | 7.3% | 12→10 | 값 동일 |
+| `INGR` | 14.0% | 14.0% | 7→**5** | 값 동일, 다른 종목 하락으로 순위 상승 |
+
+- 계산·결측 종목 수는 **16 · 9** 로 그대로다(결측 9종목과 사유도 수정 전과 동일 — 차입금 때문에 새로 결측된 종목은 없다).
+- **Top 5**: 수정 전 `MNST·HSY·PPC·DAR·GIS` → 수정 후 **`MNST·HSY·STZ·PPC·INGR`**.
+  빠진 종목 `DAR`(4→8위)·`GIS`(5→7위), 새로 든 종목 `STZ`(6→3위)·`INGR`(7→5위).
+- FCF 전환율·Σ순이익·CapEx 등 차입금 외 입력은 수정하지 않았다.
+
+### 8.5 Top 5 가 바뀐 경우의 처리 (기존 채점과의 구분)
+
+- §5의 공시 채점(`MNST` 11 · `HSY` 9 · `PPC` 9 · `DAR`/`GIS` 보류)은 **수정 전(`fb73b61`) Top 5 목록에 대한 참고 평가**다. 새 Top 5에 그대로 전용하지 않는다.
+  - 유지되는 종목: `MNST`·`HSY`·`PPC` — 수정 전과 같은 종목·같은 채점을 참고값으로만 둔다.
+  - 빠진 종목: `DAR`·`GIS` — 수정 전 Top 5 기준 채점이며, 새 Top 5 순위 판단에는 쓰지 않는다.
+- **새로 든 `STZ`·`INGR` 은 미채점(`미검증`)** — 공시 채점을 하지 않았고, 억지 채점도 하지 않는다.
+- 따라서 새 Top 5 전체에 대한 공시 관점 근거는 **부분(3/5) 미검증** 상태다.
+- **A·B 우위 결론 보류는 그대로 유지된다**(§6): 방식 A의 비교 가능 후보가 여전히 0이므로 순위 비교 자체가 성립하지 않는다. 이번 수정은 방식 B의 계산 오류를 고친 것이지 A·B 우위 판정을 바꾼 것이 아니다.
+
+### 8.6 재현·검증(실제 출력)
+
+```
+# 입력은 238ca5d 고정 번들 그대로, 실행 코드만 최신(차입금 수정 반영)
+$ python3 docs/reviews/repro_stage3/tools/replay_offline.py --bundle stage3-frozen-inputs-238ca5d.zip
+  run_method_a.py    sha256 fc3d8a797af9f70e
+  run_method_b.py    sha256 e6cc39079ab674dc
+method_a.json   74f7905289a487644e77a4df47004dd6a79c23975ef3d940b381b2e4abdb9cde
+                기대 74f7905289a487644e77a4df47004dd6a79c23975ef3d940b381b2e4abdb9cde  → 일치
+method_b.json   13d2f97ef34f96dea8517414d43ec5867d25954dfa263b512817bf96e88141f7
+                기대 13d2f97ef34f96dea8517414d43ec5867d25954dfa263b512817bf96e88141f7  → 일치
+차단된 네트워크 시도: 0건
+판정: 재현 성공 — 238ca5d 결과와 100% 동일(stable)
+
+# 수정 전 코드로 같은 번들을 돌리면(대조) 여전히 수정 전 결과가 나온다
+$ python3 docs/reviews/repro_stage3/tools/replay_offline.py --bundle stage3-frozen-inputs-238ca5d.zip --tools bundle
+method_b.json   e556bf5c6d5ba0a935c352c079d244891af3e88d6b41035755362cdb193ef96b  → 일치
+
+# 승인 엔진 무변경 확인
+$ python3 -m pytest tests -q            → 396 passed
+$ python3 -m pytest docs/reviews/repro_stage3/tests -q → 37 passed
+$ git diff fb73b61 -- docs/reviews/stage3_frozen_25.json src/screener_v3/ tests/   → 0줄
+```
+
+- 새 결과 체크섬: `results/method_b.json` stable `13d2f97ef34f96dea8517414d43ec5867d25954dfa263b512817bf96e88141f7`
+  (수정 전 stable `e556bf5c…`, 사본 `results/method_b_fb73b61.json`). `method_a.json`·`disclosure_scores.json` stable 값은 변동 없음.
+- 원공시 대조 재생성: `python3 docs/reviews/repro_stage3/tools/audit_debt_25.py --run <번들 실행 디렉터리>` (SEC 응답은 `--cache` 로 재사용).

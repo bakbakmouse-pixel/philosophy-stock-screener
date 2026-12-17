@@ -3,7 +3,11 @@
 # raw = 파일 전체(실행 시각 포함이므로 재실행마다 달라질 수 있음)
 74f7905289a487644e77a4df47004dd6a79c23975ef3d940b381b2e4abdb9cde  stable  results/method_a.json
 2fec6cb5ca26fb13aba30f2618925a4c1e883e6b2b7155e5ad82ecc3d3187944  raw     results/method_a.json
-e556bf5c6d5ba0a935c352c079d244891af3e88d6b41035755362cdb193ef96b  stable  results/method_b.json
-9e1c86d18c3cbf601834f2c84e2c1d04f4f1f14552dc5a48621f2489c449c92c  raw     results/method_b.json
+13d2f97ef34f96dea8517414d43ec5867d25954dfa263b512817bf96e88141f7  stable  results/method_b.json
+4cb8b79c639fea3a2aa6ebaf12c8aa3865fb4ac454e842a4445eadffe8b1695e  raw     results/method_b.json
 3a1bcb6f0484afd77b427e25559f152e6164f5a0baee61873bad9ef28ecb2263  stable  results/disclosure_scores.json
 5c797af5102141abd9f94cc20b157342630260bb303a09ddec548b78edd98fa7  raw     results/disclosure_scores.json
+48a418e4500f17203c271095d84bfc0c150d613170f5e63acb575c920db34e99  input   selection/frozen_25.json
+44cb2b24451c9d05743cb04c4fee0d0f405448845cf5567034acd94792730b14  input   selection/mcap.json
+5442bc4c7b4566eb567974576128fa6497268d16b792934d1e28f36618a46689  input   selection/sic20xx_all.json
+1256a0f55745d9089b6b9f612dd7ff0a9f647d78c01a0aa224e88a0c81ef4a61  input   selection/universe_steps.json
