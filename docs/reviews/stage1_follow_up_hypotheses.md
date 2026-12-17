@@ -87,8 +87,8 @@
 | BUF-09 프랜차이즈 3조건 | 미반영 | **수정** — 판정 등급 불변, 반대근거 신호만 추가 | 1991 3조건 — needed/desired · no close substitute · not subject to price regulation | `[원문 근거]` 3조건. `[설계 선택]` (3) 가격규제 = 규제업종 태그, (1)(2)는 사람 판단, 가격 결정력 대리를 마진 추세로 쓰는 방식(문서 §1 경계가 이미 오독 위험 인정) | "마진≠가격 결정력"이라는 문서 §1 경계의 근거가 사라짐 | 서한 1991 — `원문확인` / 태그=해석 | P2 |
 | BUF-13 5·10·20년 이익 증가 | 미반영 | **수정** — 판정 등급 불변, 반대근거 신호만 추가 | 1996 "earnings are virtually certain to be materially higher five, ten and twenty years from now" | `[원문 근거]` 장기 이익 증가 요건. `[설계 선택]` 20년은 수치화 불가 → 과거 10년 이익 CAGR·적자연수·최대 낙폭 대리, 창 10년·CAGR 0%·낙폭 임계(현행 `FREQUENT_LOSSES 20%`와 중복 주의) | 일관성의 시간축이 짧아져 20년 관점의 사업 안정성이 판정에서 사라짐 | 서한 1996 — `원문확인` / 임계=해석 | P1 |
 | BUF-14 증분자본수익률 | 정의차이(평균 ROIC만) | **수정** — 증분 ROIC 지표 추가 | 1992 "employ large amounts of incremental capital at very high rates of return" | `[원문 근거]` 증분 자본을 높은 수익률로 투입. `[설계 선택]` `incremental_roic = (NOPAT_t − NOPAT_t−n) / (IC_t − IC_t−n)`, n=3·5년, ΔIC≤0은 `N/A`, 'very high' 임계(예 15%) | 자본을 많이 먹고 이익이 커지는 기업이 평균 ROIC만으로 통과 | 서한 1992 — `원문확인` / 산식·임계=해석 | P1 |
-| BUF-16 Owner Earnings 정의 | 정의차이(`OCF − CapEx` 단일값) | **수정** — 표기 먼저, 산식은 구간 병기 | 1986 OE 정의 — 원문 기준 자체는 유효(대체 불가) | `[원문 근거]` 1986 (a)보고이익+(b)비현금비용−(c)유지투자 추정. `[설계 선택]` 구간 = 하한 `OCF−CapEx` / 상한 `OCF−D&A`(유지투자를 10-K에서 뽑을 수 없어 근사), 필드명 변경 여부 | 삭제 불가 — DCF·OE 수익률·현금전환·moat OE 15점이 전부 이 필드에 의존. 이름을 그대로 두면 "버핏 OE" 과대 표기가 계속됨 | 서한 1986 — `원문확인` / v2 구간=계산 | P0 |
-| BUF-17 OE는 추정값이라는 단서 | 정의차이(단일값 DCF) | **수정** — 가치 범위·민감도 표기 추가 | 1986 "(c) must be a guess" · "vaguely right than precisely wrong" | `[원문 근거]` OE는 추정값. `[설계 선택]` 범위 폭 임계, DCF 가정(10년·영구성장 2.5%·ERP 4.5%·시나리오 0.5/1.0/1.25), `assumption_sensitive` 판정 규칙 | 단일값 DCF가 '정밀한 값'처럼 보여 오독 — 원문이 명시한 불확실성이 화면에서 사라짐 | 서한 1986 — `원문확인` / 가정=설계 선택 | P0 |
+| BUF-16 Owner Earnings 정의 | 정의차이(`OCF − CapEx` 단일값 = **FCF 대리지표**) | **수정** — 표기 먼저(FCF 대리지표로 명시), 산식은 구간 병기 | 1986 OE 정의 — 원문 기준 자체는 유효(대체 불가) | `[원문 근거]` 1986 (a)보고이익+(b)비현금비용−(c)유지투자 추정−(c)의 유지용 추가 운전자본. `[설계 선택]` 구간 = 하한 `OCF−CapEx`(FCF) / 상한 `OCF−D&A`(유지투자를 10-K에서 뽑을 수 없어 근사), 필드명 변경 여부. **두 끝값은 OEM의 근사이며, 하한을 "OE의 보수적 하한"이라고 부르지 않는다**(#293) | 삭제 불가 — DCF·OE 수익률·현금전환·moat OE 15점이 전부 이 필드에 의존. 이름을 그대로 두면 "버핏 OE" 과대 표기가 계속됨 | 서한 1986 — `원문확인` / v2 구간=계산 / `OCF−CapEx`=FCF는 v2 코드도 같게 표기(`v2_metrics.py:156-157`, `:250`) | P0 |
+| BUF-17 OE는 추정값이라는 단서 | 정의차이(**가정 민감도 미확인** — 범위 자체는 이미 산출됨) | **수정** — 이미 있는 시나리오 범위를 판정에 반영하고 **가정에 따라 판정이 바뀌는지(민감도) 표기** | 1986 "(c) must be a guess" · "vaguely right than precisely wrong" | `[원문 근거]` OE는 추정값. `[설계 선택]` 판정 뒤집힘 판정 규칙(`assumption_sensitive`), 범위 폭 임계, DCF 가정(10년·영구성장 2.5%·ERP 4.5%·시나리오 0.5/1.0/1.25) | 판정이 `base` 하나에만 걸려 있어, bear에서 뒤집히는 종목도 경고 없이 PASS가 됨. 원문이 명시한 불확실성이 판정에 반영되지 않음 | 서한 1986 — `원문확인` / 가정=설계 선택 / 범위 산출=`math_engine.py:917-937`·`:986-987`, 판정=`base`만 `:1010`·`:1044` — `계산` | P0 |
 | BUF-21 보유기간 영원 | 미반영(스크리너 범위 밖) | **유지** — 판정 없음, 범위 밖 명시 | 1988 "our favorite holding period is forever" | 보유기간은 포트폴리오·세금·개인 사정 변수라 판정 불가. 점수화는 `[설계 선택]`이고 오독 위험이 큼 → 권고하지 않음 | 판정 영향은 0에 가깝지만, 대조표에서 빼면 "기준 전수 대조"의 완결성이 깨짐 | 서한 1988 — `원문확인` / 권고=해석 | P3 |
 | BUF-22 10년 보유 요건 | 미반영 | **유지** — 판정 없음, UI 안내문으로만 | 1996 "If you aren't willing to own a stock for ten years, don't even think about owning it for ten minutes" | 판정에 넣으면 후보 판정이 아니라 투자 지시가 되어 면책(HM-01·04)과 충돌. 안내문 문구는 `[설계 선택]` | "질 좋은 기업을 오래"라는 관점의 마지막 문구 상실(판정 영향 없음) | 서한 1996 — `원문확인` / 권고=해석 | P3 |
 | BUF-23 경영진 vs 사업 경제성 | 미반영 | **유지** — 판정 없음, 가설 문구에만 반영 | 1989 "Good jockeys will do well on good horses, but not on broken-down nags" · 경영진 명성보다 사업 경제성이 남는다는 문장 | 자동화 불가. 경영진 교체·가이던스 철회 대리는 데이터·비용이 크고 임계가 `[설계 선택]` → 권고하지 않음 | '사업 경제성 우선' 원칙이 문구에서 빠져 경영진 평가(BUF-03)와 혼동 | 서한 1989 — `원문확인` / 권고=해석 | P2 |
@@ -184,19 +184,19 @@
 
 ### BUF-16 Owner Earnings 정의 — 수정 (P0)
 
-- **현행** `[계산]`: `owner_earnings = ocf - capex`(`math_engine.py:460-462`). 1986 정의의 (b) 비현금비용 가산·(c) 유지투자 추정 구조가 아니고 총 CapEx를 전액 차감한 **보수적 하한**이다. v2 구간 구현(`src/screen/v2_metrics.py:147-200`)이 v3에 없다.
-- **출처** `[원문확인]`: 1986 서한 https://www.berkshirehathaway.com/letters/1986.html "These represent (a) reported earnings plus (b) depreciation, depletion, amortization… less (c) the average annual amount of capitalized expenditures… that the business requires to fully maintain its long-term competitive position and its unit volume."
-- **수정 근거**: `[원문 근거]` 위 (a)(b)(c) 정의 — 기준 자체는 대체 불가. / `[설계 선택]` 구간 = 하한 `OCF−CapEx` · 상한 `OCF−D&A`(유지투자를 10-K 서술에서 뽑을 수 없어 근사), 구간 폭, 필드명 변경 여부.
+- **현행** `[계산]`: `owner_earnings = ocf - capex`(`math_engine.py:460-462`). 이는 **`OCF − CapEx`, 즉 FCF(레버리지드 잉여현금흐름) 대리지표**다. 1986 정의의 (b) 비현금비용 가산·(c) 유지투자 **추정**·(c)에 포함되는 **유지용 추가 운전자본** 구조가 아니고, 총 CapEx를 전액 차감하며 운전자본 증감 전액이 OCF 안에 들어 있다. v2 구간 구현(`src/screen/v2_metrics.py:147-200`)이 v3에 없다. **(2026-12-17 #293 정정): 종전 이 항목은 이 값을 "1986 정의의 보수적 하한"이라고 적었다. 그 단정은 철회한다** — 성장 CapEx가 큰 해에는 OEM보다 작지만 운전자본이 풀린 해에는 커질 수 있어 하한이라 할 수 없다(`ordering_inverted`를 v2도 별도 표시, `v2_metrics.py:263`).
+- **출처** `[원문확인]`: 1986 서한 https://www.berkshirehathaway.com/letters/1986.html "These represent (a) reported earnings plus (b) depreciation, depletion, amortization… less (c) the average annual amount of capitalized expenditures… that the business requires to fully maintain its long-term competitive position and its unit volume. (If the business requires additional working capital… the increment also should be included in (c).)" — 운전자본 단서 문장 포함 전문은 [stage1_book_check_and_corrections.md](stage1_book_check_and_corrections.md) §3.2.
+- **수정 근거**: `[원문 근거]` 위 (a)(b)(c) 정의 — 기준 자체는 대체 불가. / `[설계 선택]` 구간 = 하한 `OCF−CapEx`(FCF) · 상한 `OCF−D&A`(유지투자를 10-K 서술에서 뽑을 수 없어 근사), 구간 폭, 필드명 변경 여부. 두 끝값은 **OEM의 근사**이며 하한도 OEM의 하한이라고 부르지 않는다.
 - **삭제 영향** `[해석]`: 불가. DCF·OE 수익률·현금전환·moat OE 15점이 전부 이 필드에 걸려 있다. 이름을 바꾸지 않으면 "버핏의 Owner Earnings"라는 과대 표기가 계속된다.
-- **2단계 실행안**: ① 표기(P0, 코드 1~2줄) — 응답 필드 설명·문서에서 "Owner Earnings(보수적 하한: OCF − CapEx)"로 명시. ② 산식(P1) — v2 구간 재도입. 둘 다 코드 변경이므로 **뮤즈 범위 지정 + 준서 승인 필요**(규칙 1).
+- **2단계 실행안**: ① 표기(P0, 코드 1~2줄) — 응답 필드 설명·문서에서 **"FCF 대리지표(OCF − CapEx) / Owner Earnings 대리"**로 명시하고, 1986 정의가 아님을 한 줄로 적는다. ② 산식(P1) — v2 구간 재도입. 둘 다 코드 변경이므로 **뮤즈 범위 지정 + 준서 승인 필요**(규칙 1).
 
 ### BUF-17 OE는 추정값이라는 단서 — 수정 (P0)
 
-- **현행** `[계산]`: 단일 OE로 3시나리오 DCF(`math_engine.py:898-935`). "OE는 추정"이라는 단서가 응답 구조에 없다.
+- **현행** `[계산]`: **범위는 이미 있다** — `bear`·`base`·`bull` 3시나리오로 주당가치 `low`/`base`/`high`와 안전마진 `base`/`conservative`를 산출한다(`math_engine.py:917-937`, 응답 `:985-987`). 문제는 ① 판정·가치점수가 **`base` 하나만** 쓰고(`:1010`, `:1044`), ② 시나리오 간에 판정이 뒤집히는지 확인·표기하지 않으며(`assumption_sensitive` v3 0건), ③ OE 입력이 **시나리오 간 단일값**이라 OE 정의 불확실성은 범위에 반영되지 않는다는 것이다(`:920`). **(2026-12-17 #293 정정): 종전 "가치 범위 산출"을 새 제안처럼 적었는데, 범위는 이미 있으므로 제안은 "범위 산출"이 아니라 "있는 범위를 판정에 연결"이다.**
 - **출처** `[원문확인]`: 1986 "(c) must be a guess - and one sometimes very difficult to make" · "I would rather be vaguely right than precisely wrong."
-- **수정 근거**: `[원문 근거]` OE는 추정값이며 정밀한 값이 아니다. / `[설계 선택]` OE 구간 × 성장 가정 조합으로 가치 **범위** 산출, 범위가 PASS를 뒤집으면 `assumption_sensitive` 표기(methodology §6.6 요구), 폭 임계, DCF 가정(1단계 10년·영구성장 2.5%·ERP 4.5%·시나리오 0.5/1.0/1.25), 안전마진 20%·PASS 75점(§5).
-- **삭제 영향** `[해석]`: 단일값 DCF가 정밀한 값처럼 보여 오독을 만든다.
-- **2단계 실행안**: v2 민감도 구간 코드 이식 + 응답 필드 추가. 코드 변경이므로 **뮤즈 범위 지정 필요**.
+- **수정 근거**: `[원문 근거]` OE는 추정값이며 정밀한 값이 아니다 — 가정이 판정을 뒤집으면 그 사실이 보여야 한다. / `[설계 선택]` `assumption_sensitive` 판정 규칙(어느 두 시나리오 사이에서 label이 바뀌면 표기할지), 범위 폭 임계, DCF 가정(1단계 10년·영구성장 2.5%·ERP 4.5%·시나리오 0.5/1.0/1.25), 안전마진 20%·PASS 75점(§5).
+- **삭제 영향** `[해석]`: `base` 하나에만 걸린 판정은 bear에서 크게 뒤집히는 종목도 경고 없이 PASS로 보낸다. 실측 보기: `out/v3_2_analyze_LOW.json`은 안전마진 base **+3.61%** / conservative **−42.48%**로 46.1%p 차이(임계 20%p보다 큼).
+- **2단계 실행안**: ① `verdict`에 세 시나리오 안전마진과 `assumption_sensitive` 사유 코드 노출(코드 변경 — **뮤즈 범위 지정 필요**). ② OE 구간(BUF-16)을 도입하면 **OE 하한·상한 × 3시나리오**로 확장. v2 민감도 규칙(`v2_metrics.py:223`, `:266-268`)을 그대로 이식할 수 있다.
 
 ### BUF-21 보유기간 영원 — 유지 (P3)
 
@@ -241,7 +241,7 @@
 
 | 값 | 위치 | 성격 | 원문에 있는 것 |
 |---|---|---|---|
-| PASS 75점 / WATCH 55 / FAIL 40 | `config.py:379-381` | **설계 선택** | 없음(§6 V3-D01) |
+| PASS 75점 / WATCH 55 / **FAIL 55 미만** (`VERDICT_SCORE_FAIL=40`은 **미사용 상수** — `config.py:381` 정의 개, 참조 0건) | `config.py:379-381`, 분기 `math_engine.py:1037-1062` | **설계 선택** | 없음(§6 V3-D01) |
 | 안전마진 20% | `config.py:376` (`SAFETY_MARGIN_TARGET`) | **설계 선택** | "insist on a margin of safety"(1992) — 수치 없음. 서한 48건 전체에서 "margin of safety"는 1990·1992·1997·2023 네 서한 5회 등장, **수치 0회** `[계산]` |
 | 해자 커버리지 하한 0.60 | `config.py:385` (`MIN_MOAT_COVERAGE`) | **설계 선택**(코드 주석도 "잠정값") | 없음(§6 V3-D02) |
 | moat 배점 25/15/10/15/15/10/10 | `config.py:316-324` | **설계 선택** | 없음 |
@@ -253,7 +253,7 @@
 | (제안) 증분 ROIC 창 3·5년, 임계 15% | §4 BUF-14 | **설계 선택** | "very high rates of return"만 |
 | (제안) 해자 추세 창 10년, 기울기 > 0 | §4 BUF-06 | **설계 선택** | 없음 |
 | (제안) 과거 지속성 창 10년, CAGR 0%, 낙폭 임계 | §4 BUF-13 | **설계 선택** | 없음 |
-| (제안) OE 구간 = OCF−CapEx ~ OCF−D&A | §4 BUF-16 | **설계 선택**(1986 정의의 근사) | "average annual amount … required to maintain"만 |
+| (제안) OE 구간 = `OCF−CapEx`(FCF) ~ `OCF−D&A` | §4 BUF-16 | **설계 선택**(1986 정의의 근사). **두 끝값 모두 OEM의 근사이며, 하한을 "OE의 보수적 하한"이라 부르지 않음**(#293) | "average annual amount … required to maintain"만 |
 | (제안) 가치 범위가 PASS를 뒤집는 폭 임계 | §4 BUF-17 | **설계 선택** | 없음 |
 | (제안) peer 그룹 = 동일 SIC 4자리, 3년 창, ±2%p | §4 HM-05 | **설계 선택** | 없음 |
 | (제안) 급변 업종 태그 목록 | §4 BUF-07 | **설계 선택** | "industries prone to rapid and continuous change"만 |
@@ -272,7 +272,7 @@
 
 | 기준ID | 원문에서 찾으려 한 것 | 출처 종류 | 탐색 문서·URL 범위 | 검색어(히트) | 확인일 | 결과 | 검증 상태 | 후속 처리 |
 |---|---|---|---|---|---|---|---|---|
-| V3-D01 종합점수 PASS 75 / WATCH 55 / FAIL 40 | 점수 합산 규칙과 컷오프 | 1차 공식 문서 | 서한 48건(1977~2024) + `ownman.pdf` + 2014 서한 인수기준. 색인 https://www.berkshirehathaway.com/letters/letters.html | `score`(37개 문서 61회) · `threshold`(10개 문서 12회) · `cut-off`/`cutoff`(0) · `grade`(0) | 2026-12-17 | **점수 합산·컷오프 0건.** `score`는 전부 scoreboard·scorekeeping·설문 점수 문맥(예: 1983 "Book value's virtue as a score-keeping measure"), `threshold`는 전부 거래 규모·인수 최소이익·성과보수 hurdle 문맥(예: 1986 최소 연간 세후이익, 2020 "annual threshold of 6%"). **대체 근거**: 2014 "ACQUISITION CRITERIA"는 6개 조건을 "**all of the following criteria**"로 AND 나열, 가중치·총점 없음 | **미확인** | 75/55/40은 `설계 선택`으로 문서·화면에 명시 권고. "AND 조건"이 원문에 더 가깝다는 관찰은 `해석` 승격 후보이나 승격 여부는 뮤즈 판단 |
+| V3-D01 종합점수 PASS 75 / WATCH 55 / **FAIL 55 미만** | 점수 합산 규칙과 컷오프 | 1차 공식 문서 | 서한 48건(1977~2024) + `ownman.pdf` + 2014 서한 인수기준. 색인 https://www.berkshirehathaway.com/letters/letters.html | `score`(37개 문서 61회) · `threshold`(10개 문서 12회) · `cut-off`/`cutoff`(0) · `grade`(0) | 2026-12-17 | **점수 합산·컷오프 0건.** `score`는 전부 scoreboard·scorekeeping·설문 점수 문맥(예: 1983 "Book value's virtue as a score-keeping measure"), `threshold`는 전부 거래 규모·인수 최소이익·성과보수 hurdle 문맥(예: 1986 최소 연간 세후이익, 2020 "annual threshold of 6%"). **대체 근거**: 2014 "ACQUISITION CRITERIA"는 6개 조건을 "**all of the following criteria**"로 AND 나열, 가중치·총점 없음 | **미확인** | 75/55/**55 미만**은 `설계 선택`으로 문서·화면에 명시 권고(`40`은 미사용 상수이므로 "적용 기준"으로 적지 않음, #293). "AND 조건"이 원문에 더 가깝다는 관찰은 `해석` 승격 후보이나 승격 여부는 뮤즈 판단 |
 | V3-D02 해자 커버리지 0.60 미만 PASS 차단 | 데이터 커버리지 개념·최소 표본 규칙 | 1차 공식 문서 | 서한 48건 + `ownman.pdf` | `coverage`(전수 문맥 확인) · `insufficient` · `data` | 2026-12-17 | **커버리지 개념 0건.** `coverage` 히트는 전부 ① 보험 담보(coverage/coverages) ② 이자보상배율(interest coverage, 예: 2012 "interest coverage was 9.6x") 이었다. **근접 취지 1건**: 1996 "You only have to be able to evaluate companies within your circle of competence… knowing its boundaries, however, is vital" — 수치 없음 | **미확인** | 0.60은 `설계 선택`. 코드 주석(`config.py:383-385`)이 이미 "잠정값 — 확정 기준이 아니다"라고 밝힘. 근거는 철학이 아니라 공학(커버리지 낮은 점수로 PASS를 내지 않는다)임을 문서에 명시 권고 |
 | V3-D03 EV/EBIT 산출 | EV/EBIT 지표·배수 사용 | 1차 공식 문서 | 서한 48건 + `ownman.pdf` | `EV/EBIT`(0) · `enterprise value`(0) · `EBIT` 단어 경계(0) · `EBITDA`(11개 문서 15회) · `times pre-tax earnings` | 2026-12-17 | **지표로 쓰는 근거 0건.** EBITDA 언급은 **전부 부정적**: 2000 "References to EBITDA make us shudder", 2001 "terms such as 'EBITDA' … dangerously flawed", 2013 "When Wall Street touts EBITDA as a valuation guide, button your wallet", 2023 "'EBITDA' is a banned measurement at Berkshire", 2024 "EBITDA, a flawed favorite of Wall Street". **근접 사례 1건**: 1990 서한 Wells Fargo "less than three times pre-tax earnings"(매입 단가 서술, 판정 규칙 아님) | **미확인** | v3에서 EV/EBIT는 **표시 전용**(`math_engine.py:895, 962` 두 곳에서만 등장, 점수·판정 미사용 `[계산]`). 판정에 쓰려면 `설계 선택`이며, 원문이 EBITDA 계열 배수를 배척한다는 사실을 문서에 병기 권고 |
 | NM-02 GP/A를 "버핏 지표"로 귀속 | 총이익/총자산 지표와 그에 대한 버핏 발언 | 1차 공식 문서 | 서한 48건 + `ownman.pdf` | `gross profit`(1986 1회) · `gross profits`(0) · `gross margin`(9개 문서 10회) · `gross` 어형 전체(21개 문서, "grossly"·"Grossman" 등 비관련 형태 포함) | 2026-12-17 | **버핏 귀속 근거 0건.** 1986의 1건은 Scott Fetzer 매수 회계 예시의 손익계산서 **행 이름**("Gross Profit …"), `gross margin`은 NFM·Borsheim's 영업 설명. GP/A(총이익/총자산)는 원문에 없다. 실제 출처는 Novy-Marx(2010) — 선행 산출물 §4와 일치 | **미확인** | `math_engine.py:725` 주석의 "버핏:" 문구 삭제·"Novy-Marx(2010)" 정정 = **P0 승격**(뮤즈 #265 · §6.2). **코드 수정은 준서 님 승인 확인 후** — 이번 커밋은 문서만 바꿨다 |
@@ -296,8 +296,8 @@
 
 | # | 기준ID | 고칠 것 | 지금 표기(잘못) | 고칠 표기 | 비용 | 상태 |
 |---|---|---|---|---|---|---|
-| 1 | BUF-16 | Owner Earnings 표기 | `owner_earnings`(OCF−CapEx)를 "버핏 OE"로 부름 | "Owner Earnings(보수적 하한: OCF − CapEx)"로 명시. 1986 정의 구간 구현은 P1 | 코드 1~2줄 + 문서 | 미실시 |
-| 2 | BUF-17 | OE 추정 단서 | 단일값 DCF를 정밀한 값처럼 표시 | "추정값·가정 민감" 단서 필드 추가 | 코드(응답 필드) | 미실시 |
+| 1 | BUF-16 | Owner Earnings 표기 | `owner_earnings`(OCF−CapEx)를 "버핏 OE" · "보수적 하한"으로 부름 | **"FCF 대리지표(OCF − CapEx)"**로 명시하고 1986 정의가 아님을 한 줄 병기. 1986 정의 구간 구현은 P1 | 코드 1~2줄 + 문서 | 미실시 |
+| 2 | BUF-17 | DCF 가정 민감도 | 범위는 있는데 `base` 하나만 판정에 써서, 가정에 따라 판정이 바뀌는지 확인·표기하지 않음 | 이미 있는 `bear`·`base`·`bull` 안전마진을 `verdict`에 노출하고, 시나리오 간 label이 달라지면 `assumption_sensitive` 사유 코드 추가 | 코드(응답·사유 코드) | 미실시 |
 | 3 | NM-02 | GP/A 귀속 | `math_engine.py:725` 주석 "GP/A = 매출총이익/총자산 (버핏: 회계 왜곡이 적은 수익성 지표)" | "Novy-Marx(2010) Gross Profitability"로 정정하고 버핏 귀속 문구 삭제 | 코드 1줄 | 미실시 |
 
 **판단 근거 `[원문확인]`**: 뮤즈 #265(2026-12-17) — "P0는 BUF-16·17에 더해 NM-02(GP/A 버핏 귀속 주석 정정)도 P0로 올리는 게 맞음. 잘못된 귀속이 화면 설명에 나가고 수정 비용이 1줄임. 단, 코드 수정은 준서 님 승인 범위 확인 후."
@@ -374,3 +374,6 @@
 | 1 | 문서 확인(탐색) 시각 | 13:45~14:02 KST (UTC 04:45~05:02) | **13:43~13:48 KST** (UTC 04:43~04:48) | 원문 취득 13:43:29~13:44:45, 재추출 13:46:44, 마지막 검색 13:47:29, 문서 작성 13:48:57, 커밋 13:50:59 (파일 mtime·이전 실행 기록) — 상세는 `docs/reviews/stage1_buffett_criteria_source_map.md` §8.1 |
 | 2 | NM-02 우선순위 | (표에 없음, 미확인 5행으로만 표기) | **P0** — 2단계 P0 3건(BUF-16·17·NM-02), **코드 수정은 준서 님 승인 확인 후** | 뮤즈 #265 판단 · §6.2 |
 | 3 | 이번 커밋 방식 | 과거 중간 커밋 `0f3f39b`를 amend 후 force-with-lease로 교체한 사실 있음 | **정정도 새 커밋으로만** 쌓는다(amend·rebase·force-push·reset 금지) | `docs/reviews/stage1_buffett_criteria_source_map.md` §8.2 |
+| 4 | 종합 점수 표기 (#293) | §3·§5·§6에 `PASS 75 / WATCH 55 / FAIL 40` | **`PASS 75 / WATCH 55 / FAIL 55 미만`**. `VERDICT_SCORE_FAIL=40`은 정의만·참조 0건 | 판정 분기 `math_engine.py:1037-1062`, 사유 문구 `config.py:625-626`, 노출 `math_engine.py:1122-1129` |
+| 5 | `OCF−CapEx`의 성격 (#293) | §3 BUF-16 "단일값", §4 BUF-16 "보수적 하한", §5·§6.2 "보수적 하한" | **FCF 대리지표**로 규정, "보수적 하한" 단정 철회 | 1986 서한 운전자본 단서 재확인 · `v2_metrics.py:156-157`·`:250`·`:263` |
+| 6 | BUF-17의 문제 정의 (#293) | "가치 범위 산출"을 새 제안처럼 적어 범위가 없다는 인상을 줌 | **범위는 이미 산출**(`math_engine.py:917-937`, `:986-987`). 문제는 **`base`만 판정에 쓰고 민감도를 확인·표기하지 않음**(`:1010`, `:1044`, `assumption_sensitive` v3 0건) | 상세 [stage1_book_check_and_corrections.md](stage1_book_check_and_corrections.md) §3.3 |
