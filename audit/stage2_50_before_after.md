@@ -1,3 +1,7 @@
+> **정정 (2026-12-17, 피클 2단계 검증)**: 아래 "Before/After" 표는 **기존 라벨에 규칙을 덧씌운 값**이며 실제 엔진 재실행이 아니다(FAIL 22를 그대로 둔 것도 이 때문). 같은 문서의 "엔진 재실행"은 실시간 입력이라 동일 입력 비교가 아니다.
+> 실제 **동일 고정 입력** 전후 실행 결과는 `docs/reviews/stage2_pickle_implementation_and_replay.md` §4 참조
+> — 수정 전 `70dc28cc`: HOLD 37 / FAIL 13, 수정 후: HOLD 37 / FAIL 13(라벨 변화 0, OE=N/A 가 이미 적용돼 있었음).
+
 # Stage2 50 before/after
 
 Stored input only, not live. Before {'WATCH': 27, 'FAIL': 22, 'PASS': 1} After {'HOLD': 28, 'FAIL': 22}
