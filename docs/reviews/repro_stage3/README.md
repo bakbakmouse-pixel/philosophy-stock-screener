@@ -20,7 +20,7 @@
 | `tools/fetch_filings.py` | 공시 평가용 최신 10-K·최근 10-Q 원문 내려받기 |
 | `tools/verify_results.py` | 실행 시각 필드를 뺀 실질 결과 다이제스트(재현 확인용) |
 | `tools/replay_offline.py` | **고정 입력 번들만으로 네트워크 0 재실행**(A·B) + 기대 다이제스트 대조 |
-| `input_checksums.txt` | 고정 입력 번들 파일별 SHA256·바이트 크기(120개) |
+| `input_checksums.txt` | 고정 입력 번들 파일별 SHA256·바이트 크기(144개) |
 | `selection/` | 선정 입력·출력 JSON + `selection_checksums.txt`(sha256) |
 | `results/method_a.json` | 25종목 엔진 결과(라벨·사유·가격·기준일 메타) |
 | `results/method_b.json` | 25종목 ROIC/FCF 계산·결측 사유·순위 |
@@ -33,7 +33,7 @@
 ### 1) 오프라인 재현(권장 — 네트워크 0, 새 조회 없음)
 
 `repro/stage3-frozen-inputs` 브랜치의 번들에 **238ca5d 실행이 실제로 읽은 입력**(25종목 공시 캐시, SEC 티커 인덱스,
-2026-12-16 종가·시총 스냅샷, 무위험수익률, 엔진이 요청한 78개 URL 응답 기록)이 들어 있다.
+2026-12-16 종가·시총 스냅샷, 무위험수익률, 엔진이 요청한 78개 URL 응답 기록, 공시 채점 원문)이 들어 있다.
 
 ```bash
 git checkout 238ca5dfe78b915c06368d95f7a2025b1677a0b3

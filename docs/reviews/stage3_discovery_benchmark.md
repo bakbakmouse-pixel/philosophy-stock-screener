@@ -26,7 +26,7 @@
 | 2 | 피클 | 방식 A(승인 엔진 `d83f3b5`) 25종목 실행 | 25/25 실행 완료(첫 실행 2.8초, 캐시 재실행 0.1초). **FAIL 17 · HOLD 8 · PASS 0 · WATCH 0**, 총점 산출 **0개** → top 5 **0개(부족분 5)** | §2 · `repro_stage3/results/method_a.json` | 통과 |
 | 3 | 피클 | 방식 B(ROIC·FCF 필터) 25종목 계산 | 25종목 중 **16개 계산·9개 결측**, top 5 = **MNST·HSY·PPC·DAR·GIS** | §3 · `repro_stage3/results/method_b.json` | 통과 |
 | 4 | 피클 | 공시 평가(top 5 합집합, 8항목 16점) — **참고 평가** | 합집합 **5종목**(A 기여 0) 중 평가 완료 3(MNST 11·HSY 9·PPC 9), **평가 보류 2**(DAR·GIS — 항목 7 미확인). 블라인드(10-K·10-Q만) 준수는 **별도 기록 없음 → `미검증`** | §5 · `disclosure_scores.json` | 통과(단 블라인드 준수는 미검증) |
-| 9 | 피클 | 고정 입력 번들·오프라인 재현 명령·HSY 채점 보완 | zip 7.2MB(78개 URL 응답·25종목 공시 캐시·체크섬) · 네트워크 0 재실행에서 A/B stable 다이제스트 **100% 일치** | §7.5 | 통과 |
+| 9 | 피클 | 고정 입력 번들·오프라인 재현 명령·HSY 채점 보완 | zip 9.2MB(78개 URL 응답·25종목 공시 캐시·채점 원문·체크섬) · 네트워크 0 재실행에서 A/B stable 다이제스트 **100% 일치** | §7.5 | 통과 |
 | 5 | 피클 | 성공 조건 4개 판정·문서화·재현 번들·고정 링크(HTTP 200) | 조건 ①·② **판정 안 함(보류)**, ③ 대상 없음, ④ 통과 → **우위 결론 보류** | §6 · §7 | 통과 |
 | 6 | 피클 | 최종 SHA에서 `pytest`·재현 스크립트 재실행 일치 | `pytest` 396 passed, 방법 A·B 재실행 결과 체크섬 동일 | §7.3 | 통과 |
 | 7 | Dot | 독립 검수·필요 시 재실행 | 미실시(피클 작업 범위 밖) | — | 미검증 |
@@ -258,7 +258,7 @@ bulk submissions 1,002,974개 회사 JSON을 **전수** 훑어 `sic` 이 2000~20
 | `docs/reviews/repro_stage3/results/filings_index.json` | 채점에 쓴 10-K/10-Q accession·URL·글자수 |
 | `docs/reviews/repro_stage3/results/results_checksums.txt` | 결과·입력 sha256 |
 | `docs/reviews/repro_stage3/tools/replay_offline.py` | **고정 입력 번들만으로 네트워크 0 재실행 + A/B 다이제스트 대조** |
-| `docs/reviews/repro_stage3/input_checksums.txt` | 번들 입력별 SHA256(바이트 크기 포함, 120행) |
+| `docs/reviews/repro_stage3/input_checksums.txt` | 번들 입력별 SHA256(바이트 크기 포함, 144행) |
 
 ### 7.2 방식 B 구현 규칙(설계 §2.2 대응)
 
@@ -287,7 +287,8 @@ bulk submissions 1,002,974개 회사 JSON을 **전수** 훑어 `sic` 이 2000~20
 - 내용: `cache/screener/companyfacts/CIK*.json`(25종목 공시 캐시 + `.meta.json`), `cache/screener/company_tickers.json`,
   `out/frozen_25.json`·`out/mcap.json`(2026-12-16 종가·시총 스냅샷)·`out/sic20xx_all.json`·`out/universe_steps.json`,
   `selection/company_tickers_exchange.json`, `inputs/price_snapshot_2026-12-16.json`, `inputs/risk_free_2026-12-16.json`,
-  `http/`(엔진이 요청한 **78개 URL** 응답 기록 — SEC 26 + Yahoo 시세 25·분할 25·^TNX 1 + 미 재무부 CSV 1), `tools/`
+  `http/`(엔진이 요청한 **78개 URL** 응답 기록 — SEC 26 + Yahoo 시세 25·분할 25·^TNX 1 + 미 재무부 CSV 1),
+  `filings/`(공시 채점에 쓴 10-K·10-Q 평문 6종목), `tools/`
 - 포함하지 않은 것: SEC bulk submissions 원본(1,586,190,968B, 4조각). 선정 재실행에만 필요하고 A/B 재현에는 쓰이지 않는다.
   조각 sha256 은 `out/selection_checksums.txt` 에 있다.
 
