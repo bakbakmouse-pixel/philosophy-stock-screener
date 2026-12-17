@@ -7,7 +7,7 @@
 | 기준 SHA | `d83f3b566c7d65fda1ae6f03a0452bbf59a8c92c` (승인된 2단계 엔진) |
 | 설계 SHA | `daff7554fe860057e46b1674fa8e29e82108f066` (`docs/reviews/stage4_freshness_design.md`) |
 | 작업 브랜치 | `stage4/freshness-timestamps` (기준 SHA 에서 생성) |
-| 최종 SHA | 4-4 수정(코드·테스트·문서·증거) `a85a53631aaa80f33c4513d7163682aa014ca23d` · 이 문서는 그 뒤 SHA 표기만 갱신(브랜치 최신) · 브랜치 [stage4/freshness-timestamps](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/tree/stage4/freshness-timestamps) |
+| 최종 SHA | 4-4 수정(코드·문서·증거) `a85a53631aaa80f33c4513d7163682aa014ca23d` · 회귀 테스트 보강 `0b685ae8f06bb5a19c7584c3f79f916cdebbe989` · 이 문서는 그 뒤 SHA 표기만 갱신(브랜치 최신) · 브랜치 [stage4/freshness-timestamps](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/tree/stage4/freshness-timestamps) |
 | 직전 단계 | 4-1~4-3 (`b74c943`, 문서 링크 `a6e86c4`) — Dot 지적 4건은 §8 에서 수정 |
 | 스키마 | `3.6.0 → 3.7.0` (`freshness` 블록 추가, 수식·규칙·데이터 버전 불변) |
 | 금지 준수 | `main` 병합·배포·5단계 착수·`review/*` 브랜치 수정·`--amend`·`--force` 없음. 점수·PASS/HOLD/FAIL/WATCH·DCF 계산·화면 메뉴 구조 변경 없음 |
@@ -53,7 +53,7 @@
 | 수정 | `scripts/run_v3_3_ui_render_check.js` | 기간 표기 변경(`period: N/A` → `기간 미확인`/`기간 YYYY-MM-DD`)에 맞춘 검사 |
 | 수정 | `.gitignore` | `out/stage4_demo_cache/` |
 | 신규 | `tests/test_stage4_freshness.py` | 6+1 시나리오 고정 입력 재현(10 tests) |
-| 신규 | `tests/test_stage4_dot_fixes.py` | Dot 지적 4건 회귀(14 tests) — §8 |
+| 신규 | `tests/test_stage4_dot_fixes.py` | Dot 지적 4건 회귀(15 tests) — §8 |
 | 신규 | `scripts/stage4_calendar_audit.py` | 공식 NYSE 일정 ↔ exchange_calendars 대조표 생성(§8-2) |
 | 신규 | `docs/reviews/stage4_calendar_audit.md` | 대조 결과 표(2024~2026 휴장 31일·조기폐장 8일) |
 | 신규 | `scripts/stage4_frozen.py` | 3단계 고정 입력 번들 오프라인 재생(네트워크 0) |
@@ -91,7 +91,7 @@ python3 -m pytest -q
 405 passed, 2 skipped in 3.01s
 ```
 
-> 4-4(Dot 지적 4건 수정) 이후 전체 테스트는 **419 passed, 2 skipped** 다(§8-4). 위 블록은 4-2·4-3 시점의 기록이다.
+> 4-4(Dot 지적 4건 수정) 이후 전체 테스트는 **420 passed, 2 skipped** 다(§8-5). 위 블록은 4-2·4-3 시점의 기록이다.
 
 - `tests/test_stage4_freshness.py` 만:
 
@@ -343,7 +343,7 @@ analyze 차이 0건 · screen 차이 0건
 
 ```
 $ python3 -m pytest -q
-419 passed, 2 skipped, 4 warnings in 4.84s
+420 passed, 2 skipped, 4 warnings in 4.82s
 ```
 
 `2 skipped` 는 기준 SHA 에서도 실패하던 실데이터 테스트 2건(`test_v3_as_of.py` HD/LOW, 이 샌드박스 SEC 403)이다.
@@ -357,6 +357,7 @@ test_missing_price_on_normal_weekday_is_stale_not_holiday PASSED
 test_0930_quote_and_daily_close_are_distinguished PASSED
 test_unknown_trading_day_is_unverified_not_guessed PASSED
 test_cache_keeps_source_times_and_rejudges_freshness_after_close PASSED
+test_retime_keeps_price_filed_and_generated_times_unchanged PASSED
 test_screen_rows_are_rejudged_at_request_time PASSED
 test_scan_fallback_never_returns_other_universe_cache PASSED
 test_scan_fallback_returns_only_same_universe_cache PASSED
@@ -364,7 +365,7 @@ test_replay_default_workdir_is_separate_from_extracted_bundle PASSED
 test_prepare_workdir_refuses_to_delete_the_bundle PASSED
 test_gap_check_replay_script_end_to_end_is_documented PASSED
 test_dot_fixes_do_not_change_scores PASSED
-======================== 14 passed in 2.75s ========================
+======================== 15 passed in 2.70s ========================
 ```
 
 - **645개 값 불변**: 수정 전(`d83f3b5` 트리) 기준선을 새로 만들어 비교 → `fields_checked 645`, `identical true`, analyze 차이 0 · screen 차이 0 (§8-4 실행 출력).
@@ -383,7 +384,7 @@ test_dot_fixes_do_not_change_scores PASSED
 | 수정 | `scripts/stage4_replay_compare.py` | 기본 실행 디렉터리 분리 + 입력 보존 출력 |
 | 수정 | `requirements.txt` | `exchange-calendars==4.11.1`(Apache-2.0) + 전이 의존성 고정 |
 | 수정 | `tests/test_stage4_freshness.py` | 시나리오 ②를 수정된 규칙(직전 종가 문구로 면제 금지)에 맞춤 |
-| 신규 | `tests/test_stage4_dot_fixes.py` | 지적 4건 회귀 14 tests |
+| 신규 | `tests/test_stage4_dot_fixes.py` | 지적 4건 회귀 15 tests |
 | 신규 | `scripts/stage4_calendar_audit.py` | 공식 일정 대조표 생성·검사 |
 | 신규 | `docs/reviews/stage4_calendar_audit.md` | 대조 결과(휴장 31일·조기폐장 8일, 전부 일치) |
 | 갱신 | `docs/reviews/stage4_freshness_implementation.md`, `docs/reviews/stage4_before_after.md`, `out/stage4_after_scores.json` | 이번 수정 기록·재실행 결과 |
@@ -391,14 +392,14 @@ test_dot_fixes_do_not_change_scores PASSED
 
 ### 8-7. 고정 링크 (최종 SHA)
 
-커밋 `a85a53631aaa80f33c4513d7163682aa014ca23d`(코드·테스트·문서) 기준. 2026-12-18 KST 에 `curl -L -o /dev/null -w '%{http_code}'` 로 HTTP 200 을 확인했다.
+코드·문서·증거는 커밋 `a85a53631aaa80f33c4513d7163682aa014ca23d`, 회귀 테스트는 `a85a53631aaa80f33c4513d7163682aa014ca23d`+`0b685ae8f06bb5a19c7584c3f79f916cdebbe989`(보강) 기준. `0b685ae8f06bb5a19c7584c3f79f916cdebbe989` 는 테스트 한 건만 더한 커밋이다. 2026-12-18 KST 에 `curl -L -o /dev/null -w '%{http_code}'` 로 HTTP 200 을 확인했다.
 
 | 파일 | 링크 |
 |---|---|
 | 이 문서 | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/stage4/freshness-timestamps/docs/reviews/stage4_freshness_implementation.md) |
 | 달력 대조표 | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/a85a53631aaa80f33c4513d7163682aa014ca23d/docs/reviews/stage4_calendar_audit.md) · [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/a85a53631aaa80f33c4513d7163682aa014ca23d/docs/reviews/stage4_calendar_audit.md) |
 | 달력 대조 스크립트 | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/a85a53631aaa80f33c4513d7163682aa014ca23d/scripts/stage4_calendar_audit.py) |
-| 회귀 테스트 | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/a85a53631aaa80f33c4513d7163682aa014ca23d/tests/test_stage4_dot_fixes.py) · [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/a85a53631aaa80f33c4513d7163682aa014ca23d/tests/test_stage4_dot_fixes.py) |
+| 회귀 테스트 | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/0b685ae8f06bb5a19c7584c3f79f916cdebbe989/tests/test_stage4_dot_fixes.py) · [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/0b685ae8f06bb5a19c7584c3f79f916cdebbe989/tests/test_stage4_dot_fixes.py) |
 | freshness 모듈 | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/a85a53631aaa80f33c4513d7163682aa014ca23d/src/screener_v3/freshness.py) |
 | service (캐시·스캔 키) | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/a85a53631aaa80f33c4513d7163682aa014ca23d/src/screener_v3/service.py) |
 | 전후 동일성 | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/a85a53631aaa80f33c4513d7163682aa014ca23d/docs/reviews/stage4_before_after.md) |
