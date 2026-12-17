@@ -229,6 +229,8 @@ FLOW_TAGS: dict[str, tuple[str, ...]] = {
         "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments",
     ),
     "tax_expense": ("IncomeTaxExpenseBenefit",),
+    "depreciation": ("DepreciationDepletionAndAmortization", "DepreciationAmortizationAndAccretionNet", "Depreciation"),
+    "stock_compensation": ("ShareBasedCompensation",),
     # 희석주식수는 '가중평균'(기간) 개념이라 flow 로 다룬다 (단위: shares).
     "diluted_shares": (
         "WeightedAverageNumberOfDilutedSharesOutstanding",
@@ -255,6 +257,9 @@ INSTANT_TAGS: dict[str, tuple[str, ...]] = {
     ),
     "long_term_debt_current": ("LongTermDebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent"),
     "short_term_debt": ("ShortTermBorrowings", "CommercialPaper", "OtherShortTermBorrowings"),
+    "accounts_receivable": ("AccountsReceivableNetCurrent", "ReceivablesNetCurrent"),
+    "inventory": ("InventoryNet",),
+    "accounts_payable": ("AccountsPayableCurrent", "AccountsPayable"),
 }
 
 # 재무비율 평균에 쓰는 회계연도 수 (10-K 시계열 상한/하한)
@@ -360,14 +365,14 @@ BS_CASH_POINTS = 4.0
 # ---------------------------------------------------------------------------
 # 밸류에이션 (안전마진) — 모델 가정은 데이터가 아니라 '가정'이므로 여기 고정
 # ---------------------------------------------------------------------------
-DCF_STAGE1_YEARS = 10
-DCF_TERMINAL_GROWTH = 0.025          # 장기 성장 상한 (명목 GDP 수준)
+DCF_STAGE1_YEARS = 5  # stage1 design: 5y base, 10y sensitivity
+DCF_TERMINAL_GROWTH = 0.015          # 장기 성장 상한 (명목 GDP 수준)
 DCF_ERP = 0.045                      # 주식 위험 프리미엄 가정
 DCF_MIN_DISCOUNT = 0.08              # 할인율 하한
 DCF_GROWTH_HAIRCUT = 0.60            # 과거 OE CAGR 중 이 비율만 반영 (보수적)
 DCF_MAX_STAGE1_GROWTH = 0.08         # 1단계 성장률 상한
 DCF_SCENARIOS = {                    # (성장 배율, 할인율 조정)
-    "bear": (0.50, 0.020),
+    "bear": (0.50, 0.010),
     "base": (1.00, 0.000),
     "bull": (1.25, -0.010),
 }
@@ -568,6 +573,7 @@ REASON_CODES: dict[str, dict[str, str]] = {
     "NEGATIVE_EQUITY": {"severity": "fail", "label": "자기자본 음수",
                         "detail": "최근 분기(10-Q, 없으면 10-K) 말 자기자본 < 0"},
     # --- 데이터 부족 ---
+    "OE_UNVERIFIED": {"severity":"error","label":"OE 미검증 — 유지투자 근거 없음"},
     "INSUFFICIENT_DATA": {"severity": "error", "label": "분석 가능한 재무 시계열 부족",
                           "detail": "회계연도 5개 미만 또는 필수 항목 결측"},
     "VALUATION_INCOMPLETE": {"severity": "warning", "label": "가격 평가 불완전 — 종합점수 N/A",

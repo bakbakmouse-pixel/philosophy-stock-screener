@@ -463,6 +463,15 @@ def derive_years(years: list[dict[str, Any]], flows: dict[str, Any]) -> list[dic
             assumptions.append("자사주매입 XBRL 태그 미공시 → 0으로 간주")
 
         owner_earnings = None if (ocf is None or capex is None) else ocf - capex
+        depreciation = _num(year.get("depreciation"))
+        proxy_b = None if (ocf is None or depreciation is None) else ocf - depreciation
+        maint_capex = _num(year.get("maintenance_capex"))
+        maint_wc = _num(year.get("maintenance_working_capital"))
+        oe_1986 = (net_income + depreciation - maint_capex - maint_wc
+                   if None not in (net_income, depreciation, maint_capex, maint_wc) else None)
+        wc_ref = None
+        if None not in (_num(year.get("accounts_receivable")), _num(year.get("inventory")), _num(year.get("accounts_payable"))):
+            wc_ref = _num(year.get("accounts_receivable")) + _num(year.get("inventory")) - _num(year.get("accounts_payable"))
         conversion = _div(owner_earnings, net_income) if (net_income or 0) > 0 else None
         capex_intensity = _div(capex, net_income) if (net_income or 0) > 0 else None
         shareholder_payout = None
@@ -498,6 +507,11 @@ def derive_years(years: list[dict[str, Any]], flows: dict[str, Any]) -> list[dic
             "gpm": _div(gross_profit, revenue),
             "opm": _div(operating_income, revenue),
             "owner_earnings": owner_earnings,
+            "proxy_a_fcf": owner_earnings,
+            "proxy_b_ocf_minus_da": proxy_b,
+            "depreciation": depreciation,
+            "oe_1986": oe_1986,
+            "working_capital_reference": wc_ref,
             "fcf_conversion": conversion,
             "capex_intensity": capex_intensity,
             "shareholder_payout": shareholder_payout,
@@ -888,6 +902,11 @@ def valuation(derived: list[dict[str, Any]], ttm: dict[str, Any],
     rf = _num(market_block.get("risk_free_10y"))
 
     oe_ttm = _num(ttm.get("owner_earnings"))
+    def _avg(key, n):
+        vals=[_num(y.get(key)) for y in derived[-n:]]
+        return sum(vals)/len(vals) if len(vals)==n and all(v is not None for v in vals) else None
+    oe_5y, oe_3y = _avg("oe_1986",5), _avg("oe_1986",3)
+    proxy_a_5y, proxy_b_5y = _avg("proxy_a_fcf",5), _avg("proxy_b_ocf_minus_da",5)
     ebit_ttm = _num(ttm.get("operating_income"))
     bs = balance_sheet_snapshot(derived, latest_bs)
     debt = bs["debt"]
@@ -908,9 +927,9 @@ def valuation(derived: list[dict[str, Any]], ttm: dict[str, Any],
     intrinsic: dict[str, Any] = {"low": None, "base": None, "high": None}
     margins: dict[str, Any] = {"base": None, "conservative": None}
     dcf_status, dcf_reason = "ok", None
-    if oe_ttm is None:
-        dcf_status, dcf_reason = "unavailable", "MISSING_OWNER_EARNINGS"
-    elif oe_ttm <= 0:
+    if oe_5y is None:
+        dcf_status, dcf_reason = "unavailable", "OE_UNVERIFIED"
+    elif oe_5y <= 0:
         dcf_status, dcf_reason = "unavailable", "NEGATIVE_OWNER_EARNINGS"
     elif rf is None:
         dcf_status, dcf_reason = "unavailable", "MISSING_RISK_FREE"
@@ -921,7 +940,7 @@ def valuation(derived: list[dict[str, Any]], ttm: dict[str, Any],
         for name, (g_mult, r_delta) in config.DCF_SCENARIOS.items():
             g = min(growth_base * g_mult, config.DCF_BULL_GROWTH_CAP)
             r = max(rf + config.DCF_ERP + r_delta, config.DCF_MIN_DISCOUNT)
-            total = dcf_value(oe_ttm, g, r, config.DCF_TERMINAL_GROWTH, config.DCF_STAGE1_YEARS)
+            total = dcf_value(oe_5y, g, r, config.DCF_TERMINAL_GROWTH, config.DCF_STAGE1_YEARS)
             per_share = total / shares if (total is not None and shares) else None
             scenarios[name] = {
                 "growth_stage1": _r(g),
@@ -940,6 +959,20 @@ def valuation(derived: list[dict[str, Any]], ttm: dict[str, Any],
                 if v:
                     margins[key] = _r((v - price) / v, 4)
 
+    sensitivities={}
+    if dcf_status=="ok" and price is not None:
+        r0=max((rf or 0)+config.DCF_ERP, config.DCF_MIN_DISCOUNT)
+        def _margin(cf,g=growth_base,r=r0,tg=config.DCF_TERMINAL_GROWTH,years=config.DCF_STAGE1_YEARS):
+            if cf is None: return None
+            tot=dcf_value(cf,g,r,tg,years)
+            v=tot/shares if tot is not None and shares else None
+            return _r((v-price)/v,4) if v else None
+        ab=[_margin(proxy_a_5y),_margin(proxy_b_5y)]
+        sensitivities={"bear":margins.get("conservative"),"terminal_growth_0":_margin(oe_5y,tg=0.0),
+          "discount_plus_1pp":_margin(oe_5y,r=r0+0.01),
+          "proxy_ab_low": (min(ab) if all(x is not None for x in ab) else None), "proxy_ab_split_20": (-1.0 if any(x is None for x in ab) or min(ab)<config.SAFETY_MARGIN_TARGET<=max(ab) else 0.0),
+          "oe_3y_average":_margin(oe_3y),
+          "period_10y":_margin(oe_5y,years=10)}
     return {
         "price": _r(price, 2),
         "price_as_of": market_block.get("price_as_of"),
@@ -989,6 +1022,9 @@ def valuation(derived: list[dict[str, Any]], ttm: dict[str, Any],
             "scenarios": scenarios,
             "intrinsic_value_per_share": intrinsic,
             "safety_margin": margins,
+            "sensitivities": sensitivities,
+            "cash_flow_inputs": {"oe_1986_5y_average":_r(oe_5y,0),"oe_1986_3y_average":_r(oe_3y,0),
+              "proxy_a_fcf_5y_average":_r(proxy_a_5y,0),"proxy_b_ocf_minus_da_5y_average":_r(proxy_b_5y,0)},
             "note": ("과거 OE CAGR의 60%만 반영하고 1단계 성장 상한 0.08을 둔 보수적 모델. "
                      "ERP·영구성장·할인율 하한은 config.py 고정 가정. 시세·금리가 null이면 계산하지 않음."),
             "disclaimer": config.DCF_DISCLAIMER,
@@ -1013,6 +1049,7 @@ def verdict(gate: dict[str, Any], moat: dict[str, Any], val: dict[str, Any],
     quality = moat.get("total_score")
     dcf = val.get("dcf", {})
     margin = (dcf.get("safety_margin") or {}).get("base")
+    bear_margin = (dcf.get("safety_margin") or {}).get("conservative")
     spread = val.get("owner_earnings_spread")
 
     # Do not reweight a partial valuation (or substitute quality for the total).
@@ -1034,18 +1071,23 @@ def verdict(gate: dict[str, Any], moat: dict[str, Any], val: dict[str, Any],
 
     codes: list[str] = []
     warnings: list[str] = list(gate.get("warnings", [])) + list(moat.get("notes", []))
-    if blocked:
+    sens=(dcf.get("sensitivities") or {})
+    sens_fail=any(v is None or v<0 for v in sens.values()) if sens else dcf.get("status")!="ok"
+    if gate["status"] == "FAIL":
+        label = "FAIL"; codes.extend(gate.get("fail_codes", [])); codes.append("QUALITY_BELOW_THRESHOLD")
+    elif blocked:
         label = "HOLD"
         codes.append("INSUFFICIENT_DATA")
         if gate["status"] == "FAIL":
             codes.extend(gate.get("fail_codes", []))
-    elif gate["status"] == "FAIL":
-        label = "FAIL"
-        codes.extend(gate.get("fail_codes", []))
-        codes.append("QUALITY_BELOW_THRESHOLD")
-    elif total_score >= config.VERDICT_SCORE_PASS and margin >= config.SAFETY_MARGIN_TARGET:
+    elif total_score >= config.VERDICT_SCORE_PASS and margin >= config.SAFETY_MARGIN_TARGET and bear_margin is not None and bear_margin >= 0 and not sens_fail:
         label = "PASS"
         codes.append("UNDERVALUED_QUALITY")
+    elif total_score >= config.VERDICT_SCORE_PASS and margin >= config.SAFETY_MARGIN_TARGET:
+        label = "HOLD"
+        codes.append("ASSUMPTION_SENSITIVE")
+    elif margin < config.SAFETY_MARGIN_TARGET:
+        label = "HOLD"; codes.append("THIN_SAFETY_MARGIN")
     elif total_score >= config.VERDICT_SCORE_WATCH:
         label = "WATCH"
         codes.append("GATE_PASSED")

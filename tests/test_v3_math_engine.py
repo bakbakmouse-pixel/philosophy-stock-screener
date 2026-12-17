@@ -206,7 +206,7 @@ def test_valuation_dcf_unavailable_without_risk_free():
 def test_dcf_unavailable_when_owner_earnings_negative():
     years = F.years(10)
     for row in years:
-        row["capex"] = row["ocf"] * 2          # CapEx > OCF
+        row["capex"] = row["ocf"] * 2; row["maintenance_capex"]=row["ocf"]*2          # CapEx > OCF
     bundle = F.company_bundle(years)
     analysis = M.analyze(bundle)
     assert analysis["valuation"]["dcf"]["reason"] == "NEGATIVE_OWNER_EARNINGS"

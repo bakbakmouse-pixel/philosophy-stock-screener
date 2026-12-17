@@ -58,7 +58,7 @@ def _verdict_for_coverage(coverage):
     moat = {"total_score": 90.0, "coverage": coverage, "min_coverage": config.MIN_MOAT_COVERAGE,
             "coverage_ok": coverage >= config.MIN_MOAT_COVERAGE, "notes": [], "components": {}}
     val = {"owner_earnings_spread": 0.10,
-           "dcf": {"status": "ok", "safety_margin": {"base": 0.50}}}
+           "dcf": {"status": "ok", "safety_margin": {"base": 0.50, "conservative": 0.10}}}
     return M.verdict(gate, moat, val)
 
 

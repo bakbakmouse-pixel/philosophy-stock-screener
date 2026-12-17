@@ -33,6 +33,9 @@ def year(period_end: str, *, revenue=100e9, gross_profit=45e9, operating_income=
         "dividends": dividends,
         "buybacks": buybacks,
         "pretax_income": pretax,
+        "depreciation": capex,
+        "maintenance_capex": capex,
+        "maintenance_working_capital": 0.0,
         "tax_expense": tax,
         "source": "TEST_FIXTURE",
     }
