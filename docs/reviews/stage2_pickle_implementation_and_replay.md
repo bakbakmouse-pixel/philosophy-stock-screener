@@ -1,10 +1,10 @@
 # 2단계 PASS 신뢰성 — 피클 단독 구현·검증 보고서
 
-- 작성: 피클 (배경 작업 `handoffs/🛠️-2단계-피클-단독-구현-테스트-및-50종목-전후-실실행`)
-- 작성 시각: 2026-12-17 22:40 KST
+- 작성: 피클 (배경 작업 ① `handoffs/🛠️-2단계-피클-단독-구현-테스트-및-50종목-전후-실실행` ② `handoffs/🔧-2단계-dot-지적-2건-수정-oe-공시-검증-현금-출처-및-재현-자`)
+- 작성 시각: 2026-12-17 22:40 KST · **2차 갱신(§10): 2026-12-18 00:10 KST**
 - 브랜치: `stage2/pass-reliability-oe-na`
 - 기준 SHA: `70dc28cc37862671cefd87295d48f88284a56081` (뮤즈, 2026-12-17 17:29 KST)
-- 구현 커밋: `8b05acb`. 이 문서 커밋과 그 뒤 정정 커밋을 합쳐 브랜치 HEAD가 된다(최종 SHA는 작업 보고에 적는다).
+- 구현 커밋: `8b05acb`(1차) → `9bfca51`·`34cb3c5`·`11497ef`(2차 Dot 지적 2건). 이 문서 커밋이 브랜치 HEAD(최종 SHA)이며 코드 SHA 는 `11497ef`다.
 - 성격: **고정 입력 재현**이다. 실시간 시세·실시간 SEC 조회가 아니며 재현 실행의 네트워크 요청은 0건이다.
 - 표기 규칙: **원문확인**(파일·명령 출력을 직접 읽음) · **계산**(내가 실행해 산출) · **해석** · **미확인**
 
@@ -20,6 +20,10 @@
 | HOLD 세부 분류(수정 후) | **근거 부족 37 / 가정 민감도 0** — 고정 입력에는 유지투자 공시 근거가 전무해 가정 민감도 단계까지 가지 못한다(§5) | 계산 |
 | 유지투자 공시 근거 발견 수 | 50종목 × 10년 Company Facts 스캔에서 **custom 개념 후보 0건**, 근거 파일 없음 → 전 종목 `OE=N/A` | 계산 |
 | 1986 OE 계산 경로 검증 | 가상 근거 1종목(HD 실공시 캐시 + 가상 유지투자 근거)에서 OE 5년 평균·A/B 교차검증·스트레스 5종이 실제로 계산됨(§6) | 계산(입력은 가상) |
+| **2차 — OE 공시 근거 4중 검증**(Dot 지적 1) | 유지 CapEx·유지 운전자본 각각에 제출일·대상 회계연도·USD 단위·필수 출처 검증 구현. 두 경로(근거 파일·Company Facts custom) 모두. 거부 시 `OE=N/A`·HOLD, 확인된 FAIL 은 FAIL 유지(§10-1) | 원문확인(코드) · 계산(회귀 52건) |
+| **2차 — 현금 값-출처 일치**(Dot 지적 2) | 값·기간·`filed`·`form`·`accn` 을 항상 같은 사실 행에서 고른다. 같은 값이면 10-K 계보, 값이 다르면(재작성) 최신 값 + 그 공시 계보. 다른 분기 공시의 접수번호가 연간 값에 붙지 않음(§10-2) | 원문확인(코드) · 계산(회귀 8건·50종목 감사) |
+| 전체 테스트(2차 후 `11497ef`) | **373 passed, 실패 0** (1차 313 + 신규 60) | 원문확인(실행 출력) |
+| 50종목 재실행(2차 후) | 수정 전 `de7dfcf` 와 **행 50개 필드 전부 동일**(라벨 `HOLD 37 · FAIL 13`, 총점·질점수·안전마진·시총 포함 변화 0). 바뀐 것은 `rule_version` 뿐(§10-3) | 계산(실제 엔진 실행) |
 
 ## 1. 먼저 확인한 것 — `70dc28cc` 현황
 
@@ -102,8 +106,10 @@
 
 | 체크아웃 | 명령 | 결과 |
 |---|---|---|
-| `70dc28cc` (수정 전) | `PYTHONPATH=src python3 -m pytest -q` | **1 failed, 293 passed in 2.15s** |
-| `8b05acb` (수정 후) | 같은 명령 | **313 passed** (실패 0, 실행 시간은 환경에 따라 2.2~2.6초) |
+| `70dc28cc` (1차 수정 전) | `PYTHONPATH=src python3 -m pytest -q` | **1 failed, 293 passed in 2.15s** |
+| `8b05acb` (1차 수정 후) | 같은 명령 | **313 passed** (실패 0) |
+| `de7dfcf` (2차 수정 전) | 같은 명령 | **313 passed** |
+| `11497ef` (2차 수정 후) | 같은 명령 | **373 passed in 3.08s** (신규 60건: `test_stage2_oe_evidence_strict.py` 52 · `test_stage2_cash_provenance.py` 8) |
 
 수정 전 실패 1건은 뮤즈 커밋에 이미 있던 `tests/test_v3_4_hold.py::test_hsy_quality_does_not_replace_total_when_valuation_disappears`
 (`base 8.98%` 인데 `WATCH` 기대 → 새 규칙상 `HOLD`). 뮤즈의 `tests/test_stage2_pass_reliability.py`(4건)는
@@ -282,8 +288,9 @@ PYTHONPATH=src python3 scripts/replay_frozen_inputs_stage2.py \
   --facts-dir data/v3/cache/companyfacts --cutoff 2026-12-15 --out /tmp/stage2_replay.json
 ```
 
-기대 출력: `313 passed` / `50 rows; {'HOLD': 37, 'FAIL': 13}; 0 failures` /
-`hold_category: {'evidence': 37, 'NONE': 13} / dcf_reason: {'OE_UNVERIFIED': 50}`.
+기대 출력(최종 코드 SHA `11497ef`): `373 passed` / `50 rows; {'HOLD': 37, 'FAIL': 13}; 0 failures` /
+`hold_category: {'evidence': 37, 'NONE': 13} / dcf_reason: {'OE_UNVERIFIED': 50}` /
+`oe_status: {'missing': 50} / cross_check: {'NONE': 50}`.
 
 ## 9. 산출물 경로
 
@@ -292,3 +299,151 @@ PYTHONPATH=src python3 scripts/replay_frozen_inputs_stage2.py \
 - HD 가상 근거 확인: `work/stage2_pickle_impl/out/hd_synthetic_evidence_result.json` (근거 파일 `hd_synthetic_evidence.json` — 가상)
 - 코드: `src/screener_v3/maintenance.py`(신규), `data.py`·`math_engine.py`·`config.py`·`service.py`(수정)
 - 재현 러너: `scripts/replay_frozen_inputs_stage2.py`(신규), 테스트 `tests/test_stage2_oe_evidence.py`(신규 23건)
+- 2차(Dot 지적 2건) 산출물: `downloads/stage2_dot_fixes/` — 아래 §10-3 표(입력·결과 파일 SHA256 포함)
+- 2차 테스트: `tests/test_stage2_oe_evidence_strict.py`(52건) · `tests/test_stage2_cash_provenance.py`(8건)
+
+## 10. 2차 — Dot 지적 2건 수정 (기준 `de7dfcf` → 코드 `11497ef`)
+
+Dot 검수가 지적한 **두 건만** 새 커밋으로 고쳤다. 이미 통과한 부분(판정 규약·HOLD 분류·스트레스 5종·FAIL 우선순위)은 건드리지 않았다.
+`git commit --amend`·`git push --force`·`main` 병합·배포·3단계 착수는 하지 않았다(원문확인: `git log`).
+
+| 커밋 | 내용 |
+|---|---|
+| `9bfca51` | (1) OE 공시 근거 4중 검증 + (2) 현금 값-출처 일치(당시 잔액은 '10-K 무조건 우선') + 회귀·문서 |
+| `34cb3c5` | 잔액 계보 선택을 **값 불변**으로 좁힘(같은 값이면 10-K 계보, 값이 다르면 최신 값+그 공시 계보) — 50종목 수치 변화 0 |
+| `11497ef` | `rejection_counts` 는 **제시된 근거의 거부 사유만** 집계(`not_reported` 제외) |
+| (이 문서 커밋) | 이 보고서 갱신. 브랜치 최종 SHA |
+
+버전: schema `3.5.0 → 3.6.0`, rule `v3-rules-1.2.0 → v3-rules-1.3.0`, data `v3-data-1.6.0 → v3-data-1.7.0`.
+formula(`v3-math-1.5.0`)는 **바꾸지 않았다**(산식·판정 기준 변경 없음).
+
+### 10-1. (1) OE 공시 검증 — 유지 CapEx·유지 운전자본 각각 4중 검사
+
+`src/screener_v3/maintenance.py` 가 두 경로(**사람이 확인한 근거 파일** · **Company Facts custom 개념**)를 같은 규칙으로 검사한다.
+
+| 검사 | 규칙 | 거부 코드 |
+|---|---|---|
+| ① 제출일 | `filed` 가 ISO 날짜여야 하고 `filed <= as_of`. 누락·형식 오류도 거부(이전 코드는 `filed` 없는 값을 통과시켰다) | `filed_missing` · `filed_invalid` · `filed_after_as_of` |
+| ② 대상 회계연도 | `period_end` 가 그 해 회계연도 말과 같아야 하고, 선언된 `fiscal_year`/`fy` 가 그 기간의 회계연도와 맞아야 한다(1~6월 결산은 전년도 라벨 허용). Company Facts 는 `fy`(제출 회계연도)가 대상 연도보다 이전일 수 없고, `start`~`end` 가 연차(340~385일)여야 한다 | `period_mismatch` · `period_invalid` · `period_not_annual` · `fiscal_year_mismatch` · `fiscal_year_invalid` |
+| ③ 단위 | `unit` 이 **`"USD"` 여야** 한다. `EUR`·`KRW`·`shares`·`USD/shares`·누락 거부(이전 코드는 `unit` 없으면 `USD` 로 간주했다) | `unit_not_usd` · `unit_missing` |
+| ④ 필수 출처 | `source`(또는 concept)·`accn`·`form`·`filed`. 구성요소에 없으면 **같은 레코드(같은 공시)** 값을 상속하되, 상속 후에도 비면 거부 | `source_missing` · `accn_missing` · `form_missing` |
+
+- 거부는 그 구성요소만 계산에서 빼고(`0`·추정치 대체 없음), 두 구성요소가 모두 통과해야 그 해 OE 입력이 된다.
+  통과 근거가 없으면 `dcf.reason = "OE_UNVERIFIED"`, `dcf.oe.status = "missing"` → 후보는 `HOLD`(근거 부족).
+  하드 게이트로 **확인된 FAIL 은 FAIL 유지**(`test_confirmed_gate_fail_stays_fail_with_rejected_evidence`).
+- 거부 사유는 `financials.years[].maintenance_evidence.rejected[]`(근거 파일)·`candidate_rejections[]`(Company Facts 후보)에
+  `component`·`path`·`reason`·`reasons`·`labels` 로 남고, 요약 `financials.oe_evidence.rejection_counts` 에 코드별 건수가 집계된다.
+- 엔진(`math_engine.derive_years._evidenced`)이 같은 규칙을 **한 번 더** 검증한다(테스트 팩토리·저장 번들처럼
+  `maintenance` 를 거치지 않고 들어온 값도 통과해야 OE 에 들어간다).
+- 회귀 `tests/test_stage2_oe_evidence_strict.py` **52건**: 정상 2 + 구성요소별 거부 15×2 + 레코드 상속 2 +
+  Company Facts 거부 5×2 + 비-USD 개념 2 + 다른 기간 1 + `OE=N/A`·HOLD 1 + FAIL 유지 1 + 엔진 재검증 2 + 1월 결산 라벨 1.
+
+### 10-2. (2) 현금 출처 일치 — 값·기간·제출일·접수번호·서식은 같은 행에서만
+
+**(a) 확인한 결함(원문확인·계산).** 10-Q 는 재무상태표 비교 열에 **직전 회계연도 말 잔액**을 다시 싣는다.
+이전 `edgar._annual_instant` 는 같은 `end` 에서 **최근 제출본**을 골랐기 때문에, FY2024-12-31 현금 300(10-K, filed 2025-02-14)의
+출처가 그 값을 비교 열로 담은 10-Q(filed 2025-05-01)의 접수번호·서식으로 바뀌었다. 실제 재현(가상 payload, 회귀 테스트):
+
+```
+OLD  value=12155062500.000002 period=2024-12-31 form=10-Q accn=0000000000-25-000002 filed=2025-05-01
+     (그 10-Q 의 자기 분기 열은 180, 비교 열만 300 — 값과 출처가 다른 열/공시에서 오는 경로)
+NEW  value=12155062500.000002 period=2024-12-31 form=10-K accn=0000000000-26-000002 filed=2025-02-14
+     lineage_status=same_filing
+```
+
+**(b) 수정.**
+1. `edgar._pick_instant_row` — 같은 `end` 의 여러 행 중 ① **값은 최근 제출본**(재작성·재분류 반영) ② 그 값과 **같은 값**을
+   연간 공시(`10-K`·`10-K/A`)가 싣고 있으면 **그 행의 계보**(`accn`·`form`·`filed`)를 쓴다(값 불변) ③ 값이 다르면 최근 값 + 그 행의 계보.
+   어느 경우에도 값과 출처는 **한 행**에서만 온다.
+2. `data.extract_financials` — 연차 레코드에 `{field}__period_end/__filed/__accn/__form` 을 함께 남긴다(이전엔 `__filed` 까지만).
+   `build_latest_balance_sheet` 는 `cash_source{period_end,form,accn,filed,value,basis,snapshot_status}` 를 노출한다.
+3. `math_engine.build_evidence` — 현금 값의 출처를 **값 일치로** 고른다(기간만 같은 다른 행의 접수번호를 빌리지 않는다).
+   스냅샷 기준일(`snap.as_of`)·서식을 기본값으로 붙이지 않으며, 특정 불가 시 `accn`·`period`·`form` 을 비우고
+   `lineage_status="incomplete"` 로 남긴다. `source_basis` 는 `latest_balance_sheet_snapshot` /
+   `annual_fiscal_year_end_fallback` / `latest_fiscal_year_end` / `unidentified`.
+4. 회귀 `tests/test_stage2_cash_provenance.py` **8건**: Dot 예시 그대로(연간 300 vs 분기 180) · 비교 열이 같은 값을 다시 싣는 경로 ·
+   재작성으로 값이 갈리는 경우 · 분기 현금이 있을 때 10-Q 를 그대로 쓰는 대조군 · 엔진 내부 연간 대체 경로 ·
+   계보 없을 때 10-Q 식별자 미대여 · `latest_bs.cash_source` · 연차 레코드 `{field}__accn/__form`.
+
+**(c) 판단한 것(해석).** 10-K 와 10-Q 비교 열의 값이 **다를 때**(예: FDX FY2026-05-31 현금 10-K 13,311백만 vs 10-Q 13,060백만)는
+최신 값(13,060백만)과 그 10-Q 의 계보를 쓴다. 50종목 수치를 바꾸지 않기 위한 선택이기도 하고, as_of 시점에 최신 공시가
+재작성을 반영한다는 기존 관례(`_newer`·"최근 제출본 우선")와도 맞는다. 다만 **어느 쪽이 그 회사에 옳은 값인지는 확인하지 않았다**(§10-6).
+
+### 10-3. 50종목 전후 실실행 (동일 고정 입력)
+
+```bash
+# 수정 전: de7dfcf 체크아웃 / 수정 후: 11497ef — 같은 러너·같은 입력
+PYTHONPATH=src python3 scripts/replay_frozen_inputs_stage2.py \
+  --screen out/v3_3_screen.json --rate-analysis out/v3_3_analyze_HD.json \
+  --ticker-index data/v3/cache/company_tickers.json \
+  --facts-dir data/v3/cache/companyfacts --cutoff 2026-12-15 --out <출력경로>
+```
+
+| 입력(경로) | 저장소 포함 | SHA256 |
+|---|---|---|
+| `out/v3_3_screen.json` (50종목 가격·저장 라벨) | 커밋됨 | `c47700e5504622ae79b522d0297a69d1b6f2f89c47a6218d7246d9c58412efde` |
+| `out/v3_3_analyze_HD.json` (`risk_free_10y=0.04839`) | 커밋됨 | `ce0260022679c5b0d9c7b03760ed74bfff012384a3dc65867acf94983eaf1324` |
+| `data/v3/cache/company_tickers.json` | **미포함(ignored)** | `093c775fbbc1ba7c4004b80b1f85f76557334b11286a4fa30fc7023b8dfcd3de` |
+| `data/v3/cache/companyfacts/CIK*.json` 50개 | **미포함(ignored)** | 파일별 SHA256 50줄: `downloads/stage2_dot_fixes/companyfacts_checksums.txt` (이 목록 파일 자체의 SHA256 `7f4aaed03141e671abd098656bdd84b5567596b131f45fa5d002274ed1c7a893`, 50개 접수번호 순 해시 결합 `45b6c17faeac009c1dbd60c8d32eced3af7dea5ec46d429c90c8a79390689f0d`) |
+| `scripts/replay_frozen_inputs_stage2.py` | 커밋됨(`11497ef`) | 러너 변경 없음(2-1 러너와 같은 절차) |
+
+| 결과 파일 | SHA256 | 내용 |
+|---|---|---|
+| `downloads/stage2_dot_fixes/replay_50_before_de7dfcf.json` | `90f870390b5e2d226aa339729b1dbcd78d0bf144fd38beb1dd62e12f6384cb2c` | 수정 전 실행(50행 전부) |
+| `downloads/stage2_dot_fixes/replay_50_after_11497ef.json` | `c0f1f2da0293366eef803694a5e4b4c090ae5899c6b8a3544cb074731ba3876f` | 수정 후 실행(50행 전부) |
+| `downloads/stage2_dot_fixes/replay_50_before_after_rowdiff.json` | `e53dc3fa048dcb51f89dcd9b47411122b9a66017a4d5221c8b735c3442ef7e05` | 행 단위 비교(변경 필드 0) |
+| `downloads/stage2_dot_fixes/replay_50_after_11497ef.txt` | `29181e7a442d45917f4cf8ae925ced7007c0162d707fade04a8b1531832c2d55` | 실행 표준출력 |
+| `downloads/stage2_dot_fixes/pytest_final_11497ef.txt` | `71dacf9e16ba20fa04d344f392350a659a60c6ab327e1ee648b4f666e17e9424` | 전체 테스트 출력(`373 passed in 3.08s`) |
+| `downloads/stage2_dot_fixes/cash_lineage_audit_11497ef.json` | `5711f9fdcfeb3f486f9512529db0c5a6cf63430e6cb900c6b0d65940b220bfb3` | 50종목 현금 값-출처 감사 원자료 |
+| `downloads/stage2_dot_fixes/oe_and_cash_audit_11497ef.json` | `8f0bf3b7431e8afa8813b4b6bbfa4e4085c46453979f1a0d9bb3080a79fa5780` | 50종목 OE 거부 집계·현금 계보 집계 |
+| `downloads/stage2_dot_fixes/hd_synthetic_evidence_result_11497ef.json` | `6edf46258d0fcb876634852e984d38b516504a67c325e365d8a64525ac3160a5` | HD 가상 근거 판정 사슬(가상 입력) |
+| `downloads/stage2_dot_fixes/hd_synthetic_11497ef.txt` | `70bdebcb392ede87e4269a870a3af6eafac5d6f9faeb115bd585280acbd3360a` | 위 실행 표준출력 |
+| `downloads/stage2_dot_fixes/input_checksums.txt`·`companyfacts_checksums.txt` | `17c91cdc…e2f6` · `7f4aaed0…a893` | 입력 체크섬 목록 |
+
+실제 출력(양쪽 동일):
+
+```
+50 rows; {'HOLD': 37, 'FAIL': 13}; 0 failures
+hold_category: {'evidence': 37, 'NONE': 13} / dcf_reason: {'OE_UNVERIFIED': 50}
+oe_status: {'missing': 50} / cross_check: {'NONE': 50}
+```
+
+- **행 50개 필드 전부 동일**(`identical_rows: true`, 변경 필드 0). 라벨·총점·질점수·안전마진·시총·`reason_codes`·
+  `hold_category`·`oe_status` 모두 그대로다. 실행 파일 해시가 다른 이유는 `rule_version`(`v3-rules-1.2.0` → `v3-rules-1.3.0`) 한 필드뿐이다.
+- 행 배열의 정규화 해시(양쪽 동일): `0436970dd978a2a5022caedca2ffc5a7927dcd548cc7025a250527c5dca40ade`.
+- 참고: 중간 커밋 `9bfca51` 은 잔액을 '10-K 무조건 우선'으로 골라 KMB·ITW·FDX 3종목의 **연간 잔액 값**을 바꿨고
+  (질점수 KMB 84.17→84.06, ITW 75.65→75.64, FDX 50.48→50.50, 라벨 불변), `34cb3c5` 에서 값 불변 규칙으로 좁혀 되돌렸다.
+  최종 SHA 에서 50종목 수치 변화는 0이다.
+
+### 10-4. 50종목 실측 감사 (수정 후)
+
+| 확인 | 결과 | 검증 상태 |
+|---|---|---|
+| 현금 값-출처 일치(값·기간·`accn`·`filed`·`form` 이 원사실 한 행과 일치) | **50/50 `same_filing`, 불일치 0** (`cash_lineage_audit_11497ef.json`) | 계산 |
+| 현금 계보 기준 | 50/50 `latest_balance_sheet_snapshot`(이 입력에서는 모든 종목의 최신 잔액이 2026년 10-Q/10-K라 연간 대체 경로 미발동) | 계산 |
+| OE 근거 거부 | `rejection_counts = {}` — 제시된 근거가 없어 거부된 값도 없다 | 계산 |
+| OE 근거 후보 | Company Facts custom 개념 후보 **0건**(50종목×10년) | 계산 |
+| OE 상태 | 50/50 `missing` → `OE=N/A`·HOLD(근거 부족), FAIL 13 은 FAIL 유지 | 계산 |
+| HD 가상 근거 판정 사슬 | OE 5년 평균 `17,036,300,000` · 3년 `16,275,333,333` · 중앙값 `16,588,000,000`, base `−59.36%`, 스트레스 5종 전부 fail, `HOLD · 가정 민감도`, 총점 60.82 — **입력은 가상**(`hd_synthetic_evidence_full.json`, 커밋 안 함) | 계산(입력 가상) |
+
+> 2차에서 HD 가상 근거 파일을 `unit`·`accn`·`form`·`fiscal_year` 까지 채운 판으로 교체했다(이전 파일의 4개 연도 레코드는
+> `accn`·`form`·`unit` 이 없어 새 규칙에서는 거부된다 — 그 거부가 곧 (1)의 의도된 동작이다). 값 자체는 이전과 같은 가상 값이다.
+
+### 10-5. 최종 SHA 자체 검증
+
+- 새 커밋 푸시 후 `git status` 깨끗함, `git rev-parse HEAD` == `git ls-remote origin stage2/pass-reliability-oe-na` 확인.
+- 최종 SHA 워킹트리에서 전체 테스트와 50종목 재실행을 **다시** 실행해 위 체크섬과 같은지 확인.
+- 실행 기록(명령·표준출력·해시)은 `downloads/stage2_dot_fixes/final_verification.txt` 에 남겼다.
+- 문서 수정은 코드·데이터를 바꾸지 않으므로 재실행 결과 해시가 동일하다. 커밋 순서: 코드(3커밋) → 이 문서 커밋(최종 SHA).
+
+### 10-6. 미검증 · 한계 (2차 추가)
+
+| 항목 | 상태 |
+|---|---|
+| 10-K MD&A·주석에서 유지 CapEx 를 자동 추출 | **미구현**. 근거 파일(사람 검토) 또는 Company Facts custom 태그만 |
+| 10-Q 비교 열이 10-K 와 다른 값일 때 어느 쪽이 옳은가 | **미검증**. 현재는 최신 값 + 그 공시 계보를 쓴다(FDX FY2026-05-31 현금 13,311 vs 13,060백만). 재작성·재분류 여부를 회사별로 확인하지 않았다 |
+| 근거 파일 형식의 소급 호환 | `unit`·`accn`·`form` 이 없던 기존 근거 레코드는 이제 거부된다(의도). 저장소에 커밋된 근거 파일은 없다 |
+| 뮤즈·Dot 환경 독립 재현 | **미검증**(내 실행만) |
+| 화면 배선 | `evidence.metrics.cash.lineage_status`·`maintenance_evidence.rejected` 를 UI 에 표시하지 않았다(응답 필드만) |
+| 50종목 외 종목 확대 | **미검증**(고정 입력 50종목만) |
+| 응답 크기 | 10년×2 구성요소의 `rejected`/`candidate_rejections` 로 응답이 커진다(50종목 실행 정상, 크기 측정은 하지 않음) |
