@@ -1,12 +1,6 @@
-from importlib.util import module_from_spec, spec_from_file_location
-from pathlib import Path
-
 import pytest
 
-
-spec = spec_from_file_location("audit_sec_xbrl", Path(__file__).parents[1] / "scripts" / "audit_sec_xbrl.py")
-audit = module_from_spec(spec)
-spec.loader.exec_module(audit)
+from screener_v3 import sec_xbrl as audit
 
 PERIOD = "2026-01-03"
 DIRECTORY = "/Archives/edgar/data/916540/000091654026000008/"
