@@ -1203,6 +1203,9 @@ function renderScreenTable() {
   const note = document.getElementById("screen-note");
   if (note) note.innerHTML = esc(body.disclaimer || "") +
     (body.as_of_note ? '<br><span class="meta">' + esc(body.as_of_note) + "</span>" : "");
+  if (note) note.insertAdjacentHTML("beforeend",
+    '<br><span class="meta">회사명 아래의 이전 공시 대조는 이 탭에서 직접 확인한 기록입니다. 현재 스캔 값의 검증이 아니며 판정에 반영되지 않습니다.</span>');
+  const auditByTicker = new Map(readAuditHistory().map(record => [record.ticker, record]));
   renderScreenClocks(body, items);
   const first = document.getElementById("research-first");
   if (first) {
@@ -1242,7 +1245,7 @@ function renderScreenTable() {
       return '<tr class="clickable' + (isLast ? " last-viewed" : "") + '" data-ticker="' + esc(row.ticker) +
         '" data-row-index="' + idx + '" tabindex="0" role="link" aria-label="' + esc(row.ticker) + " 기업 분석 열기\">" +
         "<td><b>" + esc(row.ticker || NA) + "</b></td>" +
-        "<td>" + esc(row.company_name || NA) + "</td>" +
+        "<td>" + esc(row.company_name || NA) + auditHistoryCell(auditByTicker.get(row.ticker)) + "</td>" +
         "<td>" + badge(row.label || NA) + "</td>" +
         '<td class="num">' + fmtScore(row.total_score) + lineageCompact(lineage.total_score) + "</td>" +
         '<td class="num">' + fmtScore(row.quality_score) + lineageCompact(lineage.quality_score) + "</td>" +
@@ -2073,6 +2076,57 @@ function evidenceCardHtml(key, item, cik, annualRows) {
     "</article>";
 }
 
+const FILING_AUDIT_HISTORY = "screener.filing-audits.v1";
+const AUDIT_REPLAY_HISTORY_MS = 30 * 24 * 60 * 60 * 1000;
+const AUDIT_RESULT_LABELS = {match: "일치", mismatch: "불일치", unverified: "확인 불가"};
+let fallbackAuditHistory = [];
+
+function validAuditRecord(row, now) {
+  return row && typeof row.ticker === "string" && /^[A-Z0-9-]{1,12}$/.test(row.ticker) &&
+    Number.isFinite(row.checkedAt) && row.checkedAt <= now &&
+    now - row.checkedAt < AUDIT_REPLAY_HISTORY_MS &&
+    ["cash", "debt"].every(function (key) {
+      return row[key] && Object.hasOwn(AUDIT_RESULT_LABELS, row[key].status) &&
+        (row[key].period === null || (typeof row[key].period === "string" &&
+          /^\d{4}-\d{2}-\d{2}$/.test(row[key].period)));
+    });
+}
+
+function readAuditHistory() {
+  let rows = fallbackAuditHistory;
+  try {
+    const raw = sessionStorage.getItem(FILING_AUDIT_HISTORY);
+    if (raw !== null) rows = JSON.parse(raw);
+  } catch (_) { /* Browser has restricted access; keep in-memory records. */ }
+  const now = Date.now();
+  return Array.isArray(rows) ? rows.filter(row => validAuditRecord(row, now)) : [];
+}
+
+function rememberFilingAudit(data) {
+  // Historical analysis is never presented as the current scan's prior check.
+  if (data.as_of !== null) return;
+  const cash = data.results.find(row => row.label === "현금 및 현금성자산");
+  const debt = data.results.find(row => row.label === "장기차입금(유동+비유동)");
+  if (!cash || !debt) return;
+  const metric = row => ({status: row.status, period: row.period || null});
+  const record = {ticker: data.ticker, checkedAt: Date.now(), cash: metric(cash), debt: metric(debt)};
+  if (!validAuditRecord(record, record.checkedAt)) return;
+  fallbackAuditHistory = [record].concat(readAuditHistory().filter(row => row.ticker !== record.ticker)).slice(0, 100);
+  try {
+    sessionStorage.setItem(FILING_AUDIT_HISTORY, JSON.stringify(fallbackAuditHistory));
+  } catch (_) { /* Browser has restricted access; keep in-memory records. */ }
+}
+
+function auditHistoryCell(record) {
+  if (!record) return '<div class="ts" data-audit-history>대조 기록 없음</div>';
+  const checked = fmtDateTime(new Date(record.checkedAt).toISOString());
+  return '<div class="ts" data-audit-history><b>이전 공시 대조</b><br>현금 ' +
+    esc(AUDIT_RESULT_LABELS[record.cash.status]) + (record.cash.period ? " (" + esc(record.cash.period) + ")" : "") +
+    '<br>장기차입금 ' + esc(AUDIT_RESULT_LABELS[record.debt.status]) +
+    (record.debt.period ? " (" + esc(record.debt.period) + ")" : "") +
+    '<br>대조 ' + esc(checked) + '</div>';
+}
+
 function filingAuditPanel(analysis) {
   return '<div class="card" id="filing-audit"><div class="section-title"><h2>원공시 대조</h2>' +
     '<button type="button" id="filing-audit-run">현금·장기차입금 대조</button></div>' +
@@ -2115,6 +2169,7 @@ async function runFilingAudit(button) {
       target.textContent = "대조 결과가 현재 분석과 일치하지 않습니다. 분석을 다시 열어 주세요.";
       return;
     }
+    rememberFilingAudit(data);
     target.innerHTML = renderFilingAudit(data.results, analysis.cik);
   } catch (err) {
     if (target.isConnected) {
