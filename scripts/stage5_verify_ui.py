@@ -533,6 +533,8 @@ def check_dot_fixes(browser, base_frozen: str, base_fixture: str, out_dir: Path,
     result: dict = {"checks": {}, "screenshots": [], "errors": []}
     context, page, errors = new_page(browser, 1280, 800)
     ticker = "ADM"
+    sys.path.insert(0, str(ROOT / "tests"))
+    import stage5_virtual_inputs as V  # noqa: PLC0415
 
     def shot(label: str) -> None:
         path = out_dir / f"dotfix_{label}.png"
@@ -660,15 +662,200 @@ def check_dot_fixes(browser, base_frozen: str, base_fixture: str, out_dir: Path,
         price_text = page.inner_text("#view")
         assert "OE 수익률" not in price_text and "OE 스프레드" not in price_text, "가격·차트에 OE 약어 표기 잔존"
         assert "FCF 대리지표 수익률" in price_text and "FCF 대리지표 스프레드" in price_text
-        # DCF 가 계산되는 고정 입력(fixture FRESH)에서 DCF 입력 = FCF 대리지표(TTM) 구분을 실제 렌더로 확인
+        # DCF 가 계산되는 고정 입력(fixture FRESH)에서 기준 DCF 입력(1986 OE 5년 평균) vs 참고용 FCF 대리지표 구분을 실제 렌더로 확인
+        with urllib.request.urlopen(base_fixture + "/api/analyze/FRESH", timeout=120) as resp:
+            fresh = json.loads(resp.read().decode("utf-8"))
+        fresh_dcf = (fresh.get("valuation") or {}).get("dcf") or {}
+        fresh_oe = (fresh_dcf.get("cash_flow_inputs") or {}).get("oe_1986_5y_average")
+        fresh_proxy = (fresh_dcf.get("assumptions") or {}).get("owner_earnings_ttm_proxy_a")
+        assert fresh_dcf.get("status") == "ok" and fresh_proxy is not None, "fixture FRESH DCF 입력 없음"
         page.goto(base_fixture + "/#/analysis/price?ticker=FRESH", wait_until="networkidle")
         page.wait_for_function("() => { const h=document.querySelector('#view h1'); return h && h.innerText.includes('가격·차트') && h.innerText.includes('FRESH'); }", timeout=60000)
         page.wait_for_timeout(500)
         dcf_text = page.inner_text("#view")
-        assert "DCF 입력 — FCF 대리지표 TTM(OCF TTM − CapEx TTM)" in dcf_text, "DCF 입력 표기가 없음"
-        assert "Owner Earnings TTM" not in dcf_text, "DCF 입력을 Owner Earnings 로 표기"
+        assert "기준 DCF 입력: 1986 OE 5년 평균" in dcf_text, "기준 DCF 입력 표기가 없음"
+        assert "참고용 FCF 대리지표: OCF−CapEx TTM" in dcf_text, "참고용 FCF 대리지표 표기가 없음"
+        assert "valuation.dcf.cash_flow_inputs.oe_1986_5y_average" in dcf_text
+        assert "assumptions.owner_earnings_ttm)" not in dcf_text, "없는 구버전 필드를 DCF 입력으로 표시"
+        if fresh_oe is not None:
+            assert V.js_fmt_money(fresh_oe) in dcf_text, "1986 OE 5년 평균 값이 화면에 없음"
+            assert V.js_fmt_money(fresh_proxy) in dcf_text, "OCF−CapEx TTM 값이 화면에 없음"
         shot("dcf_input_label")
-        result["checks"]["fcf_proxy_vs_owner_earnings"] = True
+        result["checks"]["fcf_proxy_vs_owner_earnings"] = {
+            "oe_1986_5y_average": V.js_fmt_money(fresh_oe), "ocf_minus_capex_ttm": V.js_fmt_money(fresh_proxy)}
+    except AssertionError as exc:
+        result["errors"].append(f"ASSERT: {exc}")
+    except Exception as exc:  # noqa: BLE001
+        result["errors"].append(f"{type(exc).__name__}: {exc}")
+    finally:
+        context.close()
+    result["console_errors"] = list(errors)
+    return result
+
+
+def check_cash_dcf_inputs(browser, base_fixture: str, out_dir: Path, report: dict) -> dict:
+    """일반 현금 근거 카드 출처 검증 + 기준 DCF 입력(oe_1986_5y_average) 구분 — PC 1280.
+
+    ① 가상 입력: 연간 10-K 현금 300 · 제외된 10-Q 현금 300 (금액 같음) · 실제 채택은 연간인데
+       evidence 대표 링크·출처 배열이 제외된 분기(10-Q)를 가리킨다 → 링크 0건·검증 배지 내림·원공시 미확인
+    ①b 대조군: 실제 최신 분기(10-Q) 현금이 채택되고 값-출처가 일치 → 링크·검증 배지 유지
+    ② 실제 엔진 응답에서 oe_1986_5y_average 와 OCF−CapEx TTM 이 서로 다를 때
+       '기준 DCF 입력: 1986 OE 5년 평균' vs '참고용 FCF 대리지표: OCF−CapEx TTM' 을 각각 맞는 값으로 표시
+    """
+    sys.path.insert(0, str(ROOT / "tests"))
+    import stage5_virtual_inputs as V  # noqa: PLC0415
+
+    result: dict = {"checks": {}, "screenshots": [], "errors": []}
+    context, page, errors = new_page(browser, 1280, 800)
+    mismatched = V.virtual_mismatched_cash_analysis()
+    control = V.quarterly_cash_analysis()
+    dcf_split = V.fixture_analysis()
+
+    def json_handler(payload: dict):
+        def handler(route) -> None:
+            route.fulfill(status=200, content_type="application/json",
+                          body=json.dumps(payload, ensure_ascii=False))
+        return handler
+
+    page.route("**/api/analyze/CASHVIRT*", json_handler(mismatched))
+    page.route("**/api/analyze/CASHSNAP*", json_handler(control))
+    page.route("**/api/analyze/DCFSPLIT*", json_handler(dcf_split))
+
+    def shot(label: str) -> None:
+        path = out_dir / f"cashdcf_{label}.png"
+        page.screenshot(path=str(path))
+        result["screenshots"].append(str(path))
+
+    def element_shot(locator, label: str) -> None:
+        path = out_dir / f"cashdcf_{label}.png"
+        locator.screenshot(path=str(path))
+        result["screenshots"].append(str(path))
+
+    def dd_texts(label: str) -> list[str]:
+        return page.evaluate(
+            """(label) => Array.from(document.querySelectorAll('#view .kv dt'))
+                 .filter(d => d.textContent.trim() === label)
+                 .map(d => d.nextElementSibling ? d.nextElementSibling.textContent.replace(/\\s+/g, ' ').trim() : null)""",
+            label)
+
+    def wait_evidence(ticker: str) -> None:
+        page.goto(base_fixture + f"/#/analysis/evidence?ticker={ticker}", wait_until="networkidle")
+        page.wait_for_selector("#ev-cash", timeout=90000)
+        page.wait_for_timeout(350)
+
+    q_digits = re.sub(r"[^0-9]", "", V.Q_ACCN)
+    try:
+        # ── ① 가상 입력: 금액은 같고(300/300) 채택은 연간, evidence 는 제외된 분기(10-Q) ──
+        wait_evidence("CASHVIRT")
+        cash = page.locator("#ev-cash")
+        text = cash.inner_text()
+        card_links = cash.locator("a").count()
+        assert card_links == 0, f"채택 출처 불일치인데 현금 카드에 링크가 {card_links}건 남음"
+        assert "원공시 미확인" in text, f"원공시 미확인 표시 없음: {text[:200]}"
+        assert "내렸음" in text, "내렸음 배지 없음"
+        assert "검증됨 (verified)" not in text and "값 있음·미검증 (value_present)" not in text, \
+            "검증 배지가 내려지지 않음"
+        value_text = V.js_fmt_money(300e6)
+        assert value_text in text, f"채택 금액 {value_text} 표시 없음: {text[:200]}"
+        assert "10-Q" in text, "내림 사유에 출처 서식(10-Q)이 없음"
+        leaked = page.evaluate(
+            """(d) => Array.from(document.querySelectorAll('#ev-cash a'))
+                 .some(a => ((a.getAttribute('href') || '') + (a.textContent || '')).indexOf(d) >= 0)""",
+            q_digits)
+        assert not leaked, "제외된 분기(10-Q) 접수번호가 현금 카드 링크로 남음"
+        shot("cash_virtual_300_vs_excluded_10q_300")
+        element_shot(page.locator("#ev-cash"), "cash_virtual_card")
+        result["checks"]["cash_virtual_annual_300_vs_excluded_10q_300"] = {
+            "ticker": "CASHVIRT", "value_shown": value_text, "card_links": card_links,
+            "adopted_basis": mismatched["evidence"]["metrics"]["cash"]["source_basis"],
+            "evidence_form": mismatched["evidence"]["metrics"]["cash"]["form"],
+            "evidence_accn": mismatched["evidence"]["metrics"]["cash"]["accn"],
+            "card_text": text.replace("\n", " ")[:220],
+        }
+
+        # ── ①b 대조군: 최신 분기(10-Q) 현금 채택 + 출처 일치 → 링크·검증 배지 유지 ──
+        wait_evidence("CASHSNAP")
+        cash = page.locator("#ev-cash")
+        text = cash.inner_text()
+        # 대표 링크(accn) + 출처 배열 항목 링크 = 2건(모두 같은 분기 접수번호)
+        hrefs = cash.locator("a").evaluate_all("els => els.map(e => e.getAttribute('href') || '')")
+        assert len(hrefs) == 2, f"출처가 맞는 분기 현금인데 링크가 {len(hrefs)}건: {hrefs}"
+        for href in hrefs:
+            assert q_digits in re.sub(r"[^0-9]", "", href), f"채택 분기 접수번호 링크가 아님: {href}"
+        assert "원공시 미확인" not in text, f"출처가 맞는데 원공시 미확인 표시: {text[:200]}"
+        status = control["evidence"]["metrics"]["cash"].get("verification_status")
+        status_label = {"verified": "검증됨 (verified)", "value_present": "값 있음·미검증 (value_present)",
+                        "mismatch": "불일치 (mismatch)"}.get(status, status)
+        assert status_label in text, f"검증 배지({status_label}) 유지 안 됨: {text[:200]}"
+        control_value = V.js_fmt_money(control["evidence"]["metrics"]["cash"]["value"])
+        assert control_value in text, f"채택 금액 {control_value} 표시 없음"
+        shot("cash_control_quarterly_kept")
+        element_shot(page.locator("#ev-cash"), "cash_control_card")
+        result["checks"]["cash_control_quarterly_source_matches"] = {
+            "ticker": "CASHSNAP", "value_shown": control_value, "card_links": len(hrefs),
+            "badge": status_label, "hrefs": hrefs,
+        }
+
+        # ── ② 기준 DCF 입력 vs 참고용 FCF 대리지표 — 값이 다른 실제 엔진 응답 ──
+        dcf = dcf_split["valuation"]["dcf"]
+        oe_value = dcf["cash_flow_inputs"]["oe_1986_5y_average"]
+        proxy_value = dcf["assumptions"]["owner_earnings_ttm_proxy_a"]
+        assert oe_value is not None and proxy_value is not None and oe_value != proxy_value
+        oe_text = V.js_fmt_money(oe_value)
+        proxy_text = V.js_fmt_money(proxy_value)
+        assert oe_text != proxy_text, "두 표시값이 같아 구분 검증이 성립하지 않음"
+
+        page.goto(base_fixture + "/#/analysis/price?ticker=DCFSPLIT", wait_until="networkidle")
+        page.wait_for_selector("#view h1", timeout=90000)
+        page.wait_for_timeout(500)
+        h1 = page.inner_text("#view h1")
+        assert "가격·차트" in h1 and "DCFSPLIT" in h1, f"가격·차트 진입 실패: {h1}"
+        base_dd = dd_texts("기준 DCF 입력: 1986 OE 5년 평균")
+        proxy_dd = dd_texts("참고용 FCF 대리지표: OCF−CapEx TTM")
+        assert len(base_dd) == 1, f"기준 DCF 입력 행 수 {len(base_dd)}"
+        assert len(proxy_dd) == 1, f"참고용 FCF 대리지표 행 수 {len(proxy_dd)}"
+        assert oe_text in base_dd[0], f"기준 DCF 입력에 1986 OE 5년 평균 값({oe_text}) 이 없음: {base_dd[0][:200]}"
+        assert proxy_text not in base_dd[0], "기준 DCF 입력에 FCF 대리지표 값이 섞임"
+        assert proxy_text in proxy_dd[0], f"참고용 FCF 대리지표에 TTM 값({proxy_text}) 이 없음: {proxy_dd[0][:200]}"
+        assert oe_text not in proxy_dd[0], "참고용 FCF 대리지표에 1986 OE 값이 섞임"
+        assert "valuation.dcf.cash_flow_inputs.oe_1986_5y_average" in base_dd[0]
+        assert "assumptions.owner_earnings_ttm_proxy_a" in proxy_dd[0]
+        price_text = page.inner_text("#view")
+        assert "외부 입력 2개" in price_text and "모델 설정 5개" in price_text and "시나리오" in price_text
+        shot("dcf_input_oe1986_vs_fcf_proxy")
+        element_shot(page.locator("#view .card").filter(has_text="DCF 내재가치").first, "dcf_card")
+        result["checks"]["dcf_input_oe1986_5y_average_vs_fcf_proxy"] = {
+            "ticker": "DCFSPLIT", "oe_1986_5y_average": oe_text, "ocf_minus_capex_ttm": proxy_text,
+            "base_input_row": base_dd[0][:200], "proxy_row": proxy_dd[0][:200],
+        }
+
+        # 네 화면 모두 같은 기준 입력 경로 — 핵심 재무·연도별 추세 / 원공시·검산 / 도움말(계산 규칙)
+        page.goto(base_fixture + "/#/analysis/financials?ticker=DCFSPLIT", wait_until="networkidle")
+        page.wait_for_selector('#view .metric-btn[data-metric-key="annual_ocf"]', timeout=90000)
+        page.wait_for_timeout(300)
+        fin_text = page.inner_text("#view")
+        for token in ("valuation.dcf.cash_flow_inputs.oe_1986_5y_average", "기준", "참고용 FCF 대리지표",
+                      "FCF 대리지표(TTM) · 참고용(DCF 입력 아님)"):
+            assert token in fin_text, f"핵심 재무에 '{token}' 없음"
+        shot("financials_dcf_input_note")
+
+        wait_evidence("DCFSPLIT")
+        ev_text = page.inner_text("#view")
+        for token in ("valuation.dcf.cash_flow_inputs.oe_1986_5y_average", "기준 DCF 입력",
+                      "참고용 FCF 대리지표(TTM)"):
+            assert token in ev_text, f"원공시·검산에 '{token}' 없음"
+        assert oe_text in ev_text, "원공시·검산에 1986 OE 5년 평균 값이 없음"
+        shot("evidence_dcf_input_row")
+
+        page.goto(base_fixture + "/#/help/calculations", wait_until="networkidle")
+        page.wait_for_selector("#view h1", timeout=60000)
+        page.wait_for_timeout(300)
+        help_text = page.inner_text("#view")
+        for token in ("valuation.dcf.cash_flow_inputs.oe_1986_5y_average", "1986 OE 평균",
+                      "참고용 FCF 대리지표", "구버전 필드"):
+            assert token in help_text, f"도움말(계산 규칙)에 '{token}' 없음"
+        shot("help_calculations_dcf_input")
+        result["checks"]["dcf_input_path_on_four_screens"] = True
     except AssertionError as exc:
         result["errors"].append(f"ASSERT: {exc}")
     except Exception as exc:  # noqa: BLE001
@@ -694,6 +881,11 @@ def copy_docs_screenshots(out_dir: Path, docs_dir: Path) -> list[str]:
         dst = docs_dir / src.name
         shutil.copy2(src, dst)
         copied.append(str(dst))
+    # 현금 출처·기준 DCF 입력 회귀 스크린샷
+    for src in sorted(out_dir.glob("cashdcf_*.png")):
+        dst = docs_dir / src.name
+        shutil.copy2(src, dst)
+        copied.append(str(dst))
     return copied
 
 
@@ -704,8 +896,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--docs-dir", type=Path, default=ROOT / "docs" / "reviews" / "stage5_screenshots")
     ap.add_argument("--work-dir", type=Path, default=Path("/workspace/tmp/stage5_verify"))
     ap.add_argument("--no-docs-copy", action="store_true")
-    ap.add_argument("--only", choices=("all", "dot"), default="all",
-                    help="dot = Dot 지적 3건 검사만 빠르게 실행(디버그·재실행용)")
+    ap.add_argument("--only", choices=("all", "dot", "cashdcf"), default="all",
+                    help="dot = Dot 지적 3건 검사만, cashdcf = 현금 출처·기준 DCF 입력 검사만(디버그·재실행용)")
     args = ap.parse_args(argv[1:])
 
     out_dir = args.out_dir
@@ -740,6 +932,9 @@ def main(argv: list[str]) -> int:
                 report["fixture"] = check_fixture(browser, base_fixture, out_dir, report)
             print("[dot-fixes] ①연간 연도 행 ②미인증 ops ③FCF 대리지표", flush=True)
             report["dot_fixes"] = check_dot_fixes(browser, base_frozen, base_fixture, out_dir, report)
+            if args.only in ("all", "cashdcf"):
+                print("[cash-dcf] ①현금 출처(가상 300/300)·최신 분기 대조 ②기준 DCF 입력 vs FCF 대리지표", flush=True)
+                report["cash_dcf_inputs"] = check_cash_dcf_inputs(browser, base_fixture, out_dir, report)
             browser.close()
     finally:
         for proc in (frozen_proc, fixture_proc):
@@ -761,7 +956,11 @@ def main(argv: list[str]) -> int:
         fixture_ok = True
     dot_ok = not report["dot_fixes"].get("errors") and not report["dot_fixes"]["console_errors"]
     report["dot_fixes"]["ok"] = dot_ok
-    ok = ok and fixture_ok and dot_ok
+    cash_dcf = report.get("cash_dcf_inputs")
+    cash_dcf_ok = True if cash_dcf is None else (not cash_dcf.get("errors") and not cash_dcf["console_errors"])
+    if cash_dcf is not None:
+        cash_dcf["ok"] = cash_dcf_ok
+    ok = ok and fixture_ok and dot_ok and cash_dcf_ok
     report["ok"] = ok
     if ok and not args.no_docs_copy:
         report["docs_screenshots"] = copy_docs_screenshots(out_dir, args.docs_dir)
@@ -780,6 +979,10 @@ def main(argv: list[str]) -> int:
     summary["dot_fixes"] = {"ok": dot_ok, "errors": report["dot_fixes"].get("errors", [])[:5],
                             "console_errors": report["dot_fixes"]["console_errors"][:3],
                             "checks": report["dot_fixes"].get("checks", {})}
+    if cash_dcf is not None:
+        summary["cash_dcf_inputs"] = {"ok": cash_dcf_ok, "errors": cash_dcf.get("errors", [])[:5],
+                                     "console_errors": cash_dcf["console_errors"][:3],
+                                     "checks": cash_dcf.get("checks", {})}
     print(json.dumps(summary, ensure_ascii=False, indent=1))
     return 0 if ok else 1
 

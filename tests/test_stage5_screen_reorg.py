@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import re
+import sys
 from pathlib import Path
 
 import pytest
@@ -14,6 +15,9 @@ from fastapi.testclient import TestClient
 import api_v3.app as app_module
 from api_v3.app import INDEX_FILE, create_app
 from screener_v3 import config
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import stage5_virtual_inputs as V  # noqa: E402
 
 ROOT = Path(config.ROOT)
 HTML = INDEX_FILE.read_text(encoding="utf-8")
@@ -286,8 +290,8 @@ def test_annual_accn_link_only_from_response_annual_filing_or_dropped():
     assert '"annual_cash", "현금(연도 말)", "cash"' in block
     assert "cash__accn" in block
     assert "cashDowngrade" in HTML
-    assert 'item.source_basis === "unidentified"' in HTML
-    assert 'lineageStatus === "incomplete"' in HTML
+    # 현금 근거 카드의 채택 출처 검증은 §10 규칙(cashSourceState)이 따른다
+    assert "cashSourceState" in HTML and "CASH_ANNUAL_BASES.indexOf(basis) >= 0" in HTML
     assert 'badge("내렸음 · 미확인", "mismatch")' in HTML
 
 
@@ -308,19 +312,132 @@ def test_ops_route_shows_only_block_notice_without_operator_auth():
 
 # ---------------------------------------------------------------------------
 # 8. Dot 지적 3건 회귀 — ③ FCF 대리지표 / 공시 근거 Owner Earnings / DCF 입력 구분
-# ---------------------------------------------------------------------------
 def test_fcf_proxy_owner_earnings_and_dcf_input_are_distinguished():
-    for token in ("FCF 대리지표", "Owner Earnings (공시 근거)", "DCF 입력", "owner_earnings_ttm", "oe_1986"):
+    for token in ("FCF 대리지표", "Owner Earnings (공시 근거)", "oe_1986",
+                  "OCF TTM − CapEx TTM(1986 Owner Earnings 아님)", "9M FCF 대리지표 (OCF − CapEx)"):
         assert token in HTML, token
     # OCF−CapEx 를 'Owner Earnings' 또는 'FCF' 단독으로 부르지 않는다
     assert "Owner Earnings (OCF−CapEx)" not in HTML
     assert '"Owner Earnings(TTM)"' not in HTML
-    assert "OCF TTM − CapEx TTM(1986 Owner Earnings 아님)" in HTML
-    assert "9M FCF 대리지표 (OCF − CapEx)" in HTML
-    assert "DCF 입력 — FCF 대리지표 TTM(OCF TTM − CapEx TTM)" in HTML
     # 공시 근거를 갖춘 Owner Earnings 는 별도 행(응답의 oe_1986)으로만 표시한다
     assert "[\"Owner Earnings (공시 근거)\"" in HTML
     assert "유지 CapEx·유지 운전자본의 공시 근거" in HTML
+
+
+# ---------------------------------------------------------------------------
+# 9. 기준 DCF 입력 = valuation.dcf.cash_flow_inputs.oe_1986_5y_average
+#    (OCF−CapEx TTM 은 참고용 FCF 대리지표 — DCF 입력 아님)
+# ---------------------------------------------------------------------------
+def _screen_block(start_marker: str, end_marker: str) -> str:
+    start = HTML.index(start_marker)
+    return HTML[start:HTML.index(end_marker, start)]
+
+
+def test_dcf_base_input_is_oe_1986_5y_average_in_all_four_screens():
+    assert "기준 DCF 입력: 1986 OE 5년 평균" in HTML
+    assert "참고용 FCF 대리지표: OCF−CapEx TTM" in HTML
+    assert "valuation.dcf.cash_flow_inputs.oe_1986_5y_average" in HTML
+    # 없는 구버전 필드(assumptions.owner_earnings_ttm)를 기준 DCF 입력으로 쓰지 않는다
+    assert not re.search(r"fmtMoney\(assumptions\.owner_earnings_ttm\)", HTML)
+    old_field = [m.start() for m in re.finditer(r"assumptions\.owner_earnings_ttm(?!_proxy)", HTML)]
+    assert old_field, "구버전 필드 미사용 사실을 화면에 밝혀야 함"
+    for pos in old_field:
+        # 남은 언급은 모두 설명(<code>…</code>)이며 값 참조가 아니다
+        assert HTML.rfind("<code>", 0, pos) > HTML.rfind("</code>", 0, pos), HTML[pos - 80:pos + 40]
+    assert "assumptions.owner_earnings_ttm_proxy_a" in HTML
+    # DCF 입력을 FCF 대리지표로 부르던 문구를 남기지 않는다
+    for wrong in (
+        "DCF 입력 — FCF 대리지표 TTM(OCF TTM − CapEx TTM)",
+        "DCF 입력 = FCF 대리지표(TTM)",
+        "FCF 대리지표 (TTM) · DCF 입력",
+        "FCF 대리지표 (TTM · DCF 입력)",
+        "FCF 대리지표(TTM) · DCF 입력",
+        "외부 입력 2개(DCF 입력 FCF 대리지표 TTM",
+    ):
+        assert wrong not in HTML, wrong
+    # 네 화면 모두 같은 기준 입력 경로를 표시한다
+    price = _screen_block("function renderPrice(", "function renderEvidence(")
+    financials = _screen_block("function renderFinancials(", "function renderPrice(")
+    evidence = _screen_block("function renderEvidence(", "function renderCounter(")
+    help_calc = _screen_block("function renderHelpCalculations(", "function renderHelpLicense(")
+    for name, block in (("가격·차트", price), ("핵심 재무", financials),
+                        ("원공시·검산", evidence), ("도움말", help_calc)):
+        assert "valuation.dcf.cash_flow_inputs.oe_1986_5y_average" in block, name
+    assert "기준 DCF 입력: 1986 OE 5년 평균" in price
+    assert "참고용 FCF 대리지표: OCF−CapEx TTM" in price
+    # 도움말(계산 규칙)도 1986 OE 5년 평균을 기준 입력으로 설명한다
+    assert "1986 OE 평균" in help_calc and "참고용 FCF 대리지표" in help_calc
+
+
+# ---------------------------------------------------------------------------
+# 10. 일반 현금 근거 카드 — 같은 금액이 아니라 채택 출처로 검증한다
+# ---------------------------------------------------------------------------
+def test_cash_evidence_card_verifies_adopted_source_not_amount():
+    rules = _screen_block("const CASH_ANNUAL_BASES", "function evidenceCardHtml(")
+    for token in ("annual_fiscal_year_end_fallback", "latest_fiscal_year_end",
+                  "latest_balance_sheet_snapshot", "snapshot_as_of", "snapshot_form",
+                  "source_lineage", "lineageStatus", "cash__accn"):
+        assert token in rules, token
+    # 채택 방식에 맞는 서식·기간·접수번호가 대표 링크와 출처 배열에서 함께 확인될 때만 통과
+    assert "CASH_ANNUAL_BASES.indexOf(basis) >= 0" in rules
+    assert "ANNUAL_FORMS.indexOf(form) < 0" in rules
+    assert "entryForm !== form || entryPeriod !== period" in rules
+    assert "String(entryAccn) !== String(accn)" in rules
+    # 금액 비교로 출처를 통과시키지 않는다
+    assert "item.value ===" not in rules and "item.value !==" not in rules
+    # 카드 렌더: 채택 출처를 확인할 수 없으면 대표 링크·출처 배열 링크·검증 배지를 모두 내린다
+    assert 'key === "cash" ? cashSourceState(item, annualRows' in HTML
+    card = _screen_block("function evidenceCardHtml(", "function renderEvidence(")
+    assert '<span class="badge mismatch">원공시 미확인</span>' in card
+    assert 'badge("내렸음 · 미확인", "mismatch")' in card
+    assert "lineageText(entry, cik, !cashDowngrade)" in card
+    assert "lineageText(lineage[0], cik, !cashDowngrade)" in card
+    assert "linkAccn === false ? esc(entry.accn || NA) : accnLink(entry.accn, cik)" in HTML
+
+
+# ---------------------------------------------------------------------------
+# 11. 가상 입력/대조군 — 실제 엔진 응답으로 만든 두 경우
+# ---------------------------------------------------------------------------
+def test_virtual_input_annual_adopted_but_evidence_returns_excluded_quarter():
+    real = V.annual_fallback_analysis()["evidence"]["metrics"]["cash"]
+    assert real["value"] == pytest.approx(300e6)
+    assert real["source_basis"] == "annual_fiscal_year_end_fallback"
+    assert real["form"] == "10-K" and real["accn"] == V.ANN_ACCN
+
+    virtual = V.virtual_mismatched_cash_analysis()
+    cash = virtual["evidence"]["metrics"]["cash"]
+    # 금액은 300 으로 같고, 채택은 연간인데 대표 링크·출처 배열이 제외된 분기(10-Q)를 가리킨다
+    assert cash["value"] == pytest.approx(300e6)
+    assert cash["source_basis"] == "annual_fiscal_year_end_fallback"
+    assert cash["form"] == "10-Q" and cash["accn"] == V.Q_ACCN
+    assert [entry["accn"] for entry in cash["source_lineage"]] == [V.Q_ACCN]
+    assert all(entry["form"] == "10-Q" for entry in cash["source_lineage"])
+    # 연간 시계열의 같은 기간 현금 공시 접수번호는 10-K 이다(가상 오염과 다름)
+    year = next(y for y in virtual["financials"]["years"] if y["period_end"] == cash["period"])
+    assert year["cash__accn"] == V.ANN_ACCN
+    assert year["cash__form"] == "10-K"
+
+
+def test_control_quarterly_cash_is_adopted_and_source_matches():
+    cash = V.quarterly_cash_analysis()["evidence"]["metrics"]["cash"]
+    assert cash["value"] == pytest.approx(7e9)
+    assert cash["source_basis"] == "latest_balance_sheet_snapshot"
+    assert cash["form"] == "10-Q" and cash["accn"] == V.Q_ACCN
+    assert cash["period"] == cash["raw_inputs"]["snapshot_as_of"] == V.Q_PERIOD_END
+    assert cash["form"] == cash["raw_inputs"]["snapshot_form"]
+    assert [entry["accn"] for entry in cash["source_lineage"]] == [V.Q_ACCN]
+    assert cash["lineage_status"] == "same_filing"
+
+
+def test_real_engine_response_has_distinct_oe_1986_5y_average_and_fcf_proxy():
+    dcf = V.fixture_analysis()["valuation"]["dcf"]
+    assert dcf["status"] == "ok"
+    oe = dcf["cash_flow_inputs"]["oe_1986_5y_average"]
+    proxy = dcf["assumptions"]["owner_earnings_ttm_proxy_a"]
+    assert oe is not None and proxy is not None and oe != proxy
+    # 구버전 필드 assumptions.owner_earnings_ttm 은 실제 엔진 응답에도 없다
+    assert "owner_earnings_ttm" not in dcf["assumptions"]
+    assert len(dcf["oe"]["periods_used"]) == 5
 
 
 def test_dashboard_is_served_with_stage5_shell(client: TestClient):

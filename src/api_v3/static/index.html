@@ -490,11 +490,11 @@ function lineageEntries(entries) {
   }
   return entries && typeof entries === "object" ? [entries] : [];
 }
-function lineageText(entry, cik) {
+function lineageText(entry, cik, linkAccn) {
   if (!entry) return NA;
   const parts = [
     "tag: " + esc(entry.tag || NA),
-    "accn: " + accnLink(entry.accn, cik),
+    "accn: " + (linkAccn === false ? esc(entry.accn || NA) : accnLink(entry.accn, cik)),
     esc(periodText(entry.period_end)),
     esc(filedText(entry.filed)),
     "form: " + esc(entry.form || NA)
@@ -1354,7 +1354,7 @@ const HYPOTHESES = [
     measures: [["roe_mean", "ROE 평균", "pct"]] },
   { id: 3, main: "owner_earnings", others: ["shareholder_returns"],
     statement: "이익이 현금으로 남고 주주에게 돌아간다",
-    measures: [["owner_earnings_ttm", "FCF 대리지표 (TTM) · DCF 입력", "money"], ["fcf_conversion_mean", "FCF 전환율", "ratio"], ["payout_ratio_mean", "주주환원율", "pct"], ["share_cagr", "주식수 CAGR", "pct3"]] }
+    measures: [["owner_earnings_ttm", "FCF 대리지표 (TTM) · 참고용(DCF 입력 아님)", "money"], ["fcf_conversion_mean", "FCF 전환율", "ratio"], ["payout_ratio_mean", "주주환원율", "pct"], ["share_cagr", "주식수 CAGR", "pct3"]] }
 ];
 
 const COMPONENT_LABELS = {
@@ -1373,7 +1373,7 @@ const LINEAGE_LABELS = {
   owner_earnings_spread: "FCF 대리지표 스프레드", risk_free_10y: "10년물 금리", roic_mean: "ROIC 평균", roe_mean: "ROE 평균",
   gpa_mean: "GP/A 평균", gpm_mean: "GPM 평균", opm_mean: "OPM 평균", opm_trend_per_year: "OPM 추세/년",
   fcf_conversion_mean: "FCF 전환율 평균", capex_intensity_mean: "CapEx 강도 평균",
-  payout_ratio_mean: "주주환원율 평균", share_cagr: "주식수 CAGR", owner_earnings_ttm: "FCF 대리지표 (TTM · DCF 입력)",
+  payout_ratio_mean: "주주환원율 평균", share_cagr: "주식수 CAGR", owner_earnings_ttm: "FCF 대리지표 (TTM · 참고용)",
   enterprise_value: "기업가치(EV)", intrinsic_value_per_share: "DCF 내재가치"
 };
 
@@ -1718,7 +1718,8 @@ function renderFinancials(analysis) {
           '<div class="table-wrap"><table><thead><tr><th>비율·추세</th>' + yearsHeader + "</tr></thead><tbody>" + derivedRows + "</tbody></table></div>" +
           '<p class="note"><b>FCF 대리지표</b> = OCF − CapEx(교차검증용)이며 1986 서한의 Owner Earnings가 아닙니다. ' +
             "<b>Owner Earnings (공시 근거)</b>는 유지 CapEx·유지 운전자본의 공시 근거(accn·form·기간)가 모두 확인될 때만 값이 나오고, 근거가 없으면 " + NA + "(다른 값으로 대체하지 않음)입니다. " +
-            "<b>DCF 입력</b>은 <code>owner_earnings_ttm</code> = OCF TTM − CapEx TTM(FCF 대리지표)으로, 공시 근거를 갖춘 Owner Earnings와 다른 값입니다.</p>"
+            "기준 <b>DCF 입력</b>은 <code>valuation.dcf.cash_flow_inputs.oe_1986_5y_average</code> = 공시 근거가 있는 최근 5개 회계연도의 1986 OE 평균입니다. " +
+            "<code>OCF − CapEx TTM</code>은 별도 <b>참고용 FCF 대리지표</b>(교차검증용)이며 기준 DCF 입력이 아닙니다(구버전 필드 <code>assumptions.owner_earnings_ttm</code> 은 쓰지 않습니다).</p>"
         : '<p class="empty">연도별 재무 데이터가 없습니다(' + NA + ").</p>") +
     "</div>" +
 
@@ -1734,7 +1735,7 @@ function renderFinancials(analysis) {
             ["순이익(TTM)", metricBtn("net_income", fmtMoney(ttm.net_income))],
             ["OCF(TTM)", metricBtn("ocf", fmtMoney(ttm.ocf))],
             ["CapEx(TTM)", metricBtn("capex", fmtMoney(ttm.capex))],
-            ["FCF 대리지표(TTM) · DCF 입력", metricBtn("owner_earnings", fmtMoney(ttm.owner_earnings)) +
+            ["FCF 대리지표(TTM) · 참고용(DCF 입력 아님)", metricBtn("owner_earnings", fmtMoney(ttm.owner_earnings)) +
               ' <span class="meta">OCF TTM − CapEx TTM(1986 Owner Earnings 아님) · ' + esc(ownerEarningsEvidence.formula || NA) + "</span>"]
           ]) +
           '<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>지표</th><th class="num">값</th><th>산식(method)</th>' +
@@ -1820,6 +1821,25 @@ function renderPrice(analysis) {
       treasuryFresh.observed_display || "조회 시각 미확인", treasuryFresh.state, treasuryFresh.badges) + "</div>" +
     "</div>";
 
+  /* 기준 DCF 입력 = valuation.dcf.cash_flow_inputs.oe_1986_5y_average
+     (공시 근거가 있는 최근 5개 회계연도의 1986 OE 평균).
+     assumptions.owner_earnings_ttm_proxy_a(OCF−CapEx TTM)는 별도 참고용 FCF 대리지표이며 DCF 입력이 아니다. */
+  const oeBlock = dcf.oe || {};
+  const cashInputs = dcf.cash_flow_inputs || {};
+  const oe5y = cashInputs.oe_1986_5y_average;
+  const oePeriods = Array.isArray(oeBlock.periods_used) ? oeBlock.periods_used : [];
+  const oePeriodText = oePeriods.length
+    ? "근거 회계연도 " + oePeriods.length + "개(" + esc(String(oePeriods[0]).slice(0, 10)) + " ~ " + esc(String(oePeriods[oePeriods.length - 1]).slice(0, 10)) + ")"
+    : "근거 회계연도 미확인";
+  const dcfBaseInputRow = ["기준 DCF 입력: 1986 OE 5년 평균",
+    fmtMoney(oe5y) +
+    ' <span class="meta"><code>valuation.dcf.cash_flow_inputs.oe_1986_5y_average</code> — 공시 근거가 있는 최근 5개 회계연도의 1986 OE 평균 · ' +
+      oePeriodText + " · oe.status " + esc(oeBlock.status || NA) + "</span>"];
+  const dcfProxyRow = ["참고용 FCF 대리지표: OCF−CapEx TTM",
+    fmtMoney(assumptions.owner_earnings_ttm_proxy_a) +
+    ' <span class="meta"><code>assumptions.owner_earnings_ttm_proxy_a</code> — 기준 DCF 입력이 아닙니다(교차검증용) · TTM 기준 ' +
+      esc((((analysis.financials || {}).ttm) || {}).basis_type || NA) + "</span>"];
+
   let dcfBody = "";
   if (dcf.status === "ok") {
     const scenarioRows = Object.keys(scenarios).map(function (key) {
@@ -1841,14 +1861,14 @@ function renderPrice(analysis) {
           ["현재가", metricBtn("price", isNum(dcf.price) ? fmtNum(dcf.price, 2) : (isNum(valuation.price) ? fmtNum(valuation.price, 2) : NA))]
         ]) + "</div>" +
         "<div><h3>외부 입력 2개</h3>" + kv([
-          ["DCF 입력 — FCF 대리지표 TTM(OCF TTM − CapEx TTM)", metricBtn("owner_earnings", fmtMoney(assumptions.owner_earnings_ttm)) +
-            lineageDetails(lineageMap.owner_earnings_ttm, cik)],
+          dcfBaseInputRow,
           ["10년물 금리", metricBtn("risk_free_10y", fmtPct(assumptions.risk_free_10y, 2)) +
             '<div class="ts">' + esc(treasuryFresh.quote_display || "10년물 고시일 미확인") + " · " + esc(treasuryFresh.observed_display || "조회 시각 미확인") + "</div>" +
             freshBadges(treasuryFresh.badges) + "</div>"],
           ["계산값 2개 — 과거 OE CAGR", fmtPct(assumptions.historical_oe_cagr, 2) + ' <span class="meta">계산값 · 입력 근거 ' + NA + "</span>"],
           ["계산값 2개 — 1단계 성장률(base)", fmtPct(assumptions.stage1_growth_base, 2) + ' <span class="meta">계산값 · 입력 근거 ' + NA + "</span>"]
-        ]) + "</div>" +
+        ]) +
+        '<div class="note"><b>참고용 대리지표(DCF 입력 아님)</b></div>' + kv([dcfProxyRow]) + "</div>" +
       "</div>" +
       '<div class="grid h2" style="margin-top:8px">' +
         "<div><h3>모델 설정 5개</h3>" + kv([
@@ -1870,9 +1890,12 @@ function renderPrice(analysis) {
         '<div class="meta"><b>현재가 계보</b>' + lineageDetails(lineageMap.price, cik) + "</div>" +
       "</div>";
   } else {
-    dcfBody = '<div class="empty">DCF 계산 불가 — <code>status: ' + esc(dcf.status || NA) + "</code>" +
-      (dcf.reason ? " (사유 코드 <code>" + esc(dcf.reason) + "</code>)" : "") +
-      "<br>내재가치·안전마진은 " + NA + " 입니다(시세·금리·FCF 대리지표(TTM) 결측 시 계산하지 않습니다).</div>";
+    dcfBody = '<div class="grid h2">' +
+        "<div><h3>DCF 입력 구분</h3>" + kv([dcfBaseInputRow, dcfProxyRow]) + "</div>" +
+        '<div><h3>계산 불가</h3><div class="empty">DCF 계산 불가 — <code>status: ' + esc(dcf.status || NA) + "</code>" +
+          (dcf.reason ? " (사유 코드 <code>" + esc(dcf.reason) + "</code>)" : "") +
+          "<br>내재가치·안전마진은 " + NA + " 입니다(기준 DCF 입력 <code>valuation.dcf.cash_flow_inputs.oe_1986_5y_average</code> = 1986 OE 5년 평균·시세·금리 결측 시 계산하지 않습니다).</div></div>" +
+      "</div>";
   }
 
   const dcfCard = '<div class="card">' +
@@ -1910,17 +1933,76 @@ function annualAccnState(year, field) {
   return { status: "ok", accn: accn, form: form, period: per };
 }
 
-function evidenceCardHtml(key, item, cik) {
+/* 현금(잔액) 채택 출처 확인 — 금액이 같다는 것만으로 출처를 믿지 않는다.
+   응답이 밝힌 채택 방식(source_basis)에 맞는 서식·기간·접수번호가 대표 링크(item.accn·form·period)와
+   출처 배열(source_lineage)에서 함께 확인될 때만 링크·검증 배지를 남긴다. 확인할 수 없으면
+   대표 링크·출처 배열의 해당 링크·검증 배지를 모두 내리고 '원공시 미확인'으로 표시한다. */
+const CASH_ANNUAL_BASES = ["annual_fiscal_year_end_fallback", "latest_fiscal_year_end"];
+function cashSourceState(item, annualRows) {
+  const raw = item.raw_inputs || {};
+  const lineage = raw.lineage || {};
+  const basis = item.source_basis || raw.basis || lineage.basis || null;
+  const accn = item.accn || null;
+  const form = item.form || null;
+  const period = String(item.period || "").slice(0, 10);
+  const lineageStatus = item.lineage_status || lineage.status || null;
+  const entries = lineageEntries(item.source_lineage);
+  const rows = annualRows || [];
+  const periods = rows.map(function (y) { return String(y.period_end || "").slice(0, 10); }).filter(Boolean);
+  const fail = function (reason) { return { ok: false, reason: reason }; };
+  if (item.value == null) return fail("현금 값 없음(N/A) — 채택 출처 없음");
+  if (!accn) return fail("응답에 접수번호(accn) 없음");
+  if (lineageStatus && lineageStatus !== "same_filing") return fail("값-출처 쌍이 같은 공시로 확인되지 않음(lineage " + lineageStatus + ")");
+  if (!basis) return fail("채택 방식(source_basis) 확인 불가");
+  if (!form) return fail("출처 서식(form) 없음");
+  if (!period) return fail("채택 기간(period) 없음");
+  if (CASH_ANNUAL_BASES.indexOf(basis) >= 0) {
+    if (ANNUAL_FORMS.indexOf(form) < 0) return fail("채택 방식 " + basis + "(연간) ≠ 출처 서식 " + form + " — 연간 공시(10-K) 아님");
+    if (!periods.length) return fail("응답에 연간 회계연도 목록이 없어 연간 채택 기간 " + period + " 확인 불가");
+    if (periods.indexOf(period) < 0) return fail("채택 기간 " + period + " 이 연간 회계연도 말이 아님");
+    const yearRow = rows.filter(function (y) { return String(y.period_end || "").slice(0, 10) === period; })[0] || null;
+    const yearAccn = yearRow ? (yearRow.cash__accn || null) : null;
+    if (yearAccn && String(yearAccn) !== String(accn)) {
+      return fail("연간 현금 공시 접수번호(" + yearAccn + ") ≠ 대표 링크 접수번호(" + accn + ")");
+    }
+  } else if (basis === "latest_balance_sheet_snapshot") {
+    const snapPeriod = String(raw.snapshot_as_of || "").slice(0, 10);
+    const snapForm = raw.snapshot_form || null;
+    if (!snapPeriod) return fail("최신 공시 잔액 기준일(snapshot_as_of) 확인 불가");
+    if (period !== snapPeriod) return fail("채택 기간 " + period + " ≠ 최신 공시 잔액 기준일 " + snapPeriod);
+    if (!snapForm) return fail("최신 공시 서식(snapshot_form) 확인 불가");
+    if (form !== snapForm) return fail("채택 서식 " + form + " ≠ 최신 공시 서식 " + snapForm);
+  } else {
+    return fail("채택 방식 " + basis + " 확인 불가");
+  }
+  if (!entries.length) return fail("출처 배열(source_lineage) 없음");
+  for (let i = 0; i < entries.length; i += 1) {
+    const entry = entries[i] || {};
+    const entryAccn = entry.accn || null;
+    const entryForm = entry.form || null;
+    const entryPeriod = String(entry.period_end || "").slice(0, 10);
+    if (!entryAccn || !entryForm || !entryPeriod) {
+      return fail("출처 배열 " + (i + 1) + "번째 항목에 접수번호·서식·기간이 없음");
+    }
+    if (String(entryAccn) !== String(accn) || entryForm !== form || entryPeriod !== period) {
+      return fail("출처 배열 " + (i + 1) + "번째(" + entryForm + " " + entryAccn + " " + entryPeriod +
+        ") ≠ 채택 출처(" + form + " " + accn + " " + period + ")");
+    }
+  }
+  return { ok: true, reason: null, basis: basis, form: form, period: period };
+}
+
+function evidenceCardHtml(key, item, cik, annualRows) {
   const status = item.verification_status || "NOT_EVALUABLE";
   const checks = (item.checks || []).map(function (check) {
     return '<div class="meta">' + esc(check.check) + " → " + esc(check.status) +
       (check.note ? " · " + esc(check.note) : "") + "</div>";
   }).join("");
   const accn = item.accn || (item.raw_inputs || {}).accn || null;
-  /* 현금: 응답이 밝힌 값-출처 쌍이 확인되지 않으면(lineage incomplete·unidentified) 링크·검증 배지를 내린다. */
-  const lineageStatus = item.lineage_status || ((item.raw_inputs || {}).lineage || {}).status || null;
-  const cashDowngrade = key === "cash" &&
-    (!accn || lineageStatus === "incomplete" || item.source_basis === "unidentified");
+  /* 현금: 채택 방식에 맞는 서식·기간·접수번호가 대표 링크와 출처 배열에서 함께 확인되지 않으면
+     대표 링크·출처 배열 링크·검증 배지를 모두 내린다(금액이 같다는 이유로 붙이지 않는다). */
+  const cashState = key === "cash" ? cashSourceState(item, annualRows || []) : null;
+  const cashDowngrade = !!(cashState && !cashState.ok);
   const accnHtml = cashDowngrade
     ? '<span class="badge mismatch">원공시 미확인</span>'
     : accnLink(accn, cik);
@@ -1933,13 +2015,14 @@ function evidenceCardHtml(key, item, cik) {
     '<div class="src">tag: ' + esc(item.tag || NA) + "</div>" +
     '<div class="src">accn: ' + accnHtml + "</div>" +
     (cashDowngrade
-      ? '<div class="src">값-출처 쌍이 같은 공시로 확인되지 않아 링크와 검증 배지를 내렸습니다(원래 상태 ' + esc(status) +
-        " · lineage " + esc(lineageStatus || NA) + ").</div>"
+      ? '<div class="src">채택 출처를 확인할 수 없어 대표 링크·출처 배열 링크·검증 배지를 내렸습니다 — ' + esc(cashState.reason || "") +
+        " (원래 검증 상태 " + esc(status) + " · 채택 방식 " + esc(item.source_basis || ((item.raw_inputs || {}).basis) || NA) +
+        " · lineage " + esc(item.lineage_status || NA) + ").</div>"
       : "") +
     (lineage.length > 1
       ? '<details class="lineage-details"><summary>출처 배열 ' + lineage.length + "건 보기</summary>" +
-        lineage.map(function (entry) { return '<div class="src">' + lineageText(entry, cik) + "</div>"; }).join("") + "</details>"
-      : (lineage.length === 1 ? '<div class="src">' + lineageText(lineage[0], cik) + "</div>" : "")) +
+        lineage.map(function (entry) { return '<div class="src">' + lineageText(entry, cik, !cashDowngrade) + "</div>"; }).join("") + "</details>"
+      : (lineage.length === 1 ? '<div class="src">' + lineageText(lineage[0], cik, !cashDowngrade) + "</div>" : "")) +
     (item.reason ? '<div class="src">사유: ' + esc(item.reason) + "</div>" : "") +
     "<details><summary>산식·검산</summary><div class=\"src\">" + esc(item.formula || NA) + "</div>" + checks + "</details>" +
     "</article>";
@@ -1961,9 +2044,13 @@ function renderEvidence(analysis, params) {
   const years = financials.years || [];
   const ttm = financials.ttm || {};
   const metricKey = params.metric || "";
+  /* 기준 DCF 입력 = valuation.dcf.cash_flow_inputs.oe_1986_5y_average (OCF−CapEx TTM 은 참고용 FCF 대리지표) */
+  const dcfBlock = valuation.dcf || {};
+  const dcfOe5y = (dcfBlock.cash_flow_inputs || {}).oe_1986_5y_average;
+  /* 현금 출처 검증용 — 응답의 연간 회계연도 행(연간 채택 기간·연간 현금 접수번호 대조) */
 
   const evidenceCards = Object.keys(evidenceMetrics).map(function (key) {
-    return evidenceCardHtml(key, evidenceMetrics[key] || {}, cik);
+    return evidenceCardHtml(key, evidenceMetrics[key] || {}, cik, years);
   }).join("");
 
   const evidenceKeys = Object.keys(evidenceMetrics);
@@ -2048,10 +2135,10 @@ function renderEvidence(analysis, params) {
         : '<div class="note" id="metric-focus-note"></div>') +
       '<div class="grid h2">' +
         "<div>" + kv([
-          ["연간/단일 공시 지표", "그 값을 채택한 공시(accn·form·filed·기간) 연결 — 연간 현금은 10-K, 최신 분기 공시로 대체 금지"],
+          ["연간/단일 공시 지표", "그 값을 채택한 공시(accn·form·filed·기간) 연결 — 연간 현금은 10-K, 최신 분기 공시로 대체 금지. 현금은 채택 방식에 맞는 서식·기간·접수번호가 대표 링크와 출처 배열에서 함께 확인될 때만 링크"],
           ["TTM 지표", "구성 분기 목록(ttm_quarters) + 산식(basis_type·method) + 최신 accn 연결"],
           ["현재가·시총·10년물 금리", "SEC 링크 대신 시세·금리 제공처 + 실제 관측 시각(price_as_of·risk_free_as_of)"],
-          ["DCF", "DCF 입력 = FCF 대리지표(TTM)(OCF TTM − CapEx TTM, 1986 Owner Earnings 아님) · 외부 입력 2 · 계산값 2 · 모델 설정 5 · 모델/버전 분리(가격·차트)"],
+          ["DCF", "기준 DCF 입력 = <code>valuation.dcf.cash_flow_inputs.oe_1986_5y_average</code>(공시 근거가 있는 최근 5개 회계연도의 1986 OE 평균): <b>" + fmtMoney(dcfOe5y) + "</b> · <code>OCF−CapEx TTM</code> 은 별도 <b>참고용 FCF 대리지표</b>(DCF 입력 아님) · 외부 입력 2 · 계산값 2 · 모델 설정 5 · 모델/버전 분리(가격·차트)"],
           ["근거 없음", NA + "(근거 없음) — 다른 공시·값으로 임의 대체 금지"]
         ]) + "</div>" +
         "<div>" + kv([
@@ -2068,7 +2155,7 @@ function renderEvidence(analysis, params) {
 
     '<div class="card">' +
       '<div class="section-title"><h2>evidence — 지표 ' + Object.keys(evidenceMetrics).length + "개 원공시 근거</h2>" +
-        '<span class="meta">각 카드의 accn은 SEC 공시 목록 링크입니다 · ' + verificationBadge("verified") + " " + verificationBadge("value_present") + " " +
+        '<span class="meta">각 카드의 accn은 SEC 공시 목록 링크입니다 · 현금 카드는 채택 방식(source_basis)에 맞는 서식·기간·접수번호가 대표 링크와 출처 배열에서 함께 확인될 때만 링크·검증 배지를 남깁니다 · ' + verificationBadge("verified") + " " + verificationBadge("value_present") + " " +
         verificationBadge("mismatch") + " " + verificationBadge("NOT_EVALUABLE") + "</span></div>" +
       '<div class="grid h3">' + (evidenceCards || '<div class="empty">evidence 가 없습니다.</div>') + "</div>" +
     "</div>" +
@@ -2095,7 +2182,7 @@ function renderEvidence(analysis, params) {
         "<th>기간</th><th>공시(accn 링크·제출일)</th><th>구성 분기</th></tr></thead><tbody>" +
         (ttmRows || '<tr><td colspan="7" class="empty">TTM 데이터 없음 — ' + NA + "(TTM 미완성)</td></tr>") + "</tbody></table></div>" +
       (ownerEvidence.value != null
-        ? '<div class="note">FCF 대리지표(TTM) = OCF TTM − CapEx TTM (DCF 입력 · 1986 Owner Earnings 아님): <b>' + esc(fmtMoney(ownerEvidence.value)) +
+        ? '<div class="note">참고용 FCF 대리지표(TTM) = OCF TTM − CapEx TTM (기준 DCF 입력 아님 — 기준 DCF 입력은 <code>valuation.dcf.cash_flow_inputs.oe_1986_5y_average</code> = 1986 OE 5년 평균): <b>' + esc(fmtMoney(ownerEvidence.value)) +
           "</b> · 산식: " + esc(ownerEvidence.formula || NA) + " · 구성 공시 " + ownerLineage.length + "건: " +
           ownerLineage.map(function (e) { return lineageText(e, cik); }).join(" / ") + "</div>"
         : "") +
@@ -2940,7 +3027,7 @@ function renderHelpCalculations() {
       "<ul>" +
       "<li><b>하드 필터(Exclusion Gate)</b>: 다년 적자 비율·순부채/순이익 5배 초과·주식수 희석·음수 자기자본 등 검사. FAIL 코드가 있으면 PASS가 불가하며 판정은 FAIL/HOLD로 남습니다.</li>" +
       "<li><b>판정 라벨</b>: PASS(가설 통과) / WATCH(관찰) / HOLD(판정 보류 — 핵심 입력 결측·시총 N/A·낮은 커버리지 등) / FAIL(하드 필터 탈락).</li>" +
-      "<li><b>DCF</b>: 2단계 DCF 의 DCF 입력은 <code>owner_earnings_ttm</code> = OCF TTM − CapEx TTM(<b>FCF 대리지표</b>, 1986 서한의 Owner Earnings가 아님)입니다. 공시 근거를 갖춘 <b>Owner Earnings</b>(1986 서한 · 유지 CapEx·유지 운전자본 공시 근거가 있을 때만 계산, 없으면 N/A)와는 다른 값이며 서로 대체하지 않습니다. 외부 입력 2개(DCF 입력 FCF 대리지표 TTM · 10년물 금리) · 계산값 2개(과거 FCF 대리지표 CAGR · 1단계 성장률) · 모델 설정 5개(성장 반영 비율, 1단계 기간, 영구성장률, 주식위험프리미엄, 할인율 하한)를 구분 표기하며, 입력 근거가 없으면 N/A(근거 없음)입니다.</li>" +
+      "<li><b>DCF</b>: 2단계 DCF 의 <b>기준 DCF 입력</b>은 <code>valuation.dcf.cash_flow_inputs.oe_1986_5y_average</code> = 공시 근거가 있는 최근 5개 회계연도의 <b>1986 OE 평균</b>(1986 서한 Owner Earnings = 보고이익 + D&A − 유지 CapEx − 유지 운전자본)입니다. <code>OCF − CapEx TTM</code>(<code>assumptions.owner_earnings_ttm_proxy_a</code>)은 별도 <b>참고용 FCF 대리지표</b>이며 기준 DCF 입력이 아닙니다(구버전 필드 <code>assumptions.owner_earnings_ttm</code> 은 기준 DCF 입력으로 쓰지 않습니다). 1986 OE 는 유지 CapEx·유지 운전자본 공시 근거가 있을 때만 계산되며, 근거가 없으면 N/A(판정 HOLD)이고 다른 값으로 대체하지 않습니다. 외부 입력 2개(기준 DCF 입력 1986 OE 5년 평균 · 10년물 금리) · 계산값 2개(과거 OE CAGR · 1단계 성장률) · 모델 설정 5개(성장 반영 비율, 1단계 기간, 영구성장률, 주식위험프리미엄, 할인율 하한)를 구분 표기하며, 입력 근거가 없으면 N/A(근거 없음)입니다.</li>" +
       "<li><b>as_of 재현</b>: <code>as_of=YYYY-MM-DD</code> 는 그 날짜에 공시돼 있던 10-K/10-Q(<code>filed ≤ as_of</code>)와 그날 종가로 판정을 재현합니다. 현재 화면은 as_of 모드를 상단에 상시 표기합니다.</li>" +
       "</ul>" +
     "</div>" +
@@ -2962,7 +3049,7 @@ function renderHelpCalculations() {
       "<tr><td>연간 / 단일 공시 지표</td><td>그 값을 채택한 해당 공시(accn·form·filed·원공시 링크). 연간 현금은 그 값을 채택한 연간 공시(10-K)만 연결 — 최신 분기 공시로 대체 금지. 출처가 분기(10-Q)·기간 불일치·접수번호 없음이면 링크·배지를 내리고 원공시 미확인</td><td>period_end + filed (+ basis·period_mix)</td><td>N/A(공시 근거 없음)</td></tr>" +
       "<tr><td>TTM 지표</td><td>구성 공시 목록(ttm_quarters) + 산식(basis_type·method, 예: TTM_PLUS_10K = 직전 회계연도 + YTD − 전년 동기 YTD)</td><td>ttm_period_end + 구성 분기 범위 + 최신 filed</td><td>N/A(TTM 미완성)</td></tr>" +
       "<tr><td>현재가·시총·10년물 금리</td><td>SEC 링크가 아니라 시세·금리 제공처(시총은 가격 제공처 + 주식수 공시 분리)</td><td>price_as_of · risk_free_as_of · 지연 여부 별도</td><td>N/A(시세/금리 시각 없음)</td></tr>" +
-      "<tr><td>DCF 출력·가정</td><td>외부 입력 2 · 계산값 2 · 모델 설정 5로 구분, model·formula_version 표기</td><td>입력값 각각의 기준일/시각 + 모델 버전</td><td>N/A(근거 없음)</td></tr>" +
+      "<tr><td>DCF 출력·가정</td><td>기준 DCF 입력 <code>valuation.dcf.cash_flow_inputs.oe_1986_5y_average</code>(1986 OE 5년 평균) + 외부 입력 2 · 계산값 2 · 모델 설정 5로 구분, model·formula_version 표기. <code>OCF−CapEx TTM</code> 은 참고용 FCF 대리지표로만 표기</td><td>입력값 각각의 기준일/시각 + 근거 회계연도 + 모델 버전</td><td>N/A(근거 없음)</td></tr>" +
       "<tr><td>워치 기준선·현재</td><td>저장 기준선(journal)과 실시간 기준선(live_analysis)을 다른 것으로 유지, baseline_source + accession 표시</td><td>기준선 price_as_of + latest_filed + booked_at/as_of</td><td>N/A (다른 기준선으로 대체 금지)</td></tr>" +
       "</tbody></table></div>" +
       '<p class="note">연간 손익·현금흐름 값의 <code>accn</code>은 현재 /api/analyze 응답에 없어 <b>원공시 미확인</b>으로 표시하고 filed·period_end만 표시합니다. 연간 현금(잔액)은 응답의 <code>cash__accn</code>·<code>cash__form</code>·<code>cash__period_end</code>가 그 해 연간 공시(10-K/10-K/A)와 기간까지 맞을 때만 링크하며, 아니면 링크·검증 배지를 내립니다. 값이 없는 항목은 접수번호 링크만으로 통과 처리하지 않습니다.</p>' +

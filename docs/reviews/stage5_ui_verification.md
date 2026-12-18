@@ -329,3 +329,74 @@ python3 scripts/stage5_verify_ui.py \
 | 수정·검증 커밋 | `d4a2f21` (부모 = `00dc31a`) — 코드·테스트·검증 스크립트·이 보고서·스크린샷·불변 덤프 |
 | 이 문서의 최종 갱신 | 위 커밋 뒤 문서 전용 커밋(브랜치 최신, 보고 본문에 최종 SHA 기재) |
 | 브랜치 | `stage5/screen-reorg` (`main` 병합·배포 없음) |
+
+---
+
+## 11. 일반 현금 출처 검증 · 기준 DCF 입력(`oe_1986_5y_average`) 수정 (기준 SHA `d80cd987dae80ff77cc275ceaa1201e8808513a7`)
+
+5단계 승인본 위에서 두 곳만 고쳤다. **연도별 클릭·운영 진단·기존 메뉴·뒤로가기·판단 기록·엔진(`src/screener_v3/*`)·`app.py`·`main`은 건드리지 않았다**(`git diff --name-only d80cd98 -- src/screener_v3 src/api_v3/app.py` → 0파일).
+
+### 11-1. 수정 내용
+
+| # | 요구 | 수정 | 위치 |
+|---|---|---|---|
+| ① | 일반 현금 근거 카드에서 **같은 금액만으로 출처를 믿지 않는다** | `cashSourceState(item, annualRows)` 신설. 응답이 밝힌 **채택 방식**(`source_basis`)마다 요구 서식·기간을 고정하고, 대표 링크(`item.accn`·`form`·`period`)와 **출처 배열**(`source_lineage`)의 서식·접수번호·기간이 **모두 일치**할 때만 통과시킨다. 금액(`item.value`)은 판정에 쓰지 않는다(값이 없을 때만 대상 아님) | `index.html` `CASH_ANNUAL_BASES`·`cashSourceState` |
+| ①-1 | 채택 방식별 확인 조건 | **연간 채택**(`annual_fiscal_year_end_fallback`·`latest_fiscal_year_end`): 서식이 `10-K`/`10-K/A` 이고, 채택 기간이 응답의 **연간 회계연도 말**(`financials.years[].period_end`) 중 하나이며, 그 연도 행의 `cash__accn`(있을 때)과 대표 접수번호가 같아야 한다. **최신 잔액 채택**(`latest_balance_sheet_snapshot`): 채택 기간 = `raw_inputs.snapshot_as_of`, 채택 서식 = `raw_inputs.snapshot_form`. `lineage_status` 가 `same_filing` 이 아니거나 `source_basis` 를 알 수 없으면 실패 | 〃 |
+| ①-2 | 확인 불가 시 내림 | 대표 링크(`accn` 칸)·**출처 배열 항목의 링크**·**검증 배지**를 모두 내리고 `원공시 미확인` + `내렸음 · 미확인` 배지 + 사유(어떤 값이 어긋났는지)를 표시. 출처 배열은 링크 없이 접수번호 원문만 남긴다(`lineageText(entry, cik, linkAccn=false)`) | `index.html` `evidenceCardHtml`·`lineageText` |
+| ② | 기준 DCF 입력 = `valuation.dcf.cash_flow_inputs.oe_1986_5y_average` | 가격·차트의 **외부 입력 2개** 첫 행을 `기준 DCF 입력: 1986 OE 5년 평균` + 값 + 경로 + `근거 회계연도 N개(최초 ~ 최신) · oe.status` 로 표시하고, DCF 가 계산되지 않는 응답에서도 `DCF 입력 구분` 블록으로 같은 행을 보여 준다 | `index.html` `renderPrice` `dcfBaseInputRow` |
+| ②-1 | `OCF−CapEx TTM` 은 별도 **참고용 FCF 대리지표** | `참고용 FCF 대리지표: OCF−CapEx TTM`(`assumptions.owner_earnings_ttm_proxy_a`) 행을 `참고용 대리지표(DCF 입력 아님)` 블록으로 분리. TTM 표 라벨도 `FCF 대리지표(TTM) · 참고용(DCF 입력 아님)`, 가설 3 라벨·`LINEAGE_LABELS` 도 `참고용` 으로 정정 | 〃 `HYPOTHESES`·`LINEAGE_LABELS`·`renderFinancials` |
+| ②-2 | 없는 구버전 필드 `assumptions.owner_earnings_ttm` 제거 | 기준 DCF 입력으로 읽던 `assumptions.owner_earnings_ttm` 참조를 삭제(엔진 응답에도 없는 필드 — `dcf.assumptions` 키는 `owner_earnings_ttm_proxy_a`). 화면에는 "구버전 필드는 쓰지 않는다"는 설명만 남긴다 | 〃 |
+| ②-3 | 네 화면 동일 표기 | 가격·차트 / 핵심 재무·연도별 추세 / 원공시·검산(해석 규칙 + TTM 구성 공시 note) / 도움말(계산 규칙 + 연간·TTM 연결 규칙 표) 모두 `valuation.dcf.cash_flow_inputs.oe_1986_5y_average` 를 기준 입력으로 표기. 원공시·검산은 그 값을 실제 숫자로도 보여 준다 | 〃 |
+
+수식·점수·판정·저장 데이터 변경 **0줄**(라벨·문구·표시 규칙만).
+
+### 11-2. pytest
+
+```text
+$ python3 -m pytest tests/test_stage5_screen_reorg.py -q
+27 passed, 4 warnings in 1.15s        # 기존 22 + 이번 회귀 5
+
+$ python3 -m pytest -q
+2 failed, 449 passed, 4 warnings in 6.33s
+```
+
+- 실패 2건은 기준 SHA 와 동일한 **환경 의존 실데이터 테스트**다(`tests/test_v3_as_of.py::test_real_data_as_of_2024_04_30_excludes_later_filings[HD]`·`[LOW]` — 샌드박스 `data.sec.gov` 차단으로 `edgar.resolve_ticker()` None). 444 → 449 passed(신규 5건).
+- 신규: `test_dcf_base_input_is_oe_1986_5y_average_in_all_four_screens`, `test_cash_evidence_card_verifies_adopted_source_not_amount`, `test_virtual_input_annual_adopted_but_evidence_returns_excluded_quarter`, `test_control_quarterly_cash_is_adopted_and_source_matches`, `test_real_engine_response_has_distinct_oe_1986_5y_average_and_fcf_proxy`. 기존 ③ 테스트(`test_fcf_proxy_owner_earnings_and_dcf_input_are_distinguished`)와 연간 현금 카드 테스트의 현금 내림 단언은 새 규칙에 맞게 갱신했다(메뉴·라우팅·뒤로가기·판단 기록 단언은 그대로).
+- 가상 입력 생성기: `tests/stage5_virtual_inputs.py` — 모두 **실제 엔진**(`screener_v3.math_engine.analyze`)을 호출해 만든다. ① 연간 10-K 현금 300 · 제외된 10-Q 현금 300 입력(실제 채택 `annual_fiscal_year_end_fallback`, `10-K`) ② 그 **실제 응답의 `evidence.metrics.cash` 링크·출처만** 제외된 10-Q(`0000000000-25-000002`)로 바꾼 가상 입력 ③ 최신 분기(10-Q) 현금 7e9 채택 대조군 ④ `oe_1986_5y_average`(21,156,783,857 = `21.16B`)와 `owner_earnings_ttm_proxy_a`(23,269,923,240 = `23.27B`)가 다른 실제 엔진 응답.
+
+### 11-3. Playwright 실조작 회귀 (2026-12-18 12:20 KST 실행)
+
+```bash
+LD_LIBRARY_PATH=/workspace/tooling/chrome-deps/usr/lib/x86_64-linux-gnu TMPDIR=/workspace/tmp \
+python3 scripts/stage5_verify_ui.py --out-dir /workspace/downloads/stage5_ui_screenshots
+# 결과: {"ok": true} · 파일 79개(스크린샷 78 + report 1) · 커밋 증거 48장(신규 9장)
+```
+
+| 검증 | 결과(실측) | 증거 |
+|---|---|---|
+| ① 가상 입력 — 연간 300 · 제외된 분기 300 (금액 동일) | `CASHVIRT` 현금 카드: 값 `300.0M`(동일 금액), 채택 `annual_fiscal_year_end_fallback`, evidence 서식 `10-Q`(접수번호 `0000000000-25-000002`) → **대표 링크 0건 · 출처 배열 링크 0건(카드 `<a>` 0개, 10-Q 접수번호 링크 잔존 0)** · `원공시 미확인` · `내렸음 · 미확인` · 검증 배지(`verified`/`value_present`) **없음** · 사유 `채택 방식 annual_fiscal_year_end_fallback(연간) ≠ 출처 서식 10-Q — 연간 공시(10-K) 아님` | `cashdcf_cash_virtual_card.png` · report `cash_dcf_inputs.checks.cash_virtual_annual_300_vs_excluded_10q_300` |
+| ①b 대조군 — 실제 최신 분기(10-Q) 채택 | `CASHSNAP` 현금 카드: 값 `7.00B`, 채택 `latest_balance_sheet_snapshot`, 서식 `10-Q`, 기간 `2028-03-31` = `snapshot_as_of` → **링크 2건 유지**(대표 accn + 출처 배열, 둘 다 `…-25-000002` filing-index URL) · 검증 배지 `값 있음·미검증 (value_present)` 유지 · `원공시 미확인` 없음 | `cashdcf_cash_control_card.png` · report `cash_dcf_inputs.checks.cash_control_quarterly_source_matches` |
+| ② 두 값이 다른 실제 엔진 응답 | `DCFSPLIT` 가격·차트: `기준 DCF 입력: 1986 OE 5년 평균` = **`21.16B`** (`valuation.dcf.cash_flow_inputs.oe_1986_5y_average`, 근거 회계연도 5개 `2022-12-31 ~ 2026-12-31`, `oe.status complete`) / `참고용 FCF 대리지표: OCF−CapEx TTM` = **`23.27B`** (`assumptions.owner_earnings_ttm_proxy_a`, "기준 DCF 입력이 아닙니다"). 두 행에 서로의 값이 섞이지 않음(`21.16B ≠ 23.27B`) | `cashdcf_dcf_card.png` · report `cash_dcf_inputs.checks.dcf_input_oe1986_5y_average_vs_fcf_proxy` |
+| ②-1 네 화면 표기 | 핵심 재무·연도별 추세(`FCF 대리지표(TTM) · 참고용(DCF 입력 아님)` + `valuation.dcf.cash_flow_inputs.oe_1986_5y_average`), 원공시·검산(해석 규칙 DCF 행 = `21.16B`, TTM note = `참고용 FCF 대리지표(TTM) … 기준 DCF 입력 아님`), 도움말 계산 규칙(`1986 OE 평균`·`참고용 FCF 대리지표`·`구버전 필드`) 모두 확인 | `cashdcf_financials_dcf_input_note.png` · `cashdcf_evidence_dcf_input_row.png` · `cashdcf_help_calculations_dcf_input.png` · report `dcf_input_path_on_four_screens` |
+| 회귀 없음 | PC 1280 / 좁은 PC 1024 / 모바일 390 `ok: true` · 콘솔 에러 0 · 실패 요청 0 · 가로 넘침 0 · 잘림 0 · 민감정보 0, 메뉴 스윕 16화면×3뷰포트 `overflow_x` 최대 0. 메뉴·라우팅·뒤로가기 복원·판단 기록 저장/재열람·fixture stale 배지·연도별 클릭·미인증 `#/ops` 차단 전부 통과(기존 항목 그대로) | report `viewports.*`·`fixture`·`dot_fixes` |
+
+### 11-4. 엔진·점수 불변
+
+- 엔진 무변경: `git diff --name-only d80cd98 -- src/screener_v3 src/api_v3/app.py` → **0파일**.
+- 25종목 불변: `python3 scripts/stage4_replay_compare.py --bundle stage3-frozen-inputs-238ca5d --src src --out out/stage5_cashdcf_after_scores.json --baseline out/stage5_dotfix_after_scores.json` → `{"tickers": 25, "fields_checked": 645, "identical": true}`, analyze 차이 0건 · screen 차이 0건.
+
+### 11-5. 미검증·한계
+
+1. **가상 입력은 합성이다** — ①의 "연간 채택인데 evidence 가 제외된 분기 링크를 돌려주는" 응답은 실제 엔진 산출물의 `evidence.metrics.cash` 링크·서식·접수번호만 바꿔 만든 것이다. 이번 고정 입력 25종목에서는 `source_basis` 가 전부 `latest_balance_sheet_snapshot`(TSN·HRL 만 `10-K` snapshot)·`lineage_status=same_filing` 이라 **그런 오염 응답이 실제로 나오는 사례는 관측되지 않았다**(엔진 버그로 단정하지 않음). 화면 방어 규칙의 실브라우저 관측은 이 가상 입력으로만 확인했다.
+2. **SEC 공시 링크 실제 HTTP 200** — 이 샌드박스는 `www.sec.gov` 접근이 차단(403 확인)이라 링크 대상 문서를 열지 못했다. 링크 URL 은 표준 filing-index 규칙(`secFilingUrl(cik, accn)`)으로 조립하며 DOM 의 `href` 확인까지다.
+3. **실기기·다른 브라우저** — Playwright Chromium 3 뷰포트만 실행(iOS/Android 실기기, Safari·Firefox 미검증).
+
+### 11-6. 수정 커밋·고정 링크
+
+| 항목 | 값 |
+|---|---|
+| 기준 SHA | `d80cd987dae80ff77cc275ceaa1201e8808513a7` |
+| 수정·검증 커밋 | 이 커밋(코드·테스트·가상 입력 생성기·검증 스크립트·이 보고서·스크린샷·불변 덤프) |
+| 이 문서의 최종 갱신 | 위 커밋 뒤 문서 전용 커밋(브랜치 최신, 보고 본문에 최종 SHA 기재) |
+| 변경 파일 | `src/api_v3/static/index.html`, `tests/test_stage5_screen_reorg.py`, `tests/stage5_virtual_inputs.py`(신규), `scripts/stage5_verify_ui.py`, `docs/reviews/stage5_ui_verification.md`, `docs/reviews/stage5_screenshots/*.png`(34장 갱신 + 9장 신규), `out/stage5_cashdcf_after_scores.json`(신규) |
+| 브랜치 | `stage5/screen-reorg` (`main` 병합·배포 없음) |
