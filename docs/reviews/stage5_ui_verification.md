@@ -114,7 +114,7 @@ python3 scripts/stage5_verify_ui.py \
   - **frozen**: 3단계 고정 입력 25종목 오프라인 재생(`stage3-frozen-inputs-238ca5d.zip`, 2026-12-16 종가, 네트워크 0) — 쓰기 토큰 `stage5-verify-token`, 임시 Journal 경로
   - **fixture**: 상태별 가상 고정 입력(TEST_FIXTURE, 실제 시세·공시 아님) — stale/미확인 확인 전용
 - 브라우저: headless Chromium(Playwright), 뷰포트 **PC 1280×800 · 좁은 PC 1024×768 · 모바일 390×844**
-- 원본 결과: `/workspace/downloads/stage5_ui_screenshots/stage5_ui_report.json` (`"ok": true`, 65개 파일 = 스크린샷 63 + report 1 + … ), 커밋 증거 스크린샷 34장은 `docs/reviews/stage5_screenshots/`
+- 원본 결과: `/workspace/downloads/stage5_ui_screenshots/stage5_ui_report.json` (`"ok": true`, 65개 파일 = 스크린샷 64장 + `stage5_ui_report.json` 1개), 커밋 증거 스크린샷 34장은 `docs/reviews/stage5_screenshots/`
 
 ### 3-1. 항목별 결과 (3 뷰포트 모두) — **전부 통과**
 
