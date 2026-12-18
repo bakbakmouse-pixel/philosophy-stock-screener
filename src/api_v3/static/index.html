@@ -379,6 +379,7 @@ const state = {
   screenSort: "score",
   screenLimit: "50",
   screenUniverse: "base",
+  screenSector: "ALL",
   screenLoadedSort: null,
   screenRequest: 0,
   analysis: null,
@@ -741,6 +742,7 @@ function navigate(screen, params, opts) {
       sort: finalParams.sort || state.screenSort,
       limit: finalParams.limit || state.screenLimit,
       universe: finalParams.universe || state.screenUniverse,
+      sector: finalParams.sector || state.screenSector,
       ticker: finalParams.ticker || state.resultsView.ticker || null
     });
   }
@@ -939,6 +941,7 @@ async function renderRoute(opts) {
     if (route.params.sort) state.screenSort = route.params.sort;
     if (["20", "50", "100"].includes(route.params.limit)) state.screenLimit = route.params.limit;
     if (["base", "expanded"].includes(route.params.universe)) state.screenUniverse = route.params.universe;
+    if (SECTOR_NAMES.has(route.params.sector)) state.screenSector = route.params.sector;
     const saved = (opts.fromPop && history.state && history.state.resultsView)
       ? history.state.resultsView : state.resultsView;
     if (saved) {
@@ -1148,7 +1151,7 @@ function researchFirstReason(row) {
 
 function renderResearchFirst(body) {
   const rows = researchFirstRows(body);
-  return '<div class="section-title"><h2>먼저 볼 기업</h2><span class="meta">리서치 참고 · 매수 추천 아님</span></div>' +
+  return '<div class="section-title"><h2>먼저 볼 기업</h2><span class="meta">' + esc(body.sectorName || "전체 섹터") + ' · 리서치 참고 · 매수 추천 아님</span></div>' +
     '<p class="note">이번 스캔 응답의 HOLD 종목 중 평균 ROIC가 양수인 기업을 높은 순서로 최대 3개 표시합니다. 동률은 질 점수, 티커 순입니다. 점수·판정·순위표는 바뀌지 않습니다.</p>' +
     (rows.length ? '<ul>' + rows.map(function (row) {
       return '<li><button type="button" data-research-ticker="' + esc(row.ticker) + '">' + esc(row.ticker) +
@@ -1156,6 +1159,43 @@ function renderResearchFirst(body) {
         ' · <b>평균 ROIC ' + esc(fmtPct(row.roic_mean, 1)) + '</b> · 판정 보류' +
         '<div class="meta">' + esc(researchFirstReason(row)) + '</div></li>';
     }).join("") + '</ul>' : '<p class="empty">지금은 먼저 볼 기업을 뽑을 만한 정보가 없습니다. 아래 표에서 판정 보류·실패 사유를 확인할 수 있습니다.</p>');
+}
+
+// Fixed research group (one per ticker). This is not an official index taxonomy.
+const SECTOR_GROUPS = [
+  ["tech", "정보기술", "AAPL MSFT NVDA TXN QCOM ADBE ORCL CSCO CRM INTU AMAT NOW SNPS CDNS ADSK FTNT"],
+  ["communication", "통신·미디어", "GOOGL META DIS VZ"],
+  ["discretionary", "경기소비재", "AMZN HD LOW MCD SBUX NKE ORLY AZO TSCO ROST TJX"],
+  ["staples", "필수소비재", "COST WMT TGT KO PEP PG CL KMB MDLZ GIS HSY MNST PPC INGR HRL SJM"],
+  ["health", "헬스케어", "JNJ ABT TMO MRK UNH EW SYK BSX BDX IDXX"],
+  ["financial", "금융·결제", "V MA AXP"],
+  ["industrial", "산업재·운송·기업서비스", "ADP CAT DE ITW MMM LMT GD UPS FDX CSX FAST GWW ROK EMR PH UNP NSC ODFL WAB EXPD RSG WM CTAS PAYX VRSK"],
+  ["materials", "소재", "APD SHW ECL NUE MLM"],
+  ["energy", "에너지", "XOM CVX COP EOG PSX"],
+  ["utilities", "유틸리티", "NEE SO DUK AEP EXC"],
+];
+const SECTOR_BY_TICKER = new Map(SECTOR_GROUPS.flatMap(([key, , tickers]) =>
+  tickers.split(" ").map(ticker => [ticker, key])));
+const SECTOR_NAMES = new Map([["ALL", "전체 섹터"], ...SECTOR_GROUPS.map(([key, label]) => [key, label]),
+  ["other", "미분류"]]);
+
+function sectorKey(ticker) {
+  return SECTOR_BY_TICKER.get(ticker) || "other";
+}
+
+function sectorOptions(body, selected) {
+  const targets = body && Array.isArray(body.universe) ? body.universe : [];
+  const counts = new Map();
+  targets.forEach(ticker => {
+    const key = sectorKey(ticker);
+    counts.set(key, (counts.get(key) || 0) + 1);
+  });
+  return Array.from(SECTOR_NAMES, ([key, label]) => {
+    const n = key === "ALL" ? targets.length : (counts.get(key) || 0);
+    if (key === "other" && !n && selected !== key) return "";
+    return '<option value="' + key + '"' + (key === selected ? " selected" : "") +
+      '>' + esc(label) + (targets.length ? " (" + n + ")" : "") + '</option>';
+  }).join("");
 }
 
 function renderDiscoverResults(params) {
@@ -1173,6 +1213,7 @@ function renderDiscoverResults(params) {
       '<div class="section-title"><h2>스캔 결과 — 순위표</h2>' +
         '<span class="meta">GET /api/screen — SEC EDGAR XBRL + Yahoo 시세 실시간 조회</span></div>' +
       '<div class="toolbar">' +
+        '<label>섹터 <select id="screen-sector">' + sectorOptions(body, state.screenSector) + '</select></label>' +
         '<label>정렬 <select id="screen-sort">' + sortOptions.map(function (o) {
           return '<option value="' + o[0] + '"' + (o[0] === sort ? " selected" : "") + ">" + o[1] + "</option>";
         }).join("") + "</select></label>" +
@@ -1189,6 +1230,7 @@ function renderDiscoverResults(params) {
         }).join("") +
       "</div>" +
       '<div class="note" id="screen-coverage"></div>' +
+      '<p class="note" id="screen-sector-note"></p>' +
       '<div class="note" id="screen-note">아래 표는 <code>/api/screen</code> 응답을 그대로 표시합니다. 값이 <code>null</code> 이면 <b>N/A</b> 입니다(추정치를 채우지 않습니다).</div>' +
       '<div class="clocks" id="screen-clocks"></div>' +
       '<div id="screen-status"></div>' +
@@ -1216,6 +1258,17 @@ function renderScreenTable() {
   const body = state.screen;
   if (!body) return;
   const items = body.items || [];
+  const inSector = ticker => state.screenSector === "ALL" || sectorKey(ticker) === state.screenSector;
+  const sectorItems = items.filter(row => inSector(row.ticker));
+  const sectorNote = document.getElementById("screen-sector-note");
+  if (sectorNote) {
+    const targets = (body.universe || []).filter(inSector).length;
+    const misses = (body.failed || []).filter(row => inSector(row.ticker)).length;
+    const calc = (body.freshness || {}).compute || {};
+    sectorNote.textContent = SECTOR_NAMES.get(state.screenSector) + ": 대상 " + targets +
+      (calc.stale || calc.recompute_failed ? " · 이전 분석 " : " · 분석 ") + sectorItems.length +
+      " · 조회 실패 " + misses + " · 리서치용 분류이며 섹터 변경 시 다시 조회하지 않습니다.";
+  }
   const meta = document.getElementById("screen-meta");
   if (meta) meta.textContent =
     (body.universe_key === "expanded" ? "확장 100" : "기본 50") + " · 생성 " + fmtDateTime(body.generated_at) +
@@ -1244,14 +1297,14 @@ function renderScreenTable() {
   const first = document.getElementById("research-first");
   if (first) {
     first.hidden = false;
-    first.innerHTML = state.screenError ? '<p class="note">스캔 조회에 실패해 먼저 볼 기업을 갱신하지 못했습니다.</p>' : renderResearchFirst(body);
+    first.innerHTML = state.screenError ? '<p class="note">스캔 조회에 실패해 먼저 볼 기업을 갱신하지 못했습니다.</p>' : renderResearchFirst({ ...body, items: sectorItems, sectorName: SECTOR_NAMES.get(state.screenSector) });
     first.querySelectorAll("[data-research-ticker]").forEach(function (button) {
       button.addEventListener("click", function () { openTicker(button.getAttribute("data-research-ticker")); });
     });
   }
 
-  const counts = { ALL: items.length, PASS: 0, WATCH: 0, HOLD: 0, FAIL: 0 };
-  items.forEach(function (row) { if (counts[row.label] != null) counts[row.label] += 1; });
+  const counts = { ALL: sectorItems.length, PASS: 0, WATCH: 0, HOLD: 0, FAIL: 0 };
+  sectorItems.forEach(function (row) { if (counts[row.label] != null) counts[row.label] += 1; });
   document.querySelectorAll("#screen-filters button").forEach(function (button) {
     const filter = button.getAttribute("data-filter");
     button.classList.toggle("active", filter === state.screenFilter);
@@ -1259,7 +1312,7 @@ function renderScreenTable() {
     if (counter) counter.textContent = "(" + (counts[filter] != null ? counts[filter] : 0) + ")";
   });
 
-  const rows = items.filter(function (row) {
+  const rows = sectorItems.filter(function (row) {
     return state.screenFilter === "ALL" || row.label === state.screenFilter;
   }).slice(0, Number(state.screenLimit) || 50);
   const tbody = document.getElementById("screen-body");
@@ -1279,7 +1332,7 @@ function renderScreenTable() {
       return '<tr class="clickable' + (isLast ? " last-viewed" : "") + '" data-ticker="' + esc(row.ticker) +
         '" data-row-index="' + idx + '" tabindex="0" role="link" aria-label="' + esc(row.ticker) + " 기업 분석 열기\">" +
         "<td><b>" + esc(row.ticker || NA) + "</b></td>" +
-        "<td>" + esc(row.company_name || NA) + auditHistoryCell(auditByTicker.get(row.ticker)) + "</td>" +
+        "<td>" + esc(row.company_name || NA) + '<div class="ts">' + esc(SECTOR_NAMES.get(sectorKey(row.ticker))) + "</div>" + auditHistoryCell(auditByTicker.get(row.ticker)) + "</td>" +
         "<td>" + badge(row.label || NA) + "</td>" +
         '<td class="num">' + fmtScore(row.total_score) + lineageCompact(lineage.total_score) + "</td>" +
         '<td class="num">' + fmtScore(row.quality_score) + lineageCompact(lineage.quality_score) + "</td>" +
@@ -1304,7 +1357,7 @@ function renderScreenTable() {
     }).join("");
   }
 
-  const failed = body.failed || [];
+  const failed = (body.failed || []).filter(row => inSector(row.ticker));
   const failedNode = document.getElementById("screen-failed");
   if (failedNode) {
     if (failed.length) {
@@ -3399,6 +3452,13 @@ function attachScreenHandlers(route) {
     if (btn) btn.addEventListener("click", startScanFromNew);
   } else if (s === "discover/results") {
     renderScreenTable();
+    const sectorSel = document.getElementById("screen-sector");
+    if (sectorSel) sectorSel.addEventListener("change", function () {
+      if (!SECTOR_NAMES.has(sectorSel.value)) return;
+      state.screenSector = sectorSel.value;
+      updateResultsHash();
+      renderScreenTable();
+    });
     const sortSel = document.getElementById("screen-sort");
     if (sortSel) sortSel.addEventListener("change", function () {
       state.screenSort = sortSel.value;
@@ -3466,7 +3526,7 @@ function updateResultsHash() {
   state.resultsView = Object.assign({}, state.resultsView, {
     filter: state.screenFilter, sort: state.screenSort, limit: state.screenLimit
   });
-  const params = { filter: state.screenFilter, sort: state.screenSort, limit: state.screenLimit, universe: state.screenUniverse };
+  const params = { filter: state.screenFilter, sort: state.screenSort, limit: state.screenLimit, universe: state.screenUniverse, sector: state.screenSector };
   if (state.resultsView && state.resultsView.ticker) params.ticker = state.resultsView.ticker;
   history.replaceState(Object.assign({}, history.state || {}, { resultsView: state.resultsView }), "", routeHash("discover/results", params));
 }
@@ -3498,9 +3558,10 @@ async function startScanFromNew() {
   try {
     await loadScreenData({ universe: universe });
     state.screenFilter = "ALL";
+    state.screenSector = "ALL";
     state.resultsView = { filter: "ALL", sort: state.screenSort, limit: state.screenLimit,
       universe: universe, scrollY: 0, ticker: null };
-    navigate("discover/results", { filter: "ALL", sort: state.screenSort, limit: state.screenLimit, universe: universe });
+    navigate("discover/results", { filter: "ALL", sort: state.screenSort, limit: state.screenLimit, universe: universe, sector: "ALL" });
   } catch (error) {
     setStatus("screen-status", "error", errorText(error));
   } finally {
