@@ -320,3 +320,12 @@ python3 scripts/stage5_verify_ui.py \
 1. **SEC 공시 링크 실제 HTTP 200** — 이 샌드박스는 `www.sec.gov` 접근이 차단(403)이라 링크 대상 문서를 열지 못했다. 링크는 표준 filing-index URL 규칙(`secFilingUrl(cik, accn)`)으로 조립하며 코드·DOM 확인까지다.
 2. **실기기·다른 브라우저** — Playwright Chromium 3 뷰포트만 실행(iOS/Android 실기기, Safari·Firefox 미검증).
 3. 위 10-4-4 의 `annual_fiscal_year_end_fallback`/`unidentified` 내림 경로(코드 원문확인).
+
+### 10-6. 수정 커밋·고정 링크
+
+| 항목 | 값 |
+|---|---|
+| 기준 SHA | `00dc31ae11dd4adda7a3fee0a558e88bb72f05f2` |
+| 수정·검증 커밋 | `d4a2f21` (부모 = `00dc31a`) — 코드·테스트·검증 스크립트·이 보고서·스크린샷·불변 덤프 |
+| 이 문서의 최종 갱신 | 위 커밋 뒤 문서 전용 커밋(브랜치 최신, 보고 본문에 최종 SHA 기재) |
+| 브랜치 | `stage5/screen-reorg` (`main` 병합·배포 없음) |
