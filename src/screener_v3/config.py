@@ -212,6 +212,22 @@ UNIVERSE_PRESET: tuple[str, ...] = (
     "CAT", "DE", "ITW", "MMM", "LMT", "GD", "UPS", "FDX", "CSX", "VZ",
 )
 
+# Opt-in fixed universe. These groups are research labels, not SEC SIC classifications.
+UNIVERSE_EXPANSION: tuple[str, ...] = (
+    "FAST", "GWW", "ROK", "EMR", "PH",  # Industrials
+    "UNP", "NSC", "ODFL", "WAB", "EXPD",  # Rail / freight
+    "XOM", "CVX", "COP", "EOG", "PSX",  # Energy
+    "NEE", "SO", "DUK", "AEP", "EXC",  # Utilities
+    "MNST", "PPC", "INGR", "HRL", "SJM",  # Food / beverage
+    "ORLY", "AZO", "TSCO", "ROST", "TJX",  # Specialty retail
+    "EW", "SYK", "BSX", "BDX", "IDXX",  # Medical equipment / diagnostics
+    "NOW", "SNPS", "CDNS", "ADSK", "FTNT",  # Software
+    "APD", "SHW", "ECL", "NUE", "MLM",  # Materials
+    "RSG", "WM", "CTAS", "PAYX", "VRSK",  # Commercial services
+)
+UNIVERSE_EXPANDED = UNIVERSE_PRESET + UNIVERSE_EXPANSION
+
+
 # ---------------------------------------------------------------------------
 # XBRL 태그 후보 (앞에서부터 시도, 실제 사용한 태그를 출력에 기록)
 # ---------------------------------------------------------------------------
