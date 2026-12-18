@@ -885,6 +885,21 @@ class CompanyFacts:
     extra: dict[str, Any] = field(default_factory=dict)
 
 
+# SEC Form 8-K12B, Rule 12g-3(a), effective 2026-07-01.
+# Not inferred from a shared ticker or company name.
+XOM_SUCCESSION = {
+    "predecessor": 34088, "successor": 2115436, "effective": "2026-07-01",
+    "source": "https://www.sec.gov/Archives/edgar/data/2115436/000119312526291990/d71068d8k12b.htm",
+}
+
+
+def filing_cik_at(ticker: str, cik: int, as_of: str | None) -> int:
+    if (ticker.upper() == "XOM" and cik == XOM_SUCCESSION["successor"]
+            and as_of and as_of < XOM_SUCCESSION["effective"]):
+        return XOM_SUCCESSION["predecessor"]
+    return cik
+
+
 def load_company_facts(ticker: str, *, refresh: bool = False,
                        force_cache_only: bool = False,
                        as_of: str | None = None) -> tuple[CompanyFacts | None, dict[str, Any]]:
@@ -904,7 +919,12 @@ def load_company_facts(ticker: str, *, refresh: bool = False,
             "is_delayed": False,
             "error": f"unknown ticker: {ticker}",
         }
-    cik = info["cik"]
+    cik = filing_cik_at(ticker, info["cik"], as_of)
+    return _load_facts_for_cik(ticker, cik, info.get("title") if cik == info["cik"] else None,
+                              refresh=refresh, force_cache_only=force_cache_only, as_of=as_of)
+
+
+def _load_facts_for_cik(ticker, cik, title=None, *, refresh=False, force_cache_only=False, as_of=None):
     cache_file = config.FACTS_CACHE_DIR / f"CIK{cik:010d}.json"
     result = fetch_json_cached(
         config.SEC_FACTS_URL.format(cik=cik), cache_file, config.TTL_COMPANY_FACTS,
@@ -915,6 +935,8 @@ def load_company_facts(ticker: str, *, refresh: bool = False,
         return None, result.status_block()
     payload = result.payload
     status = result.status_block()
+    if ticker.upper() == "XOM" and str(payload.get("cik", "")).lstrip("0") != str(cik):
+        return None, {**status, "api_status": "error", "error": "companyfacts CIK mismatch"}
     if as_of:
         payload, filter_stats = filter_companyfacts_by_filed(payload, as_of)
         status = {**status, "filed_cutoff": as_of, "as_of_filter": filter_stats}
@@ -922,7 +944,7 @@ def load_company_facts(ticker: str, *, refresh: bool = False,
     facts = CompanyFacts(
         ticker=ticker.upper(),
         cik=cik,
-        entity_name=info.get("title") or payload.get("entityName") or ticker.upper(),
+        entity_name=title or payload.get("entityName") or ticker.upper(),
         gaap=gaap,
         companyfacts=payload,
         status=status,

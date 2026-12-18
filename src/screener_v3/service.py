@@ -580,7 +580,8 @@ def sources_for(ticker: str, *, as_of: str | None = None, refresh: bool = False)
     symbol = _symbol(ticker)
     as_of = _validate_as_of(as_of)
     info = _resolve(symbol)
-    envelope = sources.build_sources(symbol, info["cik"], info.get("title"),
+    cik = edgar.filing_cik_at(symbol, info["cik"], as_of)
+    envelope = sources.build_sources(symbol, cik, info.get("title") if cik == info["cik"] else None,
                                      as_of=as_of, refresh=refresh)
     submissions_status = envelope["submissions"] or {}
     if envelope["api_status"] == "error" and not envelope["citations"]:

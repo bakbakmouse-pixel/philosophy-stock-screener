@@ -495,6 +495,66 @@ def _market_cap_choice(shares: dict[str, Any], price: float | None,
             "max_shares_age_days": limit, "rejections": []}
 
 
+def attach_xom_predecessor(fin, facts, *, refresh=False, force_cache_only=False):
+    """Bridge annual history only. Keep successor TTM, shares and latest balance separate."""
+    rule = edgar.XOM_SUCCESSION
+    if facts.ticker != "XOM" or facts.cik != rule["successor"]:
+        return
+    cutoff = (dt.date.fromisoformat(rule["effective"]) - dt.timedelta(days=1)).isoformat()
+    try:
+        previous, _ = edgar._load_facts_for_cik(
+            facts.ticker, rule["predecessor"], refresh=refresh,
+            force_cache_only=force_cache_only, as_of=cutoff)
+    except edgar.SecError:
+        return
+    if previous is None:
+        return
+    old = extract_financials(previous.companyfacts)
+    current_periods = {row["period_end"] for row in fin["years"]}
+    added = {row["period_end"]: row for row in old["years"]
+             if row["period_end"] <= cutoff and row["period_end"] not in current_periods}
+    if not added:
+        return
+    selected = sorted([*fin["years"], *added.values()], key=lambda row: row["period_end"])[-config.MAX_YEARS:]
+    periods = {row["period_end"] for row in selected} & added.keys()
+    if not periods:
+        return
+    fin["years"] = selected
+    filing_ciks = {}
+    def record(row):
+        accn = row.get("accn")
+        if accn and row.get("filed") and row["filed"] <= cutoff:
+            filing_ciks[accn] = previous.cik
+    for row in selected:
+        if row["period_end"] in periods:
+            for name in old["instants"]:
+                row[name + "__tag"] = old["instants"][name].get("tag")
+                record({"accn": row.get(name + "__accn"), "filed": row.get(name + "__filed")})
+    for name, block in fin["flows"].items():
+        old_block = old["flows"][name]
+        if block.get("tag") and block["tag"] != old_block.get("tag") and block["annual"]:
+            # The existing single-tag lineage cannot represent two different concepts.
+            # Fail closed for this metric's pre-transition annual values.
+            for period in periods:
+                added[period][name] = None
+                added[period].pop(name + "__filed", None)
+            continue
+        rows = [row for row in old_block["annual"] if row["period_end"] in periods]
+        for row in rows:
+            record(row)
+        rows = [{**row, "tag": old_block["tag"]} for row in rows]
+        if rows:
+            block["annual"] = sorted([*block["annual"], *rows], key=lambda row: row["period_end"])
+            if not block.get("tag"):
+                block["tag"] = old_block["tag"]
+    for name, block in fin["instants"].items():
+        for row in old["instants"][name]["annual"]:
+            if row["period_end"] in periods:
+                record(row)
+    fin["registrant_succession"] = {**rule, "annual_periods": sorted(periods),
+                                   "filing_ciks": filing_ciks}
+
+
 def build_company_data(
     ticker: str,
     *,
@@ -532,6 +592,7 @@ def build_company_data(
         }
 
     fin = extract_financials(facts.companyfacts)
+    attach_xom_predecessor(fin, facts, refresh=refresh, force_cache_only=force_cache_only)
 
     price = {"price": None, "api_status": "skipped", "is_delayed": False,
              "source": None, "observed_at": observed_at}

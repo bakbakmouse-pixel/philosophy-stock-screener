@@ -477,6 +477,9 @@ function verificationBadge(status) {
 /* ---------- 수치별 출처 계보(source_lineage): tag · accn(링크) · 기간 · form · filed ---------- */
 function secFilingUrl(accn, cik) {
   if (!accn || !cik) return null;
+  const selected = state.analysis;
+  const bridge = selected && String(selected.cik) === String(cik) && selected.registrant_succession;
+  if (bridge && bridge.filing_ciks && bridge.filing_ciks[accn]) cik = bridge.filing_ciks[accn];
   const digits = String(accn).replace(/[^0-9]/g, "");
   if (!digits) return null;
   return "https://www.sec.gov/Archives/edgar/data/" + encodeURIComponent(String(cik)) + "/" +
@@ -1598,7 +1601,11 @@ function renderAnalysisScreen(screenId, params, bodyFn) {
     ? '<div class="card"><div class="err">' + esc(state.analysisError) + '</div><p class="note">직전 요청이 실패해 이전에 불러온 결과를 그대로 보여줍니다.</p></div>'
     : "";
   return '<h1 id="screen-heading" class="screen-h1" tabindex="-1">' + esc(heading) + "</h1>" +
-    analysisHeaderCard(analysis, screenId) + errorNote + bodyFn(analysis, params || {});
+    analysisHeaderCard(analysis, screenId) + errorNote +
+    (analysis.registrant_succession
+      ? '<div class="card"><p class="note">등록 법인 승계: 이전 법인 연간 자료와 현재 법인 최신 자료를 구분합니다. 자동 판정은 보류합니다. <a href="' +
+        esc(analysis.registrant_succession.source) + '" target="_blank" rel="noopener">SEC 승계 공시</a></p></div>' : "") +
+    bodyFn(analysis, params || {});
 }
 
 function hypothesisCards(analysis) {

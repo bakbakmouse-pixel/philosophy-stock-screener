@@ -39,7 +39,9 @@ def compare(analysis, cutoff=None):
     def get_doc(key):
         if key not in documents:
             try:
-                documents[key] = sec_xbrl.read_filing(cik, *key)
+                old_ids = (analysis.get("registrant_succession") or {}).get("filing_ciks") or {}
+                filing_cik = str(old_ids.get(key[0], cik))
+                documents[key] = sec_xbrl.read_filing(filing_cik, *key)
             except Exception:
                 # Do not reveal server contact details or fabricate a fallback.
                 documents[key] = None

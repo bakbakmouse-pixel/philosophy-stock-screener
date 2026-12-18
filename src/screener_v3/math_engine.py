@@ -219,7 +219,7 @@ def _flow_block_row(financials: dict[str, Any], name: str, period_end: str) -> d
     tag = block.get("tag")
     for row in block.get("annual") or []:
         if row.get("period_end") == period_end:
-            return lineage_entry(tag=tag, accn=row.get("accn"), form=row.get("form"),
+            return lineage_entry(tag=row.get("tag") or tag, accn=row.get("accn"), form=row.get("form"),
                                  filed=row.get("filed"), period_end=row.get("period_end"))
     # 추출 원본이 없는 테스트 fixture 등에서는 years 레코드의 값·제출일로 물러난다.
     year = next((y for y in (financials.get("years") or [])
@@ -234,6 +234,13 @@ def _instant_block_row(financials: dict[str, Any], name: str, period_end: str,
                        latest_bs: dict[str, Any] | None = None) -> dict[str, Any] | None:
     block = (financials.get("instants") or {}).get(name) or {}
     tag = block.get("tag")
+    if period_end in (financials.get("registrant_succession") or {}).get("annual_periods", []):
+        year = next((row for row in financials["years"] if row["period_end"] == period_end), {})
+        if year.get(name) is None:
+            return None
+        return lineage_entry(tag=year.get(name + "__tag"), accn=year.get(name + "__accn"),
+                             form=year.get(name + "__form"), filed=year.get(name + "__filed"),
+                             period_end=year.get(name + "__period_end"))
     best: dict[str, Any] | None = None
     best_gap: int | None = None
     for row in block.get("annual") or []:
@@ -573,6 +580,7 @@ def derive_years(years: list[dict[str, Any]], flows: dict[str, Any], *,
             # 현금(연간 대체 포함)의 값-출처 짝 — 연차 레코드에서 그대로 물려받는다.
             "cash_period_end": year.get("cash__period_end"),
             "cash_accn": year.get("cash__accn"),
+            **({"cash_tag": year["cash__tag"]} if year.get("cash__tag") else {}),
             "cash_form": year.get("cash__form"),
             "cash_filed": year.get("cash__filed"),
             "oe_1986": oe_1986,
@@ -1744,9 +1752,9 @@ def build_evidence(financials: dict[str, Any], ttm: dict[str, Any],
                           "source_basis": "latest_balance_sheet_snapshot"}
         elif annual_cash == cash_value:
             period = (str(last_year.get("cash_period_end") or last_year.get("period_end") or "")[:10])
-            row = _cash_row(period, cash_value) if instants_cash else {}
+            row = _cash_row(period, cash_value) if instants_cash and not last_year.get("cash_tag") else {}
             provenance = {
-                "value": cash_value, "tag": cash_tag, "period_end": period,
+                "value": cash_value, "tag": last_year.get("cash_tag") or cash_tag, "period_end": period,
                 "filed": row.get("filed") or last_year.get("cash_filed"),
                 "form": row.get("form") or last_year.get("cash_form"),
                 "accn": row.get("accn") or last_year.get("cash_accn"),
@@ -2044,6 +2052,18 @@ def analyze(company: dict[str, Any]) -> dict[str, Any]:
     verd = verdict(gate, moat, val, missing_core_inputs=missing_core_inputs,
                    evidence_mismatch=any(item["verification_status"] == "mismatch"
                                          for item in evidence["metrics"].values()))
+    succession = financials.get("registrant_succession")
+    if succession:
+        # Cross-registrant annual history is available for research, not an automatic
+        # decision until TTM and current valuation inputs are independently verified.
+        name = "REGISTRANT_TRANSITION"
+        explanation = "등록 법인 승계: 이전 연차와 현재 분기 근거를 별도로 검산해야 합니다."
+        verd.update(label="HOLD", total_score=None, hold_category="evidence",
+                    hold_category_label=config.HOLD_CATEGORY_LABELS["evidence"])
+        verd["reason_codes"] = [name]
+        verd["reasons"] = [explanation]
+        verd["hold_reasons"] = {"evidence": [{"code": name, "label": explanation}], "assumption": []}
+        base["registrant_succession"] = succession
     lineage = build_source_lineage(company, derived, latest_bs)
     for key, block in (moat.get("components") or {}).items():
         block["source_lineage"] = lineage["components"].get(key, [])
