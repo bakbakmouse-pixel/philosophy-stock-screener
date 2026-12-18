@@ -1,0 +1,8 @@
+# Optional 100-company discovery universe
+
+- Default remains the exact existing 50. Expanded adds 50 fixed names across industrials, freight, energy, utilities, food, specialty retail, medical equipment, software, materials, and commercial services. The groups are research categories, not SEC SIC classifications. This is not an index, recommendation, or statistically representative sample.
+- Checked the [SEC exchange map](https://www.sec.gov/files/company_tickers_exchange.json) and [ticker/CIK map](https://www.sec.gov/files/company_tickers.json) when choosing the additions: all 50 additions resolve to NYSE/Nasdaq tickers with consistent CIKs, and all 100 tickers resolve to distinct CIKs.
+- Choose the scan population in **새 후보 찾기**, then choose the display count independently in **스캔 결과**. Filtering and verdict counts use the entire sorted response before applying the display limit. A displayed count is not a scanned count.
+- The new selection uses the service's existing cache key based on the exact universe. Expanded failures cannot use a base-universe snapshot. Existing concurrency, refresh behavior, and calculation/decision logic are unchanged.
+- Tests: fixed inputs exercised 50 and 100 distinct analysis calls, partial and total failure, cache isolation, invalid scope, and 14 focused API/SEC audit regression tests. Chromium at 1280 and 390 pixels exercised selection, display cap, verdict filtering, row navigation/back and switching back to 50 against the real local API with replayed analyses.
+- An end-to-end *live* 100-company price/data scan was not run. The synthetic PASS case only verifies visibility beyond the first page; it is not a research result.
