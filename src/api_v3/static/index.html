@@ -273,6 +273,86 @@
 .compare-financials { width:100%; min-width:0; table-layout:auto; }
 .compare-financials th,.compare-financials td { position:static; white-space:normal; padding:5px; }
 .compare-reasons { margin:4px 0 12px; padding-left:1.2rem; }
+/* Clear workspace: presentation only. Existing routes and data remain intact. */
+:root {
+  color-scheme:light;
+  --bg:#f5f7fa; --panel:#fff; --panel-2:#f7f9fc;
+  --line:#e1e7ef; --text:#172338; --muted:#506176;
+  --accent:#234dc4; --pass:#08724d; --watch:#805000; --fail:#ac292f; --na:#526175;
+  --selected:#eaf0ff; --hover:#f1f5fb;
+}
+html[data-theme="dark"] {
+  color-scheme:dark;
+  --bg:#0b0f14; --panel:#111823; --panel-2:#0e141d; --line:#22303f; --text:#e6edf3;
+  --muted:#a5b0be; --accent:#82afff; --pass:#6dd384; --watch:#ffd166; --fail:#ff8985;
+  --na:#a5b0be; --selected:#17365e; --hover:#16202c;
+}
+body { line-height:1.55; }
+.topbar { flex-wrap:nowrap; padding:10px clamp(12px,3vw,32px); min-height:56px; gap:8px 12px; }
+.brand { display:flex; align-items:center; gap:8px; font-size:16px; letter-spacing:-.03em; white-space:nowrap; }
+.brand::before { content:""; width:12px; height:12px; border-radius:4px; background:var(--accent); display:block; }
+.top-diagnostics { margin-left:auto; position:relative; flex:0 0 auto; }
+.top-diagnostics > summary { padding:5px 7px; white-space:nowrap; }
+.diagnostics-box { position:absolute; top:100%; right:0; width:min(85vw,420px); padding:12px;
+  background:var(--panel); border:1px solid var(--line); border-radius:10px; box-shadow:0 8px 32px #15294722; }
+.diagnostics-box .ver { font-size:12px; color:var(--muted); }
+.theme-toggle { flex:0 0 auto; min-height:34px; white-space:nowrap; }
+.side-nav { padding:16px 10px; }
+@media (min-width:901px) {
+  .layout { grid-template-columns:210px minmax(0,1fr); }
+  .side-nav { top:56px; height:calc(100dvh - 56px); }
+}
+.content { width:100%; max-width:1460px; margin-inline:auto; padding:20px clamp(14px,3vw,36px) 30px; }
+.screen-h1 { font-size:clamp(24px,3vw,34px); line-height:1.16; letter-spacing:-.045em; margin:0 0 16px; }
+.card { padding:clamp(13px,2vw,21px); border-radius:14px; }
+.card h2 { font-size:17px; }
+.subcard { border-radius:11px; }
+.company-bar { border-radius:12px; margin-bottom:22px; }
+.company-bar .bar-status:empty,.company-bar #analyze-meta:empty { display:none; }
+button,.menu-toggle,.drawer-close { background:var(--panel-2); color:var(--text); }
+button.primary { background:var(--accent); color:#fff; }
+html[data-theme="dark"] button.primary { color:#10203a; }
+.nav-group a:hover,tbody tr.clickable:hover { background:var(--hover); }
+.nav-group a.active,.filters button.active,.subtab.active {
+  background:var(--selected); color:var(--accent); border-color:var(--line);
+}
+.nav-group a.active { box-shadow:inset 3px 0 0 var(--accent); }
+.bar,.badge.code,blockquote { background:var(--panel-2); color:var(--text); }
+.ts.warnline,.tag { color:var(--watch); }
+.metric-btn:hover { color:var(--accent); }
+.highlighted,tr.highlighted td { background:var(--selected)!important; }
+.snapshot-warning { background:var(--panel-2); color:var(--watch); }
+.meta,.note,.status,.ts { font-family:inherit; }
+td.num,th.num,.kv dd,.clock .main { font-variant-numeric:tabular-nums; }
+html:not([data-theme="dark"]) .badge:is(.PASS,.verified,.intact,.met,.clock-ok) { color:#086044; background:#e7f6ef; border-color:#c0e7d4; }
+html:not([data-theme="dark"]) .badge:is(.value_present) { color:#2348a7; background:#ecf2ff; border-color:#cbd9fb; }
+html:not([data-theme="dark"]) .badge:is(.HOLD,.NOT_EVALUABLE,.unknown,.NONE,.UNAVAILABLE,.na,.unverified) { color:#46556c; background:#edf1f6; border-color:#cdd6e3; }
+html:not([data-theme="dark"]) .badge:is(.WATCH,.warning,.partial,.REANALYZE,.stale) { color:#7a4600; background:#fff3db; border-color:#f1d392; }
+html:not([data-theme="dark"]) .badge:is(.FAIL,.disproved,.not_met,.mismatch,.clock-error) { color:#a2292e; background:#feeeee; border-color:#f3cace; }
+.scan-coverage { display:block; font-weight:600; padding:9px 11px; background:var(--panel-2); border-radius:8px; }
+.scan-technical,.scan-compare-fold { border:1px solid var(--line); border-radius:10px; padding:8px 11px; margin:10px 0; }
+.scan-technical > summary,.scan-compare-fold > summary { color:var(--text); font-size:13px; font-weight:700; padding:3px 0; }
+.scan-compare-fold > summary { color:var(--accent); }
+.scan-compare-fold > section { background:var(--panel); }
+#screen-table th,#screen-table td { padding-block:10px; }
+#screen-table td:first-child { font-weight:700; }
+#screen-table.scan-compact tbody tr.clickable :is(.lineage,[data-audit-history]) { display:none; }
+#screen-table.scan-compact tbody tr.clickable > td:nth-child(10) .ts:nth-of-type(n+3) { display:none; }
+.scan-presentation { display:flex; gap:8px; align-items:center; justify-content:space-between; margin:6px 0; flex-wrap:wrap; }
+#screen-table.scan-compact :is(thead tr,tbody tr.clickable) > :is(:nth-child(5),:nth-child(6),:nth-child(7),:nth-child(9)) { display:none; }
+@media (max-width:680px) {
+  .topbar { gap:4px 7px; }
+  .brand { font-size:14px; }
+  .brand::before { display:none; }
+  .theme-toggle,.menu-toggle { padding:5px 7px; font-size:12px; }
+  .top-diagnostics > summary { padding-inline:3px; font-size:11px; }
+  .content { padding:14px 10px 24px; }
+  .company-bar { margin-bottom:16px; padding:9px; }
+  .company-bar .bar-label { display:none; }
+  #screen-table.scan-compact :is(thead tr,tbody tr.clickable) > :is(:nth-child(4),:nth-child(10),:nth-child(11),:nth-child(12)) { display:none; }
+  #screen-table.scan-compact :is(th,td) { white-space:normal; padding-inline:4px; overflow-wrap:anywhere; }
+  #screen-table.scan-compact :is(th,td):first-child { white-space:nowrap; }
+}
 </style>
 </head>
 <body>
@@ -281,8 +361,13 @@
 
 <header class="topbar">
   <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="side-nav">☰ 메뉴</button>
-  <div class="brand">investment-screen <span class="ver" id="version-label">v3 실시간 버퍼 스크리너</span></div>
-  <div class="status" id="server-status">서버 상태 확인 중…</div>
+  <div class="brand">기업발굴노트</div>
+  <details class="top-diagnostics"><summary>서버 상태</summary>
+    <div class="diagnostics-box"><span class="ver" id="version-label">버전 확인 중…</span>
+      <div class="status" id="server-status">서버 상태 확인 중…</div>
+    </div>
+  </details>
+  <button type="button" id="theme-toggle" class="theme-toggle" aria-label="다크 화면" aria-pressed="false">다크</button>
 </header>
 
 <div class="layout">
@@ -391,6 +476,8 @@ const state = {
   screenSector: "ALL",
   screenLoadedSort: null,
   screenRequest: 0,
+  screenShowDetails: false,
+  screenCompareOpen: false,
   analysis: null,
   analysisTicker: null,
   analysisAsOf: null,
@@ -1415,8 +1502,7 @@ function renderDiscoverResults(params) {
   let html = '<h1 id="screen-heading" class="screen-h1" tabindex="-1">' + esc(order) + "</h1>" +
     '<section class="card" id="research-first" hidden aria-label="먼저 볼 기업"></section>' +
     '<div class="card">' +
-      '<div class="section-title"><h2>스캔 결과 — 순위표</h2>' +
-        '<span class="meta">GET /api/screen — SEC EDGAR XBRL + Yahoo 시세 실시간 조회</span></div>' +
+      '<div class="section-title"><h2>후보 목록</h2></div>' +
       '<div class="toolbar">' +
         '<label>섹터 <select id="screen-sector">' + sectorOptions(body, state.screenSector) + '</select></label>' +
         '<label>정렬 <select id="screen-sort">' + sortOptions.map(function (o) {
@@ -1434,15 +1520,18 @@ function renderDiscoverResults(params) {
             f[1] + ' <span class="cnt"></span></button>';
         }).join("") +
       "</div>" +
-      '<div class="note" id="screen-coverage"></div>' +
+      '<div class="note scan-coverage" id="screen-coverage"></div>' +
       '<p class="note" id="screen-sector-note"></p>' +
-      '<div class="note" id="screen-note">아래 표는 <code>/api/screen</code> 응답을 그대로 표시합니다. 값이 <code>null</code> 이면 <b>N/A</b> 입니다(추정치를 채우지 않습니다).</div>' +
-      '<div class="clocks" id="screen-clocks"></div>' +
       '<div id="screen-status"></div>' +
       '<div id="screen-results-error"></div>' +
-      '<section class="subcard" id="candidate-compare" aria-label="후보 비교" hidden></section>' +
+      '<details id="compare-fold" class="scan-compare-fold"' + (state.screenCompareOpen ? ' open' : '') +
+        '><summary>후보 비교 · 같은 섹터 2~3개</summary>' +
+        '<section class="subcard" id="candidate-compare" aria-label="후보 비교" hidden></section></details>' +
+      '<div class="scan-presentation"><span class="meta">종목을 누르면 기업 분석이 열립니다.</span>' +
+        '<button type="button" id="scan-columns" aria-pressed="' + (state.screenShowDetails ? 'true' : 'false') +
+        '">' + (state.screenShowDetails ? '간단히 보기' : '모든 열 보기') + '</button></div>' +
       '<div class="table-wrap">' +
-        '<table id="screen-table">' +
+        '<table id="screen-table" class="' + (state.screenShowDetails ? '' : 'scan-compact') + '">' +
           "<thead><tr>" +
             '<th>티커</th><th>회사</th><th>판정</th>' +
             '<th class="num">총점</th><th class="num">질</th><th class="num">밸류</th><th class="num">안전마진</th>' +
@@ -1453,6 +1542,8 @@ function renderDiscoverResults(params) {
         "</table>" +
       "</div>" +
       '<div id="screen-failed"></div>' +
+      '<details class="scan-technical"><summary>가격·공시·계산 시각 및 데이터 안내</summary>' +
+        '<div class="note" id="screen-note"></div><div class="clocks" id="screen-clocks"></div></details>' +
     "</div>";
   if (!body) {
     html += '<p class="note">스캔 결과를 불러오지 못했습니다: ' + esc(state.screenError || NA) + "</p>";
@@ -1540,7 +1631,9 @@ function renderScreenTable() {
         '" data-row-index="' + idx + '" tabindex="0" role="link" aria-label="' + esc(row.ticker) + " 기업 분석 열기\">" +
         "<td><b>" + esc(row.ticker || NA) + "</b></td>" +
         "<td>" + esc(row.company_name || NA) + '<div class="ts">' + esc(SECTOR_NAMES.get(sectorKey(row.ticker))) + "</div>" + auditHistoryCell(auditByTicker.get(row.ticker)) + "</td>" +
-        "<td>" + badge(row.label || NA) + "</td>" +
+        "<td>" + badge(row.label || NA) +
+          ((rowCompute.state === "stale" || rowCompute.stale || rowCompute.recompute_failed) ?
+            '<div><span class="badge stale">계산 오래됨</span></div>' : '') + "</td>" +
         '<td class="num">' + fmtScore(row.total_score) + lineageCompact(lineage.total_score) + "</td>" +
         '<td class="num">' + fmtScore(row.quality_score) + lineageCompact(lineage.quality_score) + "</td>" +
         '<td class="num">' + fmtScore(row.valuation_score) + lineageCompact(lineage.valuation_score) + "</td>" +
@@ -3663,6 +3756,15 @@ function attachScreenHandlers(route) {
     if (btn) btn.addEventListener("click", startScanFromNew);
   } else if (s === "discover/results") {
     renderScreenTable();
+    const columns = document.getElementById("scan-columns");
+    if (columns) columns.addEventListener("click", () => {
+      state.screenShowDetails = !state.screenShowDetails;
+      document.getElementById("screen-table").classList.toggle("scan-compact", !state.screenShowDetails);
+      columns.setAttribute("aria-pressed", String(state.screenShowDetails));
+      columns.textContent = state.screenShowDetails ? "간단히 보기" : "모든 열 보기";
+    });
+    const fold = document.getElementById("compare-fold");
+    if (fold) fold.addEventListener("toggle", () => { state.screenCompareOpen = fold.open; });
     const sectorSel = document.getElementById("screen-sector");
     if (sectorSel) sectorSel.addEventListener("change", function () {
       if (!SECTOR_NAMES.has(sectorSel.value)) return;
@@ -3942,6 +4044,15 @@ window.addEventListener("popstate", function () {
 /* ========================================================================= */
 /* 시작                                                                      */
 /* ========================================================================= */
+const themeToggle = document.getElementById("theme-toggle");
+themeToggle.addEventListener("click", () => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme !== "dark";
+  root.dataset.theme = dark ? "dark" : "light";
+  themeToggle.textContent = dark ? "라이트" : "다크";
+  themeToggle.setAttribute("aria-pressed", String(dark));
+  themeToggle.setAttribute("aria-label", dark ? "라이트 화면" : "다크 화면");
+});
 window.scrollRestoration = "manual";
 if (!location.hash || location.hash === "#" || location.hash === "#/") {
   history.replaceState({}, "", routeHash("discover/new", {}));

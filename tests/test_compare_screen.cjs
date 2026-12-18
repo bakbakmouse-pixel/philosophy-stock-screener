@@ -7,7 +7,7 @@ const html = fs.readFileSync(process.env.TEST_HTML || path.join(__dirname, "../s
 const origin = "http://127.0.0.1:8123";
 const screen = {
   universe: ["KO", "PEP", "MNST", "XOM", "Z999", ...Array.from({length:95}, (_, i) => "FIX" + i)], universe_key: "expanded", generated_at: "2026-12-18T00:00:00Z",
-  items: ["KO", "PEP", "MNST", "XOM"].map(ticker => ({ticker, company_name: ticker, label: "HOLD"})),
+  items: ["KO", "PEP", "MNST", "XOM"].map(ticker => ({ticker, company_name: ({KO:"코카콜라",PEP:"펩시코",MNST:"몬스터 베버리지",XOM:"엑슨모빌"})[ticker], label: "HOLD", hold_category:"evidence"})),
   failed: [{ticker: "Z999", code: "UPSTREAM_FAILED", message: "test"}]
 };
 const annual = {
@@ -48,6 +48,27 @@ async function suite(browser, width, asOf) {
   });
   await page.goto(origin + "/#/discover/results?universe=expanded&limit=20");
   const compare = page.locator("#candidate-compare");
+  const cols = page.getByRole("button",{name:"모든 열 보기",exact:true});
+  const table = page.locator("#screen-table");
+  await table.locator("tbody tr[data-ticker=KO]").waitFor();
+  assert.equal(await page.locator("html").evaluate(el => getComputedStyle(el).colorScheme),"light");
+  assert.equal(await table.getByRole("columnheader",{name:"안전마진",exact:true}).count(),0);
+  assert.equal(await cols.isVisible(),true);
+  if (process.env.UI_SCREENSHOTS === "yes") {
+    const mark = page.locator("#screen-heading");
+    await mark.evaluate(el => { el.textContent += " · 화면 예시"; });
+    await page.screenshot({path:"/tmp/clearui/" + width + ".png", fullPage:true});
+  }
+  await cols.click();
+  assert.equal(await table.getByRole("columnheader",{name:"안전마진",exact:true}).isVisible(),true);
+  await page.getByRole("button",{name:"간단히 보기",exact:true}).click();
+  await page.getByRole("button",{name:"다크 화면",exact:true}).click();
+  assert.equal(await page.locator("html").getAttribute("data-theme"),"dark");
+  await page.getByRole("button",{name:"라이트 화면",exact:true}).click();
+  assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
+  assert.equal(await page.locator(".scan-technical").getAttribute("open"),null);
+  assert.equal(await page.locator("#compare-fold").getAttribute("open"),null);
+  await page.locator("#compare-fold > summary").click();
   await compare.getByRole("heading", {name:"후보 비교"}).waitFor().catch(async err => {console.error((await page.locator("body").innerText()).slice(0,3500), scans, errors); throw err;});
   assert.equal(calls.length, 0);
   assert.equal(await compare.locator('option[value="Z999"]').count(), 0);
@@ -89,6 +110,6 @@ async function suite(browser, width, asOf) {
   try {
     await suite(browser,1280,null);
     await suite(browser,390,"2026-04-01");
-    console.log("PASS: desktop and mobile candidate compare; no implicit requests, distinct periods, partial error, N/A and source checks");
+    console.log("PASS: 1280/390 light-dark, compact-full disclosure, candidate comparison, no extra scan");
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
