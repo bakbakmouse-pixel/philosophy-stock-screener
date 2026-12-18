@@ -40,7 +40,7 @@ import logging
 import sys
 from pathlib import Path
 from threading import BoundedSemaphore
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import Depends, FastAPI, Header, Query, Request
 from fastapi.exceptions import RequestValidationError
@@ -242,10 +242,14 @@ def create_app() -> FastAPI:
     def api_screen(
         limit: int = Query(20, ge=1, le=100, description="반환할 상위 종목 수"),
         sort: str = Query("score", description="score|quality|safety_margin|roic|roe|owner_earnings_yield|ticker"),
+        universe: Literal["base", "expanded"] = Query("base", description="base=기본 50, expanded=확장 100"),
         refresh: bool = Query(False, description="true면 스캔 캐시를 무시하고 재스캔"),
     ) -> dict:
         """프리셋 유니버스를 스캔·점수화해 Top N 반환."""
-        return service.screen_universe(limit=limit, sort=sort, refresh=refresh)
+        options = {"tickers": config.UNIVERSE_EXPANDED} if universe == "expanded" else {}
+        result = service.screen_universe(limit=limit, sort=sort, refresh=refresh, **options)
+        return {**result, "universe_key": universe,
+                "additional_tickers": config.UNIVERSE_EXPANSION if universe == "expanded" else ()}
 
     @application.post("/api/journal", status_code=201, dependencies=[Depends(require_write_access)])
     def api_journal_create(payload: JournalCreateRequest) -> dict[str, Any]:
