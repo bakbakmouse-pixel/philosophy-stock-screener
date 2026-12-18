@@ -257,3 +257,66 @@ python3 scripts/stage5_verify_ui.py \
 | `docs/reviews/stage5_screenshots/mobile_390_menu_open.png` | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/6f06a757df002ec37f2f5c7a05d7d96c43492f15/docs/reviews/stage5_screenshots/mobile_390_menu_open.png) | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/6f06a757df002ec37f2f5c7a05d7d96c43492f15/docs/reviews/stage5_screenshots/mobile_390_menu_open.png) |
 | `docs/reviews/stage5_screenshots/pc_1280_ops.png` | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/6f06a757df002ec37f2f5c7a05d7d96c43492f15/docs/reviews/stage5_screenshots/pc_1280_ops.png) | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/6f06a757df002ec37f2f5c7a05d7d96c43492f15/docs/reviews/stage5_screenshots/pc_1280_ops.png) |
 
+
+---
+
+## 10. Dot 지적 3건 수정과 회귀 검증 (기준 SHA `00dc31ae11dd4adda7a3fee0a558e88bb72f05f2`)
+
+5단계 승인본 위에서 Dot 지적 3가지만 수정했다. **메뉴·뒤로가기·판단 기록·엔진(`src/screener_v3/*`)·`app.py`·`main`은 건드리지 않았다**(`git diff --name-only 00dc31a -- src/screener_v3` → 0파일, `src/api_v3/app.py` 0줄).
+
+### 10-1. 수정 내용
+
+| # | 지적 | 수정 | 위치 |
+|---|---|---|---|
+| ① | 연간 수치 클릭이 지표만 넘겨 연도 행을 못 짚음 | 연간 셀에 `data-metric-year`(회계연도)를 함께 싣고 `#/analysis/evidence?…&metric=…&fy=YYYY-MM-DD` 로 이동 → `highlightMetric(metric, fy)` 가 `[data-evidence-row="<metric>\|<fy>"]` **행 하나만** `.highlighted` + `scrollIntoView({block:"center"})` + 포커스. 연도 행이 없으면 다른 행으로 대신 가지 않고 "해당 연도 행 없음(N/A)"만 남긴다 | `index.html` `annualMetricBtn`·`annualCellHtml`·`highlightMetric`·`openEvidenceMetric`, CSS `tr.annual-row`/`tr.highlighted` |
+| ① | 연간 값의 `accn` 이 없는데 최신 분기·TTM 공시를 대신 붙임 | 연간 공시 칸은 응답의 **값-출처 쌍**(`{field}__accn`·`{field}__form`·`{field}__period_end`)만 본다(`annualAccnState`). 접수번호 없음 / 기간 불일치 / 서식이 연간 공시(10-K·10-K/A) 아님 → `원공시 미확인 · 내렸음` 배지 + 사유, 링크 없음. **최신 분기·TTM·일반 SEC 목록 URL 로 대체하는 경로 자체가 없다** | 〃 |
+| ① | 연간 현금과 제외된 분기 현금 값이 같은 엔진 사례 | 연간 현금은 위 같은 규칙(연간 공시·기간 일치 필요)으로 판정하고, evidence `cash` 카드는 응답 `lineage_status=incomplete` 또는 `source_basis=unidentified` 이면 `cashDowngrade` 로 accn 링크·검증 배지를 내린다 | `index.html` `annualAccnState`·`evidenceCardHtml` |
+| ② | 미인증 `#/ops` 진입 | 공개 화면(메뉴·푸터)에서 진입 링크·`.footer-ops` CSS 삭제, `state.opsUnlocked`·`#ops-unlock` 게이트 해제 버튼·`#ops-refresh` 핸들러 삭제. `#/ops` 는 주소로 직접 들어와도 **차단 안내(`#ops-gate`)만** 렌더(상태 카드·서버 정보·Journal 경로·워치 JSON·identity 렌더 코드 0). 승인 범위 밖 인증 시스템은 구현하지 않았다 | 〃 `renderOps`·`attachScreenHandlers` |
+| ③ | `OCF−CapEx` 를 `FCF`/`Owner Earnings` 로 표기 | 연간 표·TTM·DCF 입력·증거·가설·스캔 열·Q3 스냅샷·도움말에서 `OCF−CapEx` 를 **`FCF 대리지표`** 로 표기. **공시 근거를 갖춘 `Owner Earnings`**(응답 `financials.derived[].oe_1986`, 유지 CapEx·유지 운전자본 근거 필요, 없으면 N/A)를 별도 행으로 분리하고, **`DCF 입력`**(`owner_earnings_ttm` = OCF TTM − CapEx TTM)을 화면 문구에서 명시적으로 구분. 저장 데이터·수식·판정 변경 0줄 | 〃 (라벨·문구만) |
+
+### 10-2. pytest (전체)
+
+```text
+$ python3 -m pytest tests/test_stage5_screen_reorg.py -q
+22 passed in 0.51s          # 기존 18 + 이번 회귀 4
+
+$ python3 -m pytest -q
+2 failed, 444 passed, 4 warnings in 4.37s
+```
+
+- 실패 2건은 기준 SHA(00dc31a)와 같은 **환경 의존 실데이터 테스트**다(`tests/test_v3_as_of.py::…[HD]`·`[LOW]`, 사유: 샌드박스에서 `data.sec.gov` 차단 → `edgar.resolve_ticker()` None). 440 → 444 passed(신규 4건).
+- 신규 회귀: `test_annual_value_click_carries_metric_and_fiscal_year_to_evidence_row`, `test_annual_accn_link_only_from_response_annual_filing_or_dropped`, `test_ops_route_shows_only_block_notice_without_operator_auth`, `test_fcf_proxy_owner_earnings_and_dcf_input_are_distinguished`. 기존 계약 중 운영 진단 게이트·푸터 링크를 고정하던 단언 3건은 이번 지적에 맞게 갱신했다.
+
+### 10-3. Playwright 실조작 회귀 (`scripts/stage5_verify_ui.py` 갱신, 2026-12-18 실행)
+
+```bash
+LD_LIBRARY_PATH=/workspace/tooling/chrome-deps/usr/lib/x86_64-linux-gnu TMPDIR=/workspace/tmp \
+python3 scripts/stage5_verify_ui.py \
+    --out-dir /workspace/downloads/stage5_ui_screenshots_v2 --docs-dir docs/reviews/stage5_screenshots
+# 결과: {"ok": true} · 파일 70개(스크린샷 69 + report 1) · 커밋 증거 39장 복사
+```
+
+| 검증 | 결과(실측) | 증거 |
+|---|---|---|
+| ① 서로 다른 연도 2개 클릭 | ADM · 연간 OCF `2016-12-31`/`2025-12-31` 클릭 → 각각 해시 `metric=annual_ocf&fy=…`, `.highlighted` 1개, 포커스 `annual_ocf\|2016-12-31` / `annual_ocf\|2025-12-31`, 두 해시안 다른 행, 두 행 모두 `원공시 미확인 · 내렸음` + **행 내 `<a>` 0개** | `dotfix_annual_ocf_2016-12-31.png` · report `dot_fixes.checks.annual_click_year_rows` |
+| ①b 연간·제외된 분기 현금 동일값 사례(KDP) | **내림**: FY2017-09-30 현금 66,000,000 — 그 날짜 잔액의 유일한 사실 행이 10-Q(`0001418135-17-000047`, filed 2017-10-25) → `원공시 미확인 · 내렸음`(사유 `출처 서식 10-Q — 연간 공시(10-K) 아님`), 링크 0. **유지**: FY2017-12-31 현금 90,000,000 — 같은 값이 10-Q(`0001418135-18-000035`)에도 있으나 응답이 채택한 쌍이 10-K(`0001418135-19-000007`, filed 2019-02-28) → 링크 + `공시 연결`. 연간 현금 카드 링크 수 9 = 연간(10-K) 출처 연도 수 | `dotfix_annual_cash_kdp_2017-09-30.png` · report `dot_fixes.checks.annual_cash_source_case` |
+| ② 공개 화면 `#/ops` 링크 0건 & 직접 진입 | 3 뷰포트 메뉴 스윕 + 새 후보 찾기·한눈에 보기·계산 규칙에서 `href` 에 ops 0건, `#/ops` 직접 진입 시 `#ops-gate` 차단 안내만(`운영자 인증 필요`·`접근 차단`), `edgar_identity`·`write_protection`·`schema_version`·`server_time`·`ops-unlock`·`ops-refresh` **렌더 0** | `pc_1280_ops.png` · `dotfix_ops_gate.png` · report `ops_no_public_link`/`ops_direct_entry_blocked`/`ops_unauthenticated` |
+| ③ FCF 대리지표·OE·DCF 입력 구분 | 핵심 재무: `FCF 대리지표 (OCF − CapEx)`, `Owner Earnings (공시 근거)`, `DCF 입력`, `OCF TTM − CapEx TTM(1986 Owner Earnings 아님)` 표시, `Owner Earnings(TTM)`·`Owner Earnings (OCF−CapEx)` **0건**. 가격·차트: `FCF 대리지표 수익률`/`스프레드`(OE 약어 0건). DCF 계산 fixture(FRESH): `DCF 입력 — FCF 대리지표 TTM(OCF TTM − CapEx TTM)` | `dotfix_fcf_proxy_labels.png` · `dotfix_dcf_input_label.png` · report `fcf_proxy_vs_owner_earnings` |
+| 회귀 없음(3 뷰포트) | PC 1280 / 좁은 PC 1024 / 모바일 390 모두 `ok: true` · 콘솔 에러 0 · 실패 요청 0 · 가로 넘침 0 · 잘림 0 · 민감정보 0, 메뉴 스윕 16화면×3뷰포트 `overflow_x` 최대 0 | report `viewports.*` |
+| 메뉴·뒤로가기·판단 기록·stale/미확인 유지 | `flow1`·`flow2`(필터 HOLD·정렬 ticker·스크롤 복원·last-viewed)·`flow4`(저장→재열람)·fixture 상태 배지 전부 통과(기존 항목 그대로) | report `viewports.*.checks`, `fixture` |
+| 25종목 불변 | `scripts/stage4_replay_compare.py --baseline out/stage5_after_scores.json` → `{"tickers": 25, "fields_checked": 645, "identical": true}`, analyze/screen 차이 0건 | `out/stage5_dotfix_after_scores.json` |
+
+### 10-4. 엔진 한계·버그로 별도 기록한 것 (이번에 엔진은 고치지 않음)
+
+1. **연간 손익·현금흐름의 공시 접수번호가 응답에 없다** — `src/screener_v3/data.py` 연차 레코드는 흐름(flow) 필드에 `{name}__filed` 만 남기고(241–245행), `{name}__accn`·`{name}__form` 은 잔액(instant) 필드에만 남긴다(246–256행). 그래서 매출·영업이익·순이익·OCF·CapEx 의 연간 값은 원공시를 특정할 수 없다 → 화면은 `원공시 미확인` 으로 두고 TTM·최신 분기로 대체하지 않는다.
+2. **회계연도 변경 구간에서 연간 값의 출처가 분기 공시가 된다** — `data.py:_instant_at`(22–34행)은 기간 말 **날짜만** 맞춘다. KDP 는 회계연도가 9월→12월로 바뀌어 FY2017-09-30 잔액의 사실 행이 10-Q 하나뿐이고, 연간 시계열의 그 해 현금 값(66,000,000)의 출처가 10-Q(`0001418135-17-000047`)가 된다. 2단계 §10-2 의 "같은 날 10-K 행 우선" 규칙은 10-K 행이 있을 때만 작동한다. 값·점수는 바뀌지 않지만 **연간 값에 분기 접수번호가 붙는 계보 한계**이므로 화면에서 링크·배지를 내렸다.
+3. **같은 기간 값 재작성** — KDP FY2017-12-31 현금은 2018-02-14 10-K `61,000,000` → 2019-02-28 10-K `90,000,000` 로 재작성됐고, 같은 90,000,000 이 10-Q(`0001418135-18-000035`, 2018-11-08)에도 실려 있다. 엔진은 2단계 §10-2 규칙대로 **최신 값 + 그 공시(10-K `19-000007`)** 쌍을 채택하며, 화면은 그 쌍을 그대로 표시한다(임의 판단 없음).
+4. **evidence `cash` 의 연간 대체 경로는 이번 번들에서 관측되지 않았다** — 25종목 중 24종목이 `source_basis=latest_balance_sheet_snapshot`(10-Q), TSN·HRL 만 10-K(`annual`)이며 전부 `lineage_status=same_filing` 이다. `annual_fiscal_year_end_fallback`·`unidentified`·`incomplete` 경로의 내림 표시는 코드 원문확인만 했고 실브라우저 관측은 **미검증**(다음 확인 지점: 분기 현금이 없고 연간 현금으로 대체되는 입력에서 `#/analysis/evidence` 확인).
+
+이 절은 앞선 §1-3(연간 `accn` 은 N/A 고정)과 §7-7(운영 진단 게이트는 UI 확인 버튼) 설명을 대체한다.
+
+### 10-5. 미검증
+
+1. **SEC 공시 링크 실제 HTTP 200** — 이 샌드박스는 `www.sec.gov` 접근이 차단(403)이라 링크 대상 문서를 열지 못했다. 링크는 표준 filing-index URL 규칙(`secFilingUrl(cik, accn)`)으로 조립하며 코드·DOM 확인까지다.
+2. **실기기·다른 브라우저** — Playwright Chromium 3 뷰포트만 실행(iOS/Android 실기기, Safari·Firefox 미검증).
+3. 위 10-4-4 의 `annual_fiscal_year_end_fallback`/`unidentified` 내림 경로(코드 원문확인).

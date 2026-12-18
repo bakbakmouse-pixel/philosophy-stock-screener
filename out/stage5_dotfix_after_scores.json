@@ -1,0 +1,2320 @@
+{
+ "src": "/workspace/work/stage5_ui_reorg/repo/src",
+ "tickers": [
+  "KO",
+  "PEP",
+  "MNST",
+  "MDLZ",
+  "KDP",
+  "HSY",
+  "ADM",
+  "KHC",
+  "STZ",
+  "TSN",
+  "COKE",
+  "BG",
+  "GIS",
+  "BF-A",
+  "SJM",
+  "MKC",
+  "HRL",
+  "CELH",
+  "TAP",
+  "DAR",
+  "PPC",
+  "LW",
+  "CAG",
+  "CPB",
+  "INGR"
+ ],
+ "analyze": {
+  "KO": {
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 81.74,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ],
+   "hold_category": "evidence",
+   "hold_category_label": "근거 부족",
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": "PASS",
+   "moat_total": 81.74,
+   "moat_components": {
+    "roic": 18.014,
+    "roe": 15.0,
+    "gp_over_assets": 6.303,
+    "margins": 13.303,
+    "owner_earnings": 15.0,
+    "shareholder_returns": 8.276,
+    "balance_sheet": 5.843
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "market_cap": 400679183482.0,
+   "price": 93.14,
+   "ev_over_ebit": 27.97,
+   "owner_earnings_yield": 0.035644,
+   "roic_mean": 0.151718,
+   "roe_mean": 0.351747,
+   "freshness_keys": [
+    "as_of_mode",
+    "calendar_note",
+    "calendar_source",
+    "compute",
+    "filings",
+    "is_delayed",
+    "now",
+    "price",
+    "principles",
+    "schema",
+    "treasury"
+   ],
+   "price_trade_display": "가격 2026-12-16 종가 ET (지연)",
+   "compute_display": "계산 12-18 11:59 KST",
+   "filing_text": [
+    "기간 2026-10-02 · 제출 2026-10-28 (시각 미제공) · 10-Q · accn 0001628280-26-067844"
+   ]
+  },
+  "PEP": {
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 77.88,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN"
+   ],
+   "hold_category": null,
+   "hold_category_label": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": "FAIL",
+   "moat_total": 77.88,
+   "moat_components": {
+    "roic": 19.371,
+    "roe": 15.0,
+    "gp_over_assets": 8.673,
+    "margins": 8.444,
+    "owner_earnings": 14.727,
+    "shareholder_returns": 9.239,
+    "balance_sheet": 2.428
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "market_cap": 185469062621.0,
+   "price": 136.1,
+   "ev_over_ebit": 15.16,
+   "owner_earnings_yield": 0.056457,
+   "roic_mean": 0.177302,
+   "roe_mean": 0.547645,
+   "freshness_keys": [
+    "as_of_mode",
+    "calendar_note",
+    "calendar_source",
+    "compute",
+    "filings",
+    "is_delayed",
+    "now",
+    "price",
+    "principles",
+    "schema",
+    "treasury"
+   ],
+   "price_trade_display": "가격 2026-12-16 종가 ET (지연)",
+   "compute_display": "계산 12-18 11:59 KST",
+   "filing_text": [
+    "기간 2026-09-05 · 제출 2026-10-08 (시각 미제공) · 10-Q · accn 0000077476-26-000048"
+   ]
+  },
+  "MNST": {
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 90.13,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "MISSING_CORE_INPUT",
+    "GATE_INPUT_MISSING"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ],
+   "hold_category": "evidence",
+   "hold_category_label": "근거 부족",
+   "missing_core_inputs": [
+    "roic"
+   ],
+   "core_input_coverage": 0.833,
+   "gate_status": "PASS",
+   "moat_total": 90.13,
+   "moat_components": {
+    "roic": 22.991,
+    "roe": 14.693,
+    "gp_over_assets": 8.51,
+    "margins": 9.925,
+    "owner_earnings": 15.0,
+    "shareholder_returns": 10.0,
+    "balance_sheet": null
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "market_cap": 86013073853.0,
+   "price": 43.94,
+   "ev_over_ebit": null,
+   "owner_earnings_yield": 0.022339,
+   "roic_mean": 0.282412,
+   "roe_mean": 0.23976,
+   "freshness_keys": [
+    "as_of_mode",
+    "calendar_note",
+    "calendar_source",
+    "compute",
+    "filings",
+    "is_delayed",
+    "now",
+    "price",
+    "principles",
+    "schema",
+    "treasury"
+   ],
+   "price_trade_display": "가격 2026-12-16 종가 ET (지연)",
+   "compute_display": "계산 12-18 11:59 KST",
+   "filing_text": [
+    "기간 2026-09-30 · 제출 2026-11-06 (시각 미제공) · 10-Q · accn 0001104659-26-123503"
+   ]
+  },
+  "MDLZ": {
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 54.86,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ],
+   "hold_category": null,
+   "hold_category_label": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": "FAIL",
+   "moat_total": 54.86,
+   "moat_components": {
+    "roic": 4.33,
+    "roe": 9.862,
+    "gp_over_assets": 4.052,
+    "margins": 9.981,
+    "owner_earnings": 14.836,
+    "shareholder_returns": 10.0,
+    "balance_sheet": 1.802
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "market_cap": 79228824142.0,
+   "price": 62.59,
+   "ev_over_ebit": 18.17,
+   "owner_earnings_yield": 0.04617,
+   "roic_mean": 0.070957,
+   "roe_mean": 0.127249,
+   "freshness_keys": [
+    "as_of_mode",
+    "calendar_note",
+    "calendar_source",
+    "compute",
+    "filings",
+    "is_delayed",
+    "now",
+    "price",
+    "principles",
+    "schema",
+    "treasury"
+   ],
+   "price_trade_display": "가격 2026-12-16 종가 ET (지연)",
+   "compute_display": "계산 12-18 11:59 KST",
+   "filing_text": [
+    "기간 2026-09-30 · 제출 2026-10-29 (시각 미제공) · 10-Q · accn 0001628280-26-068256"
+   ]
+  },
+  "KDP": {
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 44.68,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "SHARE_DILUTION",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "hold_category": null,
+   "hold_category_label": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": "FAIL",
+   "moat_total": 44.68,
+   "moat_components": {
+    "roic": 0.506,
+    "roe": 7.279,
+    "gp_over_assets": 3.423,
+    "margins": 11.671,
+    "owner_earnings": 15.0,
+    "shareholder_returns": 6.0,
+    "balance_sheet": 0.8
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "market_cap": 43999460156.0,
+   "price": 32.33,
+   "ev_over_ebit": 19.89,
+   "owner_earnings_yield": 0.052887,
+   "roic_mean": 0.058329,
+   "roe_mean": 0.072928,
+   "freshness_keys": [
+    "as_of_mode",
+    "calendar_note",
+    "calendar_source",
+    "compute",
+    "filings",
+    "is_delayed",
+    "now",
+    "price",
+    "principles",
+    "schema",
+    "treasury"
+   ],
+   "price_trade_display": "가격 2026-12-16 종가 ET (지연)",
+   "compute_display": "계산 12-18 11:59 KST",
+   "filing_text": [
+    "기간 2026-09-30 · 제출 2026-11-09 (시각 미제공) · 10-Q · accn 0001418135-26-000066"
+   ]
+  },
+  "HSY": {
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 81.97,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "STALE_SHARES",
+    "MARKET_CAP_NA",
+    "GATE_INPUT_MISSING"
+   ],
+   "warnings": [
+    "VOLATILE_MARGINS"
+   ],
+   "hold_category": "evidence",
+   "hold_category_label": "근거 부족",
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": "PASS",
+   "moat_total": 81.97,
+   "moat_components": {
+    "roic": 21.541,
+    "roe": 15.0,
+    "gp_over_assets": 8.425,
+    "margins": 10.961,
+    "owner_earnings": 15.0,
+    "shareholder_returns": 6.0,
+    "balance_sheet": 5.042
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "market_cap": null,
+   "price": 167.28,
+   "ev_over_ebit": null,
+   "owner_earnings_yield": null,
+   "roic_mean": 0.239435,
+   "roe_mean": 0.646952,
+   "freshness_keys": [
+    "as_of_mode",
+    "calendar_note",
+    "calendar_source",
+    "compute",
+    "filings",
+    "is_delayed",
+    "now",
+    "price",
+    "principles",
+    "schema",
+    "treasury"
+   ],
+   "price_trade_display": "가격 2026-12-16 종가 ET (지연)",
+   "compute_display": "계산 12-18 11:59 KST",
+   "filing_text": [
+    "기간 2026-09-27 · 제출 2026-10-29 (시각 미제공) · 10-Q · accn 0001628280-26-068136"
+   ]
+  },
+  "ADM": {
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 37.94,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_FCF_CONVERSION",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "hold_category": "evidence",
+   "hold_category_label": "근거 부족",
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": "PASS",
+   "moat_total": 37.94,
+   "moat_components": {
+    "roic": 0.793,
+    "roe": 8.53,
+    "gp_over_assets": 2.122,
+    "margins": 5.158,
+    "owner_earnings": 6.966,
+    "shareholder_returns": 10.0,
+    "balance_sheet": 4.373
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "market_cap": 28950164449.0,
+   "price": 60.83,
+   "ev_over_ebit": 12.56,
+   "owner_earnings_yield": 0.011952,
+   "roic_mean": 0.07272,
+   "roe_mean": 0.100598,
+   "freshness_keys": [
+    "as_of_mode",
+    "calendar_note",
+    "calendar_source",
+    "compute",
+    "filings",
+    "is_delayed",
+    "now",
+    "price",
+    "principles",
+    "schema",
+    "treasury"
+   ],
+   "price_trade_display": "가격 2026-12-16 종가 ET (지연)",
+   "compute_display": "계산 12-18 11:59 KST",
+   "filing_text": [
+    "기간 2026-09-30 · 제출 2026-11-03 (시각 미제공) · 10-Q · accn 0000007084-26-000057"
+   ]
+  },
+  "KHC": {
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 31.91,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "MISSING_CORE_INPUT"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "hold_category": null,
+   "hold_category_label": null,
+   "missing_core_inputs": [
+    "fcf_conversion"
+   ],
+   "core_input_coverage": 0.833,
+   "gate_status": "FAIL",
+   "moat_total": 31.91,
+   "moat_components": {
+    "roic": 0.0,
+    "roe": 4.515,
+    "gp_over_assets": 1.789,
+    "margins": 1.922,
+    "owner_earnings": 14.164,
+    "shareholder_returns": 8.717,
+    "balance_sheet": 0.8
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "market_cap": 27595052731.0,
+   "price": 23.31,
+   "ev_over_ebit": null,
+   "owner_earnings_yield": 0.127994,
+   "roic_mean": 0.011991,
+   "roe_mean": 0.016494,
+   "freshness_keys": [
+    "as_of_mode",
+    "calendar_note",
+    "calendar_source",
+    "compute",
+    "filings",
+    "is_delayed",
+    "now",
+    "price",
+    "principles",
+    "schema",
+    "treasury"
+   ],
+   "price_trade_display": "가격 2026-12-16 종가 ET (지연)",
+   "compute_display": "계산 12-18 11:59 KST",
+   "filing_text": [
+    "기간 2026-09-26 · 제출 2026-11-04 (시각 미제공) · 10-Q · accn 0001637459-26-000081"
+   ]
+  },
+  "STZ": {
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 46.01,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "FREQUENT_LOSSES",
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "MARKET_CAP_NA",
+    "GATE_INPUT_MISSING"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "hold_category": null,
+   "hold_category_label": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": "FAIL",
+   "moat_total": 46.01,
+   "moat_components": {
+    "roic": 3.318,
+    "roe": 8.583,
+    "gp_over_assets": 4.587,
+    "margins": 7.667,
+    "owner_earnings": 14.095,
+    "shareholder_returns": 6.0,
+    "balance_sheet": 1.758
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "market_cap": null,
+   "price": 137.92,
+   "ev_over_ebit": null,
+   "owner_earnings_yield": null,
+   "roic_mean": 0.091035,
+   "roe_mean": 0.14165,
+   "freshness_keys": [
+    "as_of_mode",
+    "calendar_note",
+    "calendar_source",
+    "compute",
+    "filings",
+    "is_delayed",
+    "now",
+    "price",
+    "principles",
+    "schema",
+    "treasury"
+   ],
+   "price_trade_display": "가격 2026-12-16 종가 ET (지연)",
+   "compute_display": "계산 12-18 11:59 KST",
+   "filing_text": [
+    "기간 2026-08-31 · 제출 2026-10-07 (시각 미제공) · 10-Q · accn 0000016918-26-000040"
+   ]
+  },
+  "TSN": {
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 37.32,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "hold_category": null,
+   "hold_category_label": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": "FAIL",
+   "moat_total": 37.32,
+   "moat_components": {
+    "roic": 0.0,
+    "roe": 8.655,
+    "gp_over_assets": 3.156,
+    "margins": 3.248,
+    "owner_earnings": 12.48,
+    "shareholder_returns": 8.98,
+    "balance_sheet": 0.8
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "market_cap": 22418820000.0,
+   "price": 63.33,
+   "ev_over_ebit": 26.68,
+   "owner_earnings_yield": 0.074179,
+   "roic_mean": 0.076701,
+   "roe_mean": 0.113105,
+   "freshness_keys": [
+    "as_of_mode",
+    "calendar_note",
+    "calendar_source",
+    "compute",
+    "filings",
+    "is_delayed",
+    "now",
+    "price",
+    "principles",
+    "schema",
+    "treasury"
+   ],
+   "price_trade_display": "가격 2026-12-16 종가 ET (지연)",
+   "compute_display": "계산 12-18 11:59 KST",
+   "filing_text": [
+    "기간 2026-10-03 · 제출 2026-11-16 (시각 미제공) · 10-K · accn 0000100493-26-000079",
+    "기간 2026-10-03 · 제출 2026-12-16 (시각 미제공) · DEF 14A · accn 0000100493-26-000089"
+   ]
+  },
+  "COKE": {
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 67.41,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NEGATIVE_EQUITY",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "STALE_SHARES",
+    "MARKET_CAP_NA"
+   ],
+   "warnings": [
+    "EQUITY_SHRED_BY_BUYBACKS",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "hold_category": null,
+   "hold_category_label": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": "FAIL",
+   "moat_total": 67.41,
+   "moat_components": {
+    "roic": 15.146,
+    "roe": 14.5,
+    "gp_over_assets": 9.183,
+    "margins": 8.296,
+    "owner_earnings": 9.5,
+    "shareholder_returns": 7.516,
+    "balance_sheet": 3.268
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "market_cap": null,
+   "price": 211.89,
+   "ev_over_ebit": null,
+   "owner_earnings_yield": null,
+   "roic_mean": 0.212928,
+   "roe_mean": 0.408707,
+   "freshness_keys": [
+    "as_of_mode",
+    "calendar_note",
+    "calendar_source",
+    "compute",
+    "filings",
+    "is_delayed",
+    "now",
+    "price",
+    "principles",
+    "schema",
+    "treasury"
+   ],
+   "price_trade_display": "가격 2026-12-16 종가 ET (지연)",
+   "compute_display": "계산 12-18 11:59 KST",
+   "filing_text": [
+    "기간 2026-10-02 · 제출 2026-11-04 (시각 미제공) · 10-Q · accn 0001628280-26-070175"
+   ]
+  },
+  "BG": {
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 36.25,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "SHARE_DILUTION",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_FCF_CONVERSION",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "hold_category": null,
+   "hold_category_label": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": "FAIL",
+   "moat_total": 36.25,
+   "moat_components": {
+    "roic": 3.537,
+    "roe": 11.603,
+    "gp_over_assets": 3.169,
+    "margins": 6.001,
+    "owner_earnings": 5.141,
+    "shareholder_returns": 6.0,
+    "balance_sheet": 0.8
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "market_cap": 16591615748.0,
+   "price": 86.35,
+   "ev_over_ebit": 20.41,
+   "owner_earnings_yield": -0.160081,
+   "roic_mean": 0.101121,
+   "roe_mean": 0.162054,
+   "freshness_keys": [
+    "as_of_mode",
+    "calendar_note",
+    "calendar_source",
+    "compute",
+    "filings",
+    "is_delayed",
+    "now",
+    "price",
+    "principles",
+    "schema",
+    "treasury"
+   ],
+   "price_trade_display": "가격 2026-12-16 종가 ET (지연)",
+   "compute_display": "계산 12-18 11:59 KST",
+   "filing_text": [
+    "기간 2026-09-30 · 제출 2026-10-29 (시각 미제공) · 10-Q · accn 0001628280-26-068130"
+   ]
+  },
+  "GIS": {
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 61.06,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "MISSING_CORE_INPUT"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "hold_category": null,
+   "hold_category_label": null,
+   "missing_core_inputs": [
+    "gpa",
+    "fcf_conversion"
+   ],
+   "core_input_coverage": 0.667,
+   "gate_status": "FAIL",
+   "moat_total": 61.06,
+   "moat_components": {
+    "roic": 7.07,
+    "roe": 14.5,
+    "gp_over_assets": null,
+    "margins": 7.583,
+    "owner_earnings": 15.0,
+    "shareholder_returns": 10.0,
+    "balance_sheet": 0.8
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "market_cap": 16195673592.0,
+   "price": 30.29,
+   "ev_over_ebit": null,
+   "owner_earnings_yield": 0.095464,
+   "roic_mean": 0.109968,
+   "roe_mean": 0.251595,
+   "freshness_keys": [
+    "as_of_mode",
+    "calendar_note",
+    "calendar_source",
+    "compute",
+    "filings",
+    "is_delayed",
+    "now",
+    "price",
+    "principles",
+    "schema",
+    "treasury"
+   ],
+   "price_trade_display": "가격 2026-12-16 종가 ET (지연)",
+   "compute_display": "계산 12-18 11:59 KST",
+   "filing_text": [
+    "기간 2026-08-30 · 제출 2026-09-23 (시각 미제공) · 10-Q · accn 0001628280-26-063201"
+   ]
+  },
+  "BF-A": {
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 80.13,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ],
+   "hold_category": "evidence",
+   "hold_category_label": "근거 부족",
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": "PASS",
+   "moat_total": 80.13,
+   "moat_components": {
+    "roic": 19.687,
+    "roe": 15.0,
+    "gp_over_assets": 7.587,
+    "margins": 10.355,
+    "owner_earnings": 14.237,
+    "shareholder_returns": 8.991,
+    "balance_sheet": 4.275
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "market_cap": 13138848990.0,
+   "price": 28.59,
+   "ev_over_ebit": 15.3,
+   "owner_earnings_yield": 0.073675,
+   "roic_mean": 0.199573,
+   "roe_mean": 0.371574,
+   "freshness_keys": [
+    "as_of_mode",
+    "calendar_note",
+    "calendar_source",
+    "compute",
+    "filings",
+    "is_delayed",
+    "now",
+    "price",
+    "principles",
+    "schema",
+    "treasury"
+   ],
+   "price_trade_display": "가격 2026-12-16 종가 ET (지연)",
+   "compute_display": "계산 12-18 11:59 KST",
+   "filing_text": [
+    "기간 2026-10-31 · 제출 2026-12-03 (시각 미제공) · 10-Q · accn 0000014693-26-000059"
+   ]
+  },
+  "SJM": {
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 38.86,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "FREQUENT_LOSSES",
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "MISSING_CORE_INPUT"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "hold_category": null,
+   "hold_category_label": null,
+   "missing_core_inputs": [
+    "fcf_conversion"
+   ],
+   "core_input_coverage": 0.833,
+   "gate_status": "FAIL",
+   "moat_total": 38.86,
+   "moat_components": {
+    "roic": 0.0,
+    "roe": 5.061,
+    "gp_over_assets": 4.398,
+    "margins": 3.601,
+    "owner_earnings": 15.0,
+    "shareholder_returns": 10.0,
+    "balance_sheet": 0.8
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "market_cap": 13298330983.0,
+   "price": 124.34,
+   "ev_over_ebit": 24.39,
+   "owner_earnings_yield": 0.113698,
+   "roic_mean": 0.04569,
+   "roe_mean": 0.049942,
+   "freshness_keys": [
+    "as_of_mode",
+    "calendar_note",
+    "calendar_source",
+    "compute",
+    "filings",
+    "is_delayed",
+    "now",
+    "price",
+    "principles",
+    "schema",
+    "treasury"
+   ],
+   "price_trade_display": "가격 2026-12-16 종가 ET (지연)",
+   "compute_display": "계산 12-18 11:59 KST",
+   "filing_text": [
+    "기간 2026-10-31 · 제출 2026-11-24 (시각 미제공) · 10-Q · accn 0000091419-26-000111"
+   ]
+  },
+  "MKC": {
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 62.52,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "SLOW_DILUTION"
+   ],
+   "hold_category": null,
+   "hold_category_label": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": "FAIL",
+   "moat_total": 62.52,
+   "moat_components": {
+    "roic": 7.125,
+    "roe": 13.55,
+    "gp_over_assets": 5.25,
+    "margins": 10.207,
+    "owner_earnings": 14.987,
+    "shareholder_returns": 6.863,
+    "balance_sheet": 4.533
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "market_cap": 12632863000.0,
+   "price": 46.91,
+   "ev_over_ebit": 16.78,
+   "owner_earnings_yield": 0.072747,
+   "roic_mean": 0.093119,
+   "roe_mean": 0.20167,
+   "freshness_keys": [
+    "as_of_mode",
+    "calendar_note",
+    "calendar_source",
+    "compute",
+    "filings",
+    "is_delayed",
+    "now",
+    "price",
+    "principles",
+    "schema",
+    "treasury"
+   ],
+   "price_trade_display": "가격 2026-12-16 종가 ET (지연)",
+   "compute_display": "계산 12-18 11:59 KST",
+   "filing_text": [
+    "기간 2026-08-31 · 제출 2026-10-01 (시각 미제공) · 10-Q · accn 0000063754-26-000329"
+   ]
+  },
+  "HRL": {
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 55.02,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ],
+   "hold_category": "evidence",
+   "hold_category_label": "근거 부족",
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": "PASS",
+   "moat_total": 55.02,
+   "moat_components": {
+    "roic": 9.624,
+    "roe": 9.918,
+    "gp_over_assets": 4.535,
+    "margins": 6.293,
+    "owner_earnings": 15.0,
+    "shareholder_returns": 7.516,
+    "balance_sheet": 2.135
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "market_cap": 10027526600.0,
+   "price": 18.2,
+   "ev_over_ebit": 15.9,
+   "owner_earnings_yield": 0.080948,
+   "roic_mean": 0.114753,
+   "roe_mean": 0.128368,
+   "freshness_keys": [
+    "as_of_mode",
+    "calendar_note",
+    "calendar_source",
+    "compute",
+    "filings",
+    "is_delayed",
+    "now",
+    "price",
+    "principles",
+    "schema",
+    "treasury"
+   ],
+   "price_trade_display": "가격 2026-12-16 종가 ET (지연)",
+   "compute_display": "계산 12-18 11:59 KST",
+   "filing_text": [
+    "기간 2026-10-25 · 제출 2026-12-03 (시각 미제공) · 10-K · accn 0000048465-26-000071",
+    "기간 2026-10-25 · 제출 2026-12-16 (시각 미제공) · DEF 14A · accn 0000048465-26-000079"
+   ]
+  },
+  "CELH": {
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 33.29,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "FREQUENT_LOSSES",
+    "SHARE_DILUTION",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "warnings": [
+    "LOW_FCF_CONVERSION",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "hold_category": null,
+   "hold_category_label": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": "FAIL",
+   "moat_total": 33.29,
+   "moat_components": {
+    "roic": 0.0,
+    "roe": 3.0,
+    "gp_over_assets": 8.212,
+    "margins": 5.053,
+    "owner_earnings": 8.0,
+    "shareholder_returns": 0.054,
+    "balance_sheet": 8.972
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "market_cap": 8551486826.0,
+   "price": 34.13,
+   "ev_over_ebit": 20.67,
+   "owner_earnings_yield": 0.031458,
+   "roic_mean": 0.030065,
+   "roe_mean": -0.064405,
+   "freshness_keys": [
+    "as_of_mode",
+    "calendar_note",
+    "calendar_source",
+    "compute",
+    "filings",
+    "is_delayed",
+    "now",
+    "price",
+    "principles",
+    "schema",
+    "treasury"
+   ],
+   "price_trade_display": "가격 2026-12-16 종가 ET (지연)",
+   "compute_display": "계산 12-18 11:59 KST",
+   "filing_text": [
+    "기간 2026-09-30 · 제출 2026-11-05 (시각 미제공) · 10-Q · accn 0001341766-26-000062"
+   ]
+  },
+  "TAP": {
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 31.78,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "FREQUENT_LOSSES",
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "MISSING_CORE_INPUT"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "hold_category": null,
+   "hold_category_label": null,
+   "missing_core_inputs": [
+    "fcf_conversion"
+   ],
+   "core_input_coverage": 0.833,
+   "gate_status": "FAIL",
+   "moat_total": 31.78,
+   "moat_components": {
+    "roic": 0.0,
+    "roe": 4.555,
+    "gp_over_assets": 3.38,
+    "margins": 0.937,
+    "owner_earnings": 13.596,
+    "shareholder_returns": 8.512,
+    "balance_sheet": 0.8
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "market_cap": 6867640000.0,
+   "price": 36.53,
+   "ev_over_ebit": 9.39,
+   "owner_earnings_yield": 0.170248,
+   "roic_mean": 0.026192,
+   "roe_mean": 0.033776,
+   "freshness_keys": [
+    "as_of_mode",
+    "calendar_note",
+    "calendar_source",
+    "compute",
+    "filings",
+    "is_delayed",
+    "now",
+    "price",
+    "principles",
+    "schema",
+    "treasury"
+   ],
+   "price_trade_display": "가격 2026-12-16 종가 ET (지연)",
+   "compute_display": "계산 12-18 11:59 KST",
+   "filing_text": [
+    "기간 2026-09-30 · 제출 2026-11-05 (시각 미제공) · 10-Q · accn 0000024545-26-000079"
+   ]
+  },
+  "DAR": {
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 43.37,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "warnings": [
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "hold_category": null,
+   "hold_category_label": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": "FAIL",
+   "moat_total": 43.37,
+   "moat_components": {
+    "roic": 0.272,
+    "roe": 8.722,
+    "gp_over_assets": 3.387,
+    "margins": 8.775,
+    "owner_earnings": 10.0,
+    "shareholder_returns": 8.689,
+    "balance_sheet": 3.524
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "market_cap": 7171944159.0,
+   "price": 46.29,
+   "ev_over_ebit": 8.69,
+   "owner_earnings_yield": 0.168413,
+   "roic_mean": 0.075397,
+   "roe_mean": 0.104449,
+   "freshness_keys": [
+    "as_of_mode",
+    "calendar_note",
+    "calendar_source",
+    "compute",
+    "filings",
+    "is_delayed",
+    "now",
+    "price",
+    "principles",
+    "schema",
+    "treasury"
+   ],
+   "price_trade_display": "가격 2026-12-16 종가 ET (지연)",
+   "compute_display": "계산 12-18 11:59 KST",
+   "filing_text": [
+    "기간 2026-10-03 · 제출 2026-11-10 (시각 미제공) · 10-Q · accn 0000916540-26-000029"
+   ]
+  },
+  "PPC": {
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 56.19,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "hold_category": "evidence",
+   "hold_category_label": "근거 부족",
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": "PASS",
+   "moat_total": 56.19,
+   "moat_components": {
+    "roic": 12.762,
+    "roe": 12.885,
+    "gp_over_assets": 4.306,
+    "margins": 6.198,
+    "owner_earnings": 9.027,
+    "shareholder_returns": 9.41,
+    "balance_sheet": 1.6
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "market_cap": 7107643498.0,
+   "price": 29.85,
+   "ev_over_ebit": 15.35,
+   "owner_earnings_yield": 0.065577,
+   "roic_mean": 0.176831,
+   "roe_mean": 0.187706,
+   "freshness_keys": [
+    "as_of_mode",
+    "calendar_note",
+    "calendar_source",
+    "compute",
+    "filings",
+    "is_delayed",
+    "now",
+    "price",
+    "principles",
+    "schema",
+    "treasury"
+   ],
+   "price_trade_display": "가격 2026-12-16 종가 ET (지연)",
+   "compute_display": "계산 12-18 11:59 KST",
+   "filing_text": [
+    "기간 2026-09-27 · 제출 2026-10-29 (시각 미제공) · 10-Q · accn 0000802481-26-000081"
+   ]
+  },
+  "LW": {
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 64.27,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ],
+   "hold_category": null,
+   "hold_category_label": null,
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": "FAIL",
+   "moat_total": 64.27,
+   "moat_components": {
+    "roic": 15.911,
+    "roe": 15.0,
+    "gp_over_assets": 5.771,
+    "margins": 6.578,
+    "owner_earnings": 11.047,
+    "shareholder_returns": 9.164,
+    "balance_sheet": 0.8
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "market_cap": 7044714255.0,
+   "price": 51.13,
+   "ev_over_ebit": 20.91,
+   "owner_earnings_yield": 0.058469,
+   "roic_mean": 0.156911,
+   "roe_mean": 0.918128,
+   "freshness_keys": [
+    "as_of_mode",
+    "calendar_note",
+    "calendar_source",
+    "compute",
+    "filings",
+    "is_delayed",
+    "now",
+    "price",
+    "principles",
+    "schema",
+    "treasury"
+   ],
+   "price_trade_display": "가격 2026-12-16 종가 ET (지연)",
+   "compute_display": "계산 12-18 11:59 KST",
+   "filing_text": [
+    "기간 2026-08-30 · 제출 2026-10-06 (시각 미제공) · 10-Q · accn 0001679273-26-000052",
+    "기간 2026-05-31 · 제출 2026-07-24 (시각 미제공) · 10-K · accn 0001679273-26-000026"
+   ]
+  },
+  "CAG": {
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 36.61,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "MISSING_CORE_INPUT"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_ROIC",
+    "SLOW_DILUTION",
+    "VOLATILE_MARGINS"
+   ],
+   "hold_category": null,
+   "hold_category_label": null,
+   "missing_core_inputs": [
+    "fcf_conversion"
+   ],
+   "core_input_coverage": 0.833,
+   "gate_status": "FAIL",
+   "moat_total": 36.61,
+   "moat_components": {
+    "roic": 0.0,
+    "roe": 7.251,
+    "gp_over_assets": 3.556,
+    "margins": 4.027,
+    "owner_earnings": 14.974,
+    "shareholder_returns": 6.0,
+    "balance_sheet": 0.8
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "market_cap": 6206349721.0,
+   "price": 13.0,
+   "ev_over_ebit": null,
+   "owner_earnings_yield": 0.141307,
+   "roic_mean": 0.067289,
+   "roe_mean": 0.085023,
+   "freshness_keys": [
+    "as_of_mode",
+    "calendar_note",
+    "calendar_source",
+    "compute",
+    "filings",
+    "is_delayed",
+    "now",
+    "price",
+    "principles",
+    "schema",
+    "treasury"
+   ],
+   "price_trade_display": "가격 2026-12-16 종가 ET (지연)",
+   "compute_display": "계산 12-18 11:59 KST",
+   "filing_text": [
+    "기간 2026-08-30 · 제출 2026-09-30 (시각 미제공) · 10-Q · accn 0001104659-26-112354"
+   ]
+  },
+  "CPB": {
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 59.18,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "MISSING_CORE_INPUT"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "VOLATILE_MARGINS"
+   ],
+   "hold_category": null,
+   "hold_category_label": null,
+   "missing_core_inputs": [
+    "gpa"
+   ],
+   "core_input_coverage": 0.833,
+   "gate_status": "FAIL",
+   "moat_total": 59.18,
+   "moat_components": {
+    "roic": 8.56,
+    "roe": 15.0,
+    "gp_over_assets": null,
+    "margins": 6.627,
+    "owner_earnings": 13.76,
+    "shareholder_returns": 8.512,
+    "balance_sheet": 0.8
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "market_cap": 6027267738.0,
+   "price": 20.16,
+   "ev_over_ebit": 17.19,
+   "owner_earnings_yield": 0.10552,
+   "roic_mean": 0.108674,
+   "roe_mean": 0.30082,
+   "freshness_keys": [
+    "as_of_mode",
+    "calendar_note",
+    "calendar_source",
+    "compute",
+    "filings",
+    "is_delayed",
+    "now",
+    "price",
+    "principles",
+    "schema",
+    "treasury"
+   ],
+   "price_trade_display": "가격 2026-12-16 종가 ET (지연)",
+   "compute_display": "계산 12-18 11:59 KST",
+   "filing_text": [
+    "기간 2026-11-01 · 제출 2026-12-09 (시각 미제공) · 10-Q · accn 0000016732-26-000042"
+   ]
+  },
+  "INGR": {
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 62.91,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "warnings": [
+    "DECLINING_MARGIN",
+    "LOW_ROIC",
+    "VOLATILE_MARGINS"
+   ],
+   "hold_category": "evidence",
+   "hold_category_label": "근거 부족",
+   "missing_core_inputs": [],
+   "core_input_coverage": 1.0,
+   "gate_status": "PASS",
+   "moat_total": 62.91,
+   "moat_components": {
+    "roic": 8.858,
+    "roe": 11.384,
+    "gp_over_assets": 5.429,
+    "margins": 8.124,
+    "owner_earnings": 12.768,
+    "shareholder_returns": 10.0,
+    "balance_sheet": 6.347
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "market_cap": 5245233575.0,
+   "price": 84.21,
+   "ev_over_ebit": 7.43,
+   "owner_earnings_yield": 0.065965,
+   "roic_mean": 0.121797,
+   "roe_mean": 0.15769,
+   "freshness_keys": [
+    "as_of_mode",
+    "calendar_note",
+    "calendar_source",
+    "compute",
+    "filings",
+    "is_delayed",
+    "now",
+    "price",
+    "principles",
+    "schema",
+    "treasury"
+   ],
+   "price_trade_display": "가격 2026-12-16 종가 ET (지연)",
+   "compute_display": "계산 12-18 11:59 KST",
+   "filing_text": [
+    "기간 2026-09-30 · 제출 2026-11-06 (시각 미제공) · 10-Q · accn 0001628280-26-071518"
+   ]
+  }
+ },
+ "fixtures": {
+  "default_10y": {
+   "label": "PASS",
+   "total_score": 91.65,
+   "quality_score": 88.07,
+   "valuation_score": 100.0,
+   "safety_margin": 0.6724,
+   "reason_codes": [
+    "UNDERVALUED_QUALITY"
+   ],
+   "gate_status": "PASS",
+   "moat_components": {
+    "roic": 23.744,
+    "roe": 15.0,
+    "gp_over_assets": 7.75,
+    "margins": 11.8,
+    "owner_earnings": 15.0,
+    "shareholder_returns": 6.38,
+    "balance_sheet": 8.4
+   },
+   "dcf_status": "ok",
+   "dcf_intrinsic": {
+    "low": 252.64,
+    "base": 305.27,
+    "high": 364.22
+   },
+   "dcf_safety_margin": {
+    "base": 0.6724,
+    "conservative": 0.6042
+   },
+   "ev_over_ebit": 3.4,
+   "owner_earnings_yield": 0.232699,
+   "roic_mean": 0.235867
+  },
+  "short_5y": {
+   "label": "PASS",
+   "total_score": 91.47,
+   "quality_score": 87.82,
+   "valuation_score": 100.0,
+   "safety_margin": 0.5819,
+   "reason_codes": [
+    "UNDERVALUED_QUALITY"
+   ],
+   "gate_status": "PASS",
+   "moat_components": {
+    "roic": 23.626,
+    "roe": 15.0,
+    "gp_over_assets": 7.75,
+    "margins": 11.8,
+    "owner_earnings": 15.0,
+    "shareholder_returns": 6.38,
+    "balance_sheet": 8.263
+   },
+   "dcf_status": "ok",
+   "dcf_intrinsic": {
+    "low": 197.95,
+    "base": 239.19,
+    "high": 285.37
+   },
+   "dcf_safety_margin": {
+    "base": 0.5819,
+    "conservative": 0.4948
+   },
+   "ev_over_ebit": 4.48,
+   "owner_earnings_yield": 0.182326,
+   "roic_mean": 0.228608
+  },
+  "no_price": {
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 88.07,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "MISSING_MARKET_PRICE",
+    "VALUATION_INCOMPLETE",
+    "MARKET_CAP_NA"
+   ],
+   "gate_status": "PASS",
+   "moat_components": {
+    "roic": 23.744,
+    "roe": 15.0,
+    "gp_over_assets": 7.75,
+    "margins": 11.8,
+    "owner_earnings": 15.0,
+    "shareholder_returns": 6.38,
+    "balance_sheet": 8.4
+   },
+   "dcf_status": "ok",
+   "dcf_intrinsic": {
+    "low": 252.64,
+    "base": 305.27,
+    "high": 364.22
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "ev_over_ebit": null,
+   "owner_earnings_yield": null,
+   "roic_mean": 0.235867
+  },
+  "no_market_cap": {
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 88.07,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "MISSING_SHARES",
+    "VALUATION_INCOMPLETE",
+    "MARKET_CAP_NA"
+   ],
+   "gate_status": "PASS",
+   "moat_components": {
+    "roic": 23.744,
+    "roe": 15.0,
+    "gp_over_assets": 7.75,
+    "margins": 11.8,
+    "owner_earnings": 15.0,
+    "shareholder_returns": 6.38,
+    "balance_sheet": 8.4
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "ev_over_ebit": null,
+   "owner_earnings_yield": null,
+   "roic_mean": 0.235867
+  },
+  "risk_free_missing": {
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 88.07,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "MISSING_RISK_FREE",
+    "VALUATION_INCOMPLETE"
+   ],
+   "gate_status": "PASS",
+   "moat_components": {
+    "roic": 23.744,
+    "roe": 15.0,
+    "gp_over_assets": 7.75,
+    "margins": 11.8,
+    "owner_earnings": 15.0,
+    "shareholder_returns": 6.38,
+    "balance_sheet": 8.4
+   },
+   "dcf_status": "unavailable",
+   "dcf_intrinsic": {
+    "low": null,
+    "base": null,
+    "high": null
+   },
+   "dcf_safety_margin": {
+    "base": null,
+    "conservative": null
+   },
+   "ev_over_ebit": 3.4,
+   "owner_earnings_yield": 0.232699,
+   "roic_mean": 0.235867
+  }
+ },
+ "screen_rows": [
+  {
+   "ticker": "KO",
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 81.74,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "price": 93.14,
+   "market_cap": 400679183482.0
+  },
+  {
+   "ticker": "PEP",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 77.88,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "price": 136.1,
+   "market_cap": 185469062621.0
+  },
+  {
+   "ticker": "MNST",
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 90.13,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "MISSING_CORE_INPUT",
+    "GATE_INPUT_MISSING"
+   ],
+   "price": 43.94,
+   "market_cap": 86013073853.0
+  },
+  {
+   "ticker": "MDLZ",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 54.86,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "price": 62.59,
+   "market_cap": 79228824142.0
+  },
+  {
+   "ticker": "KDP",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 44.68,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "SHARE_DILUTION",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "price": 32.33,
+   "market_cap": 43999460156.0
+  },
+  {
+   "ticker": "HSY",
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 81.97,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "STALE_SHARES",
+    "MARKET_CAP_NA",
+    "GATE_INPUT_MISSING"
+   ],
+   "price": 167.28,
+   "market_cap": null
+  },
+  {
+   "ticker": "ADM",
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 37.94,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "price": 60.83,
+   "market_cap": 28950164449.0
+  },
+  {
+   "ticker": "KHC",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 31.91,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "MISSING_CORE_INPUT"
+   ],
+   "price": 23.31,
+   "market_cap": 27595052731.0
+  },
+  {
+   "ticker": "STZ",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 46.01,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "FREQUENT_LOSSES",
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "MARKET_CAP_NA",
+    "GATE_INPUT_MISSING"
+   ],
+   "price": 137.92,
+   "market_cap": null
+  },
+  {
+   "ticker": "TSN",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 37.32,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "price": 63.33,
+   "market_cap": 22418820000.0
+  },
+  {
+   "ticker": "COKE",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 67.41,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NEGATIVE_EQUITY",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "STALE_SHARES",
+    "MARKET_CAP_NA"
+   ],
+   "price": 211.89,
+   "market_cap": null
+  },
+  {
+   "ticker": "BG",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 36.25,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "SHARE_DILUTION",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "price": 86.35,
+   "market_cap": 16591615748.0
+  },
+  {
+   "ticker": "GIS",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 61.06,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "MISSING_CORE_INPUT"
+   ],
+   "price": 30.29,
+   "market_cap": 16195673592.0
+  },
+  {
+   "ticker": "BF-A",
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 80.13,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "price": 28.59,
+   "market_cap": 13138848990.0
+  },
+  {
+   "ticker": "SJM",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 38.86,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "FREQUENT_LOSSES",
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "MISSING_CORE_INPUT"
+   ],
+   "price": 124.34,
+   "market_cap": 13298330983.0
+  },
+  {
+   "ticker": "MKC",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 62.52,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "price": 46.91,
+   "market_cap": 12632863000.0
+  },
+  {
+   "ticker": "HRL",
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 55.02,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "price": 18.2,
+   "market_cap": 10027526600.0
+  },
+  {
+   "ticker": "CELH",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 33.29,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "FREQUENT_LOSSES",
+    "SHARE_DILUTION",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "price": 34.13,
+   "market_cap": 8551486826.0
+  },
+  {
+   "ticker": "TAP",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 31.78,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "FREQUENT_LOSSES",
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "MISSING_CORE_INPUT"
+   ],
+   "price": 36.53,
+   "market_cap": 6867640000.0
+  },
+  {
+   "ticker": "DAR",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 43.37,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "price": 46.29,
+   "market_cap": 7171944159.0
+  },
+  {
+   "ticker": "PPC",
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 56.19,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "price": 29.85,
+   "market_cap": 7107643498.0
+  },
+  {
+   "ticker": "LW",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 64.27,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "price": 51.13,
+   "market_cap": 7044714255.0
+  },
+  {
+   "ticker": "CAG",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 36.61,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "MISSING_CORE_INPUT"
+   ],
+   "price": 13.0,
+   "market_cap": 6206349721.0
+  },
+  {
+   "ticker": "CPB",
+   "label": "FAIL",
+   "total_score": null,
+   "quality_score": 59.18,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "NET_DEBT_OVER_5X_NI",
+    "QUALITY_BELOW_THRESHOLD",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE",
+    "MISSING_CORE_INPUT"
+   ],
+   "price": 20.16,
+   "market_cap": 6027267738.0
+  },
+  {
+   "ticker": "INGR",
+   "label": "HOLD",
+   "total_score": null,
+   "quality_score": 62.91,
+   "valuation_score": null,
+   "safety_margin": null,
+   "reason_codes": [
+    "INSUFFICIENT_DATA",
+    "OE_UNVERIFIED",
+    "VALUATION_INCOMPLETE"
+   ],
+   "price": 84.21,
+   "market_cap": 5245233575.0
+  }
+ ],
+ "screen_generated_at": "2026-12-18T02:59:18+00:00",
+ "freshness_schema": "stage4.1",
+ "formula_version": "v3-math-1.5.0",
+ "schema_version": "3.7.0"
+}

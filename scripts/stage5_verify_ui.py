@@ -413,20 +413,25 @@ def check_viewport(browser, base_frozen: str, base_fixture: str | None, name: st
                           "clipped": len(ov["clipped"]), "num_clipped": len(ov["num_clipped"])})
             shot(route.replace("/", "_"))
 
-        # 운영 진단 (비메뉴)
-        page.click('footer a[data-nav-route="ops"]')
-        page.wait_for_selector("#ops-unlock", timeout=15000)
-        assert "운영 진단" in page.inner_text("#view h1")
-        page.click("#ops-unlock")
-        page.wait_for_timeout(400)
+        # 운영 진단 — 미인증이므로 공개 링크 0건 · 주소 직접 진입은 차단 안내만(Dot 지적 3건-②)
+        assert page.locator('a[href="#/ops"]').count() == 0, "공개 화면에 #/ops 링크가 남아 있음"
+        assert page.locator('footer a[data-nav-route="ops"]').count() == 0, "푸터에 운영 진단 링크가 남아 있음"
+        page.goto(base_frozen + "/#/ops", wait_until="networkidle")
+        page.wait_for_selector("#ops-gate", timeout=15000)
         ops_text = page.inner_text("#view")
-        assert not SENSITIVE.findall(ops_text), "운영 진단에 이메일 원문 노출"
-        assert "/workspace" not in ops_text and "/home/" not in ops_text, "운영 진단에 서버 전체 경로 노출"
-        assert "edgar_identity.status" in ops_text
+        assert "운영 진단" in page.inner_text("#view h1") and "접근 차단" in page.inner_text("#view h1")
+        assert "운영자 인증 필요" in ops_text, "차단 안내가 없음"
+        assert not SENSITIVE.findall(ops_text), "운영 진단 차단 화면에 이메일 원문 노출"
+        assert "/workspace" not in ops_text and "/home/" not in ops_text, "운영 진단 차단 화면에 서버 전체 경로 노출"
+        ops_html = page.inner_html("#view")
+        for leaked in ("edgar_identity", "write_protection", "schema_version", "server_time", "ops-unlock", "ops-refresh"):
+            assert leaked not in ops_html, f"미인증 진입인데 진단 상세('{leaked}')가 렌더됨"
         ov = measure("ops")
         sweep.append({"route": "ops", "h1": page.inner_text("#view h1"), "overflow_x": ov["scrollWidth"] - ov["innerWidth"],
                       "clipped": len(ov["clipped"]), "num_clipped": len(ov["num_clipped"])})
         shot("ops")
+        result["checks"]["ops_no_public_link"] = True
+        result["checks"]["ops_direct_entry_blocked"] = True
         result["checks"]["menu_sweep"] = sweep
         result["checks"]["all_screens_no_overflow"] = all(item["overflow_x"] <= 1 for item in sweep)
         result["checks"]["all_screens_no_clipped"] = all(item["clipped"] == 0 and item["num_clipped"] == 0 for item in sweep)
@@ -517,6 +522,163 @@ def check_fixture(browser, base_fixture: str, out_dir: Path, report: dict) -> di
     return result
 
 
+def check_dot_fixes(browser, base_frozen: str, base_fixture: str, out_dir: Path, report: dict) -> dict:
+    """Dot 지적 3건 실조작 회귀(PC 1280).
+
+    ① 연간 수치 클릭 → 지표+회계연도 → 그 연도 행만 강조 + accn 없으면 '원공시 미확인'
+    ①b 연간·제외된 분기 현금 값이 같은 사례(KDP FY2017-09-30) → 출처 확인 불가 시 링크·배지 내림
+    ② 공개 화면 #/ops 링크 0건 · #/ops 직접 진입은 차단 안내만
+    ③ 'FCF 대리지표' 표기 + 공시 근거 Owner Earnings / DCF 입력 구분
+    """
+    result: dict = {"checks": {}, "screenshots": [], "errors": []}
+    context, page, errors = new_page(browser, 1280, 800)
+    ticker = "ADM"
+
+    def shot(label: str) -> None:
+        path = out_dir / f"dotfix_{label}.png"
+        page.screenshot(path=str(path))
+        result["screenshots"].append(str(path))
+
+    try:
+        # ── ① 연간 수치 클릭 → 지표+회계연도 → 그 연도 행만 강조 ──
+        page.goto(base_frozen + f"/#/analysis/financials?ticker={ticker}", wait_until="networkidle")
+        page.wait_for_selector('#view .metric-btn[data-metric-key="annual_ocf"]', timeout=90000)
+        page.wait_for_timeout(300)
+        years = page.eval_on_selector_all(
+            '#view .metric-btn[data-metric-key="annual_ocf"]',
+            "els => els.map(e => e.getAttribute('data-metric-year'))")
+        assert len(years) >= 2 and len(set(years)) == len(years), f"연간 OCF 연도 셀 이상: {years}"
+        picked = [years[0], years[-1]]
+        per_year: dict = {}
+        for fy in picked:
+            page.locator(f'#view .metric-btn[data-metric-key="annual_ocf"][data-metric-year="{fy}"]').first.click()
+            page.wait_for_selector(f'[data-evidence-row="annual_ocf|{fy}"].highlighted', timeout=60000)
+            page.wait_for_timeout(300)
+            hash_value = page.evaluate("location.hash")
+            assert "analysis/evidence" in hash_value and "metric=annual_ocf" in hash_value and f"fy={fy}" in hash_value, hash_value
+            assert page.locator(".highlighted").count() == 1, "강조된 행이 1개가 아님"
+            focused = page.evaluate("() => document.activeElement ? document.activeElement.getAttribute('data-evidence-row') : null")
+            assert focused == f"annual_ocf|{fy}", f"포커스가 해당 연도 행이 아님: {focused}"
+            row = page.locator(f'[data-evidence-row="annual_ocf|{fy}"]')
+            row_text = row.inner_text()
+            assert "원공시 미확인" in row_text and "내렸음" in row_text, f"{fy} 행에 원공시 미확인/내렸음이 없음: {row_text[:140]}"
+            assert row.locator("a").count() == 0, "accn 이 없는데 공시 링크가 붙음(최신 분기·TTM 대체 의심)"
+            in_view = page.evaluate(
+                """(k) => { const el = document.querySelector('[data-evidence-row="' + k + '"]');
+                    const r = el.getBoundingClientRect(); return r.top < window.innerHeight && r.bottom > 0; }""",
+                f"annual_ocf|{fy}")
+            assert in_view, "강조된 연도 행이 화면 안으로 스크롤되지 않음"
+            per_year[fy] = {"focused": focused, "row_text": row_text.replace("\n", " ")[:90]}
+            if fy == picked[0]:
+                shot("annual_ocf_" + fy)
+                page.go_back()
+                page.wait_for_selector('#view .metric-btn[data-metric-key="annual_ocf"]', timeout=60000)
+                page.wait_for_timeout(300)
+        assert per_year[picked[0]]["focused"] != per_year[picked[1]]["focused"], "두 연도가 같은 행을 강조"
+        result["checks"]["annual_click_year_rows"] = {"ticker": ticker, "rows": per_year}
+
+        # ── ①b 연간 현금과 제외된 분기 현금 값이 같은 사례(출처 확인 불가 시 내림) ──
+        with urllib.request.urlopen(base_frozen + "/api/analyze/KDP", timeout=180) as resp:
+            kdp = json.loads(resp.read().decode("utf-8"))
+        kdp_years = (kdp.get("financials") or {}).get("years") or []
+
+        def _cash_case(y: dict, annual: bool) -> bool:
+            form = y.get("cash__form") or ""
+            if y.get("cash") is None or not y.get("cash__accn"):
+                return False
+            if str(y.get("cash__period_end") or "")[:10] != str(y.get("period_end") or "")[:10]:
+                return False
+            return (form in ("10-K", "10-K/A")) is annual
+
+        non_annual = [y for y in kdp_years if _cash_case(y, annual=False)]
+        annual_cases = [y for y in kdp_years if _cash_case(y, annual=True)]
+        assert non_annual, "번들에 '연간 값 + 분기(10-Q) 출처 현금' 사례가 없어 회귀 대조 불가"
+        assert annual_cases, "번들에 '연간 값 + 연간(10-K) 출처 현금' 대조 사례가 없음"
+        fy_bad = str(non_annual[0]["period_end"])[:10]
+        fy_ok = str(annual_cases[0]["period_end"])[:10]
+        accn_bad = str(non_annual[0]["cash__accn"])
+        page.goto(base_frozen + f"/#/analysis/evidence?ticker=KDP&metric=annual_cash&fy={fy_bad}", wait_until="networkidle")
+        page.wait_for_selector(f'[data-evidence-row="annual_cash|{fy_bad}"].highlighted', timeout=90000)
+        page.wait_for_timeout(300)
+        bad_row = page.locator(f'[data-evidence-row="annual_cash|{fy_bad}"]')
+        bad_text = bad_row.inner_text()
+        assert "원공시 미확인" in bad_text and "내렸음" in bad_text, f"분기 출처 연간 현금에 내림 표시 없음: {bad_text[:160]}"
+        assert bad_row.locator("a").count() == 0, "분기 출처인데 연간 현금에 공시 링크가 붙음"
+        assert "10-Q" in bad_text, f"내림 사유에 출처 서식이 없음: {bad_text[:160]}"
+        ok_row = page.locator(f'[data-evidence-row="annual_cash|{fy_ok}"]')
+        ok_text = ok_row.inner_text()
+        assert ok_row.locator("a").count() == 1, f"연간(10-K) 출처 현금에 공시 링크가 없음: {ok_text[:160]}"
+        assert "공시 연결" in ok_text, f"연간(10-K) 출처 현금에 공시 연결 배지가 없음: {ok_text[:160]}"
+        digits = re.sub(r"[^0-9]", "", accn_bad)
+        leaked = page.evaluate(
+            """(d) => Array.from(document.querySelectorAll('#view [data-evidence-metric="annual_cash"] a')).some(el => (el.getAttribute('href')||'').indexOf(d) >= 0)""",
+            digits)
+        assert not leaked, "분기(10-Q) 접수번호가 연간 현금 공시 칸에 링크로 남아 있음"
+        card_links = page.locator('#view [data-evidence-metric="annual_cash"] a').count()
+        assert card_links == len(annual_cases), f"연간 현금 카드 공시 링크 수 {card_links} != 연간(10-K) 출처 연도 수 {len(annual_cases)}"
+        shot("annual_cash_kdp_" + fy_bad)
+        result["checks"]["annual_cash_source_case"] = {
+            "ticker": "KDP", "dropped": {"fy": fy_bad, "form": non_annual[0].get("cash__form"),
+                                         "accn": accn_bad},
+            "linked": {"fy": fy_ok, "form": annual_cases[0].get("cash__form"),
+                       "accn": annual_cases[0].get("cash__accn")},
+            "annual_cash_card_links": card_links,
+        }
+
+        # ── ② 미인증 운영 진단 — 공개 링크 0건 · 직접 진입은 차단 안내만 ──
+        for route in ("discover/new", "analysis/overview", "help/calculations"):
+            page.goto(base_frozen + f"/#/{route}?ticker={ticker}", wait_until="networkidle")
+            page.wait_for_selector("#view h1", timeout=30000)
+            ops_links = page.eval_on_selector_all(
+                "a", "els => els.map(e => e.getAttribute('href') || '').filter(h => h.indexOf('ops') >= 0)")
+            assert not ops_links, f"{route} 공개 화면에 ops 링크: {ops_links}"
+        page.goto(base_frozen + "/#/ops", wait_until="networkidle")
+        page.wait_for_selector("#ops-gate", timeout=30000)
+        gate_text = page.inner_text("#view")
+        gate_html = page.inner_html("#view")
+        assert "운영 진단" in page.inner_text("#view h1") and "접근 차단" in page.inner_text("#view h1")
+        assert "운영자 인증 필요" in gate_text
+        for leaked_token in ("edgar_identity", "write_protection", "schema_version", "server_time",
+                             "ops-unlock", "ops-refresh", "워치 대상"):
+            assert leaked_token not in gate_html, f"미인증 #/ops 에 진단 상세('{leaked_token}')가 렌더됨"
+        shot("ops_gate")
+        result["checks"]["ops_unauthenticated"] = {"public_ops_links": 0, "gate_text": gate_text.replace("\n", " ")[:110]}
+
+        # ── ③ FCF 대리지표 / 공시 근거 Owner Earnings / DCF 입력 구분 ──
+        page.goto(base_frozen + f"/#/analysis/financials?ticker={ticker}", wait_until="networkidle")
+        page.wait_for_selector('#view .metric-btn[data-metric-key="annual_ocf"]', timeout=90000)
+        page.wait_for_timeout(300)
+        fin_text = page.inner_text("#view")
+        for token in ("FCF 대리지표 (OCF − CapEx)", "Owner Earnings (공시 근거)", "DCF 입력", "OCF TTM − CapEx TTM(1986 Owner Earnings 아님)"):
+            assert token in fin_text, f"핵심 재무 화면에 '{token}' 없음"
+        for wrong in ("Owner Earnings(TTM)", "Owner Earnings (OCF−CapEx)"):
+            assert wrong not in fin_text, f"OCF−CapEx 를 '{wrong}' 로 표기"
+        shot("fcf_proxy_labels")
+        page.goto(base_frozen + f"/#/analysis/price?ticker={ticker}", wait_until="networkidle")
+        page.wait_for_selector("#view h1", timeout=60000)
+        page.wait_for_timeout(400)
+        price_text = page.inner_text("#view")
+        assert "OE 수익률" not in price_text and "OE 스프레드" not in price_text, "가격·차트에 OE 약어 표기 잔존"
+        assert "FCF 대리지표 수익률" in price_text and "FCF 대리지표 스프레드" in price_text
+        # DCF 가 계산되는 고정 입력(fixture FRESH)에서 DCF 입력 = FCF 대리지표(TTM) 구분을 실제 렌더로 확인
+        page.goto(base_fixture + "/#/analysis/price?ticker=FRESH", wait_until="networkidle")
+        page.wait_for_function("() => { const h=document.querySelector('#view h1'); return h && h.innerText.includes('가격·차트') && h.innerText.includes('FRESH'); }", timeout=60000)
+        page.wait_for_timeout(500)
+        dcf_text = page.inner_text("#view")
+        assert "DCF 입력 — FCF 대리지표 TTM(OCF TTM − CapEx TTM)" in dcf_text, "DCF 입력 표기가 없음"
+        assert "Owner Earnings TTM" not in dcf_text, "DCF 입력을 Owner Earnings 로 표기"
+        shot("dcf_input_label")
+        result["checks"]["fcf_proxy_vs_owner_earnings"] = True
+    except AssertionError as exc:
+        result["errors"].append(f"ASSERT: {exc}")
+    except Exception as exc:  # noqa: BLE001
+        result["errors"].append(f"{type(exc).__name__}: {exc}")
+    finally:
+        context.close()
+    result["console_errors"] = list(errors)
+    return result
+
+
 def copy_docs_screenshots(out_dir: Path, docs_dir: Path) -> list[str]:
     docs_dir.mkdir(parents=True, exist_ok=True)
     copied = []
@@ -542,6 +704,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--docs-dir", type=Path, default=ROOT / "docs" / "reviews" / "stage5_screenshots")
     ap.add_argument("--work-dir", type=Path, default=Path("/workspace/tmp/stage5_verify"))
     ap.add_argument("--no-docs-copy", action="store_true")
+    ap.add_argument("--only", choices=("all", "dot"), default="all",
+                    help="dot = Dot 지적 3건 검사만 빠르게 실행(디버그·재실행용)")
     args = ap.parse_args(argv[1:])
 
     out_dir = args.out_dir
@@ -568,11 +732,14 @@ def main(argv: list[str]) -> int:
 
         with sync_playwright() as pw:
             browser = pw.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage"])
-            for name, width, height in VIEWPORTS:
-                print(f"[viewport] {name} {width}x{height}", flush=True)
-                report["viewports"][name] = check_viewport(browser, base_frozen, base_fixture, name, width, height, out_dir, report)
-            print("[fixture] stale/미확인 상태", flush=True)
-            report["fixture"] = check_fixture(browser, base_fixture, out_dir, report)
+            if args.only == "all":
+                for name, width, height in VIEWPORTS:
+                    print(f"[viewport] {name} {width}x{height}", flush=True)
+                    report["viewports"][name] = check_viewport(browser, base_frozen, base_fixture, name, width, height, out_dir, report)
+                print("[fixture] stale/미확인 상태", flush=True)
+                report["fixture"] = check_fixture(browser, base_fixture, out_dir, report)
+            print("[dot-fixes] ①연간 연도 행 ②미인증 ops ③FCF 대리지표", flush=True)
+            report["dot_fixes"] = check_dot_fixes(browser, base_frozen, base_fixture, out_dir, report)
             browser.close()
     finally:
         for proc in (frozen_proc, fixture_proc):
@@ -587,9 +754,14 @@ def main(argv: list[str]) -> int:
         good = ("error" not in res) and not res["console_errors"] and not res["overflow"] and not res["clipped"] and not res["sensitive"]
         ok = ok and good
         res["ok"] = good
-    fixture_ok = not report["fixture"].get("errors")
-    report["fixture"]["ok"] = fixture_ok
-    ok = ok and fixture_ok
+    fixture_ok = not report.get("fixture", {}).get("errors")
+    if report.get("fixture") is not None:
+        report["fixture"]["ok"] = fixture_ok
+    else:
+        fixture_ok = True
+    dot_ok = not report["dot_fixes"].get("errors") and not report["dot_fixes"]["console_errors"]
+    report["dot_fixes"]["ok"] = dot_ok
+    ok = ok and fixture_ok and dot_ok
     report["ok"] = ok
     if ok and not args.no_docs_copy:
         report["docs_screenshots"] = copy_docs_screenshots(out_dir, args.docs_dir)
@@ -605,6 +777,9 @@ def main(argv: list[str]) -> int:
                          "sensitive": len(res["sensitive"]),
                          "checks": sorted(res["checks"].keys())}
     summary["fixture"] = {"ok": fixture_ok, "errors": report["fixture"].get("errors", [])[:5]}
+    summary["dot_fixes"] = {"ok": dot_ok, "errors": report["dot_fixes"].get("errors", [])[:5],
+                            "console_errors": report["dot_fixes"]["console_errors"][:3],
+                            "checks": report["dot_fixes"].get("checks", {})}
     print(json.dumps(summary, ensure_ascii=False, indent=1))
     return 0 if ok else 1
 

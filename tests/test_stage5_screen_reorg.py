@@ -62,14 +62,15 @@ def test_routes_in_nav_match_expected_screens():
     assert len(routes) == 15
 
 
-def test_help_menu_is_visually_separated_secondary_and_ops_outside_menu():
+def test_help_menu_is_visually_separated_secondary_and_ops_has_no_entry_link():
     nav = _nav_html()
     assert 'class="nav-group nav-help"' in nav
     assert "보조 메뉴" in nav
     # 운영 진단은 14개 메뉴 밖 — 사이드 메뉴에 없다
     assert "ops" not in nav and "운영 진단" not in nav
-    # 별도 비메뉴 보조 진입: 푸터 링크
-    assert 'class="footer-ops" href="#/ops" data-nav-route="ops"' in HTML
+    # Dot 지적 3건-②: 실제 운영자 인증이 없으므로 공개 화면(메뉴·푸터 포함)에 #/ops 진입 링크가 0건이다
+    assert 'href="#/ops"' not in HTML and 'data-nav-route="ops"' not in HTML
+    assert "footer-ops" not in HTML and "운영 진단(운영자)" not in HTML
 
 
 def test_pc_sidebar_and_mobile_drawer_controls_exist():
@@ -121,6 +122,10 @@ def test_metric_click_deep_links_to_evidence_and_highlights():
     assert "data-metric-key" in HTML and "data-evidence-metric" in HTML
     assert "function openEvidenceMetric" in HTML and "function highlightMetric" in HTML
     assert 'navigate("analysis/evidence"' in HTML
+    # 연간 수치는 지표(metric) + 회계연도(fy)를 함께 넘겨 해당 연도 행을 강조한다(Dot 지적 3건-①)
+    assert "function annualMetricBtn" in HTML and 'data-metric-year="' in HTML
+    assert "data-evidence-row" in HTML and "function annualAccnState" in HTML
+    assert "highlightMetric(route.params.metric, route.params.fy)" in HTML
     # 결과 표 행은 마우스·키보드 모두 연다(Dot 2-② 지적 반영)
     assert 'tabindex="0"' in HTML and 'matches("tr.clickable[data-ticker]")' in HTML
     # 뒤로 가기 복원: 필터·정렬·스크롤·마지막 티커를 history state/resultsView 로 보존
@@ -145,8 +150,8 @@ def test_disconnected_features_are_reported_as_not_connected():
     assert "관심목록 — 미연결(" in HTML
     assert "가격 이력·캔들 차트 — 미연결(" in HTML
     assert "임의 종목 발굴(새 아이디어 탐색)은 서버에 전용 API가 없어" in HTML
-    # 연간 공시 accn 미제공도 N/A 로 명시
-    assert "accn(접수번호)은 없습니다" in HTML
+    # 연간 손익·현금흐름 공시 accn 미제공도 미확인으로 명시
+    assert "accn(접수번호)이 없어" in HTML
 
 
 def test_three_clocks_and_stale_unverified_rules_kept():
@@ -190,13 +195,14 @@ def test_public_screens_do_not_expose_edgar_contact_or_server_paths():
     # EDGAR_IDENTITY 연락처 원문·서버 절대경로를 공개 화면 텍스트로 넣지 않는다
     assert not re.search(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", HTML)
     assert "/workspace" not in HTML and "/home/" not in HTML
-    # 운영 진단에서도 identity 원문은 표시하지 않고 status·warning 만 쓰도록 코드가 명시
-    assert "edgar_identity.status" in HTML and "edgar_identity.warning" in HTML
-    assert "identity.identity" not in HTML
-    # Journal 전체 경로는 마스킹(파일명만)해 진단 화면에도 전체 경로를 표시하지 않는다
-    assert "function maskPath" in HTML and "Journal 경로(파일명만)" in HTML
-    # 운영 진단은 별도 게이트(비메뉴)
-    assert 'id="ops-unlock"' in HTML
+    # 운영 진단 상세는 렌더 자체를 하지 않는다(차단 안내·상태 카드·서버 정보 없음)
+    assert "function renderOps" in HTML and 'id="ops-gate"' in HTML
+    assert "운영자 인증 필요" in HTML
+    assert "edgar_identity.status" not in HTML and "edgar_identity.warning" not in HTML
+    assert "identity.identity" not in HTML and "function maskPath" not in HTML
+    assert "Journal 경로(파일명만)" not in HTML and "ops-refresh" not in HTML
+    # 미인증 진입을 풀어 주는 버튼/상태가 없다(승인 범위 밖 인증 시스템 미구현)
+    assert 'id="ops-unlock"' not in HTML and "opsUnlocked" not in HTML
 
 
 def test_legacy_security_ui_contract_kept():
@@ -235,6 +241,86 @@ def test_case_cards_endpoint_404_when_file_missing(monkeypatch, tmp_path):
         response = test_client.get("/api/case-cards")
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "CASE_CARDS_NOT_FOUND"
+
+
+# ---------------------------------------------------------------------------
+# 6. Dot 지적 3건 회귀 — ① 연간 클릭(지표+회계연도 → 연도 행 강조·원공시 미확인)
+# ---------------------------------------------------------------------------
+def _annual_card_block() -> str:
+    start = HTML.index("const annualDefs = [")
+    end = HTML.index("const ttmMetrics = ttm.per_metric", start)
+    return HTML[start:end]
+
+
+def test_annual_value_click_carries_metric_and_fiscal_year_to_evidence_row():
+    # 재무 표의 연간 셀은 회계연도(data-metric-year)를 함께 넘긴다
+    assert 'data-metric-year="' in HTML
+    assert "data-metric-year" in HTML.split("document.addEventListener(\"click\"")[1]
+    assert "openEvidenceMetric(key, fy)" in HTML
+    assert "if (fy) params.fy = String(fy).slice(0, 10);" in HTML
+    # 증거 화면 연도 행: data-evidence-row="<metric>|<fy>" + tabindex + 포커스 가능
+    block = _annual_card_block()
+    assert 'data-evidence-row="' in block and 'tabindex="-1"' in block
+    assert 'String(key + "|" + year)' in HTML
+    # 정확한 행 강조: .highlighted + scrollIntoView + focus
+    assert 'row.classList.add("highlighted")' in HTML
+    assert 'row.scrollIntoView({ block: "center" })' in HTML
+    assert 'row.focus({ preventScroll: true })' in HTML
+    # 이전 강조는 해제되고, 연도 행이 없으면 다른 행으로 대신 가지 않고 미확인을 남긴다
+    assert 'document.querySelectorAll(".highlighted").forEach(function (el) { el.classList.remove("highlighted"); });' in HTML
+    assert "이 응답에 해당 연도 행이 없습니다" in HTML
+
+
+def test_annual_accn_link_only_from_response_annual_filing_or_dropped():
+    block = _annual_card_block()
+    # 연간 공시 링크 판정은 응답의 값-출처 쌍(__accn·__form·__period_end)만 본다
+    for token in ('year[field + "__accn"]', 'year[field + "__form"]', 'year[field + "__period_end"]'):
+        assert token in HTML, token
+    assert 'const ANNUAL_FORMS = ["10-K", "10-K/A"];' in HTML
+    assert "period_mismatch" in HTML and "quarterly_source" in HTML and "unverified" in HTML
+    # 접수번호가 없거나 연간 공시가 아니면 '원공시 미확인' — 최신 분기·TTM 공시로 대체하지 않는다
+    assert "원공시 미확인" in block and "내렸음" in HTML
+    assert "accnLink(state.accn, cik)" in block
+    assert "ttmMetrics" not in block and "ttm.per_metric" not in block and "ttmRows" not in block
+    # 연간 현금(잔액)도 같은 규칙 + 분기 출처면 링크·검증 배지를 내린다
+    assert '"annual_cash", "현금(연도 말)", "cash"' in block
+    assert "cash__accn" in block
+    assert "cashDowngrade" in HTML
+    assert 'item.source_basis === "unidentified"' in HTML
+    assert 'lineageStatus === "incomplete"' in HTML
+    assert 'badge("내렸음 · 미확인", "mismatch")' in HTML
+
+
+# ---------------------------------------------------------------------------
+# 7. Dot 지적 3건 회귀 — ② 미인증 #/ops 는 차단 안내만
+# ---------------------------------------------------------------------------
+def test_ops_route_shows_only_block_notice_without_operator_auth():
+    start = HTML.index("function renderOps() {")
+    end = HTML.index("/* ---------- 원문 인용 (/api/sources) ---------- */")
+    body = HTML[start:end]
+    for leaked in ("edgar_identity", "write_protection", "maskPath", "ops-refresh", "ops-unlock",
+                   "schema_version", "journal_path", "state.health", "JSON.stringify(targets"):
+        assert leaked not in body, leaked
+    assert "운영자 인증 필요" in body and "운영자 인증은 이번 단계 승인 범위 밖" in body
+    # 라우터는 여전히 ops 를 차단 화면으로 렌더한다(주소 직접 진입)
+    assert 'else if (s === "ops") html = renderOps();' in HTML
+
+
+# ---------------------------------------------------------------------------
+# 8. Dot 지적 3건 회귀 — ③ FCF 대리지표 / 공시 근거 Owner Earnings / DCF 입력 구분
+# ---------------------------------------------------------------------------
+def test_fcf_proxy_owner_earnings_and_dcf_input_are_distinguished():
+    for token in ("FCF 대리지표", "Owner Earnings (공시 근거)", "DCF 입력", "owner_earnings_ttm", "oe_1986"):
+        assert token in HTML, token
+    # OCF−CapEx 를 'Owner Earnings' 또는 'FCF' 단독으로 부르지 않는다
+    assert "Owner Earnings (OCF−CapEx)" not in HTML
+    assert '"Owner Earnings(TTM)"' not in HTML
+    assert "OCF TTM − CapEx TTM(1986 Owner Earnings 아님)" in HTML
+    assert "9M FCF 대리지표 (OCF − CapEx)" in HTML
+    assert "DCF 입력 — FCF 대리지표 TTM(OCF TTM − CapEx TTM)" in HTML
+    # 공시 근거를 갖춘 Owner Earnings 는 별도 행(응답의 oe_1986)으로만 표시한다
+    assert "[\"Owner Earnings (공시 근거)\"" in HTML
+    assert "유지 CapEx·유지 운전자본의 공시 근거" in HTML
 
 
 def test_dashboard_is_served_with_stage5_shell(client: TestClient):
