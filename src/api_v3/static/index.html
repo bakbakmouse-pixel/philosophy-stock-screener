@@ -2073,6 +2073,60 @@ function evidenceCardHtml(key, item, cik, annualRows) {
     "</article>";
 }
 
+function filingAuditPanel(analysis) {
+  return '<div class="card" id="filing-audit"><div class="section-title"><h2>원공시 대조</h2>' +
+    '<button type="button" id="filing-audit-run">현금·장기차입금 대조</button></div>' +
+    '<p class="note">분석에 쓰인 금액을 같은 SEC 공시와 비교합니다. 누를 때만 조회하며 점수와 판정은 바꾸지 않습니다.</p>' +
+    '<div id="filing-audit-result" aria-live="polite" aria-atomic="true"></div></div>';
+}
+
+function renderFilingAudit(rows, cik) {
+  const labels = {match: "일치", mismatch: "불일치", unverified: "확인 불가"};
+  const money = value => Number.isSafeInteger(value) ? "$" + value.toLocaleString("en-US") : "—";
+  return '<div class="grid h2">' + rows.map(function (row) {
+    const cls = row.status === "match" ? "verified" : "mismatch";
+    return '<article class="ev"><b>' + esc(row.label) + '</b> <span class="badge ' + cls + '">' +
+      esc(labels[row.status] || labels.unverified) + '</span>' +
+      kv([["프로그램 값", money(row.analysis_usd)], ["원공시 값", money(row.filing_usd)],
+          ["잔액 기준일", esc(row.period || NA)],
+          ["채택 공시", row.filing_index ? esc(row.form) + " · " + accnLink(row.accession, cik) : "—"]]) +
+      (row.reason ? '<p class="note">' + esc(row.reason) + "</p>" : "") + "</article>";
+  }).join("") + "</div>";
+}
+
+async function runFilingAudit(button) {
+  const analysis = state.analysis;
+  const target = document.getElementById("filing-audit-result");
+  if (!analysis || !target || button.disabled || !analysis.generated_at) return;
+  if (analysis.ticker !== state.analysisTicker || state.analysisError) {
+    target.textContent = "기업 분석을 다시 불러온 뒤 대조해 주세요.";
+    return;
+  }
+  const query = new URLSearchParams({generated_at: analysis.generated_at});
+  const cutoff = state.analysisAsOf || null;
+  if (cutoff) query.set("as_of", cutoff);
+  button.disabled = true;
+  target.textContent = "SEC 원공시 대조 중…";
+  try {
+    const data = await api("/api/filing-audit/" + encodeURIComponent(analysis.ticker) + "?" + query);
+    if (!target.isConnected || state.analysis !== analysis) return;
+    if (!data || data.ticker !== analysis.ticker || data.generated_at !== analysis.generated_at ||
+        data.as_of !== cutoff || !Array.isArray(data.results) || !data.results.length) {
+      target.textContent = "대조 결과가 현재 분석과 일치하지 않습니다. 분석을 다시 열어 주세요.";
+      return;
+    }
+    target.innerHTML = renderFilingAudit(data.results, analysis.cik);
+  } catch (err) {
+    if (target.isConnected) {
+      target.textContent = err.status === 404
+        ? "이 서버에는 원공시 대조 기능이 없습니다. 서버와 화면을 같은 버전으로 실행해 주세요."
+        : "확인 불가: " + (err.message || "원공시 대조 요청에 실패했습니다.");
+    }
+  } finally {
+    button.disabled = false;
+  }
+}
+
 function renderEvidence(analysis, params) {
   const cik = analysis.cik;
   const evidence = analysis.evidence || {};
@@ -2171,7 +2225,7 @@ function renderEvidence(analysis, params) {
   const ownerEvidence = evidenceMetrics.owner_earnings || {};
   const ownerLineage = lineageEntries(ownerEvidence.source_lineage);
 
-  return '<div class="card">' +
+  return filingAuditPanel(analysis) + '<div class="card">' +
       '<div class="section-title"><h2>원공시·검산 — 해석 규칙</h2>' +
         '<span class="meta">수치 클릭 → 이 화면의 해당 항목·연도 행 강조 · 연간/단일 공시 · TTM · 현재가·금리 연결 규칙(0단계 §4-6)</span></div>' +
       (metricKey
@@ -3423,6 +3477,11 @@ function openEvidenceMetric(key, fy) {
 /* 전역 이벤트 — 메뉴·드로어·위임 클릭·키보드                                  */
 /* ========================================================================= */
 document.addEventListener("click", function (event) {
+  const auditButton = event.target.closest("#filing-audit-run");
+  if (auditButton) {
+    runFilingAudit(auditButton);
+    return;
+  }
   const navLink = event.target.closest("[data-nav-route]");
   if (navLink) {
     event.preventDefault();
