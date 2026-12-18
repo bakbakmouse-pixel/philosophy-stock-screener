@@ -35,6 +35,7 @@ CORS 는 ``SCREENER_CORS_ORIGINS``(쉼표 구분, 미설정 시 로컬 개발 �
 from __future__ import annotations
 
 import hmac
+import json
 import logging
 import sys
 from pathlib import Path
@@ -53,6 +54,7 @@ from screener_v3 import config, service  # noqa: E402
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 INDEX_FILE = STATIC_DIR / "index.html"
+CASE_CARDS_FILE = Path(config.ROOT) / "out" / "case_cards.json"
 
 logger = logging.getLogger("api_v3")
 
@@ -167,7 +169,7 @@ def create_app() -> FastAPI:
             "ui": "/",
             "docs": "/docs",
             "endpoints": ["/api/health", "/api/analyze/{ticker}", "/api/screen", "/api/universe",
-                          "/api/journal", "/api/sources/{ticker}", "/api/watch/check"],
+                          "/api/journal", "/api/sources/{ticker}", "/api/watch/check", "/api/case-cards"],
             "cors": {"env": config.CORS_ORIGINS_ENV,
                      "allow_origins": config.cors_settings()["allow_origins"],
                      "allow_credentials": False,
@@ -241,6 +243,21 @@ def create_app() -> FastAPI:
     ) -> dict:
         """Journal 항목 하나 + 현재 분석 대조 결과."""
         return service.get_journal_entry(entry_id, refresh=refresh)
+
+    @application.get("/api/case-cards")
+    def api_case_cards() -> dict:
+        """2024년 HD·LOW 동결 사례 카드 — 단일 데이터 원본 ``out/case_cards.json`` 원문 그대로.
+
+        화면(판단 기록 > 과거 사례 2024 HD·LOW) 전용 읽기 API 다. 점수·판정·DCF 계산에는 쓰이지 않는다.
+        파일이 없으면 404 ``CASE_CARDS_NOT_FOUND`` 를 돌려주고 가짜 데이터를 만들지 않는다.
+        """
+        if not CASE_CARDS_FILE.is_file():
+            raise service.ServiceError(
+                "CASE_CARDS_NOT_FOUND", 404,
+                "사례 카드 데이터 파일(out/case_cards.json)이 없습니다.",
+                {"path": CASE_CARDS_FILE.name},
+            )
+        return json.loads(CASE_CARDS_FILE.read_text(encoding="utf-8"))
 
     @application.get("/api/sources/{ticker}")
     def api_sources(

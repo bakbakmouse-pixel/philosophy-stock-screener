@@ -28,9 +28,13 @@ def test_root_serves_dashboard_html(client):
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/html")
     body = response.text
+    # 5단계 화면 개편(0단계 AM-01·AM-09): 전역 고정 배너를 없애고 면책 원문을
+    # 도움말 > 계산 규칙으로 옮겼다. 문구 자체는 그대로 보존한다.
     assert BANNER in body
-    # 배너는 화면 상단 고정(sticky) 요소다
-    assert 'id="fixed-banner"' in body and "position: sticky" in body
+    # PC 좌측 고정 메뉴 + 모바일 접는 메뉴(같은 항목·순서)와 sticky 상단 헤더
+    assert 'id="nav-group-discover"' in body and 'id="menu-toggle"' in body
+    assert "position: sticky" in body
+    assert 'id="fixed-banner"' not in body
 
 
 def test_dashboard_points_at_real_api_endpoints_only(client):
