@@ -264,6 +264,15 @@
     #screen-table td.num { min-width: 132px; }
   }
   .lineage, .ts { word-break: normal; overflow-wrap: anywhere; }
+
+/* Candidate comparison: wrap cards and controls inside their own panel. */
+.compare-controls,.compare-grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr)); }
+.compare-controls select { display:block; width:100%; min-width:0; margin-top:4px; }
+.compare-company { min-width:0; overflow-wrap:anywhere; }
+.compare-company h3 { margin:0 0 6px; }
+.compare-financials { width:100%; min-width:0; table-layout:auto; }
+.compare-financials th,.compare-financials td { position:static; white-space:normal; padding:5px; }
+.compare-reasons { margin:4px 0 12px; padding-left:1.2rem; }
 </style>
 </head>
 <body>
@@ -1201,6 +1210,199 @@ function sectorOptions(body, selected) {
   }).join("");
 }
 
+/* Read-only: comparison takes a separate analysis snapshot for at most three scanned companies. */
+let candidateCompare = null;
+const COMPARE_FY2025 = {
+  KO: { period: "2025-12-31", ocf: 7408000000, capex: 2112000000,
+    url: "https://www.sec.gov/Archives/edgar/data/21344/000162828026010047/ko-20251231.htm",
+    note: "fairlife 인수 지급액을 제외한 회사 발표 FCF는 11,365백만 USD. 조정값도 오너어닝스는 아닙니다.",
+    detail: "https://investors.coca-colacompany.com/filings-reports/all-sec-filings/content/0001628280-26-006642/a2025q4earningsreleaseex-9.htm" },
+  PEP: { period: "2025-12-27", ocf: 12087000000, capex: 4415000000,
+    url: "https://www.sec.gov/Archives/edgar/data/77476/000007747626000007/pep-20251227.htm",
+    note: "회사 발표 FCF 8,200백만 USD에는 설비 매각대금 528백만 USD가 포함됩니다." },
+  MNST: { period: "2025-12-31", ocf: 2098177000, capex: 132275000,
+    url: "https://www.sec.gov/Archives/edgar/data/865752/000110465926020831/mnst-20251231x10k.htm",
+    note: "이 해에는 현금 설비투자가 줄었고, 매입채무 증가도 영업현금흐름을 높였습니다." }
+};
+
+function compareAnnual(analysis) {
+  const years = (analysis.financials || {}).years;
+  return (Array.isArray(years) ? years : [])
+    .filter(row => row && /^\d{4}-\d{2}-\d{2}$/.test(row.period_end))
+    .slice().sort((a, b) => a.period_end.localeCompare(b.period_end)).slice(-3)
+    .map(row => {
+      const ocf = isNum(row.ocf) ? row.ocf : null;
+      const capex = isNum(row.capex) && row.capex >= 0 ? row.capex : null;
+      return { period: row.period_end, ocf, capex, fcf: ocf === null || capex === null ? null : ocf - capex,
+        ocfFiled: row.ocf__filed, capexFiled: row.capex__filed };
+    });
+}
+
+function compareDollar(value, signed) {
+  return value === null || !isNum(value) ? "N/A" :
+    (signed && value > 0 ? "+" : "") + fmtNum(value / 1000000, 1);
+}
+
+function compareAnchor(url, label) {
+  return '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(label) + "</a>";
+}
+
+function compareFilingLinks(analysis, year) {
+  const tags = ((analysis.financials || {}).tag_usage || {});
+  const rows = ((analysis.source_lineage || {}).fcf_conversion_mean || []);
+  const ciks = (analysis.registrant_succession || {}).filing_ciks || {};
+  const links = [];
+  for (const [metric, label, filed, value] of [
+    ["ocf", "OCF 원공시", year.ocfFiled, year.ocf], ["capex", "CapEx 원공시", year.capexFiled, year.capex]
+  ]) {
+    if (value === null) continue;
+    const tag = (tags[metric] || {}).tag;
+    const match = tag && filed && Array.isArray(rows) && rows.find(row =>
+      row && row.tag === tag && row.period_end === year.period && row.filed === filed &&
+      /^10-K(?:\/A)?$/.test(row.form) && /^\d{10}-\d{2}-\d{6}$/.test(row.accn));
+    if (!match) { links.push(esc(label + " 미확인")); continue; }
+    const cik = ciks[match.accn] || analysis.cik;
+    const url = /^\d+$/.test(String(cik)) ? secFilingUrl(match.accn, cik) : null;
+    links.push(url ? compareAnchor(url, label) : esc(label + " 미확인"));
+  }
+  return links.join(" · ");
+}
+
+function compareCard(entry, row) {
+  if (entry.error) return '<article class="subcard"><h3>' + esc(row.ticker) +
+    '</h3><p class="err">개별 분석 조회 실패: ' + esc(entry.error) + '</p></article>';
+  const a = entry.analysis;
+  const years = compareAnnual(a);
+  const newest = years.at(-1), prior = years.at(-2);
+  const evidence = (a.financials || {}).oe_evidence || {};
+  const verdict = a.verdict || {};
+  const held = (verdict.hold_reasons || {}).evidence || [];
+  const assumed = (verdict.hold_reasons || {}).assumption || [];
+  const supplied = held.concat(assumed).map(x => x && x.label).filter(Boolean);
+  const reasons = supplied.length ? supplied : (Array.isArray(verdict.reasons) ? verdict.reasons : []);
+  const freshness = a.freshness || {};
+  const compute = freshness.compute || {};
+  const filings = (freshness.filings || {}).companyfacts || {};
+  const stale = compute.stale || compute.recompute_failed || compute.state === "stale" || filings.state === "stale";
+  const change = newest && prior && newest.fcf !== null && prior.fcf !== null
+    && Number(newest.period.slice(0, 4)) - Number(prior.period.slice(0, 4)) === 1
+    ? '직전 연도 대비 FCF ' + compareDollar(newest.fcf - prior.fcf, true) +
+      ' (영업현금 ' + compareDollar(newest.ocf - prior.ocf, true) +
+      ', 설비투자 ' + compareDollar(newest.capex - prior.capex, true) + ')'
+    : "연속 두 회계연도의 확인된 값이 없어 변화 요인을 계산하지 않습니다.";
+  const example = COMPARE_FY2025[row.ticker];
+  const verifiedExample = example && years.some(y =>
+    y.period === example.period && y.ocf === example.ocf && y.capex === example.capex);
+  const table = years.length ? '<table class="compare-financials"><thead><tr><th>연도 말</th><th class="num">OCF</th>' +
+    '<th class="num">CapEx</th><th class="num">FCF</th></tr></thead><tbody>' +
+    years.map(y => {
+      const links = compareFilingLinks(a, y);
+      return '<tr><th scope="row">' + esc(y.period) + '</th><td class="num">' + esc(compareDollar(y.ocf)) +
+        '</td><td class="num">' + esc(compareDollar(y.capex)) + '</td><td class="num"><b>' +
+        esc(compareDollar(y.fcf)) + '</b></td></tr>' + (links ?
+          '<tr><td colspan="4" class="meta">' + links + '</td></tr>' : "");
+    }).join("") + '</tbody></table>' : '<p class="note">연간 현금흐름 자료 미확인</p>';
+  const note = verifiedExample ? '<p class="note"><b>FY2025 원공시 참고:</b> ' + esc(example.note) +
+    ' ' + compareAnchor(example.url, "10-K") + (example.detail ? " · " + compareAnchor(example.detail, "회사 조정표") : "") +
+    "</p>" : "";
+  return '<article class="subcard compare-company"><h3 tabindex="-1">' + esc(row.ticker) + ' · ' +
+    esc(a.company_name || row.company_name || "") + '</h3><p class="meta">스캔 ' + badge(row.label) +
+    ' · 개별 분석 ' + badge(verdict.label || NA) + ' · 계산 ' + esc(fmtDateTime(a.generated_at)) +
+    (stale ? ' · <span class="badge stale">오래됨</span>' : "") +
+    '</p>' + table + '<p class="note">' + esc(change) + '</p>' + note +
+    '<p><b>오너어닝스 근거:</b> ' + (evidence.status === "complete" ? "엔진 기준 충족" :
+      "미확인 · 유지 설비투자 및 유지 운전자본 근거를 확인해야 함") + '</p>' +
+    (verdict.label === "HOLD" && reasons.length ?
+      '<ul class="compare-reasons">' + [...new Set(reasons)].map(x => '<li>' + esc(x) + '</li>').join("") + '</ul>' :
+      verdict.label === "HOLD" ? '<p class="note">세부 보류 사유 미제공</p>' : "") +
+    '<button type="button" data-compare-open="' + esc(row.ticker) + '">기업 분석 열기</button></article>';
+}
+
+function renderCandidateCompare(body, sectorItems) {
+  const panel = document.getElementById("candidate-compare");
+  if (!panel || !body) return;
+  panel.hidden = false;
+  const asOf = body.as_of && DATE_ONLY.test(body.as_of) ? body.as_of : null;
+  const key = JSON.stringify([body.generated_at, body.universe_key, asOf, state.screenSector]);
+  if (!candidateCompare || candidateCompare.key !== key) {
+    candidateCompare = {key, picks: ["", "", ""], pending: false, result: null};
+  }
+  const session = candidateCompare;
+  const candidates = sectorItems.filter(row => /^[A-Z0-9-]{1,12}$/.test(row.ticker));
+  const picked = session.picks.filter(Boolean);
+  const sector = picked.length ? sectorKey(picked[0]) : null;
+  const canPick = sector ? candidates.filter(row => sectorKey(row.ticker) === sector) : candidates;
+  if (candidates.length < 2) {
+    panel.innerHTML = '<h2>후보 비교</h2><p class="note">이 섹터에서 분석된 기업이 두 곳 이상이어야 비교할 수 있습니다.</p>';
+    return;
+  }
+  const controls = session.picks.map((value, idx) =>
+    '<label>기업 ' + (idx + 1) + (idx === 2 ? ' (선택)' : '') + ' <select data-compare-pick="' + idx +
+    '"' + (session.pending ? ' disabled' : '') + '><option value="">선택</option>' +
+    canPick.filter(row => row.ticker === value || !picked.includes(row.ticker)).map(row =>
+      '<option value="' + esc(row.ticker) + '"' + (row.ticker === value ? ' selected' : '') +
+      (picked.length === 0 && sectorKey(row.ticker) === "other" ? ' disabled' : '') + '>' +
+      esc(row.ticker + " · " + (row.company_name || "") + " · " + row.label) + '</option>'
+    ).join("") + '</select></label>').join("");
+  const allowed = picked.length > 1 && picked.length <= 3 && new Set(picked).size === picked.length &&
+    picked.every(t => canPick.some(r => r.ticker === t) && sectorKey(t) !== "other");
+  panel.innerHTML = '<h2>후보 비교</h2><p class="note">같은 섹터에서 2~3개 선택. 표시 개수와 판정 필터에 상관없이 이 섹터의 분석 종목을 볼 수 있습니다. ' +
+    'FCF = 영업현금흐름 − 현금 설비투자 (백만 USD). 오너어닝스나 매수 신호가 아닙니다.</p>' +
+    '<div class="compare-controls">' + controls + '</div><div class="toolbar">' +
+    '<button type="button" id="compare-run"' + (!allowed || session.pending ? " disabled" : "") +
+    '>비교 보기</button><button type="button" id="compare-clear"' +
+    (!picked.length ? " disabled" : "") + '>선택 지우기</button></div>' +
+    '<p class="meta" role="status">' + (session.pending ? '선택한 기업의 분석을 불러오는 중…' :
+      '비교 기준: ' + (asOf ? esc(asOf) : '조회 시점의 개별 분석 (스캔 계산 시각과 별도)')) +
+    '</p>' + (session.result ? '<div class="compare-grid">' + session.result.map((entry, idx) =>
+      compareCard(entry, session.rows[idx])).join("") + '</div>' : "");
+  function rerender() { renderCandidateCompare(body, sectorItems); }
+  panel.querySelectorAll("[data-compare-pick]").forEach(select => select.addEventListener("change", () => {
+    const idx = Number(select.dataset.comparePick);
+    if (select.value && !canPick.some(row => row.ticker === select.value)) return;
+    session.picks[idx] = select.value;
+    session.result = null;
+    rerender();
+    panel.querySelector('[data-compare-pick="' + idx + '"]')?.focus();
+  }));
+  panel.querySelector("#compare-clear").addEventListener("click", () => {
+    candidateCompare = null;
+    rerender();
+    panel.querySelector("[data-compare-pick]")?.focus();
+  });
+  panel.querySelector("#compare-run").addEventListener("click", async () => {
+    if (!allowed || session.pending || candidateCompare !== session) return;
+    session.rows = picked.map(t => canPick.find(row => row.ticker === t));
+    session.pending = true;
+    session.result = null;
+    rerender();
+    const result = [];
+    for (const row of session.rows) {
+      if (candidateCompare !== session) return;
+      try {
+        const a = await api("/api/analyze/" + encodeURIComponent(row.ticker) +
+          (asOf ? "?as_of=" + encodeURIComponent(asOf) : ""));
+        const requested = (((a || {}).meta || {}).as_of_mode || {}).requested || null;
+        if (!a || a.ticker !== row.ticker || requested !== asOf) throw new Error("기업 또는 기준일이 일치하지 않습니다.");
+        result.push({analysis: a});
+      } catch (error) { result.push({error: error.message || "조회 오류"}); }
+    }
+    if (candidateCompare !== session) return;
+    session.pending = false;
+    session.result = result;
+    if (currentRouteScreen() === "discover/results") {
+      rerender();
+      document.querySelector("#candidate-compare .compare-company h3")?.focus();
+    }
+  });
+  panel.querySelectorAll("[data-compare-open]").forEach(button => button.addEventListener("click", () => {
+    const ticker = button.dataset.compareOpen;
+    if (!asOf) { openTicker(ticker); return; }
+    state.analysisAsOf = asOf;
+    navigate("analysis/overview", {ticker, as_of: asOf}, {force: true});
+  }));
+}
+
 function renderDiscoverResults(params) {
   const body = state.screen;
   const filter = state.screenFilter || "ALL";
@@ -1238,6 +1440,7 @@ function renderDiscoverResults(params) {
       '<div class="clocks" id="screen-clocks"></div>' +
       '<div id="screen-status"></div>' +
       '<div id="screen-results-error"></div>' +
+      '<section class="subcard" id="candidate-compare" aria-label="후보 비교" hidden></section>' +
       '<div class="table-wrap">' +
         '<table id="screen-table">' +
           "<thead><tr>" +
@@ -1263,6 +1466,7 @@ function renderScreenTable() {
   const items = body.items || [];
   const inSector = ticker => state.screenSector === "ALL" || sectorKey(ticker) === state.screenSector;
   const sectorItems = items.filter(row => inSector(row.ticker));
+  renderCandidateCompare(body, sectorItems);
   const sectorNote = document.getElementById("screen-sector-note");
   if (sectorNote) {
     const targets = (body.universe || []).filter(inSector).length;

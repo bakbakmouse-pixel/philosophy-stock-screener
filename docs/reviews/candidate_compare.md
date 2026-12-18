@@ -1,0 +1,9 @@
+# Candidate comparison trial
+
+Base: `7a1eb8fe62b6a49af46152052821402ace4bcb90` (includes XOM succession). No backend, candidate labels, scores, or universe changes. No journal writes or deployment.
+
+On Discover → Scan Results, select 2–3 analyzed tickers from the same research sector, then press Compare. Only that deliberate click calls the analysis API for the selected names; no extra universe scan is triggered by the comparison component. Financial years and per-company calculation times are shown separately; a requested historical scan cutoff is carried through and mismatching responses are rejected. A partial error remains local to its card.
+
+FCF proxy is reported OCF minus cash CapEx, in millions of USD, for up to three most recent fiscal years. No substitute for missing inputs, no current-price/valuation recalculation by the page. The last change is decomposed into OCF/CapEx differences only for consecutive fiscal years. Actual causes are not inferred from arithmetic. FY2025 notes for KO, PEP, and MNST appear only if both exact underlying values and period match audited filings. Source links for other rows require matching tags, fiscal period, filing date, annual form, and accession, otherwise the link is marked unverified. The engine's evidence/assumption HOLD reasons are displayed separately.
+
+Verification: Chromium via Playwright fixtures at 1280 and 390 pixels. Tested no implicit analysis calls; trigger limited to selected tickers; no extra scan; same-sector and deduplication constraints; historical request cutoff; reported cash, stale indicator, missing values, partial failure, links, and mobile overflow. Reproduction: `node tests/test_compare_screen.cjs [path to Chromium]` with Playwright installed. No live Windows, market API, or full 100-company rescan in this trial.
