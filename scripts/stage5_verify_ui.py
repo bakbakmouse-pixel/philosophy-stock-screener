@@ -693,7 +693,7 @@ def check_dot_fixes(browser, base_frozen: str, base_fixture: str, out_dir: Path,
     return result
 
 
-def check_cash_dcf_inputs(browser, base_fixture: str, out_dir: Path, report: dict) -> dict:
+def check_cash_dcf_inputs(browser, base_frozen: str, base_fixture: str, out_dir: Path, report: dict) -> dict:
     """일반 현금 근거 카드 출처 검증 + 기준 DCF 입력(oe_1986_5y_average) 구분 — PC 1280.
 
     ① 가상 입력: 연간 10-K 현금 300 · 제외된 10-Q 현금 300 (금액 같음) · 실제 채택은 연간인데
@@ -795,6 +795,21 @@ def check_cash_dcf_inputs(browser, base_fixture: str, out_dir: Path, report: dic
             "ticker": "CASHSNAP", "value_shown": control_value, "card_links": len(hrefs),
             "badge": status_label, "hrefs": hrefs,
         }
+
+        # ── ①c 실제 고정 입력 종목의 현금 카드는 링크 유지(과잉 내림 0건) ──
+        real_cases = {}
+        for real_ticker in ("ADM", "KO", "KDP"):
+            page.goto(base_frozen + f"/#/analysis/evidence?ticker={real_ticker}", wait_until="networkidle")
+            page.wait_for_selector("#ev-cash", timeout=120000)
+            page.wait_for_timeout(350)
+            cash = page.locator("#ev-cash")
+            text = cash.inner_text()
+            links = cash.locator("a").count()
+            assert links >= 1, f"{real_ticker} 현금 카드 링크가 사라짐(과잉 내림): {text[:200]}"
+            assert "원공시 미확인" not in text, f"{real_ticker} 출처가 맞는 현금 카드가 내려감: {text[:200]}"
+            real_cases[real_ticker] = {"links": links, "text": text.replace("\n", " ")[:150]}
+        shot("cash_real_frozen_kept")
+        result["checks"]["cash_real_cases_kept"] = real_cases
 
         # ── ② 기준 DCF 입력 vs 참고용 FCF 대리지표 — 값이 다른 실제 엔진 응답 ──
         dcf = dcf_split["valuation"]["dcf"]
@@ -934,7 +949,7 @@ def main(argv: list[str]) -> int:
             report["dot_fixes"] = check_dot_fixes(browser, base_frozen, base_fixture, out_dir, report)
             if args.only in ("all", "cashdcf"):
                 print("[cash-dcf] ①현금 출처(가상 300/300)·최신 분기 대조 ②기준 DCF 입력 vs FCF 대리지표", flush=True)
-                report["cash_dcf_inputs"] = check_cash_dcf_inputs(browser, base_fixture, out_dir, report)
+                report["cash_dcf_inputs"] = check_cash_dcf_inputs(browser, base_frozen, base_fixture, out_dir, report)
             browser.close()
     finally:
         for proc in (frozen_proc, fixture_proc):

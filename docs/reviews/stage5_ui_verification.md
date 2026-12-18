@@ -369,13 +369,14 @@ $ python3 -m pytest -q
 ```bash
 LD_LIBRARY_PATH=/workspace/tooling/chrome-deps/usr/lib/x86_64-linux-gnu TMPDIR=/workspace/tmp \
 python3 scripts/stage5_verify_ui.py --out-dir /workspace/downloads/stage5_ui_screenshots
-# 결과: {"ok": true} · 파일 79개(스크린샷 78 + report 1) · 커밋 증거 48장(신규 9장)
+# 결과: {"ok": true} · 파일 79개(스크린샷 78 + report 1) · 커밋 증거 49장(신규 10장 = 이번 회귀 9장 + 실데이터 대조 1장)
 ```
 
 | 검증 | 결과(실측) | 증거 |
 |---|---|---|
 | ① 가상 입력 — 연간 300 · 제외된 분기 300 (금액 동일) | `CASHVIRT` 현금 카드: 값 `300.0M`(동일 금액), 채택 `annual_fiscal_year_end_fallback`, evidence 서식 `10-Q`(접수번호 `0000000000-25-000002`) → **대표 링크 0건 · 출처 배열 링크 0건(카드 `<a>` 0개, 10-Q 접수번호 링크 잔존 0)** · `원공시 미확인` · `내렸음 · 미확인` · 검증 배지(`verified`/`value_present`) **없음** · 사유 `채택 방식 annual_fiscal_year_end_fallback(연간) ≠ 출처 서식 10-Q — 연간 공시(10-K) 아님` | `cashdcf_cash_virtual_card.png` · report `cash_dcf_inputs.checks.cash_virtual_annual_300_vs_excluded_10q_300` |
 | ①b 대조군 — 실제 최신 분기(10-Q) 채택 | `CASHSNAP` 현금 카드: 값 `7.00B`, 채택 `latest_balance_sheet_snapshot`, 서식 `10-Q`, 기간 `2028-03-31` = `snapshot_as_of` → **링크 2건 유지**(대표 accn + 출처 배열, 둘 다 `…-25-000002` filing-index URL) · 검증 배지 `값 있음·미검증 (value_present)` 유지 · `원공시 미확인` 없음 | `cashdcf_cash_control_card.png` · report `cash_dcf_inputs.checks.cash_control_quarterly_source_matches` |
+| ①c 실제 고정 입력 종목 — 과잉 내림 0건 | 3단계 고정 입력(실데이터) 종목 `ADM`(711.0M) · `KO`(13.45B) · `KDP`(1.29B) 현금 카드: 링크 각 2건 유지 · `값 있음·미검증 (value_present)` 유지 · `원공시 미확인` 없음. 같은 규칙을 25종목 응답 전부에 대입한 파이썬 계산에서도 내림 0건(계산) | `cashdcf_cash_real_frozen_kept.png` · report `cash_dcf_inputs.checks.cash_real_cases_kept` |
 | ② 두 값이 다른 실제 엔진 응답 | `DCFSPLIT` 가격·차트: `기준 DCF 입력: 1986 OE 5년 평균` = **`21.16B`** (`valuation.dcf.cash_flow_inputs.oe_1986_5y_average`, 근거 회계연도 5개 `2022-12-31 ~ 2026-12-31`, `oe.status complete`) / `참고용 FCF 대리지표: OCF−CapEx TTM` = **`23.27B`** (`assumptions.owner_earnings_ttm_proxy_a`, "기준 DCF 입력이 아닙니다"). 두 행에 서로의 값이 섞이지 않음(`21.16B ≠ 23.27B`) | `cashdcf_dcf_card.png` · report `cash_dcf_inputs.checks.dcf_input_oe1986_5y_average_vs_fcf_proxy` |
 | ②-1 네 화면 표기 | 핵심 재무·연도별 추세(`FCF 대리지표(TTM) · 참고용(DCF 입력 아님)` + `valuation.dcf.cash_flow_inputs.oe_1986_5y_average`), 원공시·검산(해석 규칙 DCF 행 = `21.16B`, TTM note = `참고용 FCF 대리지표(TTM) … 기준 DCF 입력 아님`), 도움말 계산 규칙(`1986 OE 평균`·`참고용 FCF 대리지표`·`구버전 필드`) 모두 확인 | `cashdcf_financials_dcf_input_note.png` · `cashdcf_evidence_dcf_input_row.png` · `cashdcf_help_calculations_dcf_input.png` · report `dcf_input_path_on_four_screens` |
 | 회귀 없음 | PC 1280 / 좁은 PC 1024 / 모바일 390 `ok: true` · 콘솔 에러 0 · 실패 요청 0 · 가로 넘침 0 · 잘림 0 · 민감정보 0, 메뉴 스윕 16화면×3뷰포트 `overflow_x` 최대 0. 메뉴·라우팅·뒤로가기 복원·판단 기록 저장/재열람·fixture stale 배지·연도별 클릭·미인증 `#/ops` 차단 전부 통과(기존 항목 그대로) | report `viewports.*`·`fixture`·`dot_fixes` |
@@ -398,7 +399,7 @@ python3 scripts/stage5_verify_ui.py --out-dir /workspace/downloads/stage5_ui_scr
 | 기준 SHA | `d80cd987dae80ff77cc275ceaa1201e8808513a7` |
 | 수정·검증 커밋 | `f3c23d628e0b088597e2d819b00500de7b37c065` (부모 = `d80cd98`) — 코드·테스트·가상 입력 생성기·검증 스크립트·이 보고서·스크린샷·불변 덤프 |
 | 이 문서의 최종 갱신 | 위 커밋 뒤 문서 전용 커밋(브랜치 최신, 보고 본문에 최종 SHA 기재) |
-| 변경 파일 | `src/api_v3/static/index.html`, `tests/test_stage5_screen_reorg.py`, `tests/stage5_virtual_inputs.py`(신규), `scripts/stage5_verify_ui.py`, `docs/reviews/stage5_ui_verification.md`, `docs/reviews/stage5_screenshots/*.png`(34장 갱신 + 9장 신규), `out/stage5_cashdcf_after_scores.json`(신규) |
+| 변경 파일 | `src/api_v3/static/index.html`, `tests/test_stage5_screen_reorg.py`, `tests/stage5_virtual_inputs.py`(신규), `scripts/stage5_verify_ui.py`, `docs/reviews/stage5_ui_verification.md`, `docs/reviews/stage5_screenshots/*.png`(34장 갱신 + 10장 신규), `out/stage5_cashdcf_after_scores.json`(신규) |
 | 브랜치 | `stage5/screen-reorg` (`main` 병합·배포 없음) |
 
 고정 링크(`f3c23d6`)는 `curl -L` 로 raw·blob 모두 **HTTP 200** 을 확인했다.
