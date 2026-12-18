@@ -353,6 +353,8 @@ html:not([data-theme="dark"]) .badge:is(.FAIL,.disproved,.not_met,.mismatch,.clo
   #screen-table.scan-compact :is(th,td) { white-space:normal; padding-inline:4px; overflow-wrap:anywhere; }
   #screen-table.scan-compact :is(th,td):first-child { white-space:nowrap; }
 }
+.compare-next { border-top:1px solid var(--line); margin:10px 0 12px; padding-top:8px; }
+.compare-next h4 { font-size:13px; margin:0; }
 </style>
 </head>
 <body>
@@ -1355,6 +1357,81 @@ function compareFilingLinks(analysis, year) {
   return links.join(" · ");
 }
 
+/* Research follow-up only: derived from this card's unmodified HOLD reason codes. */
+function compareNextFiling(analysis, form) {
+  const sources = analysis.sources_summary || {};
+  const row = form === "10-K" ? sources.latest_10k : sources.latest_10q;
+  if (!row || row.form !== form || !/^\d{10}-\d{2}-\d{6}$/.test(row.accession || "") ||
+      !DATE_ONLY.test(row.report_date || "") || !DATE_ONLY.test(row.filing_date || "") ||
+      row.report_date > row.filing_date) return null;
+  const cutoff = ((analysis.meta || {}).as_of_mode || {}).requested;
+  if (cutoff && row.filing_date > cutoff) return null;
+  const cik = String(analysis.cik || "").replace(/^0+/, "");
+  if (!/^\d+$/.test(cik)) return null;
+  const prefix = "https://www.sec.gov/Archives/edgar/data/" + cik + "/" + row.accession.replace(/-/g, "") + "/";
+  for (const url of [row.sec_url, row.filing_index_url]) {
+    if (typeof url !== "string" || !url.startsWith(prefix) ||
+        !/^[A-Za-z0-9_.-]+\.html?$/i.test(url.slice(prefix.length))) continue;
+    return { url, form, period: row.report_date, filed: row.filing_date };
+  }
+  return null;
+}
+
+function compareNextChecks(analysis) {
+  const verdict = analysis.verdict || {};
+  if (verdict.label !== "HOLD") return "";
+  const grouped = verdict.hold_reasons || {};
+  const codes = new Set([...(Array.isArray(verdict.reason_codes) ? verdict.reason_codes : []),
+    ...["evidence", "assumption"].flatMap(key => Array.isArray(grouped[key]) ? grouped[key].map(r => r && r.code) : [])]);
+  const has = (...names) => names.some(code => codes.has(code));
+  const tasks = [];
+  function add(label, text, forms = [], extra = null) { tasks.push({label, text, forms, extra}); }
+
+  if (has("REGISTRANT_TRANSITION")) {
+    const succession = analysis.registrant_succession || {};
+    const officialXom = "https://www.sec.gov/Archives/edgar/data/2115436/000119312526291990/d71068d8k12b.htm";
+    add("공시 주체 확인", "이전 법인의 연차와 현재 법인의 최신 분기를 나눠, 각 수치의 보고 법인·회계기간·제출일을 맞춰 보세요.",
+      ["10-Q"], analysis.ticker === "XOM" && succession.source === officialXom ? officialXom : null);
+  }
+  if (has("EVIDENCE_MISMATCH")) {
+    add("불일치 검산", "원공시·검산 화면에서 불일치가 표시된 값의 공시 접수번호·대상 기간·단위를 먼저 맞춰 보세요.");
+  }
+  if (has("OE_UNVERIFIED")) {
+    add("유지 투자 근거", "10-K의 경영진 설명(MD&A)과 현금흐름표·설비 주석에서 유지 설비투자와 기존 판매량을 유지하는 데 필요한 추가 운전자본이 성장분과 별도로 공개됐는지 확인하세요. 구분이 없으면 오너어닝스는 미확인입니다.", ["10-K"]);
+  }
+  if (has("STALE_SHARES", "MISSING_SHARES")) {
+    add("발행주식수", "10-Q 또는 10-K 표지의 실제 발행주식수와 기준일을 확인하고, 시세 거래일 및 주식 클래스와 맞춰 보세요. 평균 희석주식수와는 다른 값입니다.", ["10-Q", "10-K"]);
+  }
+  if (has("MISSING_CORE_INPUT", "GATE_INPUT_MISSING", "LOW_COVERAGE", "AB_INPUT_MISSING", "MISSING_OWNER_EARNINGS")) {
+    const names = {revenue:"매출", operating_income:"영업이익", net_income:"순이익", ocf:"영업현금흐름", capex:"설비투자",
+      gross_profit:"매출총이익", total_assets:"총자산", equity:"자기자본", long_term_debt:"장기차입금",
+      diluted_shares:"희석주식수", cash:"현금", gpa:"매출총이익/총자산"};
+    const fields = (Array.isArray(verdict.missing_core_inputs) ? verdict.missing_core_inputs : [])
+      .filter(k => Object.hasOwn(names, k)).slice(0, 3).map(k => names[k]);
+    add("결측 재무 항목", (fields.length ? fields.join("·") + "의 " : "결측 항목의 ") +
+      "연차 연결재무제표 수치와 기간을 확인하세요. 결측은 0으로 바꾸지 마세요.", ["10-K"]);
+  }
+  if (has("MISSING_MARKET_PRICE", "MARKET_CAP_NA") && !has("STALE_SHARES", "MISSING_SHARES")) {
+    add("시세·시총 입력", "가격·차트에서 거래일과 종가 출처를 확인하고, 시총은 주식 클래스와 주식수 기준일을 함께 확인하세요. 가격 자체는 SEC 공시에서 확인하는 값이 아닙니다.");
+  }
+  if (has("MISSING_RISK_FREE")) add("금리 입력", "분석에 사용된 미국 10년물 금리 출처와 고시일을 가격 기준일과 대조하세요.");
+  if (has("ASSUMPTION_SENSITIVE", "STRESS_FLOOR_NEGATIVE", "PROXY_AB_STRADDLE", "OE_PERIOD_SPLIT", "THIN_SAFETY_MARGIN")) {
+    add("가정에 따른 차이", "기업 분석에서 안전마진과 민감도 결과를 나란히 보고, 어느 가정에서 결론이 바뀌는지 확인하세요. 공시 하나로 해결되는 보류가 아닙니다.");
+  }
+  if (!tasks.length && has("INSUFFICIENT_DATA", "VALUATION_INCOMPLETE", "NEGATIVE_OWNER_EARNINGS")) {
+    add("판정 입력", "기업 분석에서 어떤 필수값이 비었거나 기준을 충족하지 않았는지 먼저 확인하세요. 참고 공시만으로 보류가 풀리는 것은 아닙니다.");
+  }
+  if (!tasks.length) return '<p class="note"><b>다음 확인:</b> 세부 보류 원인이 확인되지 않아 특정 공시를 안내하지 않습니다.</p>';
+  return '<div class="compare-next"><h4>다음 확인</h4>' + tasks.slice(0, 2).map(task => {
+    const docs = task.forms.map(form => compareNextFiling(analysis, form)).filter(Boolean);
+    const links = docs.map(doc => compareAnchor(doc.url, doc.form + " · " + doc.period + " (제출 " + doc.filed + ")"));
+    if (task.extra) links.unshift(compareAnchor(task.extra, "SEC 승계 공시"));
+    return '<p class="note"><b>' + esc(task.label) + ':</b> ' + esc(task.text) + '</p>' +
+      (links.length ? '<p class="meta">참고 공시 · ' + links.join(" · ") + '</p>' :
+        task.forms.length ? '<p class="meta">대상 기간·제출일이 맞는 참고 공시 링크 미확인</p>' : "");
+  }).join("") + '</div>';
+}
+
 function compareCard(entry, row) {
   if (entry.error) return '<article class="subcard"><h3>' + esc(row.ticker) +
     '</h3><p class="err">개별 분석 조회 실패: ' + esc(entry.error) + '</p></article>';
@@ -1402,6 +1479,7 @@ function compareCard(entry, row) {
     (verdict.label === "HOLD" && reasons.length ?
       '<ul class="compare-reasons">' + [...new Set(reasons)].map(x => '<li>' + esc(x) + '</li>').join("") + '</ul>' :
       verdict.label === "HOLD" ? '<p class="note">세부 보류 사유 미제공</p>' : "") +
+    compareNextChecks(a) +
     '<button type="button" data-compare-open="' + esc(row.ticker) + '">기업 분석 열기</button></article>';
 }
 

@@ -37,7 +37,14 @@ async function suite(browser, width, asOf) {
         ocf__filed:"2026-02-10", capex__filed:"2026-02-10"
       }));
       return json({ticker, cik, generated_at:"2026-12-18T00:01:00Z", meta: {as_of_mode: {requested: url.searchParams.get("as_of")}},
-        verdict:{label:"HOLD",hold_reasons:{evidence:[{label:"유지 투자 원공시 미확인"}]}},
+        verdict:{label:"HOLD", hold_reasons:{evidence:[{label:"유지 투자 원공시 미확인"}]},
+          reason_codes:[({KO:"OE_UNVERIFIED", PEP:"STALE_SHARES", MNST:"ASSUMPTION_SENSITIVE"})[ticker]]},
+        sources_summary:{
+          latest_10k:ticker === "KO" ? {form:"10-K", report_date:"2025-12-31", filing_date:width < 500 ? "2026-05-10":"2026-02-10",
+            accession:"0001628280-26-010047", sec_url:"https://www.sec.gov/Archives/edgar/data/21344/000162828026010047/ko-20251231.htm"} : null,
+          latest_10q:ticker === "PEP" ? {form:"10-Q", report_date:"2025-09-06", filing_date:"2025-10-10",
+            accession:"0000077476-25-000011", sec_url:"https://www.sec.gov/Archives/edgar/data/21344/000007747625000011/wrong-cik.htm"} : null
+        },
         financials:{years,oe_evidence:{status:"unavailable"},tag_usage:{ocf:{tag:"NetCashProvidedByUsedInOperatingActivities"}}},
         freshness:{compute:{state:"stale"}},
         source_lineage:{fcf_conversion_mean:ticker === "KO" ? [{tag:"NetCashProvidedByUsedInOperatingActivities",period_end:"2025-12-31",
@@ -85,6 +92,18 @@ async function suite(browser, width, asOf) {
   assert.equal(scans, 1);
   assert.equal(await compare.getByText(/유지 투자 원공시 미확인/).count(), width < 500 ? 2 : 3);
   const text = await compare.innerText();
+  assert.match(text,/유지 투자 근거/);
+  assert.match(text,/발행주식수/);
+  if (width >= 500) {
+    assert.match(text,/가정에 따른 차이/);
+    assert.equal(await compare.locator(".compare-next").getByRole("link",{name:/10-K/}).count(),1);
+  } else {
+    assert.equal(await compare.locator(".compare-next a").count(),0);
+  }
+  assert.equal(await compare.locator(".compare-next").getByRole("link",{name:/10-Q/}).count(),0);
+  assert.equal(await page.evaluate(() => compareNextChecks({verdict:{label:"PASS", reason_codes:["OE_UNVERIFIED"]}})),"");
+  assert.match(await page.evaluate(() => compareNextChecks({verdict:{label:"HOLD", reason_codes:["UNKNOWN"]}})),/세부 보류 원인이 확인되지 않아/);
+
   assert.match(text,/5,296\.0/);
   assert.match(text,/11,365/);
   assert.match(text,/오래됨/);
