@@ -396,7 +396,20 @@ python3 scripts/stage5_verify_ui.py --out-dir /workspace/downloads/stage5_ui_scr
 | 항목 | 값 |
 |---|---|
 | 기준 SHA | `d80cd987dae80ff77cc275ceaa1201e8808513a7` |
-| 수정·검증 커밋 | 이 커밋(코드·테스트·가상 입력 생성기·검증 스크립트·이 보고서·스크린샷·불변 덤프) |
+| 수정·검증 커밋 | `f3c23d628e0b088597e2d819b00500de7b37c065` (부모 = `d80cd98`) — 코드·테스트·가상 입력 생성기·검증 스크립트·이 보고서·스크린샷·불변 덤프 |
 | 이 문서의 최종 갱신 | 위 커밋 뒤 문서 전용 커밋(브랜치 최신, 보고 본문에 최종 SHA 기재) |
 | 변경 파일 | `src/api_v3/static/index.html`, `tests/test_stage5_screen_reorg.py`, `tests/stage5_virtual_inputs.py`(신규), `scripts/stage5_verify_ui.py`, `docs/reviews/stage5_ui_verification.md`, `docs/reviews/stage5_screenshots/*.png`(34장 갱신 + 9장 신규), `out/stage5_cashdcf_after_scores.json`(신규) |
 | 브랜치 | `stage5/screen-reorg` (`main` 병합·배포 없음) |
+
+고정 링크(`f3c23d6`)는 `curl -L` 로 raw·blob 모두 **HTTP 200** 을 확인했다.
+
+| 파일 | blob | raw |
+|---|---|---|
+| `src/api_v3/static/index.html` | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/f3c23d628e0b088597e2d819b00500de7b37c065/src/api_v3/static/index.html) | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/f3c23d628e0b088597e2d819b00500de7b37c065/src/api_v3/static/index.html) |
+| `tests/test_stage5_screen_reorg.py` | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/f3c23d628e0b088597e2d819b00500de7b37c065/tests/test_stage5_screen_reorg.py) | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/f3c23d628e0b088597e2d819b00500de7b37c065/tests/test_stage5_screen_reorg.py) |
+| `tests/stage5_virtual_inputs.py` | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/f3c23d628e0b088597e2d819b00500de7b37c065/tests/stage5_virtual_inputs.py) | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/f3c23d628e0b088597e2d819b00500de7b37c065/tests/stage5_virtual_inputs.py) |
+| `scripts/stage5_verify_ui.py` | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/f3c23d628e0b088597e2d819b00500de7b37c065/scripts/stage5_verify_ui.py) | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/f3c23d628e0b088597e2d819b00500de7b37c065/scripts/stage5_verify_ui.py) |
+| `out/stage5_cashdcf_after_scores.json` | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/f3c23d628e0b088597e2d819b00500de7b37c065/out/stage5_cashdcf_after_scores.json) | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/f3c23d628e0b088597e2d819b00500de7b37c065/out/stage5_cashdcf_after_scores.json) |
+| `docs/reviews/stage5_ui_verification.md` | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/f3c23d628e0b088597e2d819b00500de7b37c065/docs/reviews/stage5_ui_verification.md) | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/f3c23d628e0b088597e2d819b00500de7b37c065/docs/reviews/stage5_ui_verification.md) |
+| `docs/reviews/stage5_screenshots/cashdcf_cash_virtual_card.png` | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/f3c23d628e0b088597e2d819b00500de7b37c065/docs/reviews/stage5_screenshots/cashdcf_cash_virtual_card.png) | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/f3c23d628e0b088597e2d819b00500de7b37c065/docs/reviews/stage5_screenshots/cashdcf_cash_virtual_card.png) |
+| `docs/reviews/stage5_screenshots/cashdcf_dcf_card.png` | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/f3c23d628e0b088597e2d819b00500de7b37c065/docs/reviews/stage5_screenshots/cashdcf_dcf_card.png) | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/f3c23d628e0b088597e2d819b00500de7b37c065/docs/reviews/stage5_screenshots/cashdcf_dcf_card.png) |
