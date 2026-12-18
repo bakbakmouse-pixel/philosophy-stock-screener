@@ -39,6 +39,7 @@ import json
 import logging
 import sys
 from pathlib import Path
+from threading import BoundedSemaphore
 from typing import Any
 
 from fastapi import Depends, FastAPI, Header, Query, Request
@@ -50,7 +51,7 @@ from pydantic import BaseModel, Field
 if __package__ in (None, ""):  # python src/api_v3/app.py 로 직접 실행할 때
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from screener_v3 import config, service  # noqa: E402
+from screener_v3 import cache, config, filing_audit, service  # noqa: E402
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 INDEX_FILE = STATIC_DIR / "index.html"
@@ -207,6 +208,35 @@ def create_app() -> FastAPI:
         """임의 티커 실시간 조회·계산 결과 (as_of 시점 재현 + 경량 `sources_summary` 포함)."""
         analysis = service.analyze_ticker(ticker, refresh=refresh, as_of=as_of)
         return service.attach_sources_summary(analysis, as_of=as_of)
+
+    audit_slot = BoundedSemaphore(1)
+
+    @application.get("/api/filing-audit/{ticker}")
+    def api_filing_audit(request: Request, ticker: str, generated_at: str = Query(..., max_length=48),
+                         as_of: str | None = Query(None, max_length=10)) -> JSONResponse:
+        """Compare only the analysis already loaded in this local browser."""
+        local = {"127.0.0.1", "::1", "localhost"}
+        if (not request.client or request.client.host not in local
+                or request.url.hostname not in local or config.server_host() not in local
+                or request.headers.get("sec-fetch-site") not in {None, "same-origin", "none"}):
+            raise service.ServiceError("AUDIT_LOCAL_ONLY", 403, "원공시 대조는 로컬 실행에서만 지원합니다.")
+        if not ticker or len(ticker) > 12 or not all(c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-" for c in ticker):
+            raise service.ServiceError("INVALID_PARAMETER", 400, "유효하지 않은 티커입니다.")
+        cutoff = service._validate_as_of(as_of)
+        key = f"analyze_{ticker}" if not cutoff else f"analyze_{ticker}__as_of_{cutoff}"
+        analysis, _ = cache.analyze_cache.get_any(key)
+        if (not analysis or analysis.get("ticker") != ticker or analysis.get("generated_at") != generated_at
+                or analysis.get("formula_version") != config.FORMULA_VERSION
+                or analysis.get("schema_version") != config.SCHEMA_VERSION):
+            raise service.ServiceError("AUDIT_RELOAD_ANALYSIS", 409, "분석 결과가 바뀌었습니다. 기업 분석을 다시 열어 주세요.")
+        if not audit_slot.acquire(blocking=False):
+            raise service.ServiceError("AUDIT_BUSY", 429, "다른 공시를 대조 중입니다. 잠시 후 다시 눌러 주세요.")
+        try:
+            return JSONResponse({"ticker": ticker, "as_of": cutoff, "generated_at": generated_at,
+                                 "results": filing_audit.compare(analysis, cutoff)},
+                                headers={"Cache-Control": "no-store"})
+        finally:
+            audit_slot.release()
 
     @application.get("/api/screen")
     def api_screen(
