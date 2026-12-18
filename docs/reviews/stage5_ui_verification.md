@@ -230,3 +230,30 @@ python3 scripts/stage5_verify_ui.py \
     --out-dir /workspace/downloads/stage5_ui_screenshots \
     --docs-dir docs/reviews/stage5_screenshots
 ```
+
+---
+
+## 9. 커밋·고정 링크 (확인 시각 2026-12-18 KST)
+
+| 항목 | 값 |
+|---|---|
+| 기준 SHA(승인된 4단계) | `aaa935f250e68f32e622fc5a23a43d6c764dd2e0` |
+| 브랜치 | `stage5/screen-reorg` (기준 SHA 에서 생성) |
+| 구현·검증 증거 커밋 | `6f06a757df002ec37f2f5c7a05d7d96c43492f15` (부모 = `aaa935f` 확인) |
+| 이 문서의 최종 갱신 | 위 커밋 뒤의 문서 전용 커밋(브랜치 최신, 보고 본문에 최종 SHA 기재) |
+
+아래는 구현·검증 증거 커밋 `6f06a757df002ec37f2f5c7a05d7d96c43492f15` 기준 고정 링크이며 `curl -L` 로 raw·blob 모두 **HTTP 200** 을 확인했다(최종 문서 커밋에서도 내용 동일).
+
+| 파일 | blob | raw |
+|---|---|---|
+| `docs/reviews/stage5_ui_verification.md` | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/6f06a757df002ec37f2f5c7a05d7d96c43492f15/docs/reviews/stage5_ui_verification.md) | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/6f06a757df002ec37f2f5c7a05d7d96c43492f15/docs/reviews/stage5_ui_verification.md) |
+| `docs/reviews/stage5_inventory_mapping.md` | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/6f06a757df002ec37f2f5c7a05d7d96c43492f15/docs/reviews/stage5_inventory_mapping.md) | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/6f06a757df002ec37f2f5c7a05d7d96c43492f15/docs/reviews/stage5_inventory_mapping.md) |
+| `docs/reviews/stage5_before_after.md` | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/6f06a757df002ec37f2f5c7a05d7d96c43492f15/docs/reviews/stage5_before_after.md) | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/6f06a757df002ec37f2f5c7a05d7d96c43492f15/docs/reviews/stage5_before_after.md) |
+| `src/api_v3/static/index.html` | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/6f06a757df002ec37f2f5c7a05d7d96c43492f15/src/api_v3/static/index.html) | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/6f06a757df002ec37f2f5c7a05d7d96c43492f15/src/api_v3/static/index.html) |
+| `src/api_v3/app.py` | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/6f06a757df002ec37f2f5c7a05d7d96c43492f15/src/api_v3/app.py) | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/6f06a757df002ec37f2f5c7a05d7d96c43492f15/src/api_v3/app.py) |
+| `tests/test_stage5_screen_reorg.py` | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/6f06a757df002ec37f2f5c7a05d7d96c43492f15/tests/test_stage5_screen_reorg.py) | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/6f06a757df002ec37f2f5c7a05d7d96c43492f15/tests/test_stage5_screen_reorg.py) |
+| `scripts/stage5_verify_ui.py` | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/6f06a757df002ec37f2f5c7a05d7d96c43492f15/scripts/stage5_verify_ui.py) | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/6f06a757df002ec37f2f5c7a05d7d96c43492f15/scripts/stage5_verify_ui.py) |
+| `docs/reviews/stage5_screenshots/pc_1280_analysis_overview.png` | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/6f06a757df002ec37f2f5c7a05d7d96c43492f15/docs/reviews/stage5_screenshots/pc_1280_analysis_overview.png) | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/6f06a757df002ec37f2f5c7a05d7d96c43492f15/docs/reviews/stage5_screenshots/pc_1280_analysis_overview.png) |
+| `docs/reviews/stage5_screenshots/mobile_390_menu_open.png` | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/6f06a757df002ec37f2f5c7a05d7d96c43492f15/docs/reviews/stage5_screenshots/mobile_390_menu_open.png) | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/6f06a757df002ec37f2f5c7a05d7d96c43492f15/docs/reviews/stage5_screenshots/mobile_390_menu_open.png) |
+| `docs/reviews/stage5_screenshots/pc_1280_ops.png` | [blob](https://github.com/bakbakmouse-pixel/philosophy-stock-screener/blob/6f06a757df002ec37f2f5c7a05d7d96c43492f15/docs/reviews/stage5_screenshots/pc_1280_ops.png) | [raw](https://raw.githubusercontent.com/bakbakmouse-pixel/philosophy-stock-screener/6f06a757df002ec37f2f5c7a05d7d96c43492f15/docs/reviews/stage5_screenshots/pc_1280_ops.png) |
+
