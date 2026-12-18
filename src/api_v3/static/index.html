@@ -378,6 +378,9 @@ const state = {
   screenFilter: "ALL",
   screenSort: "score",
   screenLimit: "50",
+  screenUniverse: "base",
+  screenLoadedSort: null,
+  screenRequest: 0,
   analysis: null,
   analysisTicker: null,
   analysisAsOf: null,
@@ -737,6 +740,7 @@ function navigate(screen, params, opts) {
       filter: finalParams.filter || state.screenFilter,
       sort: finalParams.sort || state.screenSort,
       limit: finalParams.limit || state.screenLimit,
+      universe: finalParams.universe || state.screenUniverse,
       ticker: finalParams.ticker || state.resultsView.ticker || null
     });
   }
@@ -813,7 +817,7 @@ async function loadUniverse() {
     const count = document.getElementById("universe-count");
     if (count) count.textContent = String(state.universe.length);
     const targetOpt = document.getElementById("screen-target-option");
-    if (targetOpt) targetOpt.textContent = "프리셋 유니버스 " + state.universe.length + "종목 (/api/universe)";
+    if (targetOpt && state.universe.length) targetOpt.textContent = "기본 " + state.universe.length + "종목";
   } catch (error) {
     state.universe = [];
   }
@@ -822,12 +826,22 @@ async function loadUniverse() {
 /* ---------- 스캔 (/api/screen) ---------- */
 async function loadScreenData(options) {
   options = options || {};
-  const limit = parseInt(options.limit || state.screenLimit, 10) || 50;
+  const requested = options.universe || state.screenUniverse;
+  const universe = requested === "expanded" ? "expanded" : "base";
+  const seq = ++state.screenRequest;
   const sort = options.sort || state.screenSort || "score";
   const refreshBox = document.getElementById("screen-refresh");
   const refresh = options.refresh === true || (refreshBox && refreshBox.checked) ? "&refresh=true" : "";
-  const body = await api("/api/screen?limit=" + limit + "&sort=" + encodeURIComponent(sort) + refresh);
+  // Sort all results server-side. The display limit is applied only after filtering.
+  const body = await api("/api/screen?limit=100&universe=" + universe + "&sort=" + encodeURIComponent(sort) + refresh);
+  if (seq !== state.screenRequest) throw new DOMException("이전 스캔 요청", "AbortError");
+  if (!body || (body.universe_key || "base") !== universe ||
+      (universe === "expanded" && (!Array.isArray(body.universe) || body.universe.length !== 100))) {
+    throw new Error("요청한 스캔 대상과 응답이 다릅니다. 프로그램을 같은 버전으로 실행해 주세요.");
+  }
   state.screen = body;
+  state.screenUniverse = universe;
+  state.screenLoadedSort = sort;
   state.screenError = null;
   return body;
 }
@@ -923,14 +937,17 @@ async function renderRoute(opts) {
   if (screen === "discover/results") {
     if (route.params.filter) state.screenFilter = route.params.filter;
     if (route.params.sort) state.screenSort = route.params.sort;
-    if (route.params.limit) state.screenLimit = route.params.limit;
+    if (["20", "50", "100"].includes(route.params.limit)) state.screenLimit = route.params.limit;
+    if (["base", "expanded"].includes(route.params.universe)) state.screenUniverse = route.params.universe;
     const saved = (opts.fromPop && history.state && history.state.resultsView)
       ? history.state.resultsView : state.resultsView;
     if (saved) {
       state.resultsRestoreScroll = isNum(saved.scrollY) ? saved.scrollY : null;
       if (saved.ticker) state.resultsView.ticker = saved.ticker;
     }
-    if (!state.screen) {
+    if (!state.screen || (state.screen.universe_key || "base") !== state.screenUniverse ||
+        state.screenLoadedSort !== state.screenSort) {
+      if (state.screen && (state.screen.universe_key || "base") !== state.screenUniverse) state.screen = null;
       setLoadingView("스캔 결과 불러오는 중…");
       try { await loadScreenData({}); }
       catch (error) { state.screenError = errorText(error); }
@@ -1085,18 +1102,19 @@ function renderDiscoverNew() {
   return '<h1 id="screen-heading" class="screen-h1" tabindex="-1">새 후보 찾기</h1>' +
     '<div class="card hero">' +
       '<div class="section-title"><h2>새 후보 찾기</h2><span class="meta">기업 발굴 · 첫 화면</span></div>' +
-      '<p class="note">프리셋 유니버스 <b id="universe-count">' + esc(count) + "</b>종목(미국 대형 우량주)을 SEC EDGAR XBRL + Yahoo 시세로 실시간 계산해 " +
+      '<p class="note">기본 <b id="universe-count">' + esc(count) + "</b>종목 또는 확장 100종목을 SEC 공시와 Yahoo 시세로 확인해 " +
         "버핏 철학 3대 가설·하드 필터·DCF 로 후보를 찾습니다. 값이 없으면 " + NA + " 이며 추정치를 채우지 않습니다.</p>" +
       '<div class="toolbar">' +
         '<label>스캔 대상 <select id="screen-target" aria-label="스캔 대상">' +
-          '<option id="screen-target-option" value="preset">프리셋 유니버스 ' + esc(count) + "종목 (/api/universe)</option></select></label>" +
+          '<option id="screen-target-option" value="base"' + (state.screenUniverse === "base" ? " selected" : "") + '>기본 50종목</option>' +
+          '<option value="expanded"' + (state.screenUniverse === "expanded" ? " selected" : "") + '>확장 100종목</option></select></label>' +
         '<details class="advanced" style="margin:0"><summary>고급 옵션</summary>' +
           '<label class="meta"><input type="checkbox" id="screen-refresh"> 캐시 무시(refresh) — 스캔 TTL 캐시를 우회해 원천에서 다시 조회</label></details>' +
         '<button class="primary big" id="screen-load" type="button">새 후보 스캔 시작</button>' +
       "</div>" +
       '<div id="screen-status"></div>' +
       '<p class="note">임의 종목 발굴(새 아이디어 탐색)은 서버에 전용 API가 없어 <b>미연결(' + NA + ')</b>입니다. ' +
-        "대상은 프리셋 유니버스뿐이며, 임의 티커는 상단 <b>선택 기업 바</b>에서 직접 분석할 수 있습니다.</p>" +
+        "스캔은 정해진 기본·확장 목록을 사용합니다. 그 밖의 티커는 상단 <b>선택 기업 바</b>에서 직접 분석할 수 있습니다.</p>" +
     "</div>" +
     '<div class="card">' +
       '<div class="section-title"><h2>최근 스캔 결과 요약</h2><span class="meta">"새 후보 찾기" → 후보 선택 → "기업 분석"</span></div>' +
@@ -1147,7 +1165,7 @@ function renderDiscoverResults(params) {
   const limit = String(state.screenLimit || "50");
   const sortOptions = [["score", "총점"], ["quality", "질 점수"], ["safety_margin", "안전마진"], ["roic", "ROIC"],
     ["roe", "ROE"], ["owner_earnings_yield", "FCF 대리지표 수익률"], ["ticker", "티커"]];
-  const limitOptions = [["50", "50 (프리셋 전체)"], ["20", "20"], ["100", "100"]];
+  const limitOptions = [["20", "20"], ["50", "50"], ["100", "100"]];
   const order = SCREEN_TITLES["discover/results"];
   let html = '<h1 id="screen-heading" class="screen-h1" tabindex="-1">' + esc(order) + "</h1>" +
     '<section class="card" id="research-first" hidden aria-label="먼저 볼 기업"></section>' +
@@ -1162,6 +1180,7 @@ function renderDiscoverResults(params) {
           return '<option value="' + o[0] + '"' + (o[0] === limit ? " selected" : "") + ">" + o[1] + "</option>";
         }).join("") + "</select></label>" +
         '<span class="meta" id="screen-meta"></span>' +
+        '<a href="#/discover/new" data-nav-route="discover/new">스캔 대상 변경</a>' +
       "</div>" +
       '<div class="filters" id="screen-filters">' +
         [["ALL", "전체"], ["PASS", "PASS"], ["WATCH", "WATCH"], ["HOLD", "판정 보류"], ["FAIL", "FAIL"]].map(function (f) {
@@ -1169,6 +1188,7 @@ function renderDiscoverResults(params) {
             f[1] + ' <span class="cnt"></span></button>';
         }).join("") +
       "</div>" +
+      '<div class="note" id="screen-coverage"></div>' +
       '<div class="note" id="screen-note">아래 표는 <code>/api/screen</code> 응답을 그대로 표시합니다. 값이 <code>null</code> 이면 <b>N/A</b> 입니다(추정치를 채우지 않습니다).</div>' +
       '<div class="clocks" id="screen-clocks"></div>' +
       '<div id="screen-status"></div>' +
@@ -1198,8 +1218,22 @@ function renderScreenTable() {
   const items = body.items || [];
   const meta = document.getElementById("screen-meta");
   if (meta) meta.textContent =
-    "생성 " + fmtDateTime(body.generated_at) + " · 스캔 " + (body.scanned != null ? body.scanned : NA) +
-    "종목 · 실패 " + ((body.failed || []).length) + " · " + (body.cached ? "캐시 응답" : "신규 스캔");
+    (body.universe_key === "expanded" ? "확장 100" : "기본 50") + " · 생성 " + fmtDateTime(body.generated_at) +
+    " · " + (body.cached ? "캐시 응답" : "신규 스캔");
+  const coverage = document.getElementById("screen-coverage");
+  if (coverage) {
+    const stale = !!((body.freshness || {}).compute || {}).stale ||
+      !!((body.freshness || {}).compute || {}).recompute_failed;
+    const evidenceHolds = items.filter(r => r.label === "HOLD" && r.hold_category === "evidence").length;
+    const added = new Set(body.additional_tickers || []);
+    const newRows = items.filter(row => added.has(row.ticker));
+    const oldPrefix = stale ? "이전 결과: " : "";
+    coverage.textContent = "대상 " + (Array.isArray(body.universe) ? body.universe.length : NA) +
+      " · " + oldPrefix + "분석 " + items.length + "개 · " + (stale ? "이번 조회 실패 " : "조회 실패 ") +
+      ((body.failed || []).length) + "개 · " + oldPrefix + "근거 부족 보류 " + evidenceHolds + "개" +
+      (added.size ? " · " + oldPrefix + "추가 종목 분석 " + newRows.length + "/" + added.size +
+        " · 추가 종목 PASS " + newRows.filter(row => row.label === "PASS").length : "");
+  }
   const note = document.getElementById("screen-note");
   if (note) note.innerHTML = esc(body.disclaimer || "") +
     (body.as_of_note ? '<br><span class="meta">' + esc(body.as_of_note) + "</span>" : "");
@@ -1227,7 +1261,7 @@ function renderScreenTable() {
 
   const rows = items.filter(function (row) {
     return state.screenFilter === "ALL" || row.label === state.screenFilter;
-  });
+  }).slice(0, Number(state.screenLimit) || 50);
   const tbody = document.getElementById("screen-body");
   if (!tbody) return;
   if (!rows.length) {
@@ -1265,7 +1299,7 @@ function renderScreenTable() {
             (rowCompute.cache_label ? " · " + esc(rowCompute.cache_label) : "") + "</div>" +
           freshBadges(rowFilings.badges) + freshBadges(rowCompute.badges) + "</td>" +
         "<td>" + esc(row.api_status || NA) + "</td>" +
-        '<td><button type="button" data-row-detail="' + idx + '" aria-expanded="false">상세</button></td>' +
+        '<td><button type="button" data-row-detail="' + esc(row.ticker) + '" aria-expanded="false">상세</button></td>' +
         "</tr>";
     }).join("");
   }
@@ -3375,7 +3409,7 @@ function attachScreenHandlers(route) {
     if (limitSel) limitSel.addEventListener("change", function () {
       state.screenLimit = limitSel.value;
       updateResultsHash();
-      reloadResults();
+      renderScreenTable();
     });
     document.querySelectorAll("#screen-filters button").forEach(function (button) {
       button.addEventListener("click", function () {
@@ -3432,18 +3466,18 @@ function updateResultsHash() {
   state.resultsView = Object.assign({}, state.resultsView, {
     filter: state.screenFilter, sort: state.screenSort, limit: state.screenLimit
   });
-  const params = { filter: state.screenFilter, sort: state.screenSort, limit: state.screenLimit };
+  const params = { filter: state.screenFilter, sort: state.screenSort, limit: state.screenLimit, universe: state.screenUniverse };
   if (state.resultsView && state.resultsView.ticker) params.ticker = state.resultsView.ticker;
   history.replaceState(Object.assign({}, history.state || {}, { resultsView: state.resultsView }), "", routeHash("discover/results", params));
 }
 
 async function reloadResults() {
-  setStatus("screen-status", "note", '<span class="spinner"></span> GET /api/screen?limit=' + esc(state.screenLimit) +
-    "&sort=" + esc(state.screenSort) + " — 다시 불러오는 중…");
+  setStatus("screen-status", "note", '<span class="spinner"></span> 스캔 결과 다시 불러오는 중…');
   try {
-    await loadScreenData({ limit: state.screenLimit, sort: state.screenSort });
+    await loadScreenData({ sort: state.screenSort });
     setStatus("screen-status", "note", "");
   } catch (error) {
+    if (error.name === "AbortError") return;
     state.screenError = errorText(error);
     setStatus("screen-status", "error", state.screenError);
   }
@@ -3457,12 +3491,16 @@ async function reloadResults() {
 async function startScanFromNew() {
   const button = document.getElementById("screen-load");
   if (button) button.disabled = true;
-  loading("screen-status", "GET /api/screen — 프리셋 유니버스 실시간 스캔 중 (캐시가 없으면 1~3분 걸릴 수 있습니다)…");
+  const target = document.getElementById("screen-target");
+  const universe = target && target.value === "expanded" ? "expanded" : "base";
+  loading("screen-status", (universe === "expanded" ? "확장 100종목" : "기본 50종목") +
+    " 스캔 중… 처음 조회할 때는 시간이 걸릴 수 있습니다.");
   try {
-    await loadScreenData({});
+    await loadScreenData({ universe: universe });
     state.screenFilter = "ALL";
-    state.resultsView = { filter: "ALL", sort: state.screenSort, limit: state.screenLimit, scrollY: 0, ticker: null };
-    navigate("discover/results", { filter: "ALL", sort: state.screenSort, limit: state.screenLimit });
+    state.resultsView = { filter: "ALL", sort: state.screenSort, limit: state.screenLimit,
+      universe: universe, scrollY: 0, ticker: null };
+    navigate("discover/results", { filter: "ALL", sort: state.screenSort, limit: state.screenLimit, universe: universe });
   } catch (error) {
     setStatus("screen-status", "error", errorText(error));
   } finally {
@@ -3473,8 +3511,9 @@ async function startScanFromNew() {
 /* 순위표 행 클릭 → 기업 분석 > 한눈에 보기 */
 function rememberResultsState() {
   if (currentRouteScreen() === "discover/results") {
+    updateResultsHash();
     state.resultsView = Object.assign({}, state.resultsView, {
-      filter: state.screenFilter, sort: state.screenSort, limit: state.screenLimit,
+      filter: state.screenFilter, sort: state.screenSort, limit: state.screenLimit, universe: state.screenUniverse,
       scrollY: window.scrollY
     });
     history.replaceState(Object.assign({}, history.state || {}, { resultsView: state.resultsView }), "", location.hash);
@@ -3485,8 +3524,9 @@ function openTicker(ticker, opts) {
   opts = opts || {};
   if (!ticker) return;
   if (currentRouteScreen() === "discover/results") {
+    updateResultsHash();
     state.resultsView = Object.assign({}, state.resultsView, {
-      filter: state.screenFilter, sort: state.screenSort, limit: state.screenLimit,
+      filter: state.screenFilter, sort: state.screenSort, limit: state.screenLimit, universe: state.screenUniverse,
       scrollY: window.scrollY, ticker: ticker
     });
     history.replaceState(Object.assign({}, history.state || {}, { resultsView: state.resultsView }), "", location.hash);
@@ -3571,7 +3611,7 @@ document.addEventListener("click", function (event) {
       detailBtn.textContent = "상세";
     } else {
       const items = (state.screen || {}).items || [];
-      const row = items[parseInt(detailBtn.getAttribute("data-row-detail"), 10)];
+      const row = items.find(item => item.ticker === detailBtn.getAttribute("data-row-detail"));
       if (row && tr) {
         tr.insertAdjacentHTML("afterend", rowDetailHtml(row));
         detailBtn.setAttribute("aria-expanded", "true");
